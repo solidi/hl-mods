@@ -1,0 +1,458 @@
+// Shared geometry / WAD helpers for the Cold Ice retexture tooling
+// (Find-RetexturePairs.ps1, Retexture-Map.ps1). Loaded with Add-Type.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace Retex
+{
+    public static class V3
+    {
+        public static double[] Sub(double[] a, double[] b) { return new[] { a[0] - b[0], a[1] - b[1], a[2] - b[2] }; }
+        public static double[] Add(double[] a, double[] b) { return new[] { a[0] + b[0], a[1] + b[1], a[2] + b[2] }; }
+        public static double[] Mul(double[] a, double s) { return new[] { a[0] * s, a[1] * s, a[2] * s }; }
+        public static double Dot(double[] a, double[] b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+        public static double[] Cross(double[] a, double[] b) { return new[] { a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0] }; }
+        public static double Len(double[] a) { return Math.Sqrt(Dot(a, a)); }
+    }
+
+    public class Face
+    {
+        public int Line;            // 0-based line index in the .map
+        public string Tex;          // as written
+        public string TexLower;
+        public double[] P0, P1, P2, N;
+        public double D;
+        public double[] U, V;
+        public double UOff, VOff, Rot, SU, SV;
+        public List<double[]> Poly;
+        public double Area;
+        public double[] Center;
+        public Brush Brush;
+        public string Surface = "";  // floor | wall | ceiling
+        public bool SkyAbove;        // vertical ray from the face hits sky or the void
+        public string AboveTex = "";
+    }
+
+    public class Brush
+    {
+        public List<Face> Faces = new List<Face>();
+        public Entity Ent;
+        public int Line;
+        public double[] Min, Max;
+        public bool Blocking;
+    }
+
+    public class Entity
+    {
+        public List<KeyValuePair<string, string>> KV = new List<KeyValuePair<string, string>>();
+        public List<Brush> Brushes = new List<Brush>();
+        public int Line;
+        public string Get(string k)
+        {
+            foreach (var kv in KV) if (kv.Key == k) return kv.Value;
+            return null;
+        }
+        public string Class { get { return Get("classname") ?? ""; } }
+        public double[] Origin
+        {
+            get
+            {
+                var o = Get("origin"); if (o == null) return null;
+                var p = o.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (p.Length != 3) return null;
+                return new[] { MapFile.Num(p[0]), MapFile.Num(p[1]), MapFile.Num(p[2]) };
+            }
+        }
+    }
+
+    public class MapFile
+    {
+        public string Path;
+        public string[] Lines;
+        public List<Entity> Ents = new List<Entity>();
+        public List<Brush> Brushes = new List<Brush>();
+        public List<Face> Faces = new List<Face>();
+
+        public static readonly Regex FaceRx = new Regex(
+            @"^(\s*\(\s*(\S+)\s+(\S+)\s+(\S+)\s*\)\s*\(\s*(\S+)\s+(\S+)\s+(\S+)\s*\)\s*\(\s*(\S+)\s+(\S+)\s+(\S+)\s*\)\s*)(\S+)(\s*\[\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*\]\s*\[\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*\]\s*(\S+)\s+(\S+)\s+(\S+).*)$",
+            RegexOptions.Compiled);
+        static readonly Regex KvRx = new Regex("^\\s*\"([^\"]*)\"\\s+\"([^\"]*)\"\\s*$", RegexOptions.Compiled);
+
+        public static double Num(string s) { double v; return double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && !double.IsNaN(v) ? v : 0; }  // tolerates editor junk like -1.#IND
+
+        public static readonly HashSet<string> ToolTex = new HashSet<string> {
+            "null", "clip", "origin", "aaatrigger", "hint", "skip", "bevel", "clipbevel", "solidhint", "boundingbox", "cliphull1", "cliphull2", "cliphull3" };
+        static readonly HashSet<string> NonBlocking = new HashSet<string> {
+            "func_ladder", "func_illusionary", "func_water", "func_buyzone", "func_bomb_target", "func_hostage_rescue", "func_friction", "func_mortar_field", "env_bubbles" };
+
+        public static MapFile Load(string path)
+        {
+            var m = new MapFile { Path = path, Lines = File.ReadAllLines(path) };
+            int depth = 0; Entity ent = null; Brush br = null;
+            for (int i = 0; i < m.Lines.Length; i++)
+            {
+                var t = m.Lines[i].Trim();
+                if (t == "{")
+                {
+                    depth++;
+                    if (depth == 1) { ent = new Entity { Line = i }; m.Ents.Add(ent); }
+                    else if (depth == 2) { br = new Brush { Ent = ent, Line = i }; ent.Brushes.Add(br); m.Brushes.Add(br); }
+                    continue;
+                }
+                if (t == "}") { if (depth == 2) br = null; depth--; continue; }
+                if (depth == 1)
+                {
+                    var kv = KvRx.Match(m.Lines[i]);
+                    if (kv.Success) ent.KV.Add(new KeyValuePair<string, string>(kv.Groups[1].Value, kv.Groups[2].Value));
+                }
+                else if (depth == 2 && br != null)
+                {
+                    var g = FaceRx.Match(m.Lines[i]);
+                    if (!g.Success) continue;
+                    var gr = g.Groups;
+                    var f = new Face
+                    {
+                        Line = i, Brush = br, Tex = gr[11].Value, TexLower = gr[11].Value.ToLowerInvariant(),
+                        P0 = new[] { Num(gr[2].Value), Num(gr[3].Value), Num(gr[4].Value) },
+                        P1 = new[] { Num(gr[5].Value), Num(gr[6].Value), Num(gr[7].Value) },
+                        P2 = new[] { Num(gr[8].Value), Num(gr[9].Value), Num(gr[10].Value) },
+                        U = new[] { Num(gr[13].Value), Num(gr[14].Value), Num(gr[15].Value) }, UOff = Num(gr[16].Value),
+                        V = new[] { Num(gr[17].Value), Num(gr[18].Value), Num(gr[19].Value) }, VOff = Num(gr[20].Value),
+                        Rot = Num(gr[21].Value), SU = Num(gr[22].Value), SV = Num(gr[23].Value)
+                    };
+                    br.Faces.Add(f); m.Faces.Add(f);
+                }
+            }
+            m.BuildGeometry();
+            return m;
+        }
+
+        void BuildGeometry()
+        {
+            foreach (var f in Faces)
+            {
+                // hlcsg PlaneFromPoints: normal = (p0 - p1) x (p2 - p1), points outward
+                var n = V3.Cross(V3.Sub(f.P0, f.P1), V3.Sub(f.P2, f.P1));
+                double l = V3.Len(n);
+                if (l < 1e-9) { f.N = null; continue; }
+                f.N = V3.Mul(n, 1.0 / l);
+                f.D = V3.Dot(f.N, f.P1);
+                f.Surface = f.N[2] > 0.7 ? "floor" : (f.N[2] < -0.7 ? "ceiling" : "wall");
+            }
+            foreach (var b in Brushes)
+            {
+                var mn = new[] { double.MaxValue, double.MaxValue, double.MaxValue };
+                var mx = new[] { double.MinValue, double.MinValue, double.MinValue };
+                foreach (var f in b.Faces)
+                {
+                    if (f.N == null) continue;
+                    var w = BaseWinding(f.N, f.D);
+                    foreach (var o in b.Faces)
+                    {
+                        if (o == f || o.N == null) continue;
+                        w = ClipBack(w, o.N, o.D);
+                        if (w.Count < 3) break;
+                    }
+                    if (w.Count < 3) continue;
+                    f.Poly = w; f.Area = PolyArea(w);
+                    var c = new double[3];
+                    foreach (var p in w) { c = V3.Add(c, p); for (int k = 0; k < 3; k++) { mn[k] = Math.Min(mn[k], p[k]); mx[k] = Math.Max(mx[k], p[k]); } }
+                    f.Center = V3.Mul(c, 1.0 / w.Count);
+                }
+                b.Min = mn; b.Max = mx;
+                bool allTool = b.Faces.All(f => ToolTex.Contains(f.TexLower));
+                string cls = b.Ent.Class;
+                b.Blocking = !allTool && !cls.StartsWith("trigger_") && !NonBlocking.Contains(cls) && mn[0] <= mx[0];
+            }
+        }
+
+        public static List<double[]> BaseWinding(double[] n, double d)
+        {
+            int axis = 0; double best = -1;
+            for (int k = 0; k < 3; k++) if (Math.Abs(n[k]) > best) { best = Math.Abs(n[k]); axis = k; }
+            double[] up = axis == 2 ? new double[] { 1, 0, 0 } : new double[] { 0, 0, 1 };
+            up = V3.Sub(up, V3.Mul(n, V3.Dot(up, n)));
+            up = V3.Mul(up, 1.0 / V3.Len(up));
+            var right = V3.Cross(up, n);
+            const double S = 131072;
+            up = V3.Mul(up, S); right = V3.Mul(right, S);
+            var org = V3.Mul(n, d);
+            return new List<double[]> {
+                V3.Add(V3.Sub(org, right), up), V3.Add(V3.Add(org, right), up),
+                V3.Sub(V3.Add(org, right), up), V3.Sub(V3.Sub(org, right), up) };
+        }
+
+        // keep the part of the winding behind the plane (inside the brush)
+        public static List<double[]> ClipBack(List<double[]> w, double[] n, double d)
+        {
+            const double eps = 0.01;
+            var o = new List<double[]>();
+            for (int i = 0; i < w.Count; i++)
+            {
+                var a = w[i]; var b = w[(i + 1) % w.Count];
+                double da = V3.Dot(n, a) - d, db = V3.Dot(n, b) - d;
+                if (da <= eps) o.Add(a);
+                if ((da > eps && db < -eps) || (da < -eps && db > eps))
+                {
+                    double t = da / (da - db);
+                    o.Add(V3.Add(a, V3.Mul(V3.Sub(b, a), t)));
+                }
+            }
+            return o;
+        }
+
+        public static double PolyArea(List<double[]> w)
+        {
+            var s = new double[3];
+            for (int i = 1; i + 1 < w.Count; i++) s = V3.Add(s, V3.Cross(V3.Sub(w[i], w[0]), V3.Sub(w[i + 1], w[0])));
+            return V3.Len(s) / 2;
+        }
+
+        // Cast a vertical ray from every face; SkyAbove = first blocking brush hit is sky, or nothing is hit.
+        public void ClassifySky()
+        {
+            var blocking = Brushes.Where(b => b.Blocking).ToList();
+            var dir = new double[] { 0, 0, 1 };
+            foreach (var f in Faces)
+            {
+                if (f.Poly == null) continue;
+                var o = V3.Add(V3.Add(f.Center, V3.Mul(f.N, 1.0)), new double[] { 0, 0, 1.0 });
+                double bestT = double.MaxValue; Face hit = null;
+                foreach (var b in blocking)
+                {
+                    if (o[0] < b.Min[0] - 0.01 || o[0] > b.Max[0] + 0.01 || o[1] < b.Min[1] - 0.01 || o[1] > b.Max[1] + 0.01 || b.Max[2] < o[2]) continue;
+                    double tmin = double.MinValue, tmax = double.MaxValue; Face enter = null; bool miss = false;
+                    foreach (var p in b.Faces)
+                    {
+                        if (p.N == null) continue;
+                        double den = V3.Dot(p.N, dir), dist = V3.Dot(p.N, o) - p.D;
+                        if (Math.Abs(den) < 1e-9) { if (dist > 0.01) { miss = true; break; } continue; }
+                        double t = -dist / den;
+                        if (den < 0) { if (t > tmin) { tmin = t; enter = p; } }
+                        else if (t < tmax) tmax = t;
+                    }
+                    if (miss || tmin > tmax || tmin < 0 || enter == null) continue;
+                    if (tmin < bestT) { bestT = tmin; hit = enter; }
+                }
+                f.AboveTex = hit == null ? "" : hit.TexLower;
+                f.SkyAbove = hit == null || hit.TexLower == "sky";
+            }
+        }
+
+        public string Region(Face f) { return f.Surface + (f.SkyAbove ? "-out" : "-in"); }
+
+        // Roofed floor faces whose texture matches `rx` (e.g. snow) while the surrounding floor (other brushes
+        // within `radius` horizontally and `dz` vertically) is mostly something else: a snow patch inside a
+        // paved room. Snow under a bridge or porch, surrounded by more snow, is not reported.
+        public List<Face> FloorIslands(Regex rx, double radius, double dz)
+        {
+            var floors = Faces.Where(f => f.Poly != null && f.Surface == "floor" && !ToolTex.Contains(f.TexLower) && f.TexLower != "sky").ToList();
+            var res = new List<Face>();
+            foreach (var f in floors)
+            {
+                if (f.SkyAbove || !rx.IsMatch(f.TexLower)) continue;
+                double same = 0, other = 0;
+                foreach (var o in floors)
+                {
+                    if (o.Brush == f.Brush) continue;
+                    double dx = o.Center[0] - f.Center[0], dy = o.Center[1] - f.Center[1];
+                    if (dx * dx + dy * dy > radius * radius || Math.Abs(o.Center[2] - f.Center[2]) > dz) continue;
+                    if (rx.IsMatch(o.TexLower)) same += o.Area; else other += o.Area;
+                }
+                if (other > 0 && other > same) res.Add(f);
+            }
+            return res;
+        }
+    }
+
+    public class FacePair
+    {
+        public Face F, O;        // final face, best original face
+        public double Frac;      // overlap area / final face area
+    }
+
+    public static class Matcher
+    {
+        static long Key(int a, int b, int c) { return ((long)(a + 1000) * 2001 + (b + 1000)) * 2001 + (c + 1000); }
+
+        // project to 2D by dropping the dominant normal axis
+        static List<double[]> Proj(List<double[]> w, int drop, double[] shift)
+        {
+            var r = new List<double[]>();
+            foreach (var p in w)
+            {
+                var q = shift == null ? p : V3.Add(p, shift);
+                r.Add(drop == 0 ? new[] { q[1], q[2] } : drop == 1 ? new[] { q[0], q[2] } : new[] { q[0], q[1] });
+            }
+            double s = 0; for (int i = 0; i < r.Count; i++) { var a = r[i]; var b = r[(i + 1) % r.Count]; s += a[0] * b[1] - b[0] * a[1]; }
+            if (s < 0) r.Reverse();
+            return r;
+        }
+
+        static double Area2(List<double[]> r)
+        {
+            double s = 0; for (int i = 0; i < r.Count; i++) { var a = r[i]; var b = r[(i + 1) % r.Count]; s += a[0] * b[1] - b[0] * a[1]; }
+            return Math.Abs(s) / 2;
+        }
+
+        static double Overlap2D(List<double[]> subj, List<double[]> clip)
+        {
+            var o = subj;
+            for (int i = 0; i < clip.Count && o.Count >= 3; i++)
+            {
+                var a = clip[i]; var b = clip[(i + 1) % clip.Count];
+                var inp = o; o = new List<double[]>();
+                for (int j = 0; j < inp.Count; j++)
+                {
+                    var p = inp[j]; var q = inp[(j + 1) % inp.Count];
+                    double sp = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+                    double sq = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+                    if (sp >= -1e-6) o.Add(p);
+                    if ((sp >= -1e-6) != (sq >= -1e-6))
+                    {
+                        double t = sp / (sp - sq);
+                        o.Add(new[] { p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t });
+                    }
+                }
+            }
+            return o.Count >= 3 ? Area2(o) : 0;
+        }
+
+        // Pair every final face with the original face sharing its plane (within dTol, after shifting the
+        // original by `offset`) that overlaps it most. Faces that were split or merged still pair by area.
+        public static List<FacePair> Match(MapFile orig, MapFile fin, double[] offset, double dTol)
+        {
+            var idx = new Dictionary<long, List<Face>>();
+            foreach (var f in orig.Faces)
+            {
+                if (f.Poly == null) continue;
+                long k = Key((int)Math.Round(f.N[0] * 100), (int)Math.Round(f.N[1] * 100), (int)Math.Round(f.N[2] * 100));
+                List<Face> l; if (!idx.TryGetValue(k, out l)) idx[k] = l = new List<Face>(); l.Add(f);
+            }
+            var res = new List<FacePair>();
+            foreach (var f in fin.Faces)
+            {
+                if (f.Poly == null || f.Area < 1) continue;
+                int a = (int)Math.Round(f.N[0] * 100), b = (int)Math.Round(f.N[1] * 100), c = (int)Math.Round(f.N[2] * 100);
+                int drop = 0; for (int k = 1; k < 3; k++) if (Math.Abs(f.N[k]) > Math.Abs(f.N[drop])) drop = k;
+                List<double[]> fp = null;
+                Face best = null; double bestA = 0;
+                for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++)
+                {
+                    List<Face> l; if (!idx.TryGetValue(Key(a + x, b + y, c + z), out l)) continue;
+                    foreach (var o in l)
+                    {
+                        if (V3.Dot(o.N, f.N) < 0.9995) continue;
+                        if (Math.Abs(o.D + V3.Dot(o.N, offset) - f.D) > dTol) continue;
+                        if (fp == null) fp = Proj(f.Poly, drop, null);
+                        double ov = Overlap2D(fp, Proj(o.Poly, drop, offset));
+                        if (ov > bestA) { bestA = ov; best = o; }
+                    }
+                }
+                if (best != null && bestA > 0.5) res.Add(new FacePair { F = f, O = best, Frac = Math.Min(1, bestA / f.Area) });
+            }
+            return res;
+        }
+
+        // Per-axis map shift (orig -> final), voted from the distances of axis-aligned planes. A non-zero
+        // shift is only used when it clearly beats zero, so maps that were merely edited stay at 0.
+        public static double[] DetectOffset(MapFile orig, MapFile fin)
+        {
+            var res = new double[3];
+            for (int ax = 0; ax < 3; ax++)
+            {
+                var od = new HashSet<long>(); var fd = new HashSet<long>();
+                foreach (var f in orig.Faces) if (f.N != null && Math.Abs(f.N[ax]) > 0.999) od.Add((long)Math.Round(f.D * Math.Sign(f.N[ax])));
+                foreach (var f in fin.Faces) if (f.N != null && Math.Abs(f.N[ax]) > 0.999) fd.Add((long)Math.Round(f.D * Math.Sign(f.N[ax])));
+                var votes = new Dictionary<long, int>();
+                foreach (var a in fd) foreach (var b in od) { long k = a - b; if (Math.Abs(k) > 8192) continue; int v; votes.TryGetValue(k, out v); votes[k] = v + 1; }
+                if (votes.Count == 0) continue;
+                var top = votes.OrderByDescending(kv => kv.Value).First();
+                int zero; votes.TryGetValue(0, out zero);
+                if (top.Key != 0 && top.Value > zero * 1.5 && top.Value >= 20) res[ax] = top.Key;
+            }
+            return res;
+        }
+        public static bool SameAlignment(Face a, Face b)
+        {
+            return V3.Dot(a.U, b.U) > 0.999 && V3.Dot(a.V, b.V) > 0.999 && Math.Abs(a.UOff - b.UOff) < 0.01 && Math.Abs(a.VOff - b.VOff) < 0.01
+                && Math.Abs(a.SU - b.SU) < 0.001 && Math.Abs(a.SV - b.SV) < 0.001;
+        }
+    }
+
+    public class TexInfo
+    {
+        public string Name, Wad; public int W, H;
+        public double Hot;     // share of saturated yellow/orange pixels (hue 20-65 deg)
+        public double Red, Blue, White, Lum;
+        public List<string> AlsoIn = new List<string>();
+    }
+
+    public static class Wads
+    {
+        // first-wins, in the order Compile-Map.psm1 writes wads.cfg
+        public static readonly string[] CompileOrder = { "coldice", "datafloe", "thetemple", "glacialcore", "latenightxmas", "storm", "decals", "halflife", "icerink", "liquids", "spacepirate", "spraypaint", "xeno" };
+
+        public static Dictionary<string, TexInfo> Load(string dir, bool colors)
+        {
+            var res = new Dictionary<string, TexInfo>();
+            foreach (var w in CompileOrder)
+            {
+                var p = System.IO.Path.Combine(dir, w + ".wad");
+                if (!File.Exists(p)) continue;
+                var data = File.ReadAllBytes(p);
+                int n = BitConverter.ToInt32(data, 4), off = BitConverter.ToInt32(data, 8);
+                for (int i = 0; i < n; i++)
+                {
+                    int e = off + i * 32, fp = BitConverter.ToInt32(data, e);
+                    string name = Encoding.ASCII.GetString(data, e + 16, 16).Split('\0')[0].ToLowerInvariant();
+                    TexInfo ex;
+                    if (res.TryGetValue(name, out ex)) { ex.AlsoIn.Add(w); continue; }
+                    var t = new TexInfo { Name = name, Wad = w };
+                    if (data[e + 12] == 0x43)
+                    {
+                        t.W = BitConverter.ToInt32(data, fp + 16); t.H = BitConverter.ToInt32(data, fp + 20);
+                        if (colors && t.W > 0 && t.H > 0 && t.W <= 1024 && t.H <= 1024) Colorize(t, data, fp);
+                    }
+                    res[name] = t;
+                }
+            }
+            return res;
+        }
+
+        static void Colorize(TexInfo t, byte[] data, int fp)
+        {
+            int w = t.W, h = t.H, o0 = BitConverter.ToInt32(data, fp + 24);
+            int pal = fp + 40 + w * h + (w / 2) * (h / 2) + (w / 4) * (h / 4) + (w / 8) * (h / 8) + 2;
+            if (pal + 768 > data.Length) return;
+            bool masked = t.Name.StartsWith("{");
+            int n = 0, hot = 0, red = 0, blue = 0, white = 0; double lum = 0;
+            for (int i = 0; i < w * h; i += 2)
+            {
+                int c = data[fp + o0 + i];
+                if (masked && c == 255) continue;
+                double r = data[pal + c * 3] / 255.0, g = data[pal + c * 3 + 1] / 255.0, b = data[pal + c * 3 + 2] / 255.0;
+                double mx = Math.Max(r, Math.Max(g, b)), mn = Math.Min(r, Math.Min(g, b)), s = mx > 0 ? (mx - mn) / mx : 0, hue = 0;
+                if (mx - mn > 1e-6)
+                {
+                    if (mx == r) hue = 60 * (((g - b) / (mx - mn)) % 6);
+                    else if (mx == g) hue = 60 * ((b - r) / (mx - mn) + 2);
+                    else hue = 60 * ((r - g) / (mx - mn) + 4);
+                    if (hue < 0) hue += 360;
+                }
+                n++; lum += 0.299 * r + 0.587 * g + 0.114 * b;
+                if (s > 0.45 && mx > 0.35 && hue >= 20 && hue <= 65) hot++;
+                if (s > 0.45 && mx > 0.3 && (hue < 15 || hue > 345)) red++;
+                if (s > 0.3 && mx > 0.25 && hue >= 180 && hue <= 260) blue++;
+                if (s < 0.15 && mx > 0.7) white++;
+            }
+            if (n == 0) return;
+            t.Hot = (double)hot / n; t.Red = (double)red / n; t.Blue = (double)blue / n; t.White = (double)white / n; t.Lum = lum / n;
+        }
+    }
+}
