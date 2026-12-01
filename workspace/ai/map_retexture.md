@@ -55,7 +55,10 @@ in-game test feedback to the map's log (§9).
    rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
    light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
 7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
-8. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+8. **Detail textures:** update `detailed-textures/maps/<map>_detail.txt` for
+   the new texture set (procedure in `detailed-textures/ai/context.md`, "After
+   a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
+9. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map.
 
 ## 3. Evidence from 20 original → final map pairs
@@ -494,3 +497,13 @@ of air below. It placed 5 strips, 908 units in all, all under building roofs
 Compiles cleanly (icicle entities 698-702; the illegal-brush warnings are
 pre-existing func_detail brushes 657, 666, 673). Not yet seen in game. Tune
 with `-Exclude`/`-Pick`/`-Max`.
+
+### Round 4 (2026-12-01): detail textures
+
+`detailed-textures/maps/frost_party_detail.txt` follows the reskin: 43
+swapped-out originals retired, 37 new textures plus `+a` frames mapped
+(139 entries; `scan-gaps.ps1` → 0 gaps; every TGA verified with exact case).
+Twins reuse their original's relief (`cir_c1c` → `c1a4_c1c`, `cir_pan1` →
+`-0c2a4_pan1`, ...), coldice textures use their exact TGA or a checked
+material. Base/detail pairs were compared side by side before reusing any
+named TGA.
