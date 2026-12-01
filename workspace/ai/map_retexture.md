@@ -47,12 +47,15 @@ in-game test feedback to the map's log (§9).
    `env_snow`, `trigger_mp3audio`, warm `light`/`light_spot`/
    `light_environment`/`env_sprite` colours → white/cyan (§3.5). The script
    renames `info_texlights` keys of swapped light textures by itself.
-5. **Run with `-Check`** and work through the findings: `INDOOR-SNOW`
+5. **Icicles** (§7.1): run `New-Icicles.ps1` on the original to place a few
+   `{ICICLE1` strips under outdoor roof edges, review its candidates CSV,
+   and pass the `.ent` to `-AddEntities`. Sparingly: about 4-8 strips.
+6. **Run with `-Check`** and work through the findings: `INDOOR-SNOW`
    (swapped snow on a roofed floor surrounded by non-snow floor) → `surface`
    rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
-   light texture with a `lights.rad`/texlights entry.
-6. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
-7. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+   light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
+7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
+8. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map.
 
 ## 3. Evidence from 20 original → final map pairs
@@ -226,11 +229,11 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 
 ## 6. Tooling
 
-All tools share [`powershell/Retexture/RetextureLib.cs`](../powershell/Retexture/RetextureLib.cs)
+All tools (`Retexture-Map.ps1`, `Find-RetexturePairs.ps1`, `New-Icicles.ps1`) share [`powershell/Retexture/RetextureLib.cs`](../powershell/Retexture/RetextureLib.cs)
 (loaded with `Add-Type`): a Valve220 `.map` parser, face polygons rebuilt
 from brush planes, face classification (floor/wall/ceiling by normal; `out`
 when a vertical ray from the face reaches sky or the void), plane +
-overlap face matching, map-offset detection, and WAD loading in compile
+overlap face matching, map-offset detection, ray casting and point-in-solid tests, outdoor ledge detection, and WAD loading in compile
 order with per-texture size, duplicate names and colour stats (share of
 yellow/orange, red, blue and white pixels).
 
@@ -261,8 +264,14 @@ yellow/orange, red, blue and white pixels).
     introduced; check-only mode is advisory because humans put snow under
     roofs on purpose), `LIGHT-TEXTURE` without emission data, stale
     `TEXLIGHTS` keys, `WARM` light/sprite colours, non-Cold-Ice `SKY`,
-    `NO-WEATHER`, `NO-MUSIC`. On frost_party v1 it found all three spots
+    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`. On frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
+- **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
+  [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
+  places icicle strips (§7.1) and writes `<map>_icicles.csv` with every
+  candidate ledge (id, chosen, eligible, score, position, length, drop to the
+  ground, roof flag, wall/underside/ground textures, brush line). Re-run with
+  `-Exclude` to drop a strip or `-Pick` to choose ids by hand.
 - **`Find-RetexturePairs.ps1 [-Only <maps>]`** re-mines §3 (about 1 minute;
   defroster alone takes 20 s). Re-run it after adding an original/final pair
   to `workspace/maps/<final>/`. Maps whose original is already mostly Cold
@@ -305,6 +314,54 @@ yellow/orange, red, blue and white pixels).
   16-the-snowman (glupshitto, latenightxmas), gamestartup (frostfire,
   snowyard, training). Pick a track that suits the map's mood and is little
   used.
+
+### 7.1 Icicles under outdoor roof edges
+
+A small, cheap winter touch the maintainer wants on every reskin: a few
+`{ICICLE1` strips hanging from outdoor roof edges and ledges next to the
+sky. **Sparingly**: a handful of strips on the most visible roof edges, not
+every edge. 18 Cold Ice maps have them (snow_camp 290 icicle faces,
+defroster 272, frozenwarehouse 125, frostmill/chillworks/cold_base/ice_pit
+about 80). None of the originals did, so they are always added by hand.
+
+Anatomy, from the 26 strips in ice_pit (best example):
+- A brush entity per strip: `func_illusionary` (or `func_wall`) with
+  `rendermode 4`, `renderamt 200`, `rendercolor 0 0 0`, `renderfx 0`,
+  `skin -1`, `zhlt_lightflags 0`. Not solid, no shadows, alpha-tested.
+- A thin box **4 units deep and 30 tall** (`{icicle1` is 96x32 in
+  halflife.wad, icicles hang down from its top row), running along the
+  edge, typically 128-512 units long.
+- It hangs **directly under the underside face of an overhang** (roof
+  edge, eave, ledge), **flush with the overhang's outer wall face**, whose
+  top is open to the sky. Top of the strip = underside height.
+- `{ICICLE1` on both broad faces, U along the edge, V = `[ 0 0 -1 ]` with the
+  offset chosen so the texture's top row starts at the strip top
+  (`voff = ztop mod 32`), scale 1. `{INVISIBLE` (halflife.wad) on the top,
+  bottom and ends.
+- Humans used roof edges with 160-340 units of air below them. They skipped
+  lintels just above head height and anything over the void.
+
+Detection (`MapFile.FindLedgeEdges` in the library): a horizontal underside
+face meets a vertical face of the same solid brush (worldspawn, func_detail,
+func_wall) whose top is open to the sky. Each edge is sampled every 8 units
+and kept where the strip volume, the air 24 units below it and the air in
+front are all empty. A ray down gives the drop to the ground; a sky hit
+counts as the void (floating-island rims). On snark_pit's geometry this
+finds 23 of the 25 places the ice_pit author used.
+
+Selection (`New-Icicles.ps1`): drop between 160 and 1024, duplicates on a
+shared edge merged, score = run length (capped) + 200 for roof brushes
+(their top face is open to the sky) − 0.25 × |drop − 256|, greedy picks at
+least 512 units apart, at most 8 strips of at most 320 units, centred on the
+run. Check the candidates CSV: on maps with many buildings, raise `-Max` a
+little or pick by hand. Icicles are point-placed brush entities, so they
+can't break the build. hlcsg/hlbsp must still pass, and in-game review
+decides.
+
+Gotchas: run it on the original map (same geometry, reproducible). Strips
+can be diagonal; the generator writes exact planes for any edge direction.
+`pwsh -File` can't pass arrays, so give `-AddEntities a.ent,b.ent` as one
+comma-separated string (the script splits it).
 ## 8. frost_party reskin (v1, 2026-11-19)
 
 Source: Xen outpost / floating islands with healing pools. Mostly Xen
@@ -357,8 +414,14 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\fp.map -Out add-ons\frost_part
   -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 `
   -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad' `
   -FaceOverrides .\ai\retexture\frost_party_faces.csv -EntityEdits .\ai\retexture\frost_party_entities.csv `
-  -AddEntities .\ai\retexture\frost_party_add.ent
+  -AddEntities .\ai\retexture\frost_party_add.ent,.\ai\retexture\frost_party_icicles.ent
 Copy-Item add-ons\frost_party\maps\frost_party\frost_party.map maps\frost_party\ -Force
+```
+
+To regenerate the icicles (writes the `.ent` and `frost_party_icicles.csv`):
+
+```powershell
+pwsh .\powershell\New-Icicles.ps1 -In $env:TEMP\fp.map -Out .\ai\retexture\frost_party_icicles.ent
 ```
 
 ### Round 1 (2026-11-19)
@@ -410,3 +473,24 @@ Possibly the same defect, not yet reported: the 15 remaining
 700..1000, z -832; lines ~20703, ~42114, ~43686). Check them in game.
 - The yellow `c3a2sign45/46` PORT signs and the yellow block in screen 2
   are unchanged.
+
+### Round 3 (2026-11-30): icicles
+
+Maintainer request: a few `{ICICLE1` strips on outdoor roof edges, like
+ice_pit. `New-Icicles.ps1` found 44 ledge candidates in the original
+geometry. 13 were eligible: the others were over the void, below a floating
+island rim (the ray down hits the skybox), or lintels with under 160 units
+of air below. It placed 5 strips, 908 units in all, all under building roofs
+(`frost_party_icicles.ent`, candidates in `frost_party_icicles.csv`):
+
+| id | centre | length | drop | roof edge (orig. texture) |
+|---|---|---|---|---|
+| 7 | (-653,-451,-624) | 204 | 208 | `c3a2b_reac5` (now `cir_metal07`) |
+| 11 | (4,-928,-384) | 180 | 224 | `crete3_ceil03c` |
+| 26 | (502,1166,-466) | 132 | 174 | `crete4b1` |
+| 19 | (-600,440,-464) | 148 | 503 | `c3a2b_reac5` |
+| 3 | (14,618,-272) | 244 | 560 | `c3a2b_reac5` (diagonal wall) |
+
+Compiles cleanly (icicle entities 698-702; the illegal-brush warnings are
+pre-existing func_detail brushes 657, 666, 673). Not yet seen in game. Tune
+with `-Exclude`/`-Pick`/`-Max`.

@@ -246,6 +246,116 @@ namespace Retex
 
         public string Region(Face f) { return f.Surface + (f.SkyAbove ? "-out" : "-in"); }
 
+        List<Brush> _blocking;
+        List<Brush> BlockingBrushes { get { return _blocking ?? (_blocking = Brushes.Where(b => b.Blocking).ToList()); } }
+
+        // First blocking face hit by a ray (dir need not be normalised); null = nothing within maxT.
+        public Face CastRay(double[] o, double[] dir, double maxT, out double hitT)
+        {
+            hitT = double.MaxValue; Face hit = null;
+            foreach (var b in BlockingBrushes)
+            {
+                // slab test against the brush bounds first
+                double t0 = 0, t1 = maxT; bool skip = false;
+                for (int k = 0; k < 3 && !skip; k++)
+                {
+                    if (Math.Abs(dir[k]) < 1e-12) { if (o[k] < b.Min[k] - 0.01 || o[k] > b.Max[k] + 0.01) skip = true; continue; }
+                    double a = (b.Min[k] - 0.01 - o[k]) / dir[k], c = (b.Max[k] + 0.01 - o[k]) / dir[k];
+                    if (a > c) { var tmp = a; a = c; c = tmp; }
+                    t0 = Math.Max(t0, a); t1 = Math.Min(t1, c); if (t0 > t1) skip = true;
+                }
+                if (skip) continue;
+                double tmin = double.MinValue, tmax = double.MaxValue; Face enter = null; bool miss = false;
+                foreach (var p in b.Faces)
+                {
+                    if (p.N == null) continue;
+                    double den = V3.Dot(p.N, dir), dist = V3.Dot(p.N, o) - p.D;
+                    if (Math.Abs(den) < 1e-12) { if (dist > 0.01) { miss = true; break; } continue; }
+                    double t = -dist / den;
+                    if (den < 0) { if (t > tmin) { tmin = t; enter = p; } }
+                    else if (t < tmax) tmax = t;
+                }
+                if (miss || tmin > tmax || tmin < 0 || enter == null || tmin > maxT) continue;
+                if (tmin < hitT) { hitT = tmin; hit = enter; }
+            }
+            return hit;
+        }
+
+        public bool PointSolid(double[] p)
+        {
+            foreach (var b in BlockingBrushes)
+            {
+                if (p[0] < b.Min[0] || p[0] > b.Max[0] || p[1] < b.Min[1] || p[1] > b.Max[1] || p[2] < b.Min[2] || p[2] > b.Max[2]) continue;
+                bool inside = true;
+                foreach (var f in b.Faces) { if (f.N != null && V3.Dot(f.N, p) - f.D > 0.01) { inside = false; break; } }
+                if (inside) return true;
+            }
+            return false;
+        }
+
+        // Outdoor overhang edges for icicles: a horizontal underside face (ceiling) of a solid brush meets a
+        // vertical face of the same brush whose top is open to the sky. Returns the clear runs along each edge
+        // (nothing solid in the strip volume, open air below, open air in front).
+        public List<LedgeEdge> FindLedgeEdges(double minLen, double stripHeight, double depth)
+        {
+            var res = new List<LedgeEdge>();
+            foreach (var b in BlockingBrushes)
+            {
+                string cls = b.Ent.Class;
+                if (cls != "worldspawn" && cls != "func_detail" && cls != "func_wall") continue;
+                foreach (var c in b.Faces)
+                {
+                    if (c.Poly == null || c.N[2] > -0.99) continue;
+                    double zc = c.Poly.Average(p => p[2]);
+                    foreach (var w in b.Faces)
+                    {
+                        if (w.Poly == null || Math.Abs(w.N[2]) > 0.02 || !w.SkyAbove || ToolTex.Contains(w.TexLower) || w.TexLower == "sky") continue;
+                        // edge of the underside polygon lying on the wall plane
+                        for (int i = 0; i < c.Poly.Count; i++)
+                        {
+                            var a = c.Poly[i]; var e = c.Poly[(i + 1) % c.Poly.Count];
+                            if (Math.Abs(V3.Dot(w.N, a) - w.D) > 0.1 || Math.Abs(V3.Dot(w.N, e) - w.D) > 0.1) continue;
+                            var dirv = V3.Sub(e, a); double len = V3.Len(dirv); if (len < minLen) continue;
+                            var u = V3.Mul(dirv, 1.0 / len);
+                            var nh = V3.Mul(new[] { w.N[0], w.N[1], 0.0 }, 1.0 / Math.Sqrt(w.N[0] * w.N[0] + w.N[1] * w.N[1]));
+                            // sample every 8 units; a sample is clear when the strip volume, the air below it and the air in front are empty
+                            int n = (int)Math.Floor(len / 8);
+                            var clear = new bool[n + 1];
+                            for (int s = 0; s <= n; s++)
+                            {
+                                var p = V3.Add(a, V3.Mul(u, Math.Min(len, s * 8.0)));
+                                var inStrip = V3.Add(p, V3.Mul(nh, -depth / 2)); inStrip[2] = zc - stripHeight / 2;
+                                var below = V3.Add(p, V3.Mul(nh, -depth / 2)); below[2] = zc - stripHeight - 24;
+                                var front = V3.Add(p, V3.Mul(nh, 12)); front[2] = zc - stripHeight / 2;
+                                clear[s] = !PointSolid(inStrip) && !PointSolid(below) && !PointSolid(front);
+                            }
+                            int start = -1;
+                            for (int s = 0; s <= n + 1; s++)
+                            {
+                                bool ok = s <= n && clear[s];
+                                if (ok && start < 0) start = s;
+                                if (!ok && start >= 0)
+                                {
+                                    double s0 = start * 8.0 + 2, s1 = Math.Min(len, (s - 1) * 8.0) - 2;
+                                    if (s1 - s0 >= minLen)
+                                    {
+                                        var p0 = V3.Add(a, V3.Mul(u, s0)); var p1 = V3.Add(a, V3.Mul(u, s1)); p0[2] = zc; p1[2] = zc;
+                                        var mid = V3.Mul(V3.Add(p0, p1), 0.5);
+                                        double tDown; var probe = V3.Add(mid, V3.Mul(nh, -depth / 2)); probe[2] = zc - stripHeight - 1;
+                                        var floor = CastRay(probe, new double[] { 0, 0, -1 }, 4096, out tDown);
+                                        res.Add(new LedgeEdge { P0 = p0, P1 = p1, Z = zc, N = nh, Length = s1 - s0, Under = c, Wall = w, Brush = b,
+                                            Drop = (floor == null || floor.TexLower == "sky") ? 4096 : tDown + stripHeight + 1, FloorTex = floor == null ? "" : floor.TexLower });  // over the void / skybox = not a ledge players stand under
+                                    }
+                                    start = -1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return res;
+        }
+
         // Roofed floor faces whose texture matches `rx` (e.g. snow) while the surrounding floor (other brushes
         // within `radius` horizontally and `dz` vertically) is mostly something else: a snow patch inside a
         // paved room. Snow under a bridge or porch, surrounded by more snow, is not reported.
@@ -268,6 +378,15 @@ namespace Retex
             }
             return res;
         }
+    }
+
+    public class LedgeEdge
+    {
+        public double[] P0, P1, N;   // run endpoints at the underside height, outward horizontal normal of the wall
+        public double Z, Length, Drop; // Drop: distance from the underside down to the first solid surface
+        public string FloorTex;
+        public Face Under, Wall;
+        public Brush Brush;
     }
 
     public class FacePair

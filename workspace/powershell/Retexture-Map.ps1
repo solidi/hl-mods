@@ -25,12 +25,13 @@
                       "( x y z ) ( x y z ) ( x y z )"; align (optional) replaces "[ u ] [ v ] rot su sv".
   -EntityEdits CSV    classname,key,match,newkey,newvalue   match is the current value or *;
                       empty newkey keeps the key, empty newvalue keeps the value (= key rename).
-  -AddEntities file   raw entity blocks appended to the end of the map (env_snow, trigger_mp3audio...).
+  -AddEntities files  raw entity blocks appended to the end of the map (env_snow, trigger_mp3audio, the
+                      icicles from New-Icicles.ps1...). Several files may be given.
 
   -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
   remaining yellow/orange textures, snow-type textures on indoor floors, light textures without a
   lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
-  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio.
+  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles.
 .EXAMPLE
   pwsh .\powershell\Retexture-Map.ps1 -In orig.map -Out add-ons\frost_party\maps\frost_party\frost_party.map `
     -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 -Check
@@ -47,7 +48,7 @@ param(
   [string]$Wad,
   [string]$FaceOverrides,
   [string]$EntityEdits,
-  [string]$AddEntities,
+  [string[]]$AddEntities,
   [switch]$NoTexlightsRename,
   [switch]$Check,
   [double]$HotThreshold = 0.3
@@ -184,7 +185,8 @@ if ($Swaps) {
     if ($depth -eq 1 -and $t.StartsWith('"')) { $kv.Add($l); continue }
     [void]$sb.Append((Convert-Face $l $lineNo)).Append("`r`n")
   }
-  if ($AddEntities) { $extra = (Get-Content $AddEntities -Raw).Trim() -replace "`r?`n", "`r`n"; [void]$sb.Append($extra).Append("`r`n") }
+  # pwsh -File passes "a,b" as one string, so split on commas too
+  foreach ($ae in @($AddEntities | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) { $extra = (Get-Content $ae -Raw).Trim() -replace "`r?`n", "`r`n"; [void]$sb.Append($extra).Append("`r`n") }
   [IO.File]::WriteAllText($Out, $sb.ToString(), [Text.Encoding]::ASCII)
   $count.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object {
     $old = $_.Key
@@ -255,6 +257,7 @@ if ($Check) {
   if ($ws -and $ws.Get('skyname') -notmatch '^cir') { $issues.Add("SKY `"$($ws.Get('skyname'))`" is not a Cold Ice sky (cirdaymont1, cirnightmont1, cirduskmont1, cirsnowlake1)") }
   if (-not ($cm.Ents | Where-Object { $_.Class -in 'env_snow', 'func_snow', 'env_rain' })) { $issues.Add('NO-WEATHER no env_snow (most Cold Ice maps have one)') }
   if (-not ($cm.Ents | Where-Object { $_.Class -eq 'trigger_mp3audio' })) { $issues.Add('NO-MUSIC no trigger_mp3audio') }
+  if (-not $used.ContainsKey('{icicle1')) { $issues.Add('NO-ICICLES no {ICICLE1 strips under outdoor roof edges (New-Icicles.ps1 places a few)') }
 
   if ($issues.Count) { $issues | ForEach-Object { "  $_" } } else { '  no issues' }
   "== $($issues.Count) finding(s)"
