@@ -239,7 +239,28 @@ Fixed in v2:
 Still open:
 - The lamp housings are `cir_crate17` (wood), swapped from `xcrate12b`.
   A grey metal such as `cir_metal05` might suit them better.
-- The small `CIR_SNOW03` mound in the same room (line ~42097, ent 535) is
-  still snow.
+
+### Round 2 (2026-11-30)
+
+Two more indoor snow pads reported, located from screenshot entities:
+- The sphincter room at (524,-784,-800): the small `c2a5mound2` mound
+  (ent 535, 4 faces) → `out_pav3` with the room floor's alignment.
+- The snark/barrel room (`weapon_snark` at 584,972,-824; `barrel3`
+  brushes at 576-640, 896-960): 5 `c2a5mound2` func_detail bump brushes
+  (17 faces) → `out_pav3` with the room floor's alignment
+  (`[ 1 0 0 -19 ] [ 0 -1 0 37 ] 0 1.3 1.3`).
+
+**Lesson:** `c2a5mound`/`c2a5mound2` are Xen flesh pads. Outdoors they
+are fine as snow, but this map also places them as small floor bumps
+inside rooms (func_detail brushes 1-12 units high, often next to
+sphincters or items). Before shipping a Xen reskin, list every
+`c2a5mound*` brush that touches an indoor floor (same Z as an
+`out_pav3`/concrete floor face within ~300 units) and override it to that
+floor. Finding a reported spot: match screenshot entities (weapons,
+`barrel3` brushes, ladders) by origin, then list the snow faces nearby.
+
+Possibly the same defect, not yet reported: the 15 remaining
+`CIR_SNOW03` faces are at the third sphincter site (-1000..-650,
+700..1000, z -832; lines ~20703, ~42114, ~43686). Check them in game.
 - The yellow `c3a2sign45/46` PORT signs and the yellow block in screen 2
   are unchanged.
