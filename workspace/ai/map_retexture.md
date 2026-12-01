@@ -59,7 +59,9 @@ in-game test feedback to the map's log (§9).
    the new texture set (procedure in `detailed-textures/ai/context.md`, "After
    a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
 9. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
-   the CSVs, never in the output map.
+   the CSVs, never in the output map. Before each rebuild, diff it against
+   the current map: anything that differs besides the requested change is a
+   hand edit (e.g. a tuned `trigger_hurt`) that must move into the CSVs first.
 
 ## 3. Evidence from 20 original → final map pairs
 
@@ -507,3 +509,30 @@ Twins reuse their original's relief (`cir_c1c` → `c1a4_c1c`, `cir_pan1` →
 `-0c2a4_pan1`, ...), coldice textures use their exact TGA or a checked
 material. Base/detail pairs were compared side by side before reusing any
 named TGA.
+
+### Round 5 (2026-12-01): jump-pad room
+
+Reported: the indoor room around the third sphincter / jump pad
+(-800,848,-832; barrels, 9mmAR ammo, blue `cir_pipe01` border ring) was
+snow inside the ring, and the snow pieces were drawn at different scales
+(1.3, 1, 0.735 x 0.719, 0.531 x 0.5).
+- All 17 snow faces inside the ring (`CIR_SNOW02` floor + 3 `CIR_SNOW03`
+  bump brushes) → `out_pav3` with one world-projected alignment
+  `[ 1 0 0 -19 ] [ 0 -1 0 37 ] 0 1.3 1.3`. The surrounding floor is
+  `tnnl_flr4c`, so the pad area still reads as a distinct pavement. The same
+  alignment is used by the map's original `out_pav3` floors and the other
+  fixed pads, so all pads tile seamlessly.
+- **Normalising mixed scales:** when one area is made of several brushes
+  (bumps from different editor sessions), override every face with the same
+  absolute alignment. World-projected axes (`[1 0 0] [0 -1 0]`) work on
+  gently sloped bump faces too.
+
+**Lesson: hand edits to the output map get lost on rebuild.** The
+maintainer had raised the void `trigger_hurt` from `dmg 200` to `2000`
+directly in the map, and the rebuild reverted it. It is now an
+`-EntityEdits` row. Before overwriting a reskinned map, diff the rebuild
+against the current file. Every difference that isn't the requested change
+is a manual edit to move into the CSVs.
+
+`-Check` now reports one `INDOOR-SNOW` face left (711,-272,-816, under
+`silo2_w2b`); not reported in game, left as is.
