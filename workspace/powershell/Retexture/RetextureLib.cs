@@ -380,6 +380,183 @@ namespace Retex
         }
     }
 
+    // Player spawn helpers: the standing hull is 32x32x72 with the origin 36 above its feet.
+    public class SpawnSpace
+    {
+        public MapFile Map;
+        public List<Brush> Solid = new List<Brush>();       // what a player collides with (incl. CLIP)
+        public List<Brush> Avoid = new List<Brush>();       // trigger_hurt / trigger_push / func_water volumes
+        static readonly HashSet<string> Passable = new HashSet<string> {
+            "func_illusionary", "func_ladder", "func_water", "func_buyzone", "func_bomb_target", "func_hostage_rescue", "func_friction", "env_bubbles", "func_mortar_field" };
+        static readonly HashSet<string> NoCollide = new HashSet<string> { "origin", "aaatrigger", "hint", "skip", "bevel", "solidhint" };
+        public const double HX = 16, HY = 16, HZ = 36;
+
+        public SpawnSpace(MapFile m)
+        {
+            Map = m;
+            foreach (var b in m.Brushes)
+            {
+                string cls = b.Ent.Class;
+                if (b.Min[0] > b.Max[0]) continue;
+                if (cls == "trigger_hurt" || cls == "trigger_push" || cls == "func_water" || cls == "trigger_teleport") { Avoid.Add(b); continue; }
+                if (cls.StartsWith("trigger_") || Passable.Contains(cls)) continue;
+                if (b.Faces.All(f => NoCollide.Contains(f.TexLower))) continue;
+                Solid.Add(b);
+            }
+        }
+
+        static bool Inside(Brush b, double[] p, double ex, double ey, double ez)
+        {
+            if (p[0] + ex < b.Min[0] || p[0] - ex > b.Max[0] || p[1] + ey < b.Min[1] || p[1] - ey > b.Max[1] || p[2] + ez < b.Min[2] || p[2] - ez > b.Max[2]) return false;
+            foreach (var f in b.Faces)
+            {
+                if (f.N == null) continue;
+                double support = ex * Math.Abs(f.N[0]) + ey * Math.Abs(f.N[1]) + ez * Math.Abs(f.N[2]);
+                if (V3.Dot(f.N, p) - f.D - support > -0.5) return false;   // separated by this plane (0.5 unit slack)
+            }
+            return true;
+        }
+
+        // true when a standing player at `origin` overlaps solid geometry
+        public bool HullBlocked(double[] origin) { foreach (var b in Solid) if (Inside(b, origin, HX, HY, HZ)) return true; return false; }
+        public string AvoidAt(double[] origin, double margin)
+        {
+            foreach (var b in Avoid) if (Inside(b, origin, HX + margin, HY + margin, HZ)) return b.Ent.Class + (b.Ent.Get("dmg") != null ? " dmg " + b.Ent.Get("dmg") : "");
+            return null;
+        }
+
+        // distance from `origin` down to the first solid floor under the hull centre (MaxValue = none)
+        public double FloorBelow(double[] origin, out Face floor)
+        {
+            floor = null; double best = double.MaxValue;
+            foreach (var b in Solid)
+            {
+                if (origin[0] < b.Min[0] || origin[0] > b.Max[0] || origin[1] < b.Min[1] || origin[1] > b.Max[1] || b.Min[2] > origin[2]) continue;
+                double tmin = double.MinValue, tmax = double.MaxValue; Face enter = null; bool miss = false;
+                foreach (var f in b.Faces)
+                {
+                    if (f.N == null) continue;
+                    double den = -f.N[2], dist = V3.Dot(f.N, origin) - f.D;
+                    if (Math.Abs(den) < 1e-12) { if (dist > 0.01) { miss = true; break; } continue; }
+                    double t = -dist / den;
+                    if (den < 0) { if (t > tmin) { tmin = t; enter = f; } } else if (t < tmax) tmax = t;
+                }
+                if (miss || tmin > tmax || tmin < 0 || enter == null) continue;
+                if (tmin < best) { best = tmin; floor = enter; }
+            }
+            return best;
+        }
+
+        // free distance along a horizontal direction at eye height (origin + 28), for a 2-unit probe
+        public double OpenDistance(double[] origin, double yawDeg, double maxDist)
+        {
+            double r = yawDeg * Math.PI / 180;
+            var eye = new[] { origin[0], origin[1], origin[2] + 28 };
+            var dir = new[] { Math.Cos(r), Math.Sin(r), 0.0 };
+            double best = maxDist;
+            foreach (var b in Solid)
+            {
+                double tmin = double.MinValue, tmax = double.MaxValue; bool miss = false; bool any = false;
+                foreach (var f in b.Faces)
+                {
+                    if (f.N == null) continue;
+                    double den = V3.Dot(f.N, dir), dist = V3.Dot(f.N, eye) - f.D;
+                    if (Math.Abs(den) < 1e-12) { if (dist > 0.01) { miss = true; break; } continue; }
+                    double t = -dist / den; any = true;
+                    if (den < 0) { if (t > tmin) tmin = t; } else if (t < tmax) tmax = t;
+                }
+                if (miss || !any || tmin > tmax || tmax < 0) continue;
+                double hit = Math.Max(0, tmin);
+                if (hit < best) best = hit;
+            }
+            return best;
+        }
+
+        // Walkable flood fill over floor samples (x, y, floorZ): a sample is a node when a standing hull fits
+        // there and it is outside hurt/push/water volumes; neighbours are one grid step apart (8-connected),
+        // up to 18 units higher (stairs) or any amount lower (dropping off a ledge), with the hull clear at
+        // the midpoint. Seeds are the samples nearest to each seed point (items, weapons, spawns).
+        public bool[] Reachable(List<double[]> samples, List<double[]> seeds, double step)
+        {
+            int n = samples.Count;
+            var ok = new bool[n]; var grid = new Dictionary<long, List<int>>();
+            Func<double, double, long> key = (x, y) => ((long)Math.Round(x / step) + 100000) * 1000003L + ((long)Math.Round(y / step) + 100000);
+            for (int i = 0; i < n; i++)
+            {
+                var o = new[] { samples[i][0], samples[i][1], samples[i][2] + 40 };
+                ok[i] = !HullBlocked(o) && AvoidAt(o, 0) == null;
+                if (!ok[i]) continue;
+                long k = key(samples[i][0], samples[i][1]); List<int> l; if (!grid.TryGetValue(k, out l)) grid[k] = l = new List<int>(); l.Add(i);
+            }
+            var seen = new bool[n]; var q = new Queue<int>();
+            foreach (var sd in seeds)
+            {
+                int best = -1; double bd = double.MaxValue;
+                for (int i = 0; i < n; i++)
+                {
+                    if (!ok[i]) continue;
+                    double dx = samples[i][0] - sd[0], dy = samples[i][1] - sd[1], dz = samples[i][2] + 40 - sd[2];
+                    if (Math.Abs(dz) > 48) continue;
+                    double d = dx * dx + dy * dy; if (d < bd && d <= 96 * 96) { bd = d; best = i; }
+                }
+                if (best >= 0 && !seen[best]) { seen[best] = true; q.Enqueue(best); }
+            }
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue(); var a = samples[i];
+                for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    List<int> l; if (!grid.TryGetValue(key(a[0] + dx * step, a[1] + dy * step), out l)) continue;
+                    foreach (int j in l)
+                    {
+                        if (seen[j]) continue;
+                        var b = samples[j]; double dz = b[2] - a[2];
+                        if (dz > 18) continue;
+                        var mid = new[] { (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.Max(a[2], b[2]) + 40 };
+                        if (HullBlocked(mid)) continue;
+                        seen[j] = true; q.Enqueue(j);
+                    }
+                }
+            }
+            return seen;
+        }
+
+        // floor sample points (x, y, floor z) on walkable upward faces of solid brushes, every `step` units
+        public List<double[]> FloorSamples(double step)
+        {
+            var res = new List<double[]>();
+            foreach (var b in Solid)
+            {
+                foreach (var f in b.Faces)
+                {
+                    if (f.Poly == null || f.N[2] < 0.7 || MapFile.ToolTex.Contains(f.TexLower) || f.TexLower == "sky") continue;
+                    double x0 = f.Poly.Min(q => q[0]), x1 = f.Poly.Max(q => q[0]), y0 = f.Poly.Min(q => q[1]), y1 = f.Poly.Max(q => q[1]);
+                    for (double x = Math.Ceiling(x0 / step) * step; x <= x1; x += step)
+                        for (double y = Math.Ceiling(y0 / step) * step; y <= y1; y += step)
+                        {
+                            if (!InPoly2D(f.Poly, x, y)) continue;
+                            double z = (f.D - f.N[0] * x - f.N[1] * y) / f.N[2];
+                            res.Add(new[] { x, y, z });
+                        }
+                }
+            }
+            return res;
+        }
+
+        static bool InPoly2D(List<double[]> poly, double x, double y)
+        {
+            int pos = 0, neg = 0;
+            for (int i = 0; i < poly.Count; i++)
+            {
+                var a = poly[i]; var b = poly[(i + 1) % poly.Count];
+                double c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+                if (c > 1e-6) pos++; else if (c < -1e-6) neg++;
+            }
+            return pos == 0 || neg == 0;
+        }
+    }
+
     public class LedgeEdge
     {
         public double[] P0, P1, N;   // run endpoints at the underside height, outward horizontal normal of the wall

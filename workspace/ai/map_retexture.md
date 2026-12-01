@@ -47,7 +47,7 @@ in-game test feedback to the map's log (§9).
    `env_snow`, `trigger_mp3audio`, warm `light`/`light_spot`/
    `light_environment`/`env_sprite` colours → white/cyan (§3.5). The script
    renames `info_texlights` keys of swapped light textures by itself.
-5. **Icicles** (§7.1): run `New-Icicles.ps1` on the original to place a few
+5. **Icicles** (§7.2): run `New-Icicles.ps1` on the original to place a few
    `{ICICLE1` strips under outdoor roof edges, review its candidates CSV,
    and pass the `.ent` to `-AddEntities`. Sparingly: about 4-8 strips.
 6. **Run with `-Check`** and work through the findings: `INDOOR-SNOW`
@@ -58,7 +58,13 @@ in-game test feedback to the map's log (§9).
 8. **Detail textures:** update `detailed-textures/maps/<map>_detail.txt` for
    the new texture set (procedure in `detailed-textures/ai/context.md`, "After
    a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
-9. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+9. **Spawns (final step):** Cold Ice maps carry at least 24
+   `info_player_deathmatch` for large games; stock HLDM maps have 16-20.
+   Run `New-Spawns.ps1 -Target 24` on the original (§7.1), review the report
+   (existing spawns: stuck / no floor / inside hurt-push-water / facing a
+   wall), and append the `.ent` with `-AddEntities`. `-Check` reports `SPAWNS`
+   until there are 24.
+10. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map. Before each rebuild, diff it against
    the current map: anything that differs besides the requested change is a
    hand edit (e.g. a tuned `trigger_hurt`) that must move into the CSVs first.
@@ -271,9 +277,11 @@ yellow/orange, red, blue and white pixels).
     `TEXLIGHTS` keys, `WARM` light/sprite colours, non-Cold-Ice `SKY`,
     `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`. On frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
+- **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
+  reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
 - **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
   [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
-  places icicle strips (§7.1) and writes `<map>_icicles.csv` with every
+  places icicle strips (§7.2) and writes `<map>_icicles.csv` with every
   candidate ledge (id, chosen, eligible, score, position, length, drop to the
   ground, roof flag, wall/underside/ground textures, brush line). Re-run with
   `-Exclude` to drop a strip or `-Pick` to choose ids by hand.
@@ -320,7 +328,36 @@ yellow/orange, red, blue and white pixels).
   snowyard, training). Pick a track that suits the map's mood and is little
   used.
 
-### 7.1 Icicles under outdoor roof edges
+### 7.1 Spawn points (at least 24)
+
+Every Cold Ice map has 24-36 `info_player_deathmatch` (commit `406a4e2e`
+raised them all to 24+). Originals have 16-20, so new ones are added.
+Rules, as `New-Spawns.ps1` applies them (library: `Retex.SpawnSpace`):
+- **Not stuck:** origin 40 units above the floor (as the stock spawns are).
+  A 32×32×72 player hull must clear every solid brush, including `CLIP` and
+  `NULL` brushes; triggers, `func_illusionary`, `func_water` and ladders
+  don't count. It must also be clear 24 units to each side, so the player
+  isn't wedged.
+- **Safe:** at least 32 units from `trigger_hurt` (void kill zones, healing
+  pools), `trigger_push` (jump pads), `trigger_teleport` and `func_water`.
+  Not on a pad texture, and not on a tool-textured floor (a `CLIP` top is an
+  invisible ledge).
+- **Reachable:** a flood fill from every item, weapon and spawn over
+  hull-clear floor (steps up to 18, drops allowed) must reach it. It must
+  also be within 256 units (and 96 vertically) of a pickup or spawn. Large
+  outer floors (frost_party's 631k unit² deck at the world edge) are
+  reachable, but nobody plays there.
+- **Real floor:** the floor face is at least 9000 unit² (no crate tops),
+  and at least 48 units from any pickup.
+- **Spread:** picked farthest-first from all existing and already-picked
+  spawns. Height differences count double, so different levels count as far
+  apart.
+- **Facing open space:** yaw = the direction with the most free distance at
+  eye height (rays every 15°, worst of ±15° neighbours). The existing
+  spawns are reviewed too; anything facing an obstruction closer than
+  128 units is reported, and fixing it is the maintainer's call.
+
+### 7.2 Icicles under outdoor roof edges
 
 A small, cheap winter touch the maintainer wants on every reskin: a few
 `{ICICLE1` strips hanging from outdoor roof edges and ledges next to the
@@ -419,7 +456,7 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\fp.map -Out add-ons\frost_part
   -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 `
   -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad' `
   -FaceOverrides .\ai\retexture\frost_party_faces.csv -EntityEdits .\ai\retexture\frost_party_entities.csv `
-  -AddEntities .\ai\retexture\frost_party_add.ent,.\ai\retexture\frost_party_icicles.ent
+  -AddEntities .\ai\retexture\frost_party_add.ent,.\ai\retexture\frost_party_icicles.ent,.\ai\retexture\frost_party_spawns.ent
 Copy-Item add-ons\frost_party\maps\frost_party\frost_party.map maps\frost_party\ -Force
 ```
 
@@ -536,3 +573,27 @@ is a manual edit to move into the CSVs.
 
 `-Check` now reports one `INDOOR-SNOW` face left (711,-272,-816, under
 `silo2_w2b`); not reported in game, left as is.
+
+### Round 6 (2026-12-01): spawns 16 → 24
+
+Review of the 16 original spawns: none stuck, all with a floor 36-48 below,
+none inside hurt/push/water volumes. Two face something fairly close
+((0,1056,-792) yaw 225 at 113 units; (-685,-786,-568) yaw 15 at 175 units),
+left as authored. `New-Spawns.ps1 -Target 24` added 8
+(`frost_party_spawns.ent`):
+
+| origin | yaw | open ahead | floor (orig.) | nearest pickup |
+|---|---|---|---|---|
+| (-480,544,-408) | 330 | 1504 | `c2a3_gar3` walkway | egon level |
+| (224,384,-408) | 210 | 1700 | `c2a3_gar3` walkway | 357 / ammo |
+| (-576,1120,-600) | 225 | 760 | `trrm_pan6` | batteries |
+| (-704,-32,-408) | 0 | 1918 | `crete4_flr02` | satchel |
+| (-1120,288,-600) | 285 | 1113 | `crete4_flr02` | satchels |
+| (-96,512,-792) | 255 | 1077 | `crete4_flr02` | rpg ammo |
+| (736,224,-600) | 210 | 1697 | `crete4_flr02` | crossbow ammo |
+| (704,-384,-568) | 75 | 1391 | `crete2_flr03a` | tripmine |
+
+Tuning that came out of this: candidates standing on a `CLIP` top were
+rejected, and the content radius went from 384 to 256, because one pick
+landed on the outer deck at the world edge. Existing map content is
+byte-identical; compiles. Not yet play-tested.

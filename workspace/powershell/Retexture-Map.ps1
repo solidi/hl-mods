@@ -31,7 +31,7 @@
   -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
   remaining yellow/orange textures, snow-type textures on indoor floors, light textures without a
   lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
-  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles.
+  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
 .EXAMPLE
   pwsh .\powershell\Retexture-Map.ps1 -In orig.map -Out add-ons\frost_party\maps\frost_party\frost_party.map `
     -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 -Check
@@ -257,6 +257,8 @@ if ($Check) {
   if ($ws -and $ws.Get('skyname') -notmatch '^cir') { $issues.Add("SKY `"$($ws.Get('skyname'))`" is not a Cold Ice sky (cirdaymont1, cirnightmont1, cirduskmont1, cirsnowlake1)") }
   if (-not ($cm.Ents | Where-Object { $_.Class -in 'env_snow', 'func_snow', 'env_rain' })) { $issues.Add('NO-WEATHER no env_snow (most Cold Ice maps have one)') }
   if (-not ($cm.Ents | Where-Object { $_.Class -eq 'trigger_mp3audio' })) { $issues.Add('NO-MUSIC no trigger_mp3audio') }
+  $nSpawn = @($cm.Ents | Where-Object { $_.Class -eq 'info_player_deathmatch' }).Count
+  if ($nSpawn -lt 24) { $issues.Add("SPAWNS only $nSpawn info_player_deathmatch; Cold Ice maps carry at least 24 (New-Spawns.ps1 adds them)") }
   if (-not $used.ContainsKey('{icicle1')) { $issues.Add('NO-ICICLES no {ICICLE1 strips under outdoor roof edges (New-Icicles.ps1 places a few)') }
 
   if ($issues.Count) { $issues | ForEach-Object { "  $_" } } else { '  no issues' }
