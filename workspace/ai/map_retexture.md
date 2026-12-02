@@ -1,0 +1,599 @@
+# Map Retexture ("Cold Ice reskin") Context
+
+How Valve-style HLDM maps get their winter Cold Ice reskin: the procedure, the
+evidence mined from 20 original → final map pairs, the tools, and the state
+of each reskin done with them. Read this before reskinning a map, and add
+in-game test feedback to the map's log (§9).
+
+## 1. Style target (from the maintainer)
+
+- Natural earth tones, the look of `coldice.wad`: stone, brick, rock, wood, snow.
+- Swap hot colours (yellow, orange) for blue, white or red wherever an
+  equivalent exists. Yellow lights become white. Yellow/black hazard stripes
+  become red/white (`stripes4`/`stripes5` in halflife.wad).
+- **This is stricter than the older reskins** (§3.4): they mostly kept hazard
+  stripes, chargers, ladders, warm lights and yellow silo walls. For new maps,
+  follow the maintainer's preference; `-Check` lists what is left (`HOT`) and
+  how the reskins handled each texture.
+- Be a little conservative otherwise: keep neutral greys, trims, signage,
+  tool textures and functional art (chargers, ladders, toggled lights)
+  unless they are hot.
+- Best references: `training2` (from `training`), `snowyard` (from
+  `stalkyard`), `bounce2` (the only Xen/alien reskin, see §4).
+
+## 2. Procedure for a new map
+
+1. **Original in, never edit by hand.** Keep the untouched source map
+   (commit it or note its git ref). Every step regenerates the map from it
+   with `Retexture-Map.ps1`, so the work is reproducible and reviewable.
+2. **Inventory.** List the map's textures by face count (and look at them:
+   see §6 for contact sheets). Run `Retexture-Map.ps1 -In <orig> -Check` for
+   hot textures, warm lights, sky and missing snow/music.
+3. **Draft the swap CSV** (`ai/retexture/<map>_swaps.csv`):
+   - Start from re-tinted twins (§4): same art, blue, safest.
+   - For every other texture, look it up in
+     [`swap_candidates.csv`](retexture/swap_candidates.csv): `verdict`
+     (keep / change / mixed), how many maps kept it, and the targets humans
+     chose (with maps). `seed_swaps.csv` lists only reliably changed
+     textures with the most common target. Treat both as a menu, not an
+     answer (§3.2).
+   - Follow the family moves that recur across maps (§3.3).
+   - Use `surface` rules when one texture must go two ways (outdoor ground
+     → snow, indoor floor → pavement).
+   - Use `scale` from [`target_scales.csv`](retexture/target_scales.csv) for
+     targets that are usually drawn at a different scale (`cir_wall06` and
+     `cir_mount01` at 2, `cir_metal08` often 0.5).
+4. **Entities** (`<map>_entities.csv`, `<map>_add.ent`): Cold Ice sky,
+   `env_snow`, `trigger_mp3audio`, warm `light`/`light_spot`/
+   `light_environment`/`env_sprite` colours → white/cyan (§3.5). The script
+   renames `info_texlights` keys of swapped light textures by itself.
+5. **Icicles** (§7.2): run `New-Icicles.ps1` on the original to place a few
+   `{ICICLE1` strips under outdoor roof edges, review its candidates CSV,
+   and pass the `.ent` to `-AddEntities`. Sparingly: about 4-8 strips.
+6. **Run with `-Check`** and work through the findings: `INDOOR-SNOW`
+   (swapped snow on a roofed floor surrounded by non-snow floor) → `surface`
+   rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
+   light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
+7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
+8. **Detail textures:** update `detailed-textures/maps/<map>_detail.txt` for
+   the new texture set (procedure in `detailed-textures/ai/context.md`, "After
+   a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
+9. **Spawns (final step):** Cold Ice maps carry at least 24
+   `info_player_deathmatch` for large games; stock HLDM maps have 16-20.
+   Run `New-Spawns.ps1 -Target 24` on the original (§7.1), review the report
+   (existing spawns: stuck / no floor / inside hurt-push-water / facing a
+   wall), and append the `.ent` with `-AddEntities`. `-Check` reports `SPAWNS`
+   until there are 24.
+10. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+   the CSVs, never in the output map. Before each rebuild, diff it against
+   the current map: anything that differs besides the requested change is a
+   hand edit (e.g. a tuned `trigger_hurt`) that must move into the CSVs first.
+
+## 3. Evidence from 20 original → final map pairs
+
+[`Find-RetexturePairs.ps1`](../powershell/Find-RetexturePairs.ps1) pairs
+every folder in `workspace/maps/` holding both versions (`<folder>.map` =
+final, any other `.map` = original): bounce2←bounce, chillworks←gasworks,
+cold_base←dmc_dm3, comet←comet_old (revision), datafloe←datacore,
+defroster←dm_lister, doublefrost←doublecross, drift←de_dust,
+frostmill←rustmill, frosty←frenzy, frozen_bunker←lambda_bunker,
+glacialcore←rapidcore, ice_pit←snark_pit, overflow←undertow,
+snow_camp←boot_camp, snowcross←crossfire, snowtransit←subtransit,
+snowyard←stalkyard, suspension←ci_suspension, thechill←thehill. Results:
+[`retexture/mined/summary.md`](retexture/mined/summary.md) (coverage, held-out
+evaluation, change drivers, family moves, entity changes per map),
+[`pairs_mined.csv`](retexture/pairs_mined.csv),
+[`swap_candidates.csv`](retexture/swap_candidates.csv),
+[`seed_swaps.csv`](retexture/seed_swaps.csv),
+[`target_scales.csv`](retexture/target_scales.csv), and per-map
+`mined/<map>.pairs.csv`.
+
+### 3.1 Pairing works despite editing
+
+Faces pair by plane plus overlap area of the rebuilt face polygons, so
+re-saved, split and merged brushes still pair. Comparing raw plane strings
+found 0 matches for stalkyard/snowyard. Coverage of the final maps' face area:
+95-99% for straight reskins (defroster, frozen_bunker, ice_pit, snow_camp,
+snowcross, snowtransit), 60-85% for most, 29-51% where the layout was
+reworked (bounce2, overflow, snowyard, suspension, glacialcore, cold_base,
+drift). Low coverage only loses data, it does not invent pairs. drift and
+bounce2 are shifted copies (offsets -496 -720 0 and 1072 -64 0, detected
+automatically).
+
+### 3.2 There is no universal 1:1 table
+
+The same source texture goes to different targets in different maps:
+`c3a1_w5d` was kept in 4 maps, became `cir_wall10` in frozen_bunker and
+`cir_wall17` in thechill. `c1a4i_w1c` became `cir_wall10`, `cir_wall15` or
+`cir_rocks04`, or was kept. How much of a map changes ranges from 98% of the
+paired faces (defroster) to 11% (snowcross).
+Held-out test (rules from 18 maps applied to the 19th): the keep-vs-change
+verdict agrees with the human on 48% of faces (a coin flip), the seed table
+covers 14% of human-changed faces, its target is exact on 20% of those and
+the right family on 28%, and it wrongly changes 20% of faces humans kept.
+**So the mined tables are a menu of precedents, and judgement per map is
+still required.** What is reliable:
+- **Almost always kept** (≥4 maps): `black`, `+0medkit`, `medkitedge1`,
+  `+0recharge`, `rechargeedge1`, `{ladder1`, `{grate4a`, `stripes2`,
+  `crete3_flr04`, `crete2_flr01`, `crete2_flr03c`, `lab1_trim3`,
+  `c2a4x_glu`, `+0~fifts_lght5`, `silo2_wet4`, `generic012`, `c3a2a_tnk1b`,
+  `out_wall2c`, `c1a4b_w1`, `c3a2_telepad`.
+- **Almost always changed**: `xcrate10a/b/d` → `cir_crate32/33/34`,
+  `-0crete2_flr04` → `cir_floor05`, `+a~fifties_lgt2` → `~light5a`,
+  `+0~fifts_lght01` → `+0~fifts_lght06`, `nwbarrel` → `cir_barrel01`,
+  `lab1_w8ceil1` → `cir_w8ceil1`, `-0babtech_c5` → `cir_metal02`.
+- **Most used targets** (maps): `cir_snow01` (15), `cir_metal06` (12),
+  `cir_metal08` (11), `cir_wall10` (11), `cir_snow02` (10), `cir_wall15`,
+  `cir_floor06`, `cir_wall07`, `cir_brick09` (9), `cir_brick15`,
+  `cir_floor05`, `cir_path01` (8).
+
+### 3.3 Family moves that recur
+
+`out_grnd*` → `cir_snow*` (7 maps), `c3a1_w*` → `cir_wall*` (7) or
+`cir_metal*` (8) or `cir_rocks*` (4), `c1a4i_w*` → `cir_wall*` (4),
+`crete2_flr*` → `cir_floor*` (3), `c1a1c_w*` → `cir_brick*` (3),
+`c2a4e_w*` → `cir_metal*` (3), `generic*` → `cir_metal*` (3),
+`out_rk*` → `cir_mount*` (2), `silo2_w*` → `cir_wall*` (2),
+`c1a0_labw*` → `cir_labw*` (2), `sand*` → `cir_snow*` (2), Counter-Strike
+sand walls/trims → `cir_brick*` (drift), stone/wood sets → `cir_rocks*`,
+`cir_sanstone*`, `cir_wood*` (defroster).
+
+### 3.4 What drives a change
+
+- Region barely matters: 59-70% of faces changed in every
+  floor/wall/ceiling × in/out class.
+- Colour does, but not how the maintainer now wants: moderately warm
+  sources (10-30% yellow/orange pixels) changed 79% of the time, strongly hot
+  ones (≥30%) only 37%, because those are stripes, chargers, ladders, lights
+  and signs that the older reskins kept on purpose.
+
+### 3.5 Alignment and scale
+
+On swapped faces (8 maps, faces ≥90% overlapped): 48% kept byte-identical
+alignment, 12% only moved offsets, 12% changed axes (rotation), 27% changed
+scale to an artistic value, and **1% rescaled by the texture-size ratio**.
+Kept faces were 92% identical (editor drift). So: default `fit=0` (name-only),
+and set `scale` to the target's usual scale where it matters
+(`target_scales.csv`; e.g. `cir_wall06` 2 2 in 60% of uses, `cir_mount01`
+2 2, `cir_metal08` 1/0.5/0.25, `cir_wall10` 1 1.2). Use `fit=1` only when
+artwork must line up with the brush (panels, crates, sphincters).
+
+### 3.6 Entity conventions
+
+- **Sky:** day originals (`desert`, `2desert`, `morningdew`, `alien1`, `dmcw`)
+  → `cirdaymont1`; night ones (`night`, `morning`, `des`) → `cirnightmont1`;
+  `sky_wasteland02` went either way. frostmill uses `cirsnowlake1`.
+- **Snow:** `env_snow` was added in 13 of 20 maps.
+- **Music:** every map has `trigger_mp3audio` (track list in §7).
+- **Sun:** `light_environment` → `170 255 255` in 6 maps (cold_base,
+  defroster, drift, frostmill, ice_pit, snow_camp), usually with more
+  brightness; otherwise `250 250 250` (doublefrost, snowcross) or a blue
+  (`25 75 175`, `0 170 255`).
+- **Warm point lights → white/cyan:** `219 130 64` → `255 255 255`
+  (bounce2), `243 218 114` → `190 255 255` (chillworks spots),
+  `199 166 65` → `170 255 255` (overflow), `240 200 150` → `170 255 255`
+  (snow_camp), `247 249 180` → `255 255 225` (frosty).
+- **Sprites follow their light:** `244 241 136` → `255 255 225` (frosty),
+  `199 166 65` → `170 170 255` (overflow), `241 165 11` → `241 241 241`
+  (frost_party).
+
+## 4. Derived ("re-tinted") textures: 1:1 Half-Life → Cold Ice
+
+Several custom WADs hold blue/frosted versions of stock HL textures that keep
+the same layout and size. These are the safest swaps. Found by
+perceptual-hash matching of WAD contents (similarity > 0.85):
+
+| WAD | Derived texture ← HL original |
+|---|---|
+| glacialcore | `cir_labw1/3/4/5/6/7/7b` ← `c1a0_labw*`, `cir_flr1` ← `c1a1_flr1`, `cir_flr2c`/`bir_flr2c` ← `c1a1_flr2c`, `cir_c1c` ← `c1a4_c1c`, `cir_ceil01` ← `c3a2_ceil`, `cir_ceil02` ← `babtech_ceil01`, `cir_bktb` ← `c1a1_bktb`, `cir_brd5` ← `lab3_brd5`, `cir_ca1x2b` ← `ca1x2b`, `cir_gdoor01` ← `lab1_door01`, `cir_elev1_dr/trim` ← `elev1_dr/trim`, `cir_introdr1a/b` ← `introdr1a`, `cir_labflrb/c` ← `c1a0_labflr*`, `cir_w2` ← `ca1x_w2`, `cir_generic015n` ← `generic015n`, `cir_generic95c` ← `generic95`, `cir_silo2b` ← `c1a4_silo2b`, `cirte4_flr02` ← `crete4_flr02`, `cir_drk_ceil*` ← `drkmtlt_ceil01*`, `cir_frostgrate` ← `frostgrate`, `cirlab1_w8flr1c/d` ← `lab1_w8flr1c/d`, `cir_pan3a` ← `c1a4_pan3a`, `bir_bordl9` ← `babtech_bordl9` |
+| datafloe | `cir_pan1/2/2b` ← `c2a4_pan1/2`, `cir_pan3` ← `c2a4x_pan3`, `cir_h2e*` ← `c2a4x_h2e*`, `cir_gen95c` ← `generic95c`, `cir_c4d2` ← `lab1_c4d2`, `cir_brd3d` ← `lab1_brd3d`, `cir_1x2b` ← `ca1x2b`, `cir_dedge` ← `c1a1dooredge`, `cir_gen72` ← `generic72`, `cir_map1/2` ← `lab1_map1/2`, `cir_pow` ← `c1a4_pow`, `cir_w1b` ← `c2a4e_w1`, `cir_w8a` ← `lab3_w8a` |
+| coldice | `cir_floor06` ← `tnnl_flr1b`, `cir_outdoor01` ← `c2a5_dr`, `cir_brick15` ← `crete3_flr05b`, `cir_wall06`/`cir_stone11` ← `c3a1_w5b`, `cir_wall12/13/14` ← `c2a4_h2e*/h2f`, `cir_crate31/32/34/35` ← `xcrate9*`, `cir_mount04` ← `out_rk3`, `cir_sign04/05` ← `sign18-25` |
+| spacepirate | `snowsphinc` ← Xen sphincter (used 379x in bounce2), `crete_flr_snow`, `gnd_snow`, `helpad_snow` |
+
+The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
+`cir_labw*` in datafloe and glacialcore, `lab1_w8ceil1` → `cir_w8ceil1`,
+`ca1x2b` → `cir_ca1x2b`/`cir_1x2b`, `crete4_flr02` → `cirte4_flr02`).
+
+## 5. Pitfalls
+
+- **Duplicate names across WADs resolve first-wins** in the `wads.cfg` order
+  that `Compile-Map.psm1` writes (`coldice, datafloe, thetemple, glacialcore,
+  latenightxmas, storm, decals, halflife, icerink, liquids, spacepirate,
+  spraypaint, xeno`). `cir_w4`, `cir_labw8` and `cir_w8ceil1` exist in both
+  datafloe and glacialcore with different art. datafloe wins, so
+  glacialcore's `cir_w4` (128x144) can never be used: you get datafloe's
+  160x128 white wall instead. `Retexture-Map.ps1` warns on such targets.
+- The map's `"wad"` key is ignored by the build (`-wadconfig all`); it only
+  matters for opening the map in Hammer/J.A.C.K.
+- The add-on WAD (`wads/<map>.wad`) is *not* in the compile WAD list. The
+  reskin must resolve entirely from the base WADs.
+- Light textures emit what `maps/lights.rad` says, not what they look like.
+  For example, `~LIGHT5F` (a yellow texture) is overridden to teal 90 190 140
+  for Training 2, and `~LIGHT5A` is the "Cold Ice" 200 200 255 light.
+  Swapping a light texture changes the lighting, so pick replacements that
+  have a rad entry (`-Check` reports `LIGHT-TEXTURE` otherwise).
+- **`info_texlights` overrides `lights.rad`** per texture name. If a light
+  texture is swapped and its key is left alone, the new texture falls back
+  to `lights.rad` (in frost_party v1 `+0~generic86b` became 20000 instead of
+  1526). `Retexture-Map.ps1` now renames the keys to the new names itself.
+- **Lamp colour also lives in entities, not just textures.** Yellow halos
+  come from `env_sprite` glows (`sprites/glow03.spr`, `rendercolor` such as
+  `241 165 11`), and the cast light comes from `light`/`light_spot`
+  `_light` values. The texture swap alone leaves yellow lamps (§3.6).
+- **Masked/derived art carries its own background.** `snowsphinc` is a
+  sphincter on *white snow*, whereas `c4a1a_sphinc1` sits on flesh. Ground
+  under and around Xen props (`c2a5mound*`) becomes snow when swapped,
+  which is fine outdoors, but indoor rooms show snow pads. `-Check` reports
+  them as `INDOOR-SNOW`; fix them with a `floor-in` surface rule or
+  `-FaceOverrides`.
+- `+0`/`+a` toggled/animated textures need the whole family in the WAD.
+  Only swap to another family that has the same frames
+  (`+0~tnnl_lgt3`/`+a~tnnl_lgt3`, `+0~generic86b`/`+a~generic86b` exist).
+- Keep the `!`/`{`/`+`/`~` prefix class when swapping (water, masked,
+  animated, light).
+- `null` is a ZHLT tool texture (zhlt.wad, not in the compile list); it is
+  fine. Original maps can contain editor junk such as `-1.#IND` in texture
+  axes; the tools read it as 0.
+- `workspace/maps/<addon>/` is a gitignored unpacked copy. Edit
+  `workspace/add-ons/<addon>/maps/<addon>/<addon>.map` (submodule) and copy
+  it over.
+
+## 6. Tooling
+
+All tools (`Retexture-Map.ps1`, `Find-RetexturePairs.ps1`, `New-Icicles.ps1`) share [`powershell/Retexture/RetextureLib.cs`](../powershell/Retexture/RetextureLib.cs)
+(loaded with `Add-Type`): a Valve220 `.map` parser, face polygons rebuilt
+from brush planes, face classification (floor/wall/ceiling by normal; `out`
+when a vertical ray from the face reaches sky or the void), plane +
+overlap face matching, map-offset detection, ray casting and point-in-solid tests, outdoor ledge detection, and WAD loading in compile
+order with per-texture size, duplicate names and colour stats (share of
+yellow/orange, red, blue and white pixels).
+
+- **`Retexture-Map.ps1 -In <orig> [-Out <map> -Swaps <csv>] [-Check]`**
+  - Swaps CSV columns: `old,new` plus optional `fit`, `surface`, `scale`
+    (other columns are ignored, so mined CSVs load directly).
+    - `fit=0` (default): name-only swap, the rest of the face line stays
+      byte-identical. `fit=1`: rescale so the new texture covers the same
+      world area as the old one.
+    - `surface`: `floor|wall|ceiling`, optionally `-in`/`-out`, or just
+      `in`/`out`. The most specific matching row wins.
+    - `scale`: absolute scale (`2` or `0.5 0.5`), world anchor kept; wins
+      over `fit`.
+  - `-SkyName`, `-Wad`: worldspawn keys.
+  - `-FaceOverrides <csv>` (`plane,texture,align`): one face, matched by its
+    three-point plane string; `align` optionally replaces the alignment.
+  - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
+    be `*`): change entity values or rename keys.
+  - `-AddEntities <file>`: appends raw entity blocks (snow, music).
+  - `info_texlights` keys of swapped light textures are renamed
+    automatically (`-NoTexlightsRename` to disable; explicit `-EntityEdits`
+    win).
+  - Reports hit counts per rule and warns on rules/overrides/edits that
+    matched nothing, unknown target textures (error) and duplicate WAD names.
+  - `-Check` lints the output (or `-In` alone): `MISSING`/`DUPLICATE`
+    textures, `HOT` textures (≥30% yellow/orange, annotated with how the
+    reskins treated them), `INDOOR-SNOW` (after a swap: only snow the swap
+    introduced; check-only mode is advisory because humans put snow under
+    roofs on purpose), `LIGHT-TEXTURE` without emission data, stale
+    `TEXLIGHTS` keys, `WARM` light/sprite colours, non-Cold-Ice `SKY`,
+    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`. On frost_party v1 it found all three spots
+    reported in review rounds 1-2, plus the third sphincter site.
+- **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
+  reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
+- **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
+  [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
+  places icicle strips (§7.2) and writes `<map>_icicles.csv` with every
+  candidate ledge (id, chosen, eligible, score, position, length, drop to the
+  ground, roof flag, wall/underside/ground textures, brush line). Re-run with
+  `-Exclude` to drop a strip or `-Pick` to choose ids by hand.
+- **`Find-RetexturePairs.ps1 [-Only <maps>]`** re-mines §3 (about 1 minute;
+  defroster alone takes 20 s). Re-run it after adding an original/final pair
+  to `workspace/maps/<final>/`. Maps whose original is already mostly Cold
+  Ice textures are reported as revisions and excluded.
+- Regression: rebuilding frost_party from its original with the current
+  CSVs must give a byte-identical map (it does as of round 2).
+- Compile test: `Select-Wad-List` from `Compile-Map.psm1` → `wads.cfg`, then
+  `hlcsg -high -wadcfgfile wads.cfg -wadconfig all <map>.map` and `hlbsp`;
+  check the `.log` for missing textures.
+- Contact sheets: decode WAD3 miptex (lump type 0x43: name at +0, w/h at
+  +16, offsets at +24, palette after the 4 mips + 2 bytes) and draw with
+  System.Drawing under Windows PowerShell 5.1 (pwsh 7 lacks the
+  System.Drawing references for `Add-Type`).
+- Finding a reported spot from a screenshot: match visible entities
+  (weapons, items, `barrel3` brushes, ladders) by origin, then list faces
+  nearby with the library (`[Retex.MapFile]::Load`, face `Center`,
+  `Surface`, `SkyAbove`).
+
+## 7. Map features every Cold Ice map gets
+
+- **Snow:** one point entity
+  `{ "classname" "env_snow" "origin" "<inside the map>" }`.
+  `CBasePlayer` (`player.cpp`, the `gmsgReceiveW` weather message) checks
+  for `env_snow`/`func_snow` and the client draws the snow, so origin and
+  keys don't matter beyond being in the map. `env_rain` gives rain instead.
+- **Music:** `trigger_mp3audio` with `"message" "media/<track>.mp3"` and
+  `"spawnflags" "1"` (loop). The gamerules fire it on each player's welcome
+  (`multiplay_gamerules.cpp`), and `cl_` music settings decide whether it
+  plays. `"health"` isn't read by the code; existing maps put a loose track
+  number there.
+- Tracks (`redist/media/`) and the maps that use them: 01-snowflakes
+  (frostmill), 02-snowfall (training2, frozen_bunker), 03-frostfight
+  (bounce2, frozenwarehouse), 04-gifts (canyon), 05-jubilee (chillworks,
+  frosty, ice_pit), 06-serenity (coldice, frost_party), 07-catching-santa
+  (catacombs, comet, furrow, suspension), 08-lamenting (doublefrost),
+  09-whispers (depot, overflow, thechill), 10-another-one (cold_base,
+  glacialcore, snow_camp, storm), 12-last-rites (drift, quadfrost),
+  13-topsy-turvy (datafloe, fences, snowtransit), 14-honor-guard
+  (defroster, focus, stalkyard2), 15-that-time-again (snowcross, themill),
+  16-the-snowman (glupshitto, latenightxmas), gamestartup (frostfire,
+  snowyard, training). Pick a track that suits the map's mood and is little
+  used.
+
+### 7.1 Spawn points (at least 24)
+
+Every Cold Ice map has 24-36 `info_player_deathmatch` (commit `406a4e2e`
+raised them all to 24+). Originals have 16-20, so new ones are added.
+Rules, as `New-Spawns.ps1` applies them (library: `Retex.SpawnSpace`):
+- **Not stuck:** origin 40 units above the floor (as the stock spawns are).
+  A 32×32×72 player hull must clear every solid brush, including `CLIP` and
+  `NULL` brushes; triggers, `func_illusionary`, `func_water` and ladders
+  don't count. It must also be clear 24 units to each side, so the player
+  isn't wedged.
+- **Safe:** at least 32 units from `trigger_hurt` (void kill zones, healing
+  pools), `trigger_push` (jump pads), `trigger_teleport` and `func_water`.
+  Not on a pad texture, and not on a tool-textured floor (a `CLIP` top is an
+  invisible ledge).
+- **Reachable:** a flood fill from every item, weapon and spawn over
+  hull-clear floor (steps up to 18, drops allowed) must reach it. It must
+  also be within 256 units (and 96 vertically) of a pickup or spawn. Large
+  outer floors (frost_party's 631k unit² deck at the world edge) are
+  reachable, but nobody plays there.
+- **Real floor:** the floor face is at least 9000 unit² (no crate tops),
+  and at least 48 units from any pickup.
+- **Spread:** picked farthest-first from all existing and already-picked
+  spawns. Height differences count double, so different levels count as far
+  apart.
+- **Facing open space:** yaw = the direction with the most free distance at
+  eye height (rays every 15°, worst of ±15° neighbours). The existing
+  spawns are reviewed too; anything facing an obstruction closer than
+  128 units is reported, and fixing it is the maintainer's call.
+
+### 7.2 Icicles under outdoor roof edges
+
+A small, cheap winter touch the maintainer wants on every reskin: a few
+`{ICICLE1` strips hanging from outdoor roof edges and ledges next to the
+sky. **Sparingly**: a handful of strips on the most visible roof edges, not
+every edge. 18 Cold Ice maps have them (snow_camp 290 icicle faces,
+defroster 272, frozenwarehouse 125, frostmill/chillworks/cold_base/ice_pit
+about 80). None of the originals did, so they are always added by hand.
+
+Anatomy, from the 26 strips in ice_pit (best example):
+- A brush entity per strip: `func_illusionary` (or `func_wall`) with
+  `rendermode 4`, `renderamt 200`, `rendercolor 0 0 0`, `renderfx 0`,
+  `skin -1`, `zhlt_lightflags 0`. Not solid, no shadows, alpha-tested.
+- A thin box **4 units deep and 30 tall** (`{icicle1` is 96x32 in
+  halflife.wad, icicles hang down from its top row), running along the
+  edge, typically 128-512 units long.
+- It hangs **directly under the underside face of an overhang** (roof
+  edge, eave, ledge), **flush with the overhang's outer wall face**, whose
+  top is open to the sky. Top of the strip = underside height.
+- `{ICICLE1` on both broad faces, U along the edge, V = `[ 0 0 -1 ]` with the
+  offset chosen so the texture's top row starts at the strip top
+  (`voff = ztop mod 32`), scale 1. `{INVISIBLE` (halflife.wad) on the top,
+  bottom and ends.
+- Humans used roof edges with 160-340 units of air below them. They skipped
+  lintels just above head height and anything over the void.
+
+Detection (`MapFile.FindLedgeEdges` in the library): a horizontal underside
+face meets a vertical face of the same solid brush (worldspawn, func_detail,
+func_wall) whose top is open to the sky. Each edge is sampled every 8 units
+and kept where the strip volume, the air 24 units below it and the air in
+front are all empty. A ray down gives the drop to the ground; a sky hit
+counts as the void (floating-island rims). On snark_pit's geometry this
+finds 23 of the 25 places the ice_pit author used.
+
+Selection (`New-Icicles.ps1`): drop between 160 and 1024, duplicates on a
+shared edge merged, score = run length (capped) + 200 for roof brushes
+(their top face is open to the sky) − 0.25 × |drop − 256|, greedy picks at
+least 512 units apart, at most 8 strips of at most 320 units, centred on the
+run. Check the candidates CSV: on maps with many buildings, raise `-Max` a
+little or pick by hand. Icicles are point-placed brush entities, so they
+can't break the build. hlcsg/hlbsp must still pass, and in-game review
+decides.
+
+Gotchas: run it on the original map (same geometry, reproducible). Strips
+can be diagonal; the generator writes exact planes for any edge direction.
+`pwsh -File` can't pass arrays, so give `-AddEntities a.ent,b.ent` as one
+comma-separated string (the script splits it).
+## 8. frost_party reskin (v1, 2026-11-19)
+
+Source: Xen outpost / floating islands with healing pools. Mostly Xen
+organics, yellow c3a2b reactor panels, orange trrm panels and teal c1a0 lab
+walls. Swaps: [`retexture/frost_party_swaps.csv`](retexture/frost_party_swaps.csv),
+5918 of about 26k faces. Skybox `xen8` → `cirnightmont1`. `"wad"` key
+rewritten from `pool_party.wad` to the workspace WADs.
+
+| Group | Swaps | Rationale |
+|---|---|---|
+| Xen organics | `c4a1a_swmpwl`→`cir_rock11` (2126), `c4a1a_sphinc1/1b`→`snowsphinc` (fit), `c2a5mound`→`cir_snow02`, `c2a5mound2`→`cir_snow03`, `xeno_6b`→`cir_rock16` | bounce2 precedent (`snowsphinc`, `cir_rock11/15/16`, `cir_snow*`) |
+| Liquid | `!fluid3`→`!cir_water01` | green slime → Cold Ice blue water (still `!` water) |
+| Hot → blue | `c3a2b_reac5/reac1c/reac2e4/reac2c`, `trrm_pan5/pan2`→`cir_metal07`; `c3a2b_reac1`, `trrm_pan1`→`cir_wall19` (48-wide strips); `c3a2b_reac`→`cir_metal06`; `trrm_pan6`→`cir_pipe01`; `trrm_pan8`, `babtech_sildr2`→`cir_metal11` (fit); `trrm_pan4`→`cir_pan1` (fit) | yellow/orange panels → blue metals |
+| Crates | `xcrate11b/d/e`→`cir_crate33/31/32` (fit), `xcrate12b`→`cir_crate17` (fit) | red crates → olive / wood crate sets |
+| Lab re-tint | `c1a0_labw5/6/7b/7c`, `c1a1_flr1`, `c1a1_flr2c`, `c1a4_c1c`, `generic95c`, `lab1_c4d2`, `generic015n`, `crete4_flr02`, `c1a4_silo2b` → glacialcore/datafloe `cir_*` twins | same art re-tinted blue (§4) |
+| Lights | `~light5f`→`~light5a`, `+0~tnnl_lgt4`→`+0~tnnl_lgt3`, `+0~generic86`→`+0~generic86b` | yellow/orange emitters → cold white-blue; `info_texlights` keys renamed in v2 so they still emit white |
+| Hazard strips (v2) | `c2a3_gar3`, `c2a3_gar4` → `stripes4` | yellow/black → red/white |
+
+Kept on purpose (conservative): neutral concretes and metals (`generic029`,
+`c3a1_w5d`, `-0tnnl_w13a`, `c1a4tnnl1`, `crete4b1`, `tnnl_*`, `silo2_*`,
+`c3a1_w2a/w5a`, `c3a2a_w1*`, `crete2_flr03a`), brown/beige earth tones
+(`generic031`, `c1a1w1m`, `c1a1_trim2`, `c1a4i_w1a`, `con1_wall01p`,
+`tnnl_w4a`, `c1a2_c1`), signs `c3a2sign*`,
+chargers, the soda machine `generic88a/b`, `barrel3`, `c2a3_door`,
+`~light3e` (already teal), `subway_lights`, `c1a0_labw2`, `c1a0_labw8`
+(name collision), fifties consoles, grates, ladders and tool textures.
+
+Validated: hlcsg/hlbsp compile, no missing textures. The brush/leaf warnings
+were already in the source map. Not yet checked in game.
+
+### Open questions (v1; see §9 for answers)
+
+- ~~`cir_rock11` for the island undersides~~ approved.
+- ~~`cir_metal07` too uniform?~~ approved.
+- ~~Sky: `cirnightmont1` vs `space`~~ `cirnightmont1` approved.
+- Do the pools still read as healing with blue water?
+- Light colour shift: the `~light5f` areas went from teal to 200 200 255.
+- Second pass: `generic031` (brown trim, 978 faces), `generic029`, `c3a1_w5d`
+  and the `c3a2sign45/46` PORT signs.
+
+## 9. Feedback log
+
+Add one entry per test round: what looked wrong, what changed in the CSV.
+
+Full rebuild command for frost_party (run from `workspace/`):
+
+```powershell
+git -C add-ons show 3b519bc:frost_party/maps/frost_party/frost_party.map > $env:TEMP\fp.map
+pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\fp.map -Out add-ons\frost_party\maps\frost_party\frost_party.map `
+  -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 `
+  -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad' `
+  -FaceOverrides .\ai\retexture\frost_party_faces.csv -EntityEdits .\ai\retexture\frost_party_entities.csv `
+  -AddEntities .\ai\retexture\frost_party_add.ent,.\ai\retexture\frost_party_icicles.ent,.\ai\retexture\frost_party_spawns.ent
+Copy-Item add-ons\frost_party\maps\frost_party\frost_party.map maps\frost_party\ -Force
+```
+
+To regenerate the icicles (writes the `.ent` and `frost_party_icicles.csv`):
+
+```powershell
+pwsh .\powershell\New-Icicles.ps1 -In $env:TEMP\fp.map -Out .\ai\retexture\frost_party_icicles.ent
+```
+
+### Round 1 (2026-11-19)
+
+Approved: `cir_rock11` (island rock), `cir_metal07` (reactor shell),
+`cirnightmont1` sky.
+
+Fixed in v2:
+- **Yellow outdoor lamps → white.** 19 `env_sprite` glows
+  (`241 165 11`/`241 176 72` → `241 241 241`), 7 `light` entities
+  (`243 142 40`, `255 173 8` → `255 255 255`, brightness kept), and
+  `info_texlights` keys renamed to the swapped light textures (white values
+  kept). The lamp face texture `+0~tnnl_lgt3` was already white.
+- **Yellow/black hazard strips → red/white:** `c2a3_gar3`, `c2a3_gar4` →
+  `stripes4` (halflife.wad, 32x32). A 1:1 swap keeps about the same stripe
+  density.
+- **Snow pad in the room at (524,-784,-800)** (brush top that was
+  `c2a5mound`) → `out_pav3` with the adjacent floor's alignment
+  (`frost_party_faces.csv`).
+- **Added** `env_snow` and `trigger_mp3audio` `06-serenity` (calm track for
+  the "relaxing healing pools" theme, only otherwise used by coldice)
+  (`frost_party_add.ent`).
+
+Still open:
+- The lamp housings are `cir_crate17` (wood), swapped from `xcrate12b`.
+  A grey metal such as `cir_metal05` might suit them better.
+
+### Round 2 (2026-11-30)
+
+Two more indoor snow pads reported, located from screenshot entities:
+- The sphincter room at (524,-784,-800): the small `c2a5mound2` mound
+  (ent 535, 4 faces) → `out_pav3` with the room floor's alignment.
+- The snark/barrel room (`weapon_snark` at 584,972,-824; `barrel3`
+  brushes at 576-640, 896-960): 5 `c2a5mound2` func_detail bump brushes
+  (17 faces) → `out_pav3` with the room floor's alignment
+  (`[ 1 0 0 -19 ] [ 0 -1 0 37 ] 0 1.3 1.3`).
+
+**Lesson:** `c2a5mound`/`c2a5mound2` are Xen flesh pads. Outdoors they
+are fine as snow, but this map also places them as small floor bumps
+inside rooms (func_detail brushes 1-12 units high, often next to
+sphincters or items). Before shipping a Xen reskin, list every
+`c2a5mound*` brush that touches an indoor floor (same Z as an
+`out_pav3`/concrete floor face within ~300 units) and override it to that
+floor. Finding a reported spot: match screenshot entities (weapons,
+`barrel3` brushes, ladders) by origin, then list the snow faces nearby.
+
+Possibly the same defect, not yet reported: the 15 remaining
+`CIR_SNOW03` faces are at the third sphincter site (-1000..-650,
+700..1000, z -832; lines ~20703, ~42114, ~43686). Check them in game.
+- The yellow `c3a2sign45/46` PORT signs and the yellow block in screen 2
+  are unchanged.
+
+### Round 3 (2026-11-30): icicles
+
+Maintainer request: a few `{ICICLE1` strips on outdoor roof edges, like
+ice_pit. `New-Icicles.ps1` found 44 ledge candidates in the original
+geometry. 13 were eligible: the others were over the void, below a floating
+island rim (the ray down hits the skybox), or lintels with under 160 units
+of air below. It placed 5 strips, 908 units in all, all under building roofs
+(`frost_party_icicles.ent`, candidates in `frost_party_icicles.csv`):
+
+| id | centre | length | drop | roof edge (orig. texture) |
+|---|---|---|---|---|
+| 7 | (-653,-451,-624) | 204 | 208 | `c3a2b_reac5` (now `cir_metal07`) |
+| 11 | (4,-928,-384) | 180 | 224 | `crete3_ceil03c` |
+| 26 | (502,1166,-466) | 132 | 174 | `crete4b1` |
+| 19 | (-600,440,-464) | 148 | 503 | `c3a2b_reac5` |
+| 3 | (14,618,-272) | 244 | 560 | `c3a2b_reac5` (diagonal wall) |
+
+Compiles cleanly (icicle entities 698-702; the illegal-brush warnings are
+pre-existing func_detail brushes 657, 666, 673). Not yet seen in game. Tune
+with `-Exclude`/`-Pick`/`-Max`.
+
+### Round 4 (2026-12-01): detail textures
+
+`detailed-textures/maps/frost_party_detail.txt` follows the reskin: 43
+swapped-out originals retired, 37 new textures plus `+a` frames mapped
+(139 entries; `scan-gaps.ps1` → 0 gaps; every TGA verified with exact case).
+Twins reuse their original's relief (`cir_c1c` → `c1a4_c1c`, `cir_pan1` →
+`-0c2a4_pan1`, ...), coldice textures use their exact TGA or a checked
+material. Base/detail pairs were compared side by side before reusing any
+named TGA.
+
+### Round 5 (2026-12-01): jump-pad room
+
+Reported: the indoor room around the third sphincter / jump pad
+(-800,848,-832; barrels, 9mmAR ammo, blue `cir_pipe01` border ring) was
+snow inside the ring, and the snow pieces were drawn at different scales
+(1.3, 1, 0.735 x 0.719, 0.531 x 0.5).
+- All 17 snow faces inside the ring (`CIR_SNOW02` floor + 3 `CIR_SNOW03`
+  bump brushes) → `out_pav3` with one world-projected alignment
+  `[ 1 0 0 -19 ] [ 0 -1 0 37 ] 0 1.3 1.3`. The surrounding floor is
+  `tnnl_flr4c`, so the pad area still reads as a distinct pavement. The same
+  alignment is used by the map's original `out_pav3` floors and the other
+  fixed pads, so all pads tile seamlessly.
+- **Normalising mixed scales:** when one area is made of several brushes
+  (bumps from different editor sessions), override every face with the same
+  absolute alignment. World-projected axes (`[1 0 0] [0 -1 0]`) work on
+  gently sloped bump faces too.
+
+**Lesson: hand edits to the output map get lost on rebuild.** The
+maintainer had raised the void `trigger_hurt` from `dmg 200` to `2000`
+directly in the map, and the rebuild reverted it. It is now an
+`-EntityEdits` row. Before overwriting a reskinned map, diff the rebuild
+against the current file. Every difference that isn't the requested change
+is a manual edit to move into the CSVs.
+
+`-Check` now reports one `INDOOR-SNOW` face left (711,-272,-816, under
+`silo2_w2b`); not reported in game, left as is.
+
+### Round 6 (2026-12-01): spawns 16 → 24
+
+Review of the 16 original spawns: none stuck, all with a floor 36-48 below,
+none inside hurt/push/water volumes. Two face something fairly close
+((0,1056,-792) yaw 225 at 113 units; (-685,-786,-568) yaw 15 at 175 units),
+left as authored. `New-Spawns.ps1 -Target 24` added 8
+(`frost_party_spawns.ent`):
+
+| origin | yaw | open ahead | floor (orig.) | nearest pickup |
+|---|---|---|---|---|
+| (-480,544,-408) | 330 | 1504 | `c2a3_gar3` walkway | egon level |
+| (224,384,-408) | 210 | 1700 | `c2a3_gar3` walkway | 357 / ammo |
+| (-576,1120,-600) | 225 | 760 | `trrm_pan6` | batteries |
+| (-704,-32,-408) | 0 | 1918 | `crete4_flr02` | satchel |
+| (-1120,288,-600) | 285 | 1113 | `crete4_flr02` | satchels |
+| (-96,512,-792) | 255 | 1077 | `crete4_flr02` | rpg ammo |
+| (736,224,-600) | 210 | 1697 | `crete4_flr02` | crossbow ammo |
+| (704,-384,-568) | 75 | 1391 | `crete2_flr03a` | tripmine |
+
+Tuning that came out of this: candidates standing on a `CLIP` top were
+rejected, and the content radius went from 384 to 256, because one pick
+landed on the outer deck at the world edge. Existing map content is
+byte-identical; compiles. Not yet play-tested.

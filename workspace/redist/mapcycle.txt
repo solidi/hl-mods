@@ -11,6 +11,7 @@ doublefrost \size\medium
 drift \size\mega
 fences \size\medium
 focus \size\large
+frost_party \size\large
 frostfire \size\mega
 frostmill \size\medium
 frosty \size\small

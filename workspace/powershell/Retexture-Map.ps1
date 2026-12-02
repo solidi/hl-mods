@@ -1,0 +1,266 @@
+<#
+.SYNOPSIS
+  Texture swap / reskin pass for a Valve220 .map, plus a -Check lint for Cold Ice reskins.
+.DESCRIPTION
+  Swaps CSV columns (extra columns are ignored, so mined tables such as ai\retexture\seed_swaps.csv
+  load directly):
+    old,new        texture names (case-insensitive; written back in UPPERCASE like the human reskins)
+    fit            0 = keep the face's offsets/scales byte-identical (default; what humans did for ~half
+                   of their swaps and never size-fitted). 1 = rescale so the new texture covers the
+                   same world area as the old one (panels, crates, sphincters).
+    surface        optional region filter: floor | wall | ceiling, optionally with -in / -out, or just
+                   in / out. "out" = a vertical ray from the face reaches sky or the void. The most
+                   specific matching row wins, so one old texture can go to snow outdoors and to
+                   pavement indoors.
+    scale          optional absolute texture scale for the new texture ("2" or "0.5 0.5"); offsets are
+                   adjusted to keep the world anchor. See ai\retexture\target_scales.csv. Wins over fit.
+  Texture sizes / duplicates come from the WADs in -WadsDir, first-wins in Compile-Map's wads.cfg
+  order, so a name that exists in two WADs resolves to the copy hlcsg actually uses (warned).
+  info_texlights keys of swapped light textures are renamed to the new names automatically (values
+  kept) unless -EntityEdits already handled them or -NoTexlightsRename is given.
+  Always run against the untouched original map so the swap stays reproducible.
+
+  Optional fix-up inputs (applied in the same pass, also against the original):
+  -FaceOverrides CSV  plane,texture,align   one face, matched by its three-point plane string
+                      "( x y z ) ( x y z ) ( x y z )"; align (optional) replaces "[ u ] [ v ] rot su sv".
+  -EntityEdits CSV    classname,key,match,newkey,newvalue   match is the current value or *;
+                      empty newkey keeps the key, empty newvalue keeps the value (= key rename).
+  -AddEntities files  raw entity blocks appended to the end of the map (env_snow, trigger_mp3audio, the
+                      icicles from New-Icicles.ps1...). Several files may be given.
+
+  -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
+  remaining yellow/orange textures, snow-type textures on indoor floors, light textures without a
+  lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
+  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
+.EXAMPLE
+  pwsh .\powershell\Retexture-Map.ps1 -In orig.map -Out add-ons\frost_party\maps\frost_party\frost_party.map `
+    -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 -Check
+.EXAMPLE
+  pwsh .\powershell\Retexture-Map.ps1 -In .\maps\snowyard\snowyard.map -Check
+#>
+param(
+  [Parameter(Mandatory)][string]$In,
+  [string]$Out,
+  [string]$Swaps,
+  [string]$WadsDir = "$PSScriptRoot\..\wads",
+  [string]$LightsRad = "$PSScriptRoot\..\maps\lights.rad",
+  [string]$SkyName,
+  [string]$Wad,
+  [string]$FaceOverrides,
+  [string]$EntityEdits,
+  [string[]]$AddEntities,
+  [switch]$NoTexlightsRename,
+  [switch]$Check,
+  [double]$HotThreshold = 0.3
+)
+$ErrorActionPreference = 'Stop'
+if (($Swaps -and -not $Out) -or ($Out -and -not $Swaps)) { throw '-Swaps and -Out go together (omit both to only -Check the input map)' }
+if (-not $Swaps -and -not $Check) { throw 'nothing to do: give -Swaps/-Out and/or -Check' }
+Add-Type -Path "$PSScriptRoot\Retexture\RetextureLib.cs"
+$texInfo = [Retex.Wads]::Load((Resolve-Path $WadsDir), [bool]$Check)
+$inv = [Globalization.CultureInfo]::InvariantCulture
+function F([double]$x) { [Math]::Round($x, 4).ToString('0.####', $inv) }
+
+if ($Swaps) {
+  $map = @{}
+  foreach ($r in Import-Csv $Swaps) {
+    $old = $r.old.ToLower(); if (-not $map.ContainsKey($old)) { $map[$old] = New-Object System.Collections.Generic.List[object] }
+    $spec = if ($r.PSObject.Properties['surface'] -and $r.surface) { $r.surface.ToLower().Trim() } else { '' }
+    if ($spec -and $spec -notmatch '^((floor|wall|ceiling)(-(in|out))?|in|out|any)$') { throw "bad surface '$spec' for $old" }
+    if ($spec -eq 'any') { $spec = '' }
+    $surf = if ($spec -match '^(floor|wall|ceiling)') { $matches[1] } else { '' }
+    $io = if ($spec -match '(^|-)(in|out)$') { $matches[2] } else { '' }
+    $scale = $null
+    if ($r.PSObject.Properties['scale'] -and $r.scale) {
+      $sp = $r.scale.Trim() -split '\s+'; $scale = @([double]::Parse($sp[0], $inv), [double]::Parse($sp[-1], $inv))
+    }
+    $map[$old].Add([pscustomobject]@{ new = $r.new.ToLower(); fit = $r.fit; surf = $surf; io = $io; spec = $spec; scale = $scale
+        specificity = [int][bool]$surf + [int][bool]$io; row = $r })
+  }
+  foreach ($rows in $map.Values) {
+    foreach ($s in $rows) {
+      $ti = $texInfo[$s.new]
+      if (-not $ti) { throw "texture $($s.new) is not in any compile WAD" }
+      if ($ti.AlsoIn.Count) { Write-Warning "$($s.new) exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); hlcsg uses the $($ti.Wad) copy" }
+    }
+  }
+  $needRegion = @($map.Values | ForEach-Object { $_ } | Where-Object { $_.spec }).Count -gt 0
+  $faceByLine = @{}
+  if ($needRegion) {
+    $geo = [Retex.MapFile]::Load((Resolve-Path $In))
+    if (@($map.Values | ForEach-Object { $_ } | Where-Object { $_.io }).Count) { $geo.ClassifySky() }
+    foreach ($f in $geo.Faces) { $faceByLine[$f.Line] = $f }
+  }
+
+  $rx = [regex]'^(\s*\(.*?\)\s*\(.*?\)\s*\(.*?\)\s*)(\S+)(\s*\[\s*)(\S+) (\S+) (\S+) (\S+)(\s*\]\s*\[\s*)(\S+) (\S+) (\S+) (\S+)(\s*\]\s*)(\S+) (\S+) (\S+)(.*)$'
+  function PlaneKey([string]$t) { ($t.Trim() -replace '\s+', ' ') }
+  $faceOv = @{}; if ($FaceOverrides) { Import-Csv $FaceOverrides | ForEach-Object { $faceOv[(PlaneKey $_.plane)] = $_ } }
+  $entEd = @(); if ($EntityEdits) { $entEd = @(Import-Csv $EntityEdits) }
+  foreach ($f in $faceOv.Values) { if (-not $texInfo.ContainsKey($f.texture.ToLower())) { throw "override texture $($f.texture) is not in any compile WAD" } }
+  $faceHit = @{}; $entHit = @{}; $count = @{}; $ruleHit = @{}; $texlightRenames = New-Object System.Collections.Generic.List[string]
+  # texture -> the single replacement used for it (only when unambiguous), for info_texlights renames
+  $renameTo = @{}; foreach ($k in $map.Keys) { $news = @($map[$k].new | Sort-Object -Unique); if ($news.Count -eq 1) { $renameTo[$k] = $news[0] } }
+
+  function Select-Rule([string]$old, [int]$lineNo) {
+    $rows = $map[$old]
+    if ($rows.Count -eq 1 -and -not $rows[0].spec) { return $rows[0] }
+    $f = $faceByLine[$lineNo]
+    $best = $null
+    foreach ($s in $rows) {
+      if ($s.surf -and (-not $f -or $f.Surface -ne $s.surf)) { continue }
+      if ($s.io -and (-not $f -or ($s.io -eq 'out') -ne $f.SkyAbove)) { continue }
+      if (-not $best -or $s.specificity -gt $best.specificity) { $best = $s }
+    }
+    return $best
+  }
+
+  function Convert-Face([string]$l, [int]$lineNo) {
+    $m = $rx.Match($l)
+    if (-not $m.Success) { return $l }
+    $g = $m.Groups; $old = $g[2].Value.ToLower()
+    if ($map.ContainsKey($old)) {
+      $s = Select-Rule $old $lineNo
+      if ($s) {
+        $new = $s.new
+        if ($s.fit -ne '1' -and -not $s.scale) {
+          $l = $g[1].Value + $new.ToUpper() + $l.Substring($g[2].Index + $g[2].Length)
+        } else {
+          $uo = [double]::Parse($g[7].Value, $inv); $vo = [double]::Parse($g[12].Value, $inv)
+          $su = [double]::Parse($g[15].Value, $inv); $sv = [double]::Parse($g[16].Value, $inv)
+          if ($s.scale) {
+            $nsu = if ($su -lt 0) { -$s.scale[0] } else { $s.scale[0] }; $nsv = if ($sv -lt 0) { -$s.scale[1] } else { $s.scale[1] }
+            $uo = $uo * $su / $nsu; $vo = $vo * $sv / $nsv; $su = $nsu; $sv = $nsv
+          } else {
+            $to = $texInfo[$old]; if (-not $to -or $to.W -le 0) { throw "fit needs the size of $old" }
+            $tn = $texInfo[$new]; $ku = $tn.W / $to.W; $kv = $tn.H / $to.H
+            $uo = $uo * $ku; $vo = $vo * $kv; $su = $su / $ku; $sv = $sv / $kv
+          }
+          $l = $g[1].Value + $new.ToUpper() + $g[3].Value + "$($g[4].Value) $($g[5].Value) $($g[6].Value) $(F $uo)" + $g[8].Value +
+               "$($g[9].Value) $($g[10].Value) $($g[11].Value) $(F $vo)" + $g[13].Value + "$($g[14].Value) $(F $su) $(F $sv)" + $g[17].Value
+        }
+        $script:count[$old] = 1 + [int]$script:count[$old]
+        [void]$script:swappedLines.Add($lineNo)
+        $rk = "$old|$($s.spec)"; $script:ruleHit[$rk] = 1 + [int]$script:ruleHit[$rk]
+        $m = $rx.Match($l); $g = $m.Groups
+      }
+    }
+    $key = PlaneKey $g[1].Value
+    if ($faceOv.ContainsKey($key)) {
+      $o = $faceOv[$key]; $rest = if ($o.align) { ' ' + $o.align.Trim() } else { $l.Substring($g[2].Index + $g[2].Length) }
+      $l = $g[1].Value + $o.texture.ToUpper() + $rest
+      $script:faceHit[$key] = 1 + [int]$script:faceHit[$key]
+    }
+    return $l
+  }
+
+  function Flush-Entity([Collections.Generic.List[string]]$kv) {
+    $cls = ''; foreach ($k in $kv) { if ($k -match '^"classname" "([^"]*)"') { $cls = $matches[1] } }
+    for ($i = 0; $i -lt $kv.Count; $i++) {
+      if ($kv[$i] -notmatch '^"([^"]*)" "([^"]*)"$') { continue }
+      $key = $matches[1]; $val = $matches[2]; $edited = $false
+      if ($SkyName -and $cls -eq 'worldspawn' -and $key -eq 'skyname') { $val = $SkyName }
+      if ($Wad -and $cls -eq 'worldspawn' -and $key -eq 'wad') { $val = $Wad }
+      foreach ($e in $entEd) {
+        if ($e.classname -ne $cls -or $e.key -ne $key -or ($e.match -ne '*' -and $e.match -ne $val)) { continue }
+        if ($e.newkey) { $key = $e.newkey }; if ($e.newvalue) { $val = $e.newvalue }
+        $id = "$($e.classname)|$($e.key)|$($e.match)"; $script:entHit[$id] = 1 + [int]$script:entHit[$id]; $edited = $true
+        break
+      }
+      if (-not $edited -and -not $NoTexlightsRename -and $cls -eq 'info_texlights' -and $renameTo.ContainsKey($key.ToLower())) {
+        $nk = $renameTo[$key.ToLower()]; $script:texlightRenames.Add("$key -> $nk"); $key = $nk
+      }
+      $kv[$i] = "`"$key`" `"$val`""
+    }
+    foreach ($k in $kv) { [void]$script:sb.Append($k).Append("`r`n") }
+    $kv.Clear()
+  }
+
+  $swappedLines = New-Object 'System.Collections.Generic.HashSet[int]'
+  $sb = New-Object Text.StringBuilder; $depth = 0; $kv = New-Object 'Collections.Generic.List[string]'; $lineNo = -1
+  foreach ($l in [IO.File]::ReadLines((Resolve-Path $In))) {
+    $lineNo++
+    $t = $l.Trim()
+    if ($t -eq '{') { if ($depth -eq 1) { Flush-Entity $kv }; $depth++; [void]$sb.Append($l).Append("`r`n"); continue }
+    if ($t -eq '}') { if ($depth -eq 1) { Flush-Entity $kv }; $depth--; [void]$sb.Append($l).Append("`r`n"); continue }
+    if ($depth -eq 1 -and $t.StartsWith('"')) { $kv.Add($l); continue }
+    [void]$sb.Append((Convert-Face $l $lineNo)).Append("`r`n")
+  }
+  # pwsh -File passes "a,b" as one string, so split on commas too
+  foreach ($ae in @($AddEntities | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) { $extra = (Get-Content $ae -Raw).Trim() -replace "`r?`n", "`r`n"; [void]$sb.Append($extra).Append("`r`n") }
+  [IO.File]::WriteAllText($Out, $sb.ToString(), [Text.Encoding]::ASCII)
+  $count.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object {
+    $old = $_.Key
+    $detail = ($ruleHit.Keys | Where-Object { $_.StartsWith("$old|") } | ForEach-Object { $sp = $_.Substring($old.Length + 1); $nw = ($map[$old] | Where-Object { $_.spec -eq $sp } | Select-Object -First 1).new; "$nw$(if ($sp) { " [$sp]" }) x$($ruleHit[$_])" }) -join ', '
+    '{0,5} {1} -> {2}' -f $_.Value, $old, $detail
+  }
+  foreach ($k in $map.Keys) { if (-not $count.ContainsKey($k)) { Write-Warning "swap $k matched no faces" } }
+  foreach ($k in $faceOv.Keys) { if ($faceHit.ContainsKey($k)) { "face override: $($faceOv[$k].texture) x$($faceHit[$k])" } else { Write-Warning "face override matched nothing: $k" } }
+  foreach ($e in $entEd) { $id = "$($e.classname)|$($e.key)|$($e.match)"; if ($entHit.ContainsKey($id)) { "entity edit: $id x$($entHit[$id])" } else { Write-Warning "entity edit matched nothing: $id" } }
+  foreach ($r in $texlightRenames) { "info_texlights key renamed: $r" }
+  'total faces swapped: ' + ($count.Values | Measure-Object -Sum).Sum
+}
+
+if ($Check) {
+  $target = if ($Out) { $Out } else { $In }
+  $cm = [Retex.MapFile]::Load((Resolve-Path $target)); $cm.ClassifySky()
+  $tools = [Retex.MapFile]::ToolTex
+  $issues = New-Object System.Collections.Generic.List[string]
+  "`n== check: $target"
+  $used = @{}; foreach ($f in $cm.Faces) { $used[$f.TexLower] = 1 + [int]$used[$f.TexLower] }
+
+  # 1. textures that are not in any compile WAD / duplicated names
+  foreach ($t in $used.Keys | Sort-Object) {
+    if ($tools.Contains($t) -or $t -in 'sky', 'black') { continue }
+    $ti = $texInfo[$t]
+    if (-not $ti) { $issues.Add("MISSING texture $t ($($used[$t]) faces) is not in any compile WAD") }
+    elseif ($ti.AlsoIn.Count) { $issues.Add("DUPLICATE $t exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); the $($ti.Wad) copy is used ($($used[$t]) faces)") }
+  }
+  # 2. hot (yellow/orange) textures still in the map (annotated with what humans did, when mined data exists)
+  $cand = @{}; $candFile = Join-Path $PSScriptRoot '..\ai\retexture\swap_candidates.csv'
+  if (Test-Path $candFile) { Import-Csv $candFile | ForEach-Object { $cand[$_.old] = $_ } }
+  $hot = $used.Keys | Where-Object { $ti = $texInfo[$_]; $ti -and $ti.Hot -ge $HotThreshold -and -not $tools.Contains($_) } | Sort-Object { -$used[$_] }
+  foreach ($t in $hot) {
+    $hist = if ($cand.ContainsKey($t)) { $c = $cand[$t]; "; reskins: kept in $($c.keptMaps)/$($c.maps) maps$(if ($c.candidates) { ", targets: $($c.candidates)" })" } else { '' }
+    $issues.Add(("HOT {0} ({1} faces, {2:P0} yellow/orange) - swap to blue/white/red unless intentional{3}" -f $t, $used[$t], $texInfo[$t].Hot, $hist))
+  }
+  # 3. snow-type patches on roofed floors surrounded by non-snow floor (Xen mound / ground swaps leak snow into rooms)
+  $snowRx = New-Object Text.RegularExpressions.Regex '^(cir_snow|cir_ice|cir_path0[45]|crete_flr_snow|gnd_snow|helpad_snow|cir_floorsnw)'
+  $indoor = $cm.FloorIslands($snowRx, 256, 24)
+  # after a swap, only snow introduced by the swap is suspect (line numbers are preserved; -AddEntities only appends)
+  if ($Swaps) { $indoor = @($indoor | Where-Object { $swappedLines.Contains($_.Line) }) } elseif (@($indoor).Count) { $issues.Add('NOTE INDOOR-SNOW below is advisory in check-only mode: it cannot tell swapped snow from human-authored snow') }
+  foreach ($g in $indoor | Group-Object { $_.Brush.Line }) {
+    $f = $g.Group[0]
+    $issues.Add(("INDOOR-SNOW {0} on {1} floor face(s), brush at line {2}, centre ({3:0},{4:0},{5:0}), roof: {6}" -f $f.Tex, $g.Count, ([int]$g.Name + 1), $f.Center[0], $f.Center[1], $f.Center[2], $f.AboveTex))
+  }
+  # 4. light textures without emission data, stale info_texlights keys
+  $rad = @{}
+  if (Test-Path $LightsRad) { foreach ($l in Get-Content $LightsRad) { if ($l -match '^\s*([^\s/]+)\s+\d') { $rad[$matches[1].ToLower()] = 1 } } }
+  $tl = @{}; foreach ($e in $cm.Ents | Where-Object { $_.Class -eq 'info_texlights' }) { foreach ($kv in $e.KV) { if ($kv.Key -notin 'classname', 'origin') { $tl[$kv.Key.ToLower()] = $kv.Value } } }
+  foreach ($t in $used.Keys | Where-Object { $_ -match '^(\+[0-9a-j])?~' }) {
+    if (-not $rad.ContainsKey($t) -and -not $tl.ContainsKey($t)) { $issues.Add("LIGHT-TEXTURE $t ($($used[$t]) faces) has no lights.rad or info_texlights entry - it will not emit") }
+  }
+  foreach ($k in $tl.Keys) { if (-not $used.ContainsKey($k)) { $issues.Add("TEXLIGHTS key $k is not used by any face (renamed by a swap?)") } }
+  # 5. warm light / sprite colours
+  function Test-Warm([string]$v) {
+    $p = $v -split '\s+'; if ($p.Count -lt 3) { return $false }
+    $r = [double]$p[0] / 255; $g = [double]$p[1] / 255; $b = [double]$p[2] / 255
+    $mx = [Math]::Max($r, [Math]::Max($g, $b)); $mn = [Math]::Min($r, [Math]::Min($g, $b)); if ($mx -le 0 -or ($mx - $mn) / $mx -lt 0.3) { return $false }
+    $h = if ($mx -eq $r) { 60 * ((($g - $b) / ($mx - $mn)) % 6) } elseif ($mx -eq $g) { 60 * (($b - $r) / ($mx - $mn) + 2) } else { 60 * (($r - $g) / ($mx - $mn) + 4) }
+    if ($h -lt 0) { $h += 360 }; return ($h -ge 15 -and $h -le 65)
+  }
+  foreach ($spec in @(@('light', '_light'), @('light_spot', '_light'), @('light_environment', '_light'), @('env_sprite', 'rendercolor'), @('env_glow', 'rendercolor'))) {
+    $warm = @($cm.Ents | Where-Object { $_.Class -eq $spec[0] -and $_.Get($spec[1]) -and (Test-Warm $_.Get($spec[1])) })
+    foreach ($g in $warm | Group-Object { $_.Get($spec[1]) }) { $issues.Add("WARM $($spec[0]) $($spec[1]) `"$($g.Name)`" x$($g.Count) - Cold Ice uses white/blue (light_environment usually 170 255 255)") }
+  }
+  # 6. world conventions
+  $ws = $cm.Ents | Where-Object { $_.Class -eq 'worldspawn' } | Select-Object -First 1
+  if ($ws -and $ws.Get('skyname') -notmatch '^cir') { $issues.Add("SKY `"$($ws.Get('skyname'))`" is not a Cold Ice sky (cirdaymont1, cirnightmont1, cirduskmont1, cirsnowlake1)") }
+  if (-not ($cm.Ents | Where-Object { $_.Class -in 'env_snow', 'func_snow', 'env_rain' })) { $issues.Add('NO-WEATHER no env_snow (most Cold Ice maps have one)') }
+  if (-not ($cm.Ents | Where-Object { $_.Class -eq 'trigger_mp3audio' })) { $issues.Add('NO-MUSIC no trigger_mp3audio') }
+  $nSpawn = @($cm.Ents | Where-Object { $_.Class -eq 'info_player_deathmatch' }).Count
+  if ($nSpawn -lt 24) { $issues.Add("SPAWNS only $nSpawn info_player_deathmatch; Cold Ice maps carry at least 24 (New-Spawns.ps1 adds them)") }
+  if (-not $used.ContainsKey('{icicle1')) { $issues.Add('NO-ICICLES no {ICICLE1 strips under outdoor roof edges (New-Icicles.ps1 places a few)') }
+
+  if ($issues.Count) { $issues | ForEach-Object { "  $_" } } else { '  no issues' }
+  "== $($issues.Count) finding(s)"
+}
