@@ -111,7 +111,7 @@ jobs:
     # (.map, briefing .txt, .gbw waypoints, WAD sources, lights.rad, build scripts, compiler submodules).
     - name: Map build key
       id: mapkey
-      run: .\${{env.FOLDER_NAME}}\powershell\Get-MapBuildKey.ps1 -Map ${{matrix.map}} -Flavor fast-nowad -Prefix ${{env.MAP_CACHE_PREFIX}}
+      run: .\${{env.FOLDER_NAME}}\powershell\Get-MapBuildKey.ps1 -Map ${{matrix.map}} -Fast -NoWad -Prefix ${{env.MAP_CACHE_PREFIX}}
 
     - name: Restore compiled ${{matrix.map}}
       id: mapcache
