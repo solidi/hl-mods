@@ -16,6 +16,9 @@ env:
   FOLDER_NAME: workspace
   GAME_TITLE: Cold Ice Remastered
   GAME_FOLDER: ice_v1_2
+  # Compiled maps are cached per map, keyed on their build inputs (workspace/powershell/Get-MapBuildKey.ps1).
+  # Bump to force every map to recompile. Keep in sync across maps.yml, package.yml, add_ons_pack.yml.
+  MAP_CACHE_PREFIX: map-v1
 
 jobs:
   windows_libs:
@@ -316,13 +319,28 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    # Reuse the last successful compile of this map when none of its build inputs changed
+    # (.map, briefing .txt, .gbw waypoints, WAD sources, lights.rad, build scripts, compiler submodules).
+    - name: Map build key
+      id: mapkey
+      run: .\${{env.FOLDER_NAME}}\powershell\Get-MapBuildKey.ps1 -Map ${{matrix.map}} -Flavor fast -Prefix ${{env.MAP_CACHE_PREFIX}}
+
+    - name: Restore compiled ${{matrix.map}}
+      id: mapcache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{env.FOLDER_NAME}}/redist/maps
+        key: ${{steps.mapkey.outputs.key}}
+
     - name: Download tools
+      if: steps.mapcache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v4
       with:
         name: compiled_tools
         path: ./${{env.FOLDER_NAME}}
 
     - name: Unpack tools
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\tools.zip -DestinationPath $env:TEMP
@@ -332,12 +350,14 @@ jobs:
         Remove-Item .\${{env.FOLDER_NAME}}\tools.zip -Recurse -Force -ErrorAction Ignore
 
     - name: Download wads
+      if: steps.mapcache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v4
       with:
         name: compiled_wads
         path: ./${{env.FOLDER_NAME}}
 
     - name: Unpack wads
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\wads.zip -DestinationPath $env:TEMP
@@ -351,12 +371,27 @@ jobs:
         "`$Config = @{ 'projectName' = '${{env.GAME_TITLE}}' }" | Add-Content .\${{env.FOLDER_NAME}}\Config.ps1
 
     - name: Compile ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         .\${{env.FOLDER_NAME}}\Build-Maps.ps1 -Clean -ConfigFile Config -Fast -Map ${{matrix.map}}
+
+    - name: Save compiled ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{env.FOLDER_NAME}}/redist/maps
+        key: ${{steps.mapkey.outputs.key}}
+
+    - name: Reused compiled ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit == 'true'
+      run: Get-ChildItem .\${{env.FOLDER_NAME}}\redist\maps | Format-Table Name, Length, LastWriteTime
+
+    - name: Zip ${{matrix.map}}
+      run: |
         [void](New-Item -Force -ItemType Directory $env:TEMP\maps)
-        Copy-Item -Recurse -Force .\redist\maps $env:TEMP
-        Compress-Archive -LiteralPath $env:TEMP\maps -DestinationPath .\${{matrix.map}}.zip -Force
+        Copy-Item -Recurse -Force .\${{env.FOLDER_NAME}}\redist\maps $env:TEMP
+        Compress-Archive -LiteralPath $env:TEMP\maps -DestinationPath .\${{env.FOLDER_NAME}}\${{matrix.map}}.zip -Force
 
     - name: Upload ${{matrix.map}}
       uses: actions/upload-artifact@v4
@@ -377,13 +412,28 @@ jobs:
         token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
         submodules: recursive
 
+    # Reuse the last successful compile of this map when none of its build inputs changed
+    # (.map, briefing .txt, .gbw waypoints, WAD sources, lights.rad, build scripts, compiler submodules).
+    - name: Map build key
+      id: mapkey
+      run: .\${{env.FOLDER_NAME}}\powershell\Get-MapBuildKey.ps1 -Map ${{matrix.map}} -Flavor fast-nowad -Prefix ${{env.MAP_CACHE_PREFIX}}
+
+    - name: Restore compiled ${{matrix.map}}
+      id: mapcache
+      uses: actions/cache/restore@v4
+      with:
+        path: ${{env.FOLDER_NAME}}/redist/maps
+        key: ${{steps.mapkey.outputs.key}}
+
     - name: Download tools
+      if: steps.mapcache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v4
       with:
         name: compiled_tools
         path: ./${{env.FOLDER_NAME}}
 
     - name: Unpack tools
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\tools.zip -DestinationPath $env:TEMP
@@ -393,12 +443,14 @@ jobs:
         Remove-Item .\${{env.FOLDER_NAME}}\tools.zip -Recurse -Force -ErrorAction Ignore
 
     - name: Download wads
+      if: steps.mapcache.outputs.cache-hit != 'true'
       uses: actions/download-artifact@v4
       with:
         name: compiled_wads
         path: ./${{env.FOLDER_NAME}}
 
     - name: Unpack wads
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\wads.zip -DestinationPath $env:TEMP
@@ -417,12 +469,27 @@ jobs:
       run: .\${{env.FOLDER_NAME}}\add-ons\Copy-Addons.ps1 -ConfigFile Config
 
     - name: Compile ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit != 'true'
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         .\${{env.FOLDER_NAME}}\Build-Maps.ps1 -Clean -ConfigFile Config -Fast -Map ${{matrix.map}} -NoWad
+
+    - name: Save compiled ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ${{env.FOLDER_NAME}}/redist/maps
+        key: ${{steps.mapkey.outputs.key}}
+
+    - name: Reused compiled ${{matrix.map}}
+      if: steps.mapcache.outputs.cache-hit == 'true'
+      run: Get-ChildItem .\${{env.FOLDER_NAME}}\redist\maps | Format-Table Name, Length, LastWriteTime
+
+    - name: Zip ${{matrix.map}}
+      run: |
         [void](New-Item -Force -ItemType Directory $env:TEMP\maps)
-        Copy-Item -Recurse -Force .\redist\maps $env:TEMP
-        Compress-Archive -LiteralPath $env:TEMP\maps -DestinationPath .\${{matrix.map}}.zip -Force
+        Copy-Item -Recurse -Force .\${{env.FOLDER_NAME}}\redist\maps $env:TEMP
+        Compress-Archive -LiteralPath $env:TEMP\maps -DestinationPath .\${{env.FOLDER_NAME}}\${{matrix.map}}.zip -Force
 
     - name: Upload ${{matrix.map}}
       uses: actions/upload-artifact@v4
