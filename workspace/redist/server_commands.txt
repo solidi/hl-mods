@@ -153,6 +153,7 @@ Server commands:
     - "bighead" - players heads are very large
     - "blur" - motion blur; every frame smears into the next, so anything that moves leaves a fading trail (client-side visual only)
     - "busters" - everyone spawns with the egon
+    - "cantaim" - like the GoldenEye 007 cheat, enemy monsters cannot aim: bullets, rockets, beams, spit and hornets fly off course and claws, bites and headcrab leaps go wide (single player and Horde only)
     - "chaos" - randomly selects three mutators every 30 seconds!
     - "chumxplode" - a killer chumtoad appears directly after an explosion
     - "closeup" - ironsights are locked in
@@ -169,6 +170,7 @@ Server commands:
     - "exploder" - living players randomly detonate on a random timer, blast damages everyone nearby
     - "explosiveai" - AI blows up when it cannot find its next task
     - "fadetoblack" - active alive players see stronger blackout as health drops, while low-health attackers deal up to 3x damage
+    - "fastanimation" - like the GoldenEye 007 cheat, monsters animate, walk, turn and attack at double speed (single player and Horde only)
     - "fastweapons" - all weapons are faster.
     - "firebullets" - all tracers are hot
     - "firestarter" - start with a flamethrower
@@ -237,6 +239,7 @@ Server commands:
     - "ricochet" - the best mod ever made
     - "rocketbees" - hornets are explosive
     - "rocketcrowbar" - spawn with a rocket crowbar, makes all rockets act drunk
+    - "rocketenemies" - like the GoldenEye 007 cheat, enemy monsters fire rockets instead of bullets, and every other enemy fires rockets at a player it can see too (single player and Horde only)
     - "rocketjump" - self-fired rockets launch you high with minimal self-damage
     - "rockets" - a random chance of rockets throw on attack!
     - "sanic" - evil santa and sanic with a santa hat team up against you
@@ -270,6 +273,7 @@ Server commands:
     - "volatile" - where players blow up when fragged
     - "vvvvvv" - jump flips your gravity, walk on the ceiling upside down and jump again to fall back to the floor
     - "waterhurt" - if a player touches water, they are gibbed
+    - "weakenemies" - enemy monsters, turrets and gunships die from any single hit (single player and Horde only)
     - "xray" - GoldenEye 007 GameShark see-through geometry; nearby walls, floors and ceilings turn semi-transparent and show the rooms and players behind them (client-side visual only)
 - "sv_bots_hook [0|1]" - bots use the grappling hook in combat
 - "sv_botaccuracy [0-2]" - bot aim accuracy where 0 is deadly, 1 is default and 2 is sloppy (same as "bot_aim_difficulty", votable through botoptions.txt)

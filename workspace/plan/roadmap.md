@@ -138,9 +138,9 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
 1. Single Player
     1. [x] Single player freeze effect for all monsters
 1. SP Mutators
-    1. [ ] Enemy Cannot Aim
-    1. [ ] Weak Enemies
-    1. [ ] Rocket enemies
+    1. [x] Enemy Cannot Aim
+    1. [x] Weak Enemies
+    1. [x] Rocket enemies
 1. Voting Updates
     1. [x] bot options menu (rtv only)
     1. [x] bots vote cvar, add realism to their casted votes.

@@ -11,17 +11,21 @@ This mod features works from the community. Without their dedication and hard wo
 
 v1.2 Features:
 
+- New Maps
+    - "frosty_party" - a cool reskin of HL25's pool_party by Unknown
 - New Mutators
     - "ammoregen" - all alive non-spectator players regenerate active weapon ammo
     - "autorun" - you can never stop running forward, only steer and strafe
     - "backwards" - forward is back, left is right
     - "blur" - motion blur, everything smears when it moves
+    - "cantaim" - like the GoldenEye 007 cheat, enemies cannot aim; shots fly off course and claws and leaps go wide (single player and Horde only)
     - "discomode" - classic 007 GameShark disco mode, every polygon flashes in shifting psychedelic colors (rapid flashing)
     - "drunk" - your view keeps swaying and spinning
     - "ducked" - everyone is stuck crouching
     - "expcrowbar" - crowbar swings detonate
     - "exploder" - everyone is a walking time bomb
     - "fadetoblack" - lower health darkens vision and boosts your damage
+    - "fastanimation" - like the GoldenEye 007 cheat, monsters move and attack at double speed (single player and Horde only)
     - "floorislava" - the ground scorches your boots
     - "fly" - fly like noclip, but walls still block you; jump rises, duck sinks
     - "fragswap" - frag scores swap between attacker and victim
@@ -45,6 +49,7 @@ v1.2 Features:
     - "predator" - see like the Predator, cold blue walls with living players and monsters glowing hot in thermal vision
     - "regen" - everyone slowly regenerates health and armor
     - "revive" - first lethal player-vs-player frag per spawn revives the victim in-place with default spawn loadout, no killer frag gain, and no victim death increment
+    - "rocketenemies" - like the GoldenEye 007 cheat, every enemy fires rockets at you, even the ones without a gun (single player and Horde only)
     - "rocketjump" - minimal self rocket damage for high jumps
     - "sleepy" - active human players get periodic black fade pulses like nodding off
     - "slide" - continuous selaco slide
@@ -56,6 +61,7 @@ v1.2 Features:
     - "virtualboy" - the game runs through a Virtual Boy, everything turns into red and black LEDs with red wireframe edges
     - "vvvvvv" - jump flips your gravity, walk on the ceiling upside down and jump again to fall back to the floor
     - "waterhurt" - touch water and explode
+    - "weakenemies" - every enemy goes down in one hit (single player and Horde only)
     - "xray" - classic 007 GameShark see-through mode, nearby walls, floors and ceilings turn semi-transparent and reveal what is behind them
 - New Instant Mutators (index in brackets, for sv_addinstantmutator)
     - "accept all cookies" [4] - a cookie consent wall interrupts play; accept to keep playing, reject to be disconnected

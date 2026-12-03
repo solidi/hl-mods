@@ -42,6 +42,7 @@ All connected players join a single team (`"survivors"`, `pev->fuser3 == 1`) and
 - `ShouldAutoAim`: returns `TRUE` only for `monster_*` classnames (never players) — player-fired tracking hornets therefore only seek monsters
 - Monsters can damage and kill players normally; players score frags off monsters
 - Horde monsters freeze and shatter like players under freeze gun plasma, freeze grenades and snow bombs (shared freeze, [weapons.md](weapons.md) "Shared freeze"); a shattered monster is removed through the gib path, so `MonsterKilled` scoring is unchanged
+- Horde is the only multiplayer mode that allows the GoldenEye 007 monster cheat mutators `cantaim`, `fastanimation`, `rocketenemies` and `weakenemies` (base `CHalfLifeMultiplay::MutatorAllowed`); `weakenemies` ignores the wave `hardness` health and the Horde gargantua damage scale, and enemy rockets are monster-owned so they hurt survivors despite the no-PvP rule ([mutator_system.md](mutator_system.md) §3.37)
 
 ## Horde Monster Tagging
 | Field | Value | Meaning |

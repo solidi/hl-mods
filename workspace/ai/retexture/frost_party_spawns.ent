@@ -1,0 +1,40 @@
+{
+"classname" "info_player_deathmatch"
+"origin" "-480 544 -408"
+"angles" "0 330 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "224 384 -408"
+"angles" "0 210 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "-576 1120 -600"
+"angles" "0 225 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "-704 -32 -408"
+"angles" "0 0 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "-1120 288 -600"
+"angles" "0 285 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "-96 512 -792"
+"angles" "0 255 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "736 224 -600"
+"angles" "0 210 0"
+}
+{
+"classname" "info_player_deathmatch"
+"origin" "704 -384 -568"
+"angles" "0 75 0"
+}

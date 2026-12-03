@@ -13,7 +13,12 @@ This document is the single source of truth for the mutator subsystem. It
 supersedes `mutator_pause_system.md` (round-based pause/restore is folded in
 below).
 
-## 0. Recent delta (2026-11-15)
+## 0. Recent delta (2026-12-02)
+
+- Added four GoldenEye 007 monster cheats at their alphabetical places: `cantaim` (`MUTATOR_CANTAIM = 15`), `fastanimation` (31), `rocketenemies` (100) and `weakenemies` (133). Old -> new: 1..14 unchanged, 15..29 -> +1 (`chumxplode` 16, `fadetoblack` 30), 30..97 -> +2 (`fastweapons` 32, `noclip` 70, `predator` 89, `rocketcrowbar` 99), 98..129 -> +3 (`rocketjump` 101, `three` 119, `topsyturvy` 122, `virtualboy` 129, `vvvvvv` 131, `waterhurt` 132), `xray` 130 -> 134. Canonical shared mutator range is now `MUTATOR_CHAOS`..`MUTATOR_XRAY` = `1..134`, with `MAX_MUTATORS_CL = 135` including trailing `RANDOM`. `hud.txt` declaration count is 383 (`cantaim` reuses the `autoaim` icon rect, `fastanimation` `fastweapons`, `rocketenemies` `rockets`, `weakenemies` `skeleton`). The grave_bot `const.h` was renumbered in the same change; the bot checks `dontshoot` (23 -> 24), `lightsout` (54 -> 56) and `topsyturvy` (119 -> 122), so rebuild the bot DLL with the mod.
+- Enemy monsters cannot aim (`cantaim`), animate, move and attack at double speed (`fastanimation`), fire rockets instead of bullets and on sight even when unarmed (`rocketenemies`), or die from any single hit (`weakenemies`). Server only; single player and Horde only (the base `MutatorAllowed` refuses them in every other multiplayer mode). New `CBaseMonster` members `m_flNextEnemyRocket`, `m_fFastAnimation` and `m_flFastAnimFramerate` are saved. See §3.37.
+
+## 0.0.1 Earlier delta (2026-11-15)
 
 - Moved `longjump` from the timed mutators to the instants. `MUTATOR_LONGJUMP` (56) is gone from `const.h` (both copies), `g_szMutators[]`, `sMutators[]`, `GiveMutators` and the `settings.scr` `sv_addmutator` LIST; every ID from `loopback` on shifts down by one (`loopback` 56, `predator` 87, `three` 116, `topsyturvy` 119, `virtualboy` 126, `vvvvvv` 128, `xray` 130). Canonical shared mutator range is now `MUTATOR_CHAOS`..`MUTATOR_XRAY` = `1..130`, with `MAX_MUTATORS_CL = 131` including trailing `RANDOM`. The grave_bot `const.h` was renumbered in the same change; the bot checks `topsyturvy` (120 -> 119), so rebuild the bot DLL with the mod.
 - New instant `INSTANT_LONG_JUMP = 17` (`longjump`, alphabetically between `knifevolley` and `maxammo`); roll and `sv_addinstantmutator` range are now `0..42`. Old -> new: 17->18 .. 41->42; 0..16 are unchanged. Every suited target gets `item_longjump` until death (see §3.3.4).
@@ -147,8 +152,8 @@ below).
 ## 1. Where the code lives
 
 ### Shared / IDs
-- [workspace/src/common/const.h](workspace/src/common/const.h#L805-L923) —
-  `MUTATOR_CHAOS`..`MUTATOR_XRAY` IDs (1..130) and
+- [workspace/src/common/const.h](workspace/src/common/const.h#L805-L938) —
+  `MUTATOR_CHAOS`..`MUTATOR_XRAY` IDs (1..134) and
   `MAX_MUTATORS_CL` (client cap = `MUTATOR_XRAY + 1`).
 - [workspace/src/pm_shared/pm_shared.c](workspace/src/pm_shared/pm_shared.c#L308) —
   reads movement/audio/control physinfo keys the server writes: `topsy`,
@@ -198,6 +203,12 @@ below).
   `CProxMine` and `DeployProxMineAt`; `SF_PROXMINE_PARTY` mines from the
   mine party instants trigger on their placer, keep the placer's frag
   credit and expire (§3.3.6).
+- [workspace/src/dlls/monsters.cpp](workspace/src/dlls/monsters.cpp) —
+  `CBaseMonster::CallMonsterThink` (hitstun, freeze) and the GoldenEye 007
+  monster cheat helpers (`IsMutatorEnemy`, `CantAimDirection`,
+  `WeakEnemyDamage`, `FireEnemyRocket`, `RocketEnemiesThink`,
+  `UpdateFastAnimation`, `MonsterCheatsThink`); call sites in `combat.cpp` and the monster files
+  are listed in §3.37.
 - [workspace/src/dlls/game.cpp](workspace/src/dlls/game.cpp#L89-L101) — cvar
   definitions (`sv_chaosfilter`, `sv_addmutator`, `sv_addinstantmutator`,
   `sv_instantmutators`, `sv_mutatorlist`, `sv_mutatorcount`, `sv_mutatortime`)
@@ -343,9 +354,9 @@ break the read loop; `254` is a "clear all" signal (see §4).
 
 ### ID space and lookup tables
 - Server: `g_szMutators[MAX_MUTATORS]` where
-  `MAX_MUTATORS = MUTATOR_XRAY` (130 entries). Indexing is always
+  `MAX_MUTATORS = MUTATOR_XRAY` (134 entries). Indexing is always
   `g_szMutators[id - 1]`.
-- Client display: `sMutators[MAX_MUTATORS_CL]` (name + description, 131 entries
+- Client display: `sMutators[MAX_MUTATORS_CL]` (name + description, 135 entries
   including a trailing `RANDOM`). Also `g_szMutators` is *not* defined
   client-side — the client uses `sMutators[i].name` for labelling only, and
   numeric IDs (`MUTATOR_*`) for behavioural checks.
@@ -1065,12 +1076,12 @@ Server-only instant, `InstantKaboom()` in `gamerules.cpp` (includes
   ```
   `strstr` means a block also catches any mutator whose name *contains* the
   blocked name (`ice` is inside `nelliaschoice`, `regen` inside `ammoregen`).
-- Filter sites, checked against the code on 2026-11-08:
+- Filter sites, checked against the code on 2026-12-02:
 
   | Rules class (file) | Mode(s) | Blocks |
   |---|---|---|
-  | `CHalfLifeMultiplay` (`multiplay_gamerules.cpp`) | base of every multiplayer mode | `slowmo`, `speedup`, `topsyturvy`, `explosiveai` everywhere; with `g_GameMode == GAME_SNOWBALL` also `maxpack`, `berserker`, `plumber`, `cowboy`, `busters`, `firestarter`, `portal`, `randomweapon`, `rocketcrowbar`, `vested`, `firebullets` |
-  | `CHalfLifeRules` (`singleplay_gamerules.cpp`) | single player | `maxpack` only. Does not chain to the base, so the four base blocks are allowed (the "sp only" mutators). |
+  | `CHalfLifeMultiplay` (`multiplay_gamerules.cpp`) | base of every multiplayer mode | `slowmo`, `speedup`, `topsyturvy`, `explosiveai` everywhere; `cantaim`, `fastanimation`, `rocketenemies`, `weakenemies` everywhere except `g_GameMode == GAME_HORDE` (monster cheats, §3.37); with `g_GameMode == GAME_SNOWBALL` also `maxpack`, `berserker`, `plumber`, `cowboy`, `busters`, `firestarter`, `portal`, `randomweapon`, `rocketcrowbar`, `vested`, `firebullets` |
+  | `CHalfLifeRules` (`singleplay_gamerules.cpp`) | single player | `maxpack` only. Does not chain to the base, so the four base blocks and the four monster cheats are allowed (the "sp only" mutators). |
   | `CMultiplayBusters` (`busters_gamerules.cpp`) | Busters | `randomweapon`, `invisible`, `busters`, `thirdperson` |
   | `CHalfLifeChilldemic` (`chilldemic_gamerules.cpp`) | Chilldemic | `999` (skeletons would go from 50 HP to 999 and keep it after expiry, the clamp skips the virus team), `thirdperson` |
   | `CHalfLifeCaptureTheChumtoad` (`ctc_gamerules.cpp`) | Capture the Chumtoad | `999`, `chumxplode`, `noclip`, `dontshoot`, `thirdperson` |
@@ -1085,7 +1096,9 @@ Server-only instant, `InstantKaboom()` in `gamerules.cpp` (includes
 - No override, base filter only: FFA (`CHalfLifeMultiplay`), Teamplay
   (`CHalfLifeTeamplay`), Arena, Last Man Standing, Cold Skull, Cold Spot,
   Horde, Jesus vs Santa (`GAME_ICEMAN`) and Snowball (`GAME_SNOWBALL` runs
-  `CHalfLifeMultiplay`; its block lives in the base).
+  `CHalfLifeMultiplay`; its block lives in the base). Horde is the only
+  multiplayer mode the base lets the four monster cheats through; every
+  mode override chains to the base, so they are refused there too.
 - Before 2026-10-17 this section said Arena, Prop Hunt and Shidden block
   `thirdperson`; the code does not. Whether they should is left to the
   filter regression pass (§9 step 6).
@@ -2749,6 +2762,136 @@ blocks. The HUD icon alias reuses the `invisible` rect.
   queue slot reused for the same owner within 64 units of its last spot
   keeps the older cooling start.
 
+### 3.37 GoldenEye 007 monster cheats (`cantaim`, `fastanimation`, `rocketenemies`, `weakenemies`)
+Four server-only mutators that recreate GoldenEye 007 cheat menu options on
+monsters: "Enemy cannot aim", "Fast animation", "Enemy rockets" and a
+one-hit "weak enemies". They only make sense where there are monsters, so
+they are single player and Horde only. The helpers live on `CBaseMonster`
+in `monsters.cpp` (tuning `#define`s above `IsMutatorEnemy`); the client
+only carries the `sMutators[]` rows and the HUD icons, which reuse the
+`autoaim` (`cantaim`), `fastweapons` (`fastanimation`), `rockets`
+(`rocketenemies`) and `skeleton` (`weakenemies`) rects.
+
+- **Who counts as an enemy.** `CBaseMonster::IsMutatorEnemy`: not a
+  player, `Classify()` is not `CLASS_NONE`, `CLASS_PLAYER`,
+  `CLASS_HUMAN_PASSIVE`, `CLASS_INSECT`, `CLASS_PLAYER_ALLY` or
+  `CLASS_PLAYER_BIOWEAPON`, and `pev->owner` is not a client. Barneys,
+  scientists, roaches, rats, player snarks and hornets, and anything a
+  player owns are left alone; grunts, assassins, aliens, turrets that are
+  on (`CLASS_MACHINE`), the Apache and alien hornets count. `cantaim`,
+  `rocketenemies` and `weakenemies` apply to enemies only;
+  `fastanimation` applies to every non-player monster.
+- **`cantaim`.** `CantAimDirection( vecDir, fMelee )` returns the
+  direction (or a launch velocity, the length is kept) thrown to one side
+  by a tangent of 0.20-0.50 (about 11-27°) plus a little up or down, or
+  0.80-1.60 (about 39-58°) for melee and leaps, so a shot can still
+  connect at point blank but goes wide at range. Unchanged when the
+  mutator is off or the monster is no enemy. Call sites:
+  `CBaseEntity::FireBullets` (every monster gun: grunts, assassins,
+  turrets, the Apache), `CBaseMonster::CheckTraceHullAttack` (claws,
+  bites, punches, whips of zombies, bullsquids, agrunts, vortigaunts,
+  panthers), `CGargantua::GargantuaCheckTraceHullAttack` and `StompAttack`,
+  `CISlave::ZapBeam`, agrunt hornets (`CHornet::StartTrack` also turns an
+  enemy's hornet into a straight `StartDart` so it cannot home back on),
+  bullsquid spit, controller energy balls (the homing head ball steers to
+  a point 96-160 units off its target, outside its 64 unit zap range),
+  big momma mortar, headcrab leap (horizontal only, the height is kept),
+  grunt grenade toss and launcher, assassin grenade toss. Enemy rockets
+  pass through it too.
+- **`weakenemies`.** `WeakEnemyDamage( flDamage )` raises any positive
+  damage to an enemy to its remaining health. Applied to `flTake` in
+  `CBaseMonster::TakeDamage` (after `fadetoblack` scaling, so knockback
+  still uses the real damage), `CBaseTurret::TakeDamage`,
+  `CSentry::TakeDamage` and `CApache::TakeDamage`.
+  `CGargantua::TraceAttack` stops zeroing non-blast damage while it is
+  on, so bullets count as hits. A monster in a scripted sequence still
+  survives (`MONSTERSTATE_SCRIPT` returns early, as before). Big Momma
+  applies it herself at the top of `CBigMomma::TakeDamage`, before her
+  node guard (which keeps her at `flDamage + 1` health and advances her
+  path until `bits_MEMORY_PATH_FINISHED`), and sets the transient
+  `m_fWeakEnemyApplied` around the base call so it is not applied twice.
+  So each hit moves her to her next node and only kills her once the path
+  is done; every `NodeReach` target still fires. A future override with
+  a similar survival guard needs the same treatment.
+- **`rocketenemies`.** `FireEnemyRocket( vecSrc, vecDir )` launches one
+  red `rpg_rocket` (`CRpgRocket::CreateRpgRocket`, owner = the monster,
+  `pev->dmg` halved by `ROCKETENEMIES_DAMAGE_SCALE`) with
+  `weapons/rocketfire1.wav` and a muzzle flash, then holds the monster
+  for 2.5-4.5 s (`m_flNextEnemyRocket`, saved). Two triggers share that
+  cooldown: `CBaseEntity::FireBullets` from an enemy fires the rocket
+  instead of the bullets (bursts in between fire nothing), and
+  `RocketEnemiesThink`, run every think through `MonsterCheatsThink`,
+  fires at the monster's enemy when it is a living player more than 160
+  units away with a clear line from `EyePosition()` (`Center()` when the
+  monster has no `view_ofs`). Monsters on `CallMonsterThink` also need
+  `bits_COND_SEE_ENEMY` (view cone); the Nihilanth, tentacles and the
+  Apache run their own thinks without AI conditions and call
+  `MonsterCheatsThink( FALSE )` at the end of them (`CNihilanth::HuntThink`,
+  `CTentacle::Cycle`, `CApache::HuntThink`), so the clear-line trace is
+  their sight check. So headcrabs, zombies, houndeyes and the Nihilanth
+  fire rockets too; tentacles never do (they hunt by sound and keep no
+  `m_hEnemy`). Turrets fire them through `FireBullets` only.
+  `rocketcrowbar` turns these into drunk rockets like every other rocket.
+- **`MonsterCheatsThink( fNeedSight )`.** The per-think entry point:
+  returns while `IsFrozen()` or `IsHitStunned()`, then runs
+  `UpdateFastAnimation` and `RocketEnemiesThink`. `CallMonsterThink`
+  calls it with `TRUE` after `MonsterThink` (its frozen and stunned paths
+  return earlier); the three custom thinks above call it with `FALSE`.
+  The tentacle's scripted branch returns before it, as `MonsterThink`
+  handles that state.
+- **`fastanimation`.** `UpdateFastAnimation`, run from
+  `MonsterCheatsThink` while `FastAnimationActive()` (mutator on, not a
+  player, not scripted, not frozen), multiplies `pev->framerate` by
+  2 and remembers the scaled rate in `m_flFastAnimFramerate`; when game
+  code sets another rate (a new sequence) it is scaled again on the next
+  think, and when the mutator ends the rate is halved back. The framerate
+  drives the server animation, the client animation, anim events (so
+  attacks come twice as fast) and `CBaseMonster::Move` distance;
+  `ChangeYaw` turns twice as fast while it is applied. Every rate change
+  goes through `SetFramerateKeepEvents`, which rescales
+  `m_flLastEventCheck` around `pev->animtime` by old / new rate:
+  `DispatchAnimEvents` stores how far it already looked ahead as a time and
+  turns it back into a frame with the current rate, so without the rescale
+  a faster rate skips the events in between and a slower one replays them.
+  A sequence reset needs nothing extra (`ResetSequenceInfo` puts the cursor
+  on `animtime`). Monsters in a
+  scripted sequence are left at their authored rate. It never runs while
+  frozen or hit stunned, so the freeze keeps restoring the rate it saved.
+  `m_fFastAnimation` and `m_flFastAnimFramerate` are in the save table,
+  so a single player save does not double the rate again on load.
+  The Nihilanth and tentacles set a new rate on their own thinks
+  (sequence changes, the tentacle's sound-driven speed); it is scaled on
+  top. For the Apache only the rotor animation speeds up; its flight and
+  weapons run on their own timers. Turrets are the exception:
+  `CTurret` uses `pev->framerate` as barrel spin state (spin-up steps it
+  and tests `>= 1.0`, spin-down tests `== 1.0`), so scaling it would
+  break them. Instead `CBaseTurret::ActiveThink` thinks every 0.05 s
+  instead of 0.1 s while `FastAnimationActive()`, which doubles tracking
+  (`MoveTurret` turns a fixed step per call), firing and spin-up; longer
+  waits such as the 1 s spin-up delay are left alone.
+- **Mode filters.** `CHalfLifeMultiplay::MutatorAllowed` returns
+  `g_GameMode == GAME_HORDE` for all four, so the base refuses them in
+  every multiplayer mode but Horde; the ten mode overrides chain to the
+  base and refuse them too. `CHalfLifeRules` (single player) allows them.
+  All filter sites in §3.4 reviewed 2026-12-02. Horde: monsters are the
+  whole mode; `weakenemies` cuts through its `hardness` health scaling
+  and the Horde gargantua damage scale on purpose, `rocketenemies` can
+  hit other survivors (rockets are owned by the monster). Every other
+  multiplayer mode either has no monsters or only incidental ones (the
+  `turrets` sentries), so nothing is lost. The names contain no blocked
+  name and are inside none (`rocketenemies` is not `rockets`).
+- **Known limits.** Built, not yet tested in game. Not covered by
+  `cantaim`: houndeye sonic blasts (radius, nothing to aim), gargantua
+  flames, ichthyosaur and leech bites (touch), barnacle tongues,
+  tentacles and the Nihilanth; panther climbing leaps are not attacks and
+  are left alone. `weakenemies` skips the Nihilanth, the Osprey and
+  tentacles (own `TakeDamage`, boss or scripted kills) and turrets that
+  are off (`CLASS_NONE`). Enemy rockets steer to a visible player laser
+  spot like any `rpg_rocket`. `fastanimation` doubles a rate that game
+  code sets to exactly the scaled value only once (it reads as already
+  scaled). The vote grid shows all four in every mode; outside Horde the
+  vote result is refused by `MutatorAllowed` like any blocked mutator.
+
 ---
 
 ## 4. Wire protocol
@@ -3114,12 +3257,16 @@ Newly added mutators:
 - `predator` (`MUTATOR_PREDATOR`) shows the game through Predator (1987)
   thermal vision, hot bodies in red and yellow on a cold blue world
   (documented in §3.36).
+- `cantaim`, `fastanimation`, `rocketenemies` and `weakenemies`
+  (`MUTATOR_CANTAIM`, `MUTATOR_FASTANIMATION`, `MUTATOR_ROCKETENEMIES`,
+  `MUTATOR_WEAKENEMIES`) recreate GoldenEye 007 cheats on monsters, single
+  player and Horde only (documented in §3.37).
 
 ### Chaos / meta
 | ID | Name | Scope | Effect | Filtered by |
 |---:|---|---|---|---|
 | 1 | `chaos` | S | Not a real mutator — enabling it starts the periodic chaos cadence (`m_flChaosMutatorTime`). Cleared with `unchaos`. | — |
-| 116 | `three` | S | Not a mutator — special token in `sv_addmutator` that fires `AddRandomMutator` three times. | — |
+| 119 | `three` | S | Not a mutator — special token in `sv_addmutator` that fires `AddRandomMutator` three times. | — |
 
 ### Movement / physics (world cvars or physinfo)
 | ID | Name | Scope | Effect |
@@ -3128,32 +3275,32 @@ Newly added mutators:
 | 7 | `autorun` (physinfo `mv`) | SC | Forward is always held: pm sets `forwardmove` to max speed, the server sets `IN_FORWARD` and clears `IN_BACK`; players can only steer and strafe. Bots excluded. Blocked in Prop Hunt (§3.34). |
 | 8 | `backwards` (physinfo `mv`) | SC | Movement keys swapped: `forwardmove` / `sidemove` negated and the move buttons swapped in pm and `pev->button`; mouse untouched. Bots excluded (§3.34). |
 | 11 | `bigfoot` | S | `sv_stepsize = 192`. |
-| 25 | `ducked` (physinfo `mv`) | SC | Everyone is held crouched (`IN_DUCK` forced in pm and `pev->button`); `noduck` wins when both are on (§3.34). |
-| 34 | `fly` (physinfo `mv`) | SC | Noclip-style flight that still collides: look to steer, jump rises, duck sinks in the air, stairs still step up, no gravity or fall damage, fall-damage grace on the landing after it ends. Bots excluded (§3.34). |
-| 43 | `heavy` (physinfo `mv`) | SC | Double player gravity in `PM_AddCorrectGravity` / `PM_FixupGravityVelocity`: half-height jumps and harder landings (§3.34). |
-| 45 | `ice` | S | Per-spawn `friction = 0.3`; slippery movement. |
-| 54 | `lightsout` | S | Lightstyle 0 blackout, force flashlight on, sky→(1,1,1). |
-| 60 | `megarun` (physinfo `haste=1`) | SC | Player haste; pm_shared reads `canHaste`. |
-| 68 | `noclip` | S | `MOVETYPE_NOCLIP` for players; kills bystanders on off-toggle. |
-| 69 | `noduck` (physinfo `mv`) | SC | No one can crouch (`IN_DUCK` cleared in pm and `pev->button`); wins over `ducked` (§3.34). |
-| 71 | `nojump` (physinfo `mv`) | SC | No one can jump out of deep water (`IN_JUMP` cleared in pm and `pev->button`); flips, wall climb and the hurricane kick are off too, and `vvvvvv` does nothing (§3.34). |
-| 72 | `nomouse` | C | Disables mouse look and mouse buttons for alive, active, non-spectator players; dead/spectator and UI flows are unaffected. |
-| 81 | `pinball` (physinfo `mv`) | SC | A hard wall hit (over 150 units/s into the wall) kicks the player back off the wall at 1.5x the impact speed (at least 450) and pops them 200 units/s off the floor, so friction cannot eat it; stairs and slower hits are unchanged (§3.34). |
-| 83 | `planted` (physinfo `mv`) | SC | While a fire button is held the player cannot move, jump, swim or fly; momentum is kept (§3.34). |
-| 85 | `pogo` (physinfo `mv`) | SC | Every landing jumps again (forced `IN_JUMP` on the ground); `nojump`, `planted` firing, hitstun and `FL_FROZEN` stop it. Blocked in Prop Hunt (§3.34). |
-| 89 | `pushy` | S | `WeaponMutators` gives -recoil impulse on every shot. |
-| 100 | `sanic` | C | Replaces player model with sanic sprite. Filtered by Prop Hunt, Shidden (the opaque sprite marks props and invisible dealters). |
-| 103 | `skyhook` | S | Grappling-hook-style gameplay tweak (`AllowGrapplingHook`). |
-| 105 | `slide` | S | Forces alive active players into continuous Selaco slide loops; each cycle restarts immediately while active, and removal force-breaks active slides. |
-| 106 | `slowbullets` | S | `sv_slowbullets = 2`. |
-| 107 | `slowmo` | S | `sys_timescale = 0.49`. **Blocked in `MutatorAllowed` — treat as disabled.** |
-| 111 | `speedup` | S | `sys_timescale = 1.49`. **Blocked in `MutatorAllowed`.** |
-| 113 | `stomponhead` | S | Any active player who lands on another player's head instantly gibs the victim; players use Shidden-like low gravity (`pev->gravity = 0.70`) while active. |
-| 114 | `superjump` | S | `sv_jumpheight = 299`. |
-| 119 | `topsyturvy` (physinfo `topsy=1`) | SC | Player upside-down. **Blocked in `MutatorAllowed` for MP.** |
-| 122 | `upsidedown` | C | View roll 180 + mouse inversion. |
-| 128 | `vvvvvv` (physinfo `vvv=1`) | SC | Jump flips gravity: fall to the ceiling and walk on it upside down, jump again to return. Predicted in `pm_shared` via `pmove->fuser1`; rolled camera, input and player model; no fall damage; bots excluded. Blocked in Prop Hunt (§3.29). |
-| 129 | `waterhurt` | S | Any active non-spectator player touching water is instantly gibbed; checks `waterlevel > 0` and accepts `CONTENT_WATER` plus current-water contents (texture-independent water detection). |
+| 26 | `ducked` (physinfo `mv`) | SC | Everyone is held crouched (`IN_DUCK` forced in pm and `pev->button`); `noduck` wins when both are on (§3.34). |
+| 36 | `fly` (physinfo `mv`) | SC | Noclip-style flight that still collides: look to steer, jump rises, duck sinks in the air, stairs still step up, no gravity or fall damage, fall-damage grace on the landing after it ends. Bots excluded (§3.34). |
+| 45 | `heavy` (physinfo `mv`) | SC | Double player gravity in `PM_AddCorrectGravity` / `PM_FixupGravityVelocity`: half-height jumps and harder landings (§3.34). |
+| 47 | `ice` | S | Per-spawn `friction = 0.3`; slippery movement. |
+| 56 | `lightsout` | S | Lightstyle 0 blackout, force flashlight on, sky→(1,1,1). |
+| 62 | `megarun` (physinfo `haste=1`) | SC | Player haste; pm_shared reads `canHaste`. |
+| 70 | `noclip` | S | `MOVETYPE_NOCLIP` for players; kills bystanders on off-toggle. |
+| 71 | `noduck` (physinfo `mv`) | SC | No one can crouch (`IN_DUCK` cleared in pm and `pev->button`); wins over `ducked` (§3.34). |
+| 73 | `nojump` (physinfo `mv`) | SC | No one can jump out of deep water (`IN_JUMP` cleared in pm and `pev->button`); flips, wall climb and the hurricane kick are off too, and `vvvvvv` does nothing (§3.34). |
+| 74 | `nomouse` | C | Disables mouse look and mouse buttons for alive, active, non-spectator players; dead/spectator and UI flows are unaffected. |
+| 83 | `pinball` (physinfo `mv`) | SC | A hard wall hit (over 150 units/s into the wall) kicks the player back off the wall at 1.5x the impact speed (at least 450) and pops them 200 units/s off the floor, so friction cannot eat it; stairs and slower hits are unchanged (§3.34). |
+| 85 | `planted` (physinfo `mv`) | SC | While a fire button is held the player cannot move, jump, swim or fly; momentum is kept (§3.34). |
+| 87 | `pogo` (physinfo `mv`) | SC | Every landing jumps again (forced `IN_JUMP` on the ground); `nojump`, `planted` firing, hitstun and `FL_FROZEN` stop it. Blocked in Prop Hunt (§3.34). |
+| 91 | `pushy` | S | `WeaponMutators` gives -recoil impulse on every shot. |
+| 103 | `sanic` | C | Replaces player model with sanic sprite. Filtered by Prop Hunt, Shidden (the opaque sprite marks props and invisible dealters). |
+| 106 | `skyhook` | S | Grappling-hook-style gameplay tweak (`AllowGrapplingHook`). |
+| 108 | `slide` | S | Forces alive active players into continuous Selaco slide loops; each cycle restarts immediately while active, and removal force-breaks active slides. |
+| 109 | `slowbullets` | S | `sv_slowbullets = 2`. |
+| 110 | `slowmo` | S | `sys_timescale = 0.49`. **Blocked in `MutatorAllowed` — treat as disabled.** |
+| 114 | `speedup` | S | `sys_timescale = 1.49`. **Blocked in `MutatorAllowed`.** |
+| 116 | `stomponhead` | S | Any active player who lands on another player's head instantly gibs the victim; players use Shidden-like low gravity (`pev->gravity = 0.70`) while active. |
+| 117 | `superjump` | S | `sv_jumpheight = 299`. |
+| 122 | `topsyturvy` (physinfo `topsy=1`) | SC | Player upside-down. **Blocked in `MutatorAllowed` for MP.** |
+| 125 | `upsidedown` | C | View roll 180 + mouse inversion. |
+| 131 | `vvvvvv` (physinfo `vvv=1`) | SC | Jump flips gravity: fall to the ceiling and walk on it upside down, jump again to return. Predicted in `pm_shared` via `pmove->fuser1`; rolled camera, input and player model; no fall damage; bots excluded. Blocked in Prop Hunt (§3.29). |
+| 132 | `waterhurt` | S | Any active non-spectator player touching water is instantly gibbed; checks `waterlevel > 0` and accepts `CONTENT_WATER` plus current-water contents (texture-independent water detection). |
 
 ### Combat modifiers
 | ID | Name | Scope | Effect |
@@ -3164,95 +3311,99 @@ Newly added mutators:
 | 9 | `barrels` | S/Weapon | Grants `weapon_gravitygun`; barrels become props. |
 | 10 | `berserker` | S/Weapon | Grants `weapon_chainsaw`. |
 | 14 | `busters` | S/Weapon | Grants `weapon_egon`. |
-| 15 | `chumxplode` | S | Chumtoads explode; gated by CtC/Loot filters. |
-| 16 | `closeup` | C | Force iron-sight FOV. |
-| 18 | `cowboy` | S/Weapon | Grants `weapon_dual_sawedoff`. |
-| 21 | `dealter` | S | Per-frame damage to non-suit players (rot effect). |
-| 23 | `dontshoot` | S/Weapon | Grants `weapon_fingergun`; every trigger pull damages the shooter (see `WeaponMutators`). |
-| 28 | `explosiveai` | S | Sets `g_ExplosiveAI`. **Blocked in `MutatorAllowed`.** |
-| 30 | `fastweapons` | S | Weapon time-scaling. |
-| 31 | `firebullets` | S | Ignites victims on hit. |
-| 32 | `firestarter` | S/Weapon | Grants `weapon_flamethrower`. |
-| 33 | `floorislava` | S | Standing on map floors/brushes ignites the player on a short cadence (timed burn via `PlayerBurn`). |
-| 37 | `godmode` | S/Weapon | Sets `FL_GODMODE`; grants `weapon_vice` (special melee). |
-| 39 | `goldenguns` | S | One-hit-kill damage bonus. Client also forces first-person weapon finish to gold (sleeve color remains independently resolved). |
-| 40 | `grenades` | S | 1/11 fire chance to also throw a grenade. |
-| 42 | `headshot` | S | Only a headshot final blow can kill another player; other lethal PvP hits are clamped to leave the victim at 1 HP and award no frag. |
-| 44 | `hitstun` | S | A living player or monster that takes damage cannot move or attack for 0.3 s, then cannot be stunned again for 0.4 s; self damage and damage over time do not stun. Players via predicted `pev->maxspeed` + `m_flNextAttack`, monsters via `CallMonsterThink`, turrets via `ActiveThink` (§3.35). |
-| 46 | `infiniteammo` | S | `sv_infiniteammo = 2`. |
-| 47 | `instagib` | S/Weapon | Grants `weapon_zapgun`. |
-| 50 | `itemsexplode` | S | Weapons/items become destructible; iterates `entityList[]`. **Blocked in `MutatorAllowed`.** |
-| 64 | `napkinstory` | S | (napkin_story reference — melee/scoring tweak.) |
-| 66 | `nelliaschoice` | S | One non-movement key (`use`, `secondary attack`, `reload`, `alt1`, `ironsight`, `score`) is randomly selected while active; pressing that key detonates and kills the active non-observer player. |
-| 65 | `negativepi` | SC | Central math override mutator: all shared PI references resolve to `-1.0` while active (server `dlls/util.h::M_PI`, client `cl_dll/hud.h::M_PI`, and PM shared math via `pm_shared/pm_math.c`). Server replicates state through player physinfo key `negpi` so prediction and server movement agree. Direct `2π`/`π/180` callsites route through `M_PI` (e.g. `napalm_pool.cpp`, `lifebar.cpp`, `radar.cpp`). |
-| 74 | `noreload` | S | No reload cycles. |
-| 76 | `notthebees` | S | Sets `m_iNotTheBees`; hornetgun swarms exit players on damage. |
-| 78 | `pacifist` | S | Player-vs-player kills award +1 frag to the victim, do not increment victim deaths, and award no killer frag credit. |
-| 79 | `paintball` | SC | Paintball-style hit FX. |
-| 84 | `plumber` | S/Weapon | Grants `weapon_dual_wrench`. |
-| 86 | `portal` | S/Weapon | Grants `weapon_ashpod`. |
-| 90 | `railguns` | S/Weapon | Grants `weapon_dual_railgun` + full uranium. |
-| 91 | `randomweapon` | S | `mp_randomweapon = 2`; per-spawn random loadout. |
-| 94 | `revive` | S | First lethal player-vs-player frag per spawn immediately revives the victim in-place with default spawn loadout; killer gains no frag and victim gains no death increment. |
-| 95 | `ricochet` | S | Bullets bounce (up to N ricochets). |
-| 96 | `rocketbees` | S/Weapon | Grants `weapon_hornetgun`; bee projectiles explode. |
-| 97 | `rocketcrowbar` | S/Weapon | Grants `weapon_rocketcrowbar`. |
-| 98 | `rocketjump` | S | Self-fired rockets cap self-damage, get stronger lift when detonated below the player, and do not apply self-burn DOT from the blast. |
-| 99 | `rockets` | S | 1/11 fire chance to also throw a rocket (via `ThrowRocket`). |
-| 108 | `slowweapons` | S | Weapon time-scaling. |
-| 110 | `snowballs` | S | 1/11 fire chance to also throw a snowball. |
-| 112 | `stahp` | S | `UTIL_IsMovementBlocked` returns TRUE (see util.h) — freezes movement. |
-| 109 | `snarkbar` | S/Weapon | Ensures players have `weapon_crowbar`; thrown `flying_crowbar` impacts spawn five owner-attributed `monster_snark` entities with collision-safe spawn retries near the contact point. |
-| 120 | `triplebang` | S/SC | Central `ItemPostFrame` burst mutator: bullet-style, projectile-launcher, requested sci-fi projectile families (crossbow/freezegun/rpg, gauss, hornetgun, railgun including dual variants where applicable), fists, and melee (crowbar, rocketcrowbar, knife, wrench, dual wrench) fire three shots in queued succession (`~0.15s` between shots) with one-trigger ammo cost; other eligible weapons use immediate central fallback. |
-| 121 | `turrets` | S | Auto-turrets fire at everyone. |
-| 124 | `vested` | S/Weapon | Grants `weapon_vest` (explosive vest). |
-| 125 | `victor` | S | Fragged player's dropped `weaponbox` glides to the fragger with victor-only pickup while active; pull ends on victor death/disconnect, mutator disable, or 10 s timeout. |
-| 127 | `volatile` | S | Sets `m_iVolatile`; damage cascades. |
+| 15 | `cantaim` | S | GoldenEye 007 "Enemy cannot aim": hostile monsters' bullets, rockets, beams, spit, hornets (fly straight, no homing), controller balls and grenade tosses go 11-27° wide; melee traces and headcrab leaps 39-58°. Single player and Horde only (§3.37). |
+| 16 | `chumxplode` | S | Chumtoads explode; gated by CtC/Loot filters. |
+| 17 | `closeup` | C | Force iron-sight FOV. |
+| 19 | `cowboy` | S/Weapon | Grants `weapon_dual_sawedoff`. |
+| 22 | `dealter` | S | Per-frame damage to non-suit players (rot effect). |
+| 24 | `dontshoot` | S/Weapon | Grants `weapon_fingergun`; every trigger pull damages the shooter (see `WeaponMutators`). |
+| 29 | `explosiveai` | S | Sets `g_ExplosiveAI`. **Blocked in `MutatorAllowed`.** |
+| 31 | `fastanimation` | S | GoldenEye 007 "Fast animation": every monster's `pev->framerate` is doubled after its think (Nihilanth, tentacles and the Apache rotor included), so animation, anim-event attacks and `Move()` run at 2x; `ChangeYaw` turns 2x; turrets think twice as often instead. Scripted sequences keep their timing. Single player and Horde only (§3.37). |
+| 32 | `fastweapons` | S | Weapon time-scaling. |
+| 33 | `firebullets` | S | Ignites victims on hit. |
+| 34 | `firestarter` | S/Weapon | Grants `weapon_flamethrower`. |
+| 35 | `floorislava` | S | Standing on map floors/brushes ignites the player on a short cadence (timed burn via `PlayerBurn`). |
+| 39 | `godmode` | S/Weapon | Sets `FL_GODMODE`; grants `weapon_vice` (special melee). |
+| 41 | `goldenguns` | S | One-hit-kill damage bonus. Client also forces first-person weapon finish to gold (sleeve color remains independently resolved). |
+| 42 | `grenades` | S | 1/11 fire chance to also throw a grenade. |
+| 44 | `headshot` | S | Only a headshot final blow can kill another player; other lethal PvP hits are clamped to leave the victim at 1 HP and award no frag. |
+| 46 | `hitstun` | S | A living player or monster that takes damage cannot move or attack for 0.3 s, then cannot be stunned again for 0.4 s; self damage and damage over time do not stun. Players via predicted `pev->maxspeed` + `m_flNextAttack`, monsters via `CallMonsterThink`, turrets via `ActiveThink` (§3.35). |
+| 48 | `infiniteammo` | S | `sv_infiniteammo = 2`. |
+| 49 | `instagib` | S/Weapon | Grants `weapon_zapgun`. |
+| 52 | `itemsexplode` | S | Weapons/items become destructible; iterates `entityList[]`. **Blocked in `MutatorAllowed`.** |
+| 66 | `napkinstory` | S | (napkin_story reference — melee/scoring tweak.) |
+| 68 | `nelliaschoice` | S | One non-movement key (`use`, `secondary attack`, `reload`, `alt1`, `ironsight`, `score`) is randomly selected while active; pressing that key detonates and kills the active non-observer player. |
+| 67 | `negativepi` | SC | Central math override mutator: all shared PI references resolve to `-1.0` while active (server `dlls/util.h::M_PI`, client `cl_dll/hud.h::M_PI`, and PM shared math via `pm_shared/pm_math.c`). Server replicates state through player physinfo key `negpi` so prediction and server movement agree. Direct `2π`/`π/180` callsites route through `M_PI` (e.g. `napalm_pool.cpp`, `lifebar.cpp`, `radar.cpp`). |
+| 76 | `noreload` | S | No reload cycles. |
+| 78 | `notthebees` | S | Sets `m_iNotTheBees`; hornetgun swarms exit players on damage. |
+| 80 | `pacifist` | S | Player-vs-player kills award +1 frag to the victim, do not increment victim deaths, and award no killer frag credit. |
+| 81 | `paintball` | SC | Paintball-style hit FX. |
+| 86 | `plumber` | S/Weapon | Grants `weapon_dual_wrench`. |
+| 88 | `portal` | S/Weapon | Grants `weapon_ashpod`. |
+| 92 | `railguns` | S/Weapon | Grants `weapon_dual_railgun` + full uranium. |
+| 93 | `randomweapon` | S | `mp_randomweapon = 2`; per-spawn random loadout. |
+| 96 | `revive` | S | First lethal player-vs-player frag per spawn immediately revives the victim in-place with default spawn loadout; killer gains no frag and victim gains no death increment. |
+| 97 | `ricochet` | S | Bullets bounce (up to N ricochets). |
+| 98 | `rocketbees` | S/Weapon | Grants `weapon_hornetgun`; bee projectiles explode. |
+| 99 | `rocketcrowbar` | S/Weapon | Grants `weapon_rocketcrowbar`. |
+| 100 | `rocketenemies` | S | GoldenEye 007 "Enemy rockets": hostile monsters' `FireBullets` becomes one red `rpg_rocket` (half player damage) per 2.5-4.5 s cooldown, and every hostile monster (the Nihilanth and Apache included, tentacles excepted) that sees a player over 160 units away fires one on the same cooldown. Single player and Horde only (§3.37). |
+| 101 | `rocketjump` | S | Self-fired rockets cap self-damage, get stronger lift when detonated below the player, and do not apply self-burn DOT from the blast. |
+| 102 | `rockets` | S | 1/11 fire chance to also throw a rocket (via `ThrowRocket`). |
+| 111 | `slowweapons` | S | Weapon time-scaling. |
+| 113 | `snowballs` | S | 1/11 fire chance to also throw a snowball. |
+| 115 | `stahp` | S | `UTIL_IsMovementBlocked` returns TRUE (see util.h) — freezes movement. |
+| 112 | `snarkbar` | S/Weapon | Ensures players have `weapon_crowbar`; thrown `flying_crowbar` impacts spawn five owner-attributed `monster_snark` entities with collision-safe spawn retries near the contact point. |
+| 123 | `triplebang` | S/SC | Central `ItemPostFrame` burst mutator: bullet-style, projectile-launcher, requested sci-fi projectile families (crossbow/freezegun/rpg, gauss, hornetgun, railgun including dual variants where applicable), fists, and melee (crowbar, rocketcrowbar, knife, wrench, dual wrench) fire three shots in queued succession (`~0.15s` between shots) with one-trigger ammo cost; other eligible weapons use immediate central fallback. |
+| 124 | `turrets` | S | Auto-turrets fire at everyone. |
+| 127 | `vested` | S/Weapon | Grants `weapon_vest` (explosive vest). |
+| 128 | `victor` | S | Fragged player's dropped `weaponbox` glides to the fragger with victor-only pickup while active; pull ends on victor death/disconnect, mutator disable, or 10 s timeout. |
+| 130 | `volatile` | S | Sets `m_iVolatile`; damage cascades. |
+| 133 | `weakenemies` | S | Any hit that takes health from a hostile monster, turret or Apache takes all of it (`WeakEnemyDamage`); gargantuas stop shrugging off bullets. Single player and Horde only (§3.37). |
 
 ### Visual / HUD
 | ID | Name | Scope | Effect |
 |---:|---|---|---|
 | 12 | `bighead` | C | Head/arm bones scaled 3× in `StudioModelRenderer`. |
 | 13 | `blur` | C | Frame-feedback motion blur (GSChaos `CFeatureBlur` port): the previous blurred frame is blended over the finished 3D view and copied back as history before the HUD, so movement leaves fading trails. OpenGL only; other renderers draw normally (§3.28). |
-| 17 | `coolflesh` | SC | Frostbite / freeze cosmetic. |
-| 19 | `crate` | C | Player model becomes `models/box.mdl`. |
-| 20 | `credits` | S | Enters "credits" mode on players (`m_iCreditMode = 1`). |
-| 22 | `discomode` | C | GoldenEye 007 GameShark disco colours: every polygon (world, brush entities, models, viewmodel) is repainted one solid saturated colour picked from its depth-reconstructed world plane, cut to a new palette 10 times a second, hue-cycling in between, sometimes swept with a world-space rainbow; texture detail shows faintly. GLSL pass before the HUD; OpenGL 2.0 only, other renderers draw normally (§3.30). |
-| 24 | `drunk` | C | Continuously sways/spins first-person view and injects periodic punch bursts for disorientation. |
-| 35 | `fog` | S | Broadcasts `gmsgFog(50,200,125,125,125,0)`. |
-| 38 | `goldeneye` | C | Removes health/armor numbers, icons and separator; GoldenEye 007 curved segmented health (left, yellow->red) and armor (right, light blue->blue) bars flash up for ~3 s when hurt, bright = current, dim = capacity. OpenGL only; other renderers keep the classic HUD (§3.26). |
-| 41 | `halflife` | S | `HIDEHUD_ICE` hides Cold Ice HUD elements and forces vanilla first-person visual style (normal weapon + orange sleeves). |
-| 48 | `inverse` | C | Colour-corrector negates output. |
-| 49 | `invisible` | S | `MakeInvisible` / `MakeVisible` on players. |
-| 51 | `jack` | C | Jack-in-the-box head cosmetic (blocked in PropHunt). |
-| 52 | `jeepathon` | S | Every player becomes a jeep bodygroup. |
-| 53 | `jope` | S | Player names swapped to "Jope"; original saved in info-key `j`. |
-| 55 | `linemode` | C | GoldenEye 007 hidden Line Mode: the 3D view washes out to white and silhouettes/creases of the world, brush entities and models are traced in black via a real-time depth-buffer GLSL pass before the HUD. OpenGL 2.0 only; other renderers draw normally (§3.27). |
-| 56 | `loopback` | S | Damage returns to the attacker (wormhole). |
-| 57 | `marshmellow` | C | Marshmallow head (blocked in PropHunt). |
-| 58 | `maxpack` | S | Max ammo pickups. |
-| 59 | `mcclane` | C | View roll -180 permanently. |
-| 61 | `minime` | C | Player model scaled to 0.5×, view offset. |
-| 62 | `mirror` | C | Mouse X inverted; view mirrored. |
-| 63 | `myfavtexture` | C | Every world/brush surface renders one replacement texture (`AAATRIGGER` from `halflife.wad`, checker fallback); OpenGL only (§3.25). |
-| 67 | `nobackgrounds` | C | GoldenEye 007 GameShark no background: each player view is cleared to a flat GoldenEye-blue backdrop (the fog colour while fog is on) and a reject-everything user clip plane hides the world, sky, world water and decals until `HUD_DrawNormalTriangles`; studio models are exempt and opaque brush entities and sprites move to the transparent pass, so players, objects, doors and glass still draw and are visible across the map. Collision unchanged. OpenGL only, other renderers draw normally; `xray` stands down while it is on. Blocked in Prop Hunt and Shidden (§3.33). |
-| 70 | `nohud` | C | Hides all client HUD elements and crosshairs while still drawing only the left-side `nohud` status icon. |
-| 73 | `noradar` | C | Hides radar HUD. |
-| 75 | `notify` | S | Notification/phone effect. |
-| 77 | `oldtime` | C | Black-and-white colour correction. |
-| 80 | `paper` | C | Player bones flattened to 10 % Y-axis. |
-| 82 | `piratehat` | C | Pirate cosmetic (blocked in PropHunt). |
-| 87 | `predator` | C | Predator (1987) thermal vision: every studio model body part is drawn again into a heat mask (depth + heat); the 3D view is redrawn in banded false colour from dark blue to red and white. Living players and monsters run hot, corpses cool over 25 s, missiles burn, frozen targets go cold, items and props stay lukewarm; the world is cold, warmed by lights and fire, cooled by distance; bodies are solid red blobs with an orange-yellow rim and a green-cyan glow around them. OpenGL 2.0 + FBO only, other renderers draw normally. Blocked in Prop Hunt and Shidden (§3.36). |
-| 88 | `pumpkin` | C | Pumpkin cosmetic (blocked in PropHunt). |
-| 92 | `rats` | S | Spawns `monster_rat` entities with `iuser1 = MUTATOR_RATS`. |
-| 101 | `santahat` | S/C | Santa cosmetic + periodic `next_santa_sound` (blocked in PropHunt). |
-| 102 | `sildenafil` | C | Colour-corrector blue boost. |
-| 104 | `sleepy` | S | Every 3 seconds, applies a black HUD fade pulse (`UTIL_ScreenFade`) to active human players (non-bot, non-spectator, `deadflag == DEAD_NO`). |
-| 115 | `thirdperson` | C | `CAM_ToThirdPerson` on add; reverts on remove/clear (blocked in most round modes). The camera's local body fade applies while it is active ([client.md](client.md#third-person-body-fade)). |
-| 117 | `tinnitus` | SC | Physinfo `prop=2` (footstep silencer) + client audio ducking + buzz loop. |
-| 118 | `toilet` | S | Player becomes toilet or camera bodygroup (blocked in PropHunt). |
-| 126 | `virtualboy` | C | Nintendo Virtual Boy display: the 3D view is redrawn as square red LED cells about 224 rows high in four shades with ordered dither, geometric edges light up as bright red wires that dim with distance, LED gaps and a visor vignette; after the HUD the whole window is turned red monochrome so the HUD matches. OpenGL 2.0 only, other renderers draw normally. Blocked in Shidden (§3.32). |
-| 130 | `xray` | C | GoldenEye 007 GameShark see-through geometry: the view is drawn twice a frame, the second time with the world and brush entities within 384 units clipped away and `r_novis` forced, then the first view is blended back at 40% (edges 85%, solid again by the peel distance), so nearby walls, floors and ceilings show the rooms, players and items behind them over black void. OpenGL 2.0 only, other renderers draw normally. Blocked in Prop Hunt (§3.31). |
+| 18 | `coolflesh` | SC | Frostbite / freeze cosmetic. |
+| 20 | `crate` | C | Player model becomes `models/box.mdl`. |
+| 21 | `credits` | S | Enters "credits" mode on players (`m_iCreditMode = 1`). |
+| 23 | `discomode` | C | GoldenEye 007 GameShark disco colours: every polygon (world, brush entities, models, viewmodel) is repainted one solid saturated colour picked from its depth-reconstructed world plane, cut to a new palette 10 times a second, hue-cycling in between, sometimes swept with a world-space rainbow; texture detail shows faintly. GLSL pass before the HUD; OpenGL 2.0 only, other renderers draw normally (§3.30). |
+| 25 | `drunk` | C | Continuously sways/spins first-person view and injects periodic punch bursts for disorientation. |
+| 37 | `fog` | S | Broadcasts `gmsgFog(50,200,125,125,125,0)`. |
+| 40 | `goldeneye` | C | Removes health/armor numbers, icons and separator; GoldenEye 007 curved segmented health (left, yellow->red) and armor (right, light blue->blue) bars flash up for ~3 s when hurt, bright = current, dim = capacity. OpenGL only; other renderers keep the classic HUD (§3.26). |
+| 43 | `halflife` | S | `HIDEHUD_ICE` hides Cold Ice HUD elements and forces vanilla first-person visual style (normal weapon + orange sleeves). |
+| 50 | `inverse` | C | Colour-corrector negates output. |
+| 51 | `invisible` | S | `MakeInvisible` / `MakeVisible` on players. |
+| 53 | `jack` | C | Jack-in-the-box head cosmetic (blocked in PropHunt). |
+| 54 | `jeepathon` | S | Every player becomes a jeep bodygroup. |
+| 55 | `jope` | S | Player names swapped to "Jope"; original saved in info-key `j`. |
+| 57 | `linemode` | C | GoldenEye 007 hidden Line Mode: the 3D view washes out to white and silhouettes/creases of the world, brush entities and models are traced in black via a real-time depth-buffer GLSL pass before the HUD. OpenGL 2.0 only; other renderers draw normally (§3.27). |
+| 58 | `loopback` | S | Damage returns to the attacker (wormhole). |
+| 59 | `marshmellow` | C | Marshmallow head (blocked in PropHunt). |
+| 60 | `maxpack` | S | Max ammo pickups. |
+| 61 | `mcclane` | C | View roll -180 permanently. |
+| 63 | `minime` | C | Player model scaled to 0.5×, view offset. |
+| 64 | `mirror` | C | Mouse X inverted; view mirrored. |
+| 65 | `myfavtexture` | C | Every world/brush surface renders one replacement texture (`AAATRIGGER` from `halflife.wad`, checker fallback); OpenGL only (§3.25). |
+| 69 | `nobackgrounds` | C | GoldenEye 007 GameShark no background: each player view is cleared to a flat GoldenEye-blue backdrop (the fog colour while fog is on) and a reject-everything user clip plane hides the world, sky, world water and decals until `HUD_DrawNormalTriangles`; studio models are exempt and opaque brush entities and sprites move to the transparent pass, so players, objects, doors and glass still draw and are visible across the map. Collision unchanged. OpenGL only, other renderers draw normally; `xray` stands down while it is on. Blocked in Prop Hunt and Shidden (§3.33). |
+| 72 | `nohud` | C | Hides all client HUD elements and crosshairs while still drawing only the left-side `nohud` status icon. |
+| 75 | `noradar` | C | Hides radar HUD. |
+| 77 | `notify` | S | Notification/phone effect. |
+| 79 | `oldtime` | C | Black-and-white colour correction. |
+| 82 | `paper` | C | Player bones flattened to 10 % Y-axis. |
+| 84 | `piratehat` | C | Pirate cosmetic (blocked in PropHunt). |
+| 89 | `predator` | C | Predator (1987) thermal vision: every studio model body part is drawn again into a heat mask (depth + heat); the 3D view is redrawn in banded false colour from dark blue to red and white. Living players and monsters run hot, corpses cool over 25 s, missiles burn, frozen targets go cold, items and props stay lukewarm; the world is cold, warmed by lights and fire, cooled by distance; bodies are solid red blobs with an orange-yellow rim and a green-cyan glow around them. OpenGL 2.0 + FBO only, other renderers draw normally. Blocked in Prop Hunt and Shidden (§3.36). |
+| 90 | `pumpkin` | C | Pumpkin cosmetic (blocked in PropHunt). |
+| 94 | `rats` | S | Spawns `monster_rat` entities with `iuser1 = MUTATOR_RATS`. |
+| 104 | `santahat` | S/C | Santa cosmetic + periodic `next_santa_sound` (blocked in PropHunt). |
+| 105 | `sildenafil` | C | Colour-corrector blue boost. |
+| 107 | `sleepy` | S | Every 3 seconds, applies a black HUD fade pulse (`UTIL_ScreenFade`) to active human players (non-bot, non-spectator, `deadflag == DEAD_NO`). |
+| 118 | `thirdperson` | C | `CAM_ToThirdPerson` on add; reverts on remove/clear (blocked in most round modes). The camera's local body fade applies while it is active ([client.md](client.md#third-person-body-fade)). |
+| 120 | `tinnitus` | SC | Physinfo `prop=2` (footstep silencer) + client audio ducking + buzz loop. |
+| 121 | `toilet` | S | Player becomes toilet or camera bodygroup (blocked in PropHunt). |
+| 129 | `virtualboy` | C | Nintendo Virtual Boy display: the 3D view is redrawn as square red LED cells about 224 rows high in four shades with ordered dither, geometric edges light up as bright red wires that dim with distance, LED gaps and a visor vignette; after the HUD the whole window is turned red monochrome so the HUD matches. OpenGL 2.0 only, other renderers draw normally. Blocked in Shidden (§3.32). |
+| 134 | `xray` | C | GoldenEye 007 GameShark see-through geometry: the view is drawn twice a frame, the second time with the world and brush entities within 384 units clipped away and `r_novis` forced, then the first view is blended back at 40% (edges 85%, solid again by the peel distance), so nearby walls, floors and ceilings show the rooms, players and items behind them over black void. OpenGL 2.0 only, other renderers draw normally. Blocked in Prop Hunt (§3.31). |
 
 **Note:** Certain names in `g_szMutators[]` do not match their `MUTATOR_*`
 identifier stem — e.g. `MUTATOR_MEGASPEED` uses the string `"megarun"`,
@@ -3337,7 +3488,8 @@ addressed by `MUTATOR_* - 1` and must remain 1:1.
    - **Regression pass pending.** Every mutator except `discomode`, `xray`,
      `virtualboy`, `nobackgrounds`, `autorun`, `ducked`, `fly`, `noduck`,
      `nojump`, `backwards`, `heavy`, `hitstun`, `pinball`, `planted`,
-     `pogo` and `predator`, and the instants that
+     `pogo`, `predator`, `cantaim`, `fastanimation`, `rocketenemies` and
+     `weakenemies`, and the instants that
      existed before the volleys (everything except `knifevolley`,
      `pipevolley`, `wrenchvolley`, `drugparty`, `nukeparty`, `proxparty`,
      `kaboom` and `noarmor`) predate
