@@ -50,14 +50,7 @@ $binDir = $Config['binDir'] ?? "${rootDir}\bin"
 $wadsDir = "${RootDir}\wads"
 $mapsDir = "${RootDir}\maps"
 
-$currentBranchName = $(Git-Current-Branch-Name)
-$headBranchName = $(Git-Head-Branch-Name)
-
-echo "checking branches [currentBranchName=$currentBranchName, headBranchName=$headBranchName]"
-if ($currentBranchName -eq $headBranchName) {
-    echo "current branch is head branch, setting full compilation of maps..."
-    $finalCompile = $true
-}
+$finalCompile = Get-Map-Full-Compile $finalCompile
 
 if ($clean -eq $true) {
     Remove-Item $redistDir\maps\\* -Recurse -Force -ErrorAction Ignore
