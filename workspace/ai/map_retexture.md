@@ -3,7 +3,30 @@
 How Valve-style HLDM maps get their winter Cold Ice reskin: the procedure, the
 evidence mined from 20 original → final map pairs, the tools, and the state
 of each reskin done with them. Read this before reskinning a map, and add
-in-game test feedback to the map's log (§9).
+in-game test feedback to the map's log (§9). frost_party (§8, §9) is the
+worked example; copy its file set for the next map.
+
+## 0. Checklist (one line per operation)
+
+Every reskin produces the same set of files and goes through the same
+steps. Details are in §2; `<m>` is the map name.
+
+| # | Operation | Output | Done when |
+|---|---|---|---|
+| 1 | Pin the original map | git ref noted in §10 | rebuild starts from it |
+| 2 | Swap textures (rules in §1) | `ai/retexture/<m>_swaps.csv` | `-Check`: no `HOT` you didn't decide to keep, no `MISSING` |
+| 3 | Gray ladders | `{ladder1`/`{ladder2` → `{ladder3a` rows in the swaps CSV | no `{ladder1`/`{ladder2` faces left |
+| 4 | Sky, warm lights/sprites, hand-edit carry-overs | `-SkyName`, `ai/retexture/<m>_entities.csv` | `-Check`: no `SKY`/`WARM` |
+| 5 | Snow + music | `ai/retexture/<m>_add.ent` | `-Check`: no `NO-WEATHER`/`NO-MUSIC` |
+| 6 | Single-face fixes (indoor snow, scales) | `ai/retexture/<m>_faces.csv` | `-Check`: no `INDOOR-SNOW` you didn't decide to keep |
+| 7 | Icicles (4-8 strips) | `ai/retexture/<m>_icicles.ent` + `.csv` | `-Check`: no `NO-ICICLES` |
+| 8 | Spawns to 24+ | `ai/retexture/<m>_spawns.ent` | `-Check`: no `SPAWNS` |
+| 9 | Rebuild + compile test | `add-ons/<m>/maps/<m>/<m>.map`, copy in `maps/<m>/` | hlcsg/hlbsp log: no missing textures |
+| 10 | Detail textures | `detailed-textures/maps/<m>_detail.txt` | every TGA exists (exact case), `scan-gaps` 0 |
+| 11 | Overview | `add-ons/<m>/redist/overviews/<m>.bmp` + `.txt` | shows in the in-game overview/radar |
+| 12 | Description (optional) | `add-ons/<m>/maps/<m>/<m>.txt` | maintainer's call |
+| 13 | Build registration | `Build-Maps.ps1`, `manifest`, add-on workflow arrays | release packaging finds every file |
+| 14 | In-game review | log entry in §9 / §10 | maintainer approves |
 
 ## 1. Style target (from the maintainer)
 
@@ -15,9 +38,14 @@ in-game test feedback to the map's log (§9).
   stripes, chargers, ladders, warm lights and yellow silo walls. For new maps,
   follow the maintainer's preference; `-Check` lists what is left (`HOT`) and
   how the reskins handled each texture.
+- **Ladders are gray:** `{ladder1`/`{ladder2` (rusty/yellow) → `{ladder3a`,
+  the gray ladder snowcross uses (from crossfire). All three are 32x32 in
+  halflife.wad, so a name-only swap (`fit=0`) keeps the rungs aligned.
+  `{ladder1b`/`{ladder2b` are 48x32: use `fit=1` for those. This overrides
+  the older reskins, which mostly kept `{ladder1`.
 - Be a little conservative otherwise: keep neutral greys, trims, signage,
-  tool textures and functional art (chargers, ladders, toggled lights)
-  unless they are hot.
+  tool textures and functional art (chargers, toggled lights) unless they
+  are hot.
 - Best references: `training2` (from `training`), `snowyard` (from
   `stalkyard`), `bounce2` (the only Xen/alien reskin, see §4).
 
@@ -26,6 +54,24 @@ in-game test feedback to the map's log (§9).
 1. **Original in, never edit by hand.** Keep the untouched source map
    (commit it or note its git ref). Every step regenerates the map from it
    with `Retexture-Map.ps1`, so the work is reproducible and reviewable.
+   Note the original's `"wad"` and `"skyname"` keys and whether the add-on
+   ships its own WAD (`add-ons/<m>/wads/<m>/*.bmp`): the reskin can't use
+   that WAD (§5), so every one of its textures needs a swap or a base-WAD
+   equivalent. Rebuild template (run from `workspace/`; frost_party's
+   concrete command is in §9):
+
+   ```powershell
+   git -C add-ons show <ref>:<m>/maps/<m>/<m>.map > $env:TEMP\<m>.map
+   pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\<m>.map -Out add-ons\<m>\maps\<m>\<m>.map `
+     -Swaps .\ai\retexture\<m>_swaps.csv -SkyName <cirdaymont1|cirnightmont1> -Wad '<base WADs used>' `
+     -FaceOverrides .\ai\retexture\<m>_faces.csv -EntityEdits .\ai\retexture\<m>_entities.csv `
+     -AddEntities .\ai\retexture\<m>_add.ent,.\ai\retexture\<m>_icicles.ent,.\ai\retexture\<m>_spawns.ent -Check
+   Copy-Item add-ons\<m>\maps\<m>\<m>.map maps\<m>\ -Force
+   ```
+
+   Leave out the switches whose files don't exist yet. The swaps CSV header
+   is `old,new,fit,group` (+ optional `surface`, `scale`); `group` is a free
+   label for the reasoning (see `frost_party_swaps.csv`).
 2. **Inventory.** List the map's textures by face count (and look at them:
    see §6 for contact sheets). Run `Retexture-Map.ps1 -In <orig> -Check` for
    hot textures, warm lights, sky and missing snow/music.
@@ -43,6 +89,10 @@ in-game test feedback to the map's log (§9).
    - Use `scale` from [`target_scales.csv`](retexture/target_scales.csv) for
      targets that are usually drawn at a different scale (`cir_wall06` and
      `cir_mount01` at 2, `cir_metal08` often 0.5).
+   - Add the ladder rows (§1): `{ladder1,{ladder3a,0,ladders` and the same
+     for `{ladder2`.
+   - Xen maps: list every `c2a5mound*`/flesh brush on an indoor floor now
+     (frost_party lesson, §9 round 2) instead of waiting for review.
 4. **Entities** (`<map>_entities.csv`, `<map>_add.ent`): Cold Ice sky,
    `env_snow`, `trigger_mp3audio`, warm `light`/`light_spot`/
    `light_environment`/`env_sprite` colours → white/cyan (§3.5). The script
@@ -55,16 +105,57 @@ in-game test feedback to the map's log (§9).
    rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
    light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
 7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
-8. **Detail textures:** update `detailed-textures/maps/<map>_detail.txt` for
-   the new texture set (procedure in `detailed-textures/ai/context.md`, "After
-   a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
-9. **Spawns (final step):** Cold Ice maps carry at least 24
+8. **Detail textures:** write `detailed-textures/maps/<map>_detail.txt` for
+   the **reskinned** texture set, not the original's (procedure in
+   `detailed-textures/ai/detail_textures.md` — a skill: follow its "Procedure",
+   plus "After a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA. Named
+   detail TGAs are layout-specific: reuse one only on same-layout textures,
+   otherwise use a tileable material (`dt_metal1`, `wall_generic`,
+   `rockout`, ...). Map the `+a`/`-1…` frames too. Run `scan-gaps.ps1`
+   with explicit paths (`-DetailDir .\maps -MapsDir ..\add-ons\<m>\maps`
+   from `detailed-textures/`). The file lives in the `detailed-textures`
+   submodule: commit it there.
+9. **Spawns (after all geometry decisions):** Cold Ice maps carry at least 24
    `info_player_deathmatch` for large games; stock HLDM maps have 16-20.
    Run `New-Spawns.ps1 -Target 24` on the original (§7.1), review the report
    (existing spawns: stuck / no floor / inside hurt-push-water / facing a
    wall), and append the `.ent` with `-AddEntities`. `-Check` reports `SPAWNS`
    until there are 24.
-10. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+10. **Overview:** `add-ons/<m>/redist/overviews/<m>.bmp` (1024x768, 8-bit
+   palettised, 787,510 bytes like every existing one) plus `<m>.txt`.
+   Copy an existing `.txt` (frost_party's, below) and set `ZOOM`, `ORIGIN`
+   and `ROTATED` from the engine's overview mode (`dev_overview 1` on a
+   local server with the compiled map), and `HEIGHT` to the map's floor
+   level. Take the image in the same mode. This step isn't scripted:
+   review it in game. RESGen lists both files in the map's `.res`
+   automatically, and `Package-Map`/`Copy-Addons.ps1` ship them from there.
+
+   ```
+   global
+   {
+   	ZOOM	2.52
+   	ORIGIN	-160.67 	95.19	-447.98
+   	ROTATED	1
+   }
+
+   layer
+   {
+   	IMAGE	"overviews/frost_party.bmp"
+   	HEIGHT	-1537
+   }
+   ```
+11. **Description (optional):** `add-ons/<m>/maps/<m>/<m>.txt` is the
+   in-game map info (`Name / by / Background / credits / moddb link`). The
+   original's text usually describes the un-reskinned setting; a winter
+   rewording is the maintainer's call.
+12. **Build registration** (once per new add-on map; cryotamination and
+   frost_party already have it): `Compile-Map` line in `Build-Maps.ps1`;
+   `maps\<m>.bsp/.res/.gbw/.txt`, `maps\<m>_detail.txt` and
+   `overviews\<m>.bmp/.txt` in `workspace/manifest`; the `addons` arrays,
+   `map:` matrix and `Expand-Archive` line in
+   `.github/workflows/add_ons_pack.yml`. Anything the manifest lists but
+   the map doesn't ship fails packaging.
+13. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map. Before each rebuild, diff it against
    the current map: anything that differs besides the requested change is a
    hand edit (e.g. a tuned `trigger_hurt`) that must move into the CSVs first.
@@ -113,7 +204,8 @@ covers 14% of human-changed faces, its target is exact on 20% of those and
 the right family on 28%, and it wrongly changes 20% of faces humans kept.
 **So the mined tables are a menu of precedents, and judgement per map is
 still required.** What is reliable:
-- **Almost always kept** (≥4 maps): `black`, `+0medkit`, `medkitedge1`,
+- **Almost always kept** (≥4 maps; `{ladder1` is now swapped to gray, §1):
+  `black`, `+0medkit`, `medkitedge1`,
   `+0recharge`, `rechargeedge1`, `{ladder1`, `{grate4a`, `stripes2`,
   `crete3_flr04`, `crete2_flr01`, `crete2_flr03c`, `lab1_trim3`,
   `c2a4x_glu`, `+0~fifts_lght5`, `silo2_wet4`, `generic012`, `c3a2a_tnk1b`,
@@ -296,8 +388,13 @@ yellow/orange, red, blue and white pixels).
   check the `.log` for missing textures.
 - Contact sheets: decode WAD3 miptex (lump type 0x43: name at +0, w/h at
   +16, offsets at +24, palette after the 4 mips + 2 bytes) and draw with
-  System.Drawing under Windows PowerShell 5.1 (pwsh 7 lacks the
-  System.Drawing references for `Add-Type`).
+  System.Drawing. Under pwsh 7, `Add-Type` needs
+  `-ReferencedAssemblies System.Drawing.Common,System.Drawing.Primitives`
+  (plain `System.Drawing` fails); Windows PowerShell 5.1 works as is.
+  Add-on source textures are plain BMPs (`add-ons/<m>/wads/<m>/`), which
+  `[System.Drawing.Bitmap]::FromFile` opens directly. Python is not
+  installed. Every pwsh tool call is a fresh process, so keep the C# source
+  in a temp file and re-`Add-Type` it each time.
 - Finding a reported spot from a screenshot: match visible entities
   (weapons, items, `barrel3` brushes, ladders) by origin, then list faces
   nearby with the library (`[Retex.MapFile]::Load`, face `Center`,
@@ -430,6 +527,9 @@ Kept on purpose (conservative): neutral concretes and metals (`generic029`,
 chargers, the soda machine `generic88a/b`, `barrel3`, `c2a3_door`,
 `~light3e` (already teal), `subway_lights`, `c1a0_labw2`, `c1a0_labw8`
 (name collision), fifties consoles, grates, ladders and tool textures.
+**Outstanding against the current rules:** the 20 `{ladder1` faces predate
+the gray-ladder rule (§1). Add `{ladder1,{ladder3a,0,ladders` to the CSV
+on the next rebuild.
 
 Validated: hlcsg/hlbsp compile, no missing textures. The brush/leaf warnings
 were already in the source map. Not yet checked in game.
@@ -597,3 +697,23 @@ Tuning that came out of this: candidates standing on a `CLIP` top were
 rejected, and the content radius went from 384 to 256, because one pick
 landed on the outer deck at the world edge. Existing map content is
 byte-identical; compiles. Not yet play-tested.
+## 10. Reskin queue
+
+One entry per map: source, git ref of the original, and the checklist (§0)
+items still open. Start a `## N. <map> reskin` section like §8 and a
+feedback log like §9 once work begins.
+
+### cryotamination (not started, 2026-12-04)
+
+- Source: `add-ons/cryotamination/maps/cryotamination/cryotamination.map`,
+  **untracked** in the add-ons submodule. Commit it unchanged first; that
+  commit is the original's ref (§0 step 1).
+- Original: 130 textures, own WAD `contamination_dc.wad` (171 BMPs in
+  `add-ons/cryotamination/wads/cryotamination/`; not in the compile list,
+  §5), sky `dusk` (not in the §3.6 day/night lists; pick
+  `cirnightmont1` or `cirdaymont1`), 14 `info_player_deathmatch` (needs 10+
+  more), no `env_snow`/`trigger_mp3audio`, ladders `{ladder1` and
+  `{ladder3a` (only `{ladder1` needs swapping).
+- Already registered for the build (§2 step 12), so the release expects
+  `maps\cryotamination_detail.txt` and `overviews\cryotamination.bmp/.txt`.
+  Neither exists yet.

@@ -37,6 +37,11 @@ Thumbs.db*
 */redist/overviews/frost_party.*
 */redist/frost_party.wad
 */wads/frost_party.wad
+*/maps/cryotamination/
+*/wads/cryotamination/
+*/redist/overviews/cryotamination.*
+*/redist/cryotamination.wad
+*/wads/cryotamination.wad
 
 */redist/gfx/detail/*
 */redist/halflife.wad
