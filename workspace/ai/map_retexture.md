@@ -909,3 +909,35 @@ Locating them: the remaining dirt faces were listed with their visible
 samples (points not buried in other brushes), then matched to the
 screenshots by shape and neighbouring textures (`babtech_wall03` blue
 edging, the stairs, the doorway rubble).
+
+#### Round 4 (2026-12-05)
+
+More single-face fixes in `cryotamination_faces.csv`:
+- **Dirt triangle beside the blue-edged stairs:** `out_grnd2` at
+  (-192..32, -592..-240, z -64). Only the corner the stairs don't cover is
+  visible, and 21% of it is open → `cir_snow01`.
+- **Grey tile square by the pillar:** `c1a3floor02` (-256..-192, -64..48,
+  z -32), under the pipe 111 units up. It was the only non-snow floor in
+  that yard → `cir_snow02`.
+- **Dirt strip in the doorway room:** `out_grnd2` along the far wall (x
+  -1056..-1008, z -64), under the same structure as the round 3 pads →
+  `cir_snow01`.
+- **East raised platform (z 32), blue border (maintainer exception):**
+  inside the border, 10 `out_pave1` faces had become snow through the
+  `floor-out` rule and 16 had stayed asphalt. The 10 are pinned back to
+  `out_pave1` so the platform is uniform dark asphalt.
+
+**Tooling lesson:** do the per-sample visibility count in C#. The
+PowerShell version silently reported zero visible samples (fully buried)
+for faces that are plainly visible. To find mixed areas, group touching
+coplanar faces of one original texture and look for groups that are part
+snow, part not.
+
+#### Round 5 (2026-12-05)
+
+Round 4 approved. Last spot: the dirt threshold under the east
+"MAINTENANCE ACCESS" doorway (`c3a2sign22` at x 580). It's an
+`out_grnd2` strip (520..576, -64..48, z -32) between the snow yard and the
+grate floor inside → `cir_snow01` (`cryotamination_faces.csv`). The other
+two maintenance doors (x -28, y ±428) have no dirt. Located by finding
+the sign faces and listing the visible non-snow floors within 200 units.
