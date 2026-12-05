@@ -92,6 +92,13 @@ steps. Details are in §2; `<m>` is the map name.
    - Follow the family moves that recur across maps (§3.3).
    - Use `surface` rules when one texture must go two ways (outdoor ground
      → snow, indoor floor → pavement).
+   - **Ground open to the sky becomes snow** (it is snowing in every Cold
+     Ice map): a ground texture (dirt, grass, pavement, outdoor concrete,
+     rock tops) whose face has sky straight above it converts, even if
+     part of the face is under an overhang. Don't split brushes to snow
+     only the open part. Run with `-OutFraction 0.25`: the default
+     centre-ray test leaves large, partly overhung yard faces as dirt
+     (cryotamination round 2, §11).
    - Use `scale` from [`target_scales.csv`](retexture/target_scales.csv) for
      targets that are usually drawn at a different scale (`cir_wall06` and
      `cir_mount01` at 2, `cir_metal08` often 0.5).
@@ -376,6 +383,13 @@ yellow/orange, red, blue and white pixels).
   - `-SkyName`, `-Wad`: worldspawn keys.
   - `-AddonWad <m>`: also load `wads/<m>.wad` after the base WADs, for
     recolours an add-on ships in its own WAD (§5).
+  - `-OutFraction f` (use 0.25): an upward face (floor or slope, normal
+    z ≥ 0.3) whose centre ray is blocked still counts as `out` when at
+    least `f` of its visible area is open to the sky. The area is sampled
+    every 16 units, and points buried in another brush (ground continuing
+    under a wall or step) are ignored. Also used by `-Check`, so
+    `INDOOR-SNOW` agrees. Default 0 = centre ray only, which keeps the
+    older rebuilds byte-identical.
   - `-FaceOverrides <csv>` (`plane,texture,align`): one face, matched by its
     three-point plane string; `align` optionally replaces the alignment.
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
@@ -751,7 +765,7 @@ by 51 green `110 255 0` lights, dirt/asphalt yard. Every texture resolves
 from the base WADs (the add-on's `contamination_dc.wad` BMPs are copies),
 so no `MISSING`. Swaps:
 [`retexture/cryotamination_swaps.csv`](retexture/cryotamination_swaps.csv),
-6159 faces (v2). Sky `dusk` → `cirduskmont1` (the Cold Ice dusk, also used by
+6196 faces (v3). Sky `dusk` → `cirduskmont1` (the Cold Ice dusk, also used by
 canyon, catacombs, frostfire). `"wad"` key keeps `cryotamination.wad` last
 (v2 recolours live there).
 
@@ -766,7 +780,7 @@ canyon, catacombs, frostfire). `"wad"` key keeps `cryotamination.wad` last
 | Cryo pools | `!radio`→`!cir_water01`, `!watergreen`→`!waterblue` (both same size) | green radioactive → icy blue; damage unchanged |
 | Twins (§4) | `generic95c`, `c1a4_silo2b`, `c1a1dooredge`, `babtech_bordl9` → `cir_gen95c`, `cir_silo2b`, `cir_dedge`, `bir_bordl9` | same art re-tinted |
 | Rock | `-0out_rk5` → `cir_rock07` (in), `cir_mount01` (wall-out), `cir_snow01` (floor-out); `c4a1a_swmpwl`→`cir_rock11` | grey rock inside, snowy rock outside |
-| Snow | `out_grnd2` (out) → `cir_snow01`; `out_pave1/2`, `crete1_wall01`, `c1a3floor02` (floor-out) → `cir_snow02` | outdoor ground; indoor floors untouched, no `INDOOR-SNOW` |
+| Snow | `out_grnd2` (out) → `cir_snow01`; `out_pave1/2`, `crete1_wall01`, `c1a3floor02` (floor-out) → `cir_snow02` | outdoor ground, with `-OutFraction 0.25` (v3) so partly overhung yard faces count; indoor floors untouched, no `INDOOR-SNOW` |
 
 Entities ([`cryotamination_entities.csv`](retexture/cryotamination_entities.csv)):
 47 orange `env_glow` `255 128 64` → `221 248 255` (the map's own cool
@@ -797,9 +811,9 @@ Rebuild (run from `workspace/`):
 ```powershell
 git -C add-ons show 77f5069:cryotamination/maps/cryotamination/cryotamination.map > $env:TEMP\cryo.map
 pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\cryo.map -Out add-ons\cryotamination\maps\cryotamination\cryotamination.map `
-  -Swaps .\ai\retexture\cryotamination_swaps.csv -SkyName cirduskmont1 -AddonWad cryotamination `
+  -Swaps .\ai\retexture\cryotamination_swaps.csv -SkyName cirduskmont1 -AddonWad cryotamination -OutFraction 0.25 `
   -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad;\workspace\wads\cryotamination.wad' `
-  -EntityEdits .\ai\retexture\cryotamination_entities.csv `
+  -FaceOverrides .\ai\retexture\cryotamination_faces.csv -EntityEdits .\ai\retexture\cryotamination_entities.csv `
   -AddEntities .\ai\retexture\cryotamination_add.ent,.\ai\retexture\cryotamination_icicles.ent,.\ai\retexture\cryotamination_spawns.ent -Check
 Copy-Item add-ons\cryotamination\maps\cryotamination\cryotamination.map maps\cryotamination\ -Force
 pwsh .\powershell\New-Overview.ps1 -In add-ons\cryotamination\maps\cryotamination\cryotamination.map -OutDir add-ons\cryotamination\redist\overviews -AddonWad cryotamination
@@ -816,7 +830,7 @@ and run `Compile-Wad` (or `Build-Wads.ps1`).
   freeze if the theme should change gameplay too.
 - `babtech_wall01a` on the silo walls (fit=1 stretches its 128x128 art to the
   old 128x208 panels).
-- Signs `c3a2sign04/29/42` are still warm.
+- Signs `c3a2sign04/29/42` stay warm (maintainer, round 2).
 
 ### Feedback log
 
@@ -844,3 +858,54 @@ Approved: about 95% of v1. Fixed in v2:
 **Lesson:** read the screenshot colour, not the `HOT` threshold. A 26%
 warm texture is under the 30% cut-off, but its warm part is one saturated
 band that dominates the wall.
+
+#### Round 2 (2026-12-05)
+
+Approved: the v2 rails. The yellow LAMBDA/hazard signs stay as they are
+(maintainer).
+
+Reported: dirt (`out_grnd2`) and other ground still showed under open sky
+next to snow, in the yard, between the pipes and around the central pit.
+The cause was the centre-ray test. One ray from the face centre decided
+the whole face, so a large ground face whose centre is under a ledge, rock
+lip, roof edge or pipe stayed dirt even though most of it is open. Fixed
+in v3 with `-OutFraction 0.25` (§6): 37 more faces became snow. Most are
+`out_grnd2` (the 590k-unit² north-west yard, the 155k south yard,
+the 95k east yard, the rock-top ledges at the map edge), plus some
+`crete1_wall01`/`c1a3floor02`/`out_pave2` floors, one rock top and one
+dirt slope. `-Check` still reports no `INDOOR-SNOW`.
+
+How the threshold was chosen:
+- Samples inside another brush must be ignored. Ground faces here often
+  continue under walls, steps and rock masses. A ray that starts inside a
+  brush passes straight through it and "sees" sky, which made hidden
+  faces look 70% open.
+- Passing rays through low props (anything within 72 units) was tried and
+  dropped: it flipped roof-top floors under thin slabs from 0 to 100% open.
+- With buried points ignored, ground under open sky measures 0.25-1.0 and
+  roofed ground 0-0.2. The leftovers measure under 0.25: a few big faces
+  under the north rock overhang and the indoor pavements under grates and
+  silos (0.09-0.23). They stay as they are, along with the rest of the
+  overhang. Splitting brushes to snow only the open part was ruled out by
+  the maintainer.
+
+#### Round 3 (2026-12-05)
+
+Two more spots, fixed by plane in
+[`cryotamination_faces.csv`](retexture/cryotamination_faces.csv) (no
+`align`, so each face keeps its alignment):
+- **Two dirt triangles next to the blue-edged walkway and stairs.** These
+  are one `out_grnd2` triangle, (-856,-616)/(-304,-616)/(-580,-892) at
+  z -64. The walkway crosses its middle, so it shows as two triangles. Only
+  15% of it is open, under the 0.25 threshold, but the visible corners are
+  plainly under sky → `cir_snow01`.
+- **Doorway pads at x ≈ -870 (maintainer exception).** The two mirrored dirt
+  pads either side of the door are mostly under the `generic015h`
+  structure 184 units up (0% sky), plus a small visible corner at
+  (-981,-243). They were changed to `cir_snow01` so the area matches the
+  snow around it.
+
+Locating them: the remaining dirt faces were listed with their visible
+samples (points not buried in other brushes), then matched to the
+screenshots by shape and neighbouring textures (`babtech_wall03` blue
+edging, the stairs, the doorway rubble).

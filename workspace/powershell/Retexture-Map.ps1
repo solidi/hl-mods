@@ -12,6 +12,10 @@
                    in / out. "out" = a vertical ray from the face reaches sky or the void. The most
                    specific matching row wins, so one old texture can go to snow outdoors and to
                    pavement indoors.
+                   -OutFraction f (e.g. 0.25): an upward face (floor or slope) whose centre ray is blocked still
+                   counts as "out" when at least f of its visible area (sampled every 16 units, points buried in
+                   other brushes ignored) is open to the sky, so ground partly under an overhang turns to snow
+                   too. 0 = centre ray only (default).
     scale          optional absolute texture scale for the new texture ("2" or "0.5 0.5"); offsets are
                    adjusted to keep the world anchor. See ai\retexture\target_scales.csv. Wins over fit.
   Texture sizes / duplicates come from the WADs in -WadsDir, first-wins in Compile-Map's wads.cfg
@@ -55,6 +59,7 @@ param(
   [string[]]$AddEntities,
   [switch]$NoTexlightsRename,
   [switch]$Check,
+  [double]$OutFraction = 0,
   [double]$HotThreshold = 0.3
 )
 $ErrorActionPreference = 'Stop'
@@ -94,7 +99,7 @@ if ($Swaps) {
   $faceByLine = @{}
   if ($needRegion) {
     $geo = [Retex.MapFile]::Load((Resolve-Path $In))
-    if (@($map.Values | ForEach-Object { $_ } | Where-Object { $_.io }).Count) { $geo.ClassifySky() }
+    if (@($map.Values | ForEach-Object { $_ } | Where-Object { $_.io }).Count) { $geo.ClassifySky($OutFraction) }
     foreach ($f in $geo.Faces) { $faceByLine[$f.Line] = $f }
   }
 
@@ -208,7 +213,7 @@ if ($Swaps) {
 
 if ($Check) {
   $target = if ($Out) { $Out } else { $In }
-  $cm = [Retex.MapFile]::Load((Resolve-Path $target)); $cm.ClassifySky()
+  $cm = [Retex.MapFile]::Load((Resolve-Path $target)); $cm.ClassifySky($OutFraction)
   $tools = [Retex.MapFile]::ToolTex
   $issues = New-Object System.Collections.Generic.List[string]
   "`n== check: $target"
