@@ -1,0 +1,11 @@
+{
+"classname" "env_snow"
+"origin" "-960 -544 172"
+}
+{
+"classname" "trigger_mp3audio"
+"origin" "-960 -544 172"
+"health" "8"
+"message" "media/08-lamenting.mp3"
+"spawnflags" "1"
+}
