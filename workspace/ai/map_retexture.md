@@ -60,9 +60,10 @@ steps. Details are in §2; `<m>` is the map name.
    (commit it or note its git ref). Every step regenerates the map from it
    with `Retexture-Map.ps1`, so the work is reproducible and reviewable.
    Note the original's `"wad"` and `"skyname"` keys and whether the add-on
-   ships its own WAD (`add-ons/<m>/wads/<m>/*.bmp`): the reskin can't use
-   that WAD (§5), so every one of its textures needs a swap or a base-WAD
-   equivalent. Rebuild template (run from `workspace/`; frost_party's
+   ships its own WAD (`add-ons/<m>/wads/<m>/*.bmp`): the base build can't
+   use that WAD (§5), so prefer swaps to base-WAD textures. When no base
+   texture fits, recolour into the add-on WAD as cryotamination did (§11).
+   Rebuild template (run from `workspace/`; frost_party's
    concrete command is in §9):
 
    ```powershell
@@ -305,8 +306,22 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   160x128 white wall instead. `Retexture-Map.ps1` warns on such targets.
 - The map's `"wad"` key is ignored by the build (`-wadconfig all`); it only
   matters for opening the map in Hammer/J.A.C.K.
-- The add-on WAD (`wads/<map>.wad`) is *not* in the compile WAD list. The
-  reskin must resolve entirely from the base WADs.
+- The add-on WAD (`wads/<map>.wad`, built by `Build-Wads.ps1` from
+  `add-ons/<m>/wads/<m>/*.bmp`) is *not* in the normal compile WAD list,
+  only in the `-NoWad` list of `Compile-Map.psm1` (`quadfrost.wad`,
+  `cryotamination.wad`). CI builds add-on maps with `-NoWad`, which embeds
+  the textures in the BSP, so clients don't need the WAD. A reskin that
+  needs a texture no base WAD has (a recolour) can add a BMP there:
+  1. Add it to the add-on's BMP folder (8-bit, palettised; a palette-only
+     edit keeps the layout and the `{` mask colour 255). Name it `cir_*`,
+     at most 15 characters, and not already in any WAD.
+  2. Copy it to `wads/<m>/` (or run `Copy-Addons.ps1`) and rebuild with
+     `Compile-Wad`.
+  3. Add `wads/<m>.wad` to the `-NoWad` list.
+  4. Pass `-AddonWad <m>` to `Retexture-Map.ps1` and `New-Overview.ps1`.
+  5. Compile-test with that list and `-nowadtextures`.
+
+  Otherwise the reskin must resolve entirely from the base WADs.
 - Light textures emit what `maps/lights.rad` says, not what they look like.
   For example, `~LIGHT5F` (a yellow texture) is overridden to teal 90 190 140
   for Training 2, and `~LIGHT5A` is the "Cold Ice" 200 200 255 light.
@@ -359,6 +374,8 @@ yellow/orange, red, blue and white pixels).
     - `scale`: absolute scale (`2` or `0.5 0.5`), world anchor kept; wins
       over `fit`.
   - `-SkyName`, `-Wad`: worldspawn keys.
+  - `-AddonWad <m>`: also load `wads/<m>.wad` after the base WADs, for
+    recolours an add-on ships in its own WAD (§5).
   - `-FaceOverrides <csv>` (`plane,texture,align`): one face, matched by its
     three-point plane string; `align` optionally replaces the alignment.
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
@@ -734,14 +751,17 @@ by 51 green `110 255 0` lights, dirt/asphalt yard. Every texture resolves
 from the base WADs (the add-on's `contamination_dc.wad` BMPs are copies),
 so no `MISSING`. Swaps:
 [`retexture/cryotamination_swaps.csv`](retexture/cryotamination_swaps.csv),
-4972 faces. Sky `dusk` → `cirduskmont1` (the Cold Ice dusk, also used by
-canyon, catacombs, frostfire). `"wad"` key drops `cryotamination.wad`.
+6159 faces (v2). Sky `dusk` → `cirduskmont1` (the Cold Ice dusk, also used by
+canyon, catacombs, frostfire). `"wad"` key keeps `cryotamination.wad` last
+(v2 recolours live there).
 
 | Group | Swaps | Rationale |
 |---|---|---|
 | Hot → blue | `trrm_pan6`→`cir_pipe01`, `trrm_pan5`→`cir_metal07`, `trrm_pan4`→`cir_pan1` (fit), `trrm_pan8`→`cir_metal11` (fit) | frost_party precedent (approved) |
 | | `-0/-2silo2_wall2`→`babtech_wall01a` (fit), `tnnl_w12c2b`→`babtech_wall03`, `-3silo2_p2b`→`cir_metal06`, `tnnl_w14e`→`bir_bordl9`, `c3a2_tnk4c`→`c3a2a_tnk1` (fit) | chillworks / snow_camp precedents; yellow trim → the blue bordl9 trim |
 | Ladders | `{ladder1`, `{ladder3a` → `{ladder2` | gray (§1) |
+| Rails (v2) | `{rail1b`→`{rail1c`, `{rail1`→`{rail2`; `{rustyrail`, `{rustyrungs` → `{cir_rustyrail`, `{cir_rustyrungs` | red → the stock gray twins (same 48x32 layout, `fit=0` keeps scale and orientation); rust → gray recolours in `cryotamination.wad` |
+| Yellow band (v2) | `c1a4i_w1a` → `cir_c1a4i_w1a` (820 faces) | the yellow band recoloured blue (palette edit, same 192x112 art) in `cryotamination.wad` |
 | Lights | `+0~tnnl_lgt4`→`+0~tnnl_lgt3`, `+0~generic86`→`+0~light5a` | `+0~generic86b` already has a teal texlight in this map, so not that one |
 | Cryo pools | `!radio`→`!cir_water01`, `!watergreen`→`!waterblue` (both same size) | green radioactive → icy blue; damage unchanged |
 | Twins (§4) | `generic95c`, `c1a4_silo2b`, `c1a1dooredge`, `babtech_bordl9` → `cir_gen95c`, `cir_silo2b`, `cir_dedge`, `bir_bordl9` | same art re-tinted |
@@ -761,29 +781,33 @@ doublefrost). 8 icicle strips (1448 units, all under roofs) and 10 spawns
 Kept on purpose: chargers (`+0recharge`, `rechargeedge1`), the
 `c3a2sign04`/`c3a2sign29`/`c3a2sign42` hazard/LAMBDA signs (no blue
 equivalent), neutral concretes and greys (`c3a1_w*`, `c1a4_silo3`,
-`c1a4b_w*`, `crete4*`, `tnnl_*`), `c1a4i_w1a` (26% warm band, under the
-threshold), `generic031`, `con1_wall01p` (3 faces with hazard edges), rails,
-grass, grates. The radiation `trigger_hurt` damage type (Geiger clicks) is
-unchanged.
+`c1a4b_w*`, `crete4*`, `tnnl_*`), `generic031`, `con1_wall01p` (3 faces
+with hazard edges), the gray rails `{rail1c`/`{rail2`, grass, grates. The
+radiation `trigger_hurt` damage type (Geiger clicks) is unchanged.
 
-Validated: `-Check` leaves only the kept chargers/signs; hlcsg/hlbsp
-compile with no missing textures and the same 8 illegal-brush / 63
-ambiguous-leaf warnings as the original. Detail file updated (162 entries,
-`scan-gaps` 0). Overview from `New-Overview.ps1` (ZOOM 1.93). The map's
-description `.txt` is the original text. Not yet seen in game.
+Validated (v2): `-Check -AddonWad cryotamination` leaves only the kept
+chargers/signs; hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp compile with
+no missing textures, the three recolours embedded in the BSP, and the same
+8 illegal-brush / 63 ambiguous-leaf warnings as the original. Detail file
+updated (160 entries, `scan-gaps` 0). Overview from `New-Overview.ps1`
+(ZOOM 1.93). The map's description `.txt` is the original text.
 
 Rebuild (run from `workspace/`):
 
 ```powershell
 git -C add-ons show 77f5069:cryotamination/maps/cryotamination/cryotamination.map > $env:TEMP\cryo.map
 pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\cryo.map -Out add-ons\cryotamination\maps\cryotamination\cryotamination.map `
-  -Swaps .\ai\retexture\cryotamination_swaps.csv -SkyName cirduskmont1 `
-  -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad' `
+  -Swaps .\ai\retexture\cryotamination_swaps.csv -SkyName cirduskmont1 -AddonWad cryotamination `
+  -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad;\workspace\wads\cryotamination.wad' `
   -EntityEdits .\ai\retexture\cryotamination_entities.csv `
   -AddEntities .\ai\retexture\cryotamination_add.ent,.\ai\retexture\cryotamination_icicles.ent,.\ai\retexture\cryotamination_spawns.ent -Check
 Copy-Item add-ons\cryotamination\maps\cryotamination\cryotamination.map maps\cryotamination\ -Force
-pwsh .\powershell\New-Overview.ps1 -In add-ons\cryotamination\maps\cryotamination\cryotamination.map -OutDir add-ons\cryotamination\redist\overviews
+pwsh .\powershell\New-Overview.ps1 -In add-ons\cryotamination\maps\cryotamination\cryotamination.map -OutDir add-ons\cryotamination\redist\overviews -AddonWad cryotamination
 ```
+
+`wads\cryotamination.wad` must hold the v2 recolours first: copy
+`add-ons\cryotamination\wads\cryotamination\*.bmp` to `wads\cryotamination\`
+and run `Compile-Wad` (or `Build-Wads.ps1`).
 
 ### Open questions (v1)
 
@@ -792,8 +816,31 @@ pwsh .\powershell\New-Overview.ps1 -In add-ons\cryotamination\maps\cryotaminatio
   freeze if the theme should change gameplay too.
 - `babtech_wall01a` on the silo walls (fit=1 stretches its 128x128 art to the
   old 128x208 panels).
-- Signs `c3a2sign04/29/42` and `c1a4i_w1a` are still warm.
+- Signs `c3a2sign04/29/42` are still warm.
 
 ### Feedback log
 
-(none yet)
+#### Round 1 (2026-12-05)
+
+Approved: about 95% of v1. Fixed in v2:
+- **Red guardrails** (reported as "red ladder types"). `{rail1b` (297
+  faces) and `{rail1` (32) are bright red and `{rustyrail`/`{rustyrungs` are
+  dark rust. The red pair have exact gray twins in halflife.wad: `{rail1c`
+  and `{rail2` have the same 48x32 rail/post layout, and the map already
+  uses both. A name-only swap keeps each face's scale and horizontal
+  orientation. The rust pair have no twin, so they were recoloured gray by
+  palette (neutral, lifted ×2.5 to match `{rail1c`) as `{cir_rustyrail` and
+  `{cir_rustyrungs` in the add-on WAD.
+- **Yellow wall band:** `c1a4i_w1a` (820 faces: horizontal strips, the
+  vertical pillar notches and some floor strips; 26% warm, kept in v1).
+  `c1a4i_w1b` is its red twin; blue was wanted, so the band's palette entries
+  were rotated to hue 210 (warm hues ≤ 90°, saturation > 0.15) as
+  `cir_c1a4i_w1a`. The concrete is untouched.
+- Pipeline: `cryotamination.wad` added to the `-NoWad` compile list (§5),
+  plus `-AddonWad` for `Retexture-Map.ps1` and `New-Overview.ps1`.
+  Duplicates between the base WADs and the add-on WAD are no longer
+  reported.
+
+**Lesson:** read the screenshot colour, not the `HOT` threshold. A 26%
+warm texture is under the 30% cut-off, but its warm part is one saturated
+band that dominates the wall.

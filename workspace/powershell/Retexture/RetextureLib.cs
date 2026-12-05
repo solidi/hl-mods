@@ -694,10 +694,13 @@ namespace Retex
         // first-wins, in the order Compile-Map.psm1 writes wads.cfg
         public static readonly string[] CompileOrder = { "coldice", "datafloe", "thetemple", "glacialcore", "latenightxmas", "storm", "decals", "halflife", "icerink", "liquids", "spacepirate", "spraypaint", "xeno" };
 
-        public static Dictionary<string, TexInfo> Load(string dir, bool colors)
+        public static Dictionary<string, TexInfo> Load(string dir, bool colors) { return Load(dir, colors, new string[0]); }
+
+        // `extra` WADs (an add-on's own, e.g. "cryotamination") load after the base list, as in Compile-Map's -NoWad list
+        public static Dictionary<string, TexInfo> Load(string dir, bool colors, string[] extra)
         {
             var res = new Dictionary<string, TexInfo>();
-            foreach (var w in CompileOrder)
+            foreach (var w in CompileOrder.Concat(extra))
             {
                 var p = System.IO.Path.Combine(dir, w + ".wad");
                 if (!File.Exists(p)) continue;

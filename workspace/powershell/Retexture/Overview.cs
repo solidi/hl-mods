@@ -13,9 +13,9 @@ namespace Retex
         class Tex { public int W, H; public byte[] Px; public byte[] Pal; }
         static Dictionary<string, Tex> texes = new Dictionary<string, Tex>();
 
-        static void IndexWads(string dir)
+        static void IndexWads(string dir, string[] extra)
         {
-            foreach (var w in Wads.CompileOrder)
+            foreach (var w in Wads.CompileOrder.Concat(extra))
             {
                 var p = Path.Combine(dir, w + ".wad"); if (!File.Exists(p)) continue;
                 var d = File.ReadAllBytes(p); int n = BitConverter.ToInt32(d, 4), off = BitConverter.ToInt32(d, 8);
@@ -36,9 +36,9 @@ namespace Retex
 
         // Renders the playable floors top-down as the spectator overview draws them with ROTATED 1:
         // pixel (px,py) -> world x = ox + (px-512)*8/zoom, y = oy + (384-py)*8/zoom (hud_spectator.cpp).
-        public static OverviewInfo Render(string mapPath, string wadsDir, string bmpOut, double step)
+        public static OverviewInfo Render(string mapPath, string wadsDir, string bmpOut, double step, string[] extraWads)
         {
-            IndexWads(wadsDir);
+            IndexWads(wadsDir, extraWads);
             var m = MapFile.Load(mapPath);
             var sp = new SpawnSpace(m);
             var samples = new List<double[]>(); var owner = new List<Face>();

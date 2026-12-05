@@ -23,6 +23,7 @@ all {
     $wadsDir\spraypaint.wad
     $wadsDir\xeno.wad
     $wadsDir\quadfrost.wad
+    $wadsDir\cryotamination.wad
 }
 "@
     }
