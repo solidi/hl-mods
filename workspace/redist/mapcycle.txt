@@ -5,6 +5,7 @@ chillworks \size\large
 cold_base \size\medium
 coldice \size\medium
 comet \size\medium
+cryotamination \size\large
 datafloe \size\medium
 depot \size\small
 doublefrost \size\medium

@@ -12,10 +12,17 @@
                    in / out. "out" = a vertical ray from the face reaches sky or the void. The most
                    specific matching row wins, so one old texture can go to snow outdoors and to
                    pavement indoors.
+                   -OutFraction f (e.g. 0.25): an upward face (floor or slope) whose centre ray is blocked still
+                   counts as "out" when at least f of its visible area (sampled every 16 units, points buried in
+                   other brushes ignored) is open to the sky, so ground partly under an overhang turns to snow
+                   too. 0 = centre ray only (default).
     scale          optional absolute texture scale for the new texture ("2" or "0.5 0.5"); offsets are
                    adjusted to keep the world anchor. See ai\retexture\target_scales.csv. Wins over fit.
   Texture sizes / duplicates come from the WADs in -WadsDir, first-wins in Compile-Map's wads.cfg
   order, so a name that exists in two WADs resolves to the copy hlcsg actually uses (warned).
+  -AddonWad <name>  also load wads\<name>.wad after the base WADs (an add-on's own textures, e.g. recoloured
+                    cir_* versions built from add-ons\<m>\wads\<m>\*.bmp). Only add-on maps built with
+                    Compile-Map -NoWad see it, and only when that list in Compile-Map.psm1 names the WAD.
   info_texlights keys of swapped light textures are renamed to the new names automatically (values
   kept) unless -EntityEdits already handled them or -NoTexlightsRename is given.
   Always run against the untouched original map so the swap stays reproducible.
@@ -44,6 +51,7 @@ param(
   [string]$Swaps,
   [string]$WadsDir = "$PSScriptRoot\..\wads",
   [string]$LightsRad = "$PSScriptRoot\..\maps\lights.rad",
+  [string[]]$AddonWad = @(),
   [string]$SkyName,
   [string]$Wad,
   [string]$FaceOverrides,
@@ -51,13 +59,16 @@ param(
   [string[]]$AddEntities,
   [switch]$NoTexlightsRename,
   [switch]$Check,
+  [double]$OutFraction = 0,
   [double]$HotThreshold = 0.3
 )
 $ErrorActionPreference = 'Stop'
 if (($Swaps -and -not $Out) -or ($Out -and -not $Swaps)) { throw '-Swaps and -Out go together (omit both to only -Check the input map)' }
 if (-not $Swaps -and -not $Check) { throw 'nothing to do: give -Swaps/-Out and/or -Check' }
 Add-Type -Path "$PSScriptRoot\Retexture\RetextureLib.cs"
-$texInfo = [Retex.Wads]::Load((Resolve-Path $WadsDir), [bool]$Check)
+# an add-on WAD mostly holds copies of stock textures; the base copy wins, so those duplicates are expected
+$addonWads = [string[]]@($AddonWad | ForEach-Object { $_ -split ',' } | Where-Object { $_ } | ForEach-Object { $_.ToLower() })
+$texInfo = [Retex.Wads]::Load((Resolve-Path $WadsDir), [bool]$Check, $addonWads)
 $inv = [Globalization.CultureInfo]::InvariantCulture
 function F([double]$x) { [Math]::Round($x, 4).ToString('0.####', $inv) }
 
@@ -81,14 +92,14 @@ if ($Swaps) {
     foreach ($s in $rows) {
       $ti = $texInfo[$s.new]
       if (-not $ti) { throw "texture $($s.new) is not in any compile WAD" }
-      if ($ti.AlsoIn.Count) { Write-Warning "$($s.new) exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); hlcsg uses the $($ti.Wad) copy" }
+      if (@($ti.AlsoIn | Where-Object { $_ -notin $addonWads }).Count) { Write-Warning "$($s.new) exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); hlcsg uses the $($ti.Wad) copy" }
     }
   }
   $needRegion = @($map.Values | ForEach-Object { $_ } | Where-Object { $_.spec }).Count -gt 0
   $faceByLine = @{}
   if ($needRegion) {
     $geo = [Retex.MapFile]::Load((Resolve-Path $In))
-    if (@($map.Values | ForEach-Object { $_ } | Where-Object { $_.io }).Count) { $geo.ClassifySky() }
+    if (@($map.Values | ForEach-Object { $_ } | Where-Object { $_.io }).Count) { $geo.ClassifySky($OutFraction) }
     foreach ($f in $geo.Faces) { $faceByLine[$f.Line] = $f }
   }
 
@@ -202,7 +213,7 @@ if ($Swaps) {
 
 if ($Check) {
   $target = if ($Out) { $Out } else { $In }
-  $cm = [Retex.MapFile]::Load((Resolve-Path $target)); $cm.ClassifySky()
+  $cm = [Retex.MapFile]::Load((Resolve-Path $target)); $cm.ClassifySky($OutFraction)
   $tools = [Retex.MapFile]::ToolTex
   $issues = New-Object System.Collections.Generic.List[string]
   "`n== check: $target"
@@ -213,7 +224,7 @@ if ($Check) {
     if ($tools.Contains($t) -or $t -in 'sky', 'black') { continue }
     $ti = $texInfo[$t]
     if (-not $ti) { $issues.Add("MISSING texture $t ($($used[$t]) faces) is not in any compile WAD") }
-    elseif ($ti.AlsoIn.Count) { $issues.Add("DUPLICATE $t exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); the $($ti.Wad) copy is used ($($used[$t]) faces)") }
+    elseif (@($ti.AlsoIn | Where-Object { $_ -notin $addonWads }).Count) { $issues.Add("DUPLICATE $t exists in $($ti.Wad) and $($ti.AlsoIn -join ', '); the $($ti.Wad) copy is used ($($used[$t]) faces)") }
   }
   # 2. hot (yellow/orange) textures still in the map (annotated with what humans did, when mined data exists)
   $cand = @{}; $candFile = Join-Path $PSScriptRoot '..\ai\retexture\swap_candidates.csv'

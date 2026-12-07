@@ -35,6 +35,7 @@ namespace Retex
         public Brush Brush;
         public string Surface = "";  // floor | wall | ceiling
         public bool SkyAbove;        // vertical ray from the face hits sky or the void
+        public double SkyFraction = -1;  // upward faces only, with ClassifySky(threshold): share of sampled points open to the sky
         public string AboveTex = "";
     }
 
@@ -214,7 +215,56 @@ namespace Retex
         }
 
         // Cast a vertical ray from every face; SkyAbove = first blocking brush hit is sky, or nothing is hit.
-        public void ClassifySky()
+        // floorFraction > 0: an upward face (floor or slope, normal z >= 0.3) whose centre ray is blocked still counts
+        // as outdoors when at least that share of its visible area (SkyFraction) is open to the sky, so partly
+        // overhung ground is not left out.
+        public void ClassifySky() { ClassifySky(0); }
+
+        public void ClassifySky(double floorFraction)
+        {
+            ClassifyCentres();
+            if (floorFraction <= 0) return;
+            foreach (var f in Faces)
+            {
+                if (f.Poly == null || f.SkyAbove || f.N[2] < 0.3 || ToolTex.Contains(f.TexLower) || f.TexLower == "sky") continue;
+                f.SkyFraction = SkyFractionOf(f, 16);
+                if (f.SkyFraction >= floorFraction) f.SkyAbove = true;
+            }
+        }
+
+        // Share of points (every `step` units across a floor) whose vertical ray reaches sky or the void.
+        // Points buried in another brush (the face continues under a wall or step) are not visible and don't count.
+        public double SkyFractionOf(Face f, double step)
+        {
+            double x0 = f.Poly.Min(q => q[0]), x1 = f.Poly.Max(q => q[0]), y0 = f.Poly.Min(q => q[1]), y1 = f.Poly.Max(q => q[1]);
+            int n = 0, open = 0;
+            for (double x = x0 + step / 2; x < x1; x += step)
+                for (double y = y0 + step / 2; y < y1; y += step)
+                {
+                    if (!InPoly2D(f.Poly, x, y)) continue;
+                    double z = (f.D - f.N[0] * x - f.N[1] * y) / f.N[2];
+                    var o = new[] { x, y, z + 1 };
+                    if (PointSolid(o)) continue;
+                    double t; var hit = CastRay(o, new[] { 0.0, 0, 1 }, 1e6, out t);
+                    if (hit != null && hit.TexLower != "sky" && t < 2) continue;
+                    n++; if (hit == null || hit.TexLower == "sky") open++;
+                }
+            return n == 0 ? (f.SkyAbove ? 1 : 0) : (double)open / n;
+        }
+
+        static bool InPoly2D(List<double[]> poly, double x, double y)
+        {
+            int pos = 0, neg = 0;
+            for (int i = 0; i < poly.Count; i++)
+            {
+                var a = poly[i]; var b = poly[(i + 1) % poly.Count];
+                double c = (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]);
+                if (c > 1e-6) pos++; else if (c < -1e-6) neg++;
+            }
+            return pos == 0 || neg == 0;
+        }
+
+        void ClassifyCentres()
         {
             var blocking = Brushes.Where(b => b.Blocking).ToList();
             var dir = new double[] { 0, 0, 1 };
@@ -694,10 +744,13 @@ namespace Retex
         // first-wins, in the order Compile-Map.psm1 writes wads.cfg
         public static readonly string[] CompileOrder = { "coldice", "datafloe", "thetemple", "glacialcore", "latenightxmas", "storm", "decals", "halflife", "icerink", "liquids", "spacepirate", "spraypaint", "xeno" };
 
-        public static Dictionary<string, TexInfo> Load(string dir, bool colors)
+        public static Dictionary<string, TexInfo> Load(string dir, bool colors) { return Load(dir, colors, new string[0]); }
+
+        // `extra` WADs (an add-on's own, e.g. "cryotamination") load after the base list, as in Compile-Map's -NoWad list
+        public static Dictionary<string, TexInfo> Load(string dir, bool colors, string[] extra)
         {
             var res = new Dictionary<string, TexInfo>();
-            foreach (var w in CompileOrder)
+            foreach (var w in CompileOrder.Concat(extra))
             {
                 var p = System.IO.Path.Combine(dir, w + ".wad");
                 if (!File.Exists(p)) continue;

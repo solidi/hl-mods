@@ -1,0 +1,35 @@
+old,new,fit,surface,scale,group
+trrm_pan6,cir_pipe01,0,,,hot-to-blue (frost_party precedent)
+trrm_pan5,cir_metal07,0,,,hot-to-blue (frost_party precedent)
+trrm_pan4,cir_pan1,1,,,hot-to-blue (frost_party precedent)
+trrm_pan8,cir_metal11,1,,,hot-to-blue (frost_party precedent)
+-0silo2_wall2,babtech_wall01a,1,,,hot-to-blue (chillworks precedent)
+-2silo2_wall2,babtech_wall01a,1,,,hot-to-blue (chillworks precedent)
+-3silo2_p2b,cir_metal06,0,,,hot-to-blue (rusty orange plate)
+tnnl_w12c2b,babtech_wall03,0,,,hot-to-blue (snow_camp precedent)
+tnnl_w14e,bir_bordl9,0,,,hot-to-blue (yellow trim -> blue trim)
+c3a2_tnk4c,c3a2a_tnk1,1,,,hot-to-blue (orange tank -> teal tank)
+{ladder1,{ladder2,0,,,ladders (gray)
+{ladder3a,{ladder2,0,,,ladders (gray)
+{rail1b,{rail1c,0,,,rails (red -> its gray halflife twin; same 48x32 layout)
+{rail1,{rail2,0,,,rails (red -> its gray halflife twin; same 48x32 layout)
+{rustyrail,{cir_rustyrail,0,,,rails (rust -> gray recolour in cryotamination.wad)
+{rustyrungs,{cir_rustyrungs,0,,,rails (rust -> gray recolour in cryotamination.wad)
+c1a4i_w1a,cir_c1a4i_w1a,0,,,hot-to-blue (yellow band recoloured blue in cryotamination.wad)
++0~tnnl_lgt4,+0~tnnl_lgt3,0,,,light (frost_party precedent)
++0~generic86,+0~light5a,0,,,light (doublefrost/frosty/overflow precedent; generic86b already has a teal texlight)
+!radio,!cir_water01,0,,,liquid (radioactive green -> cryo blue)
+!watergreen,!waterblue,0,,,liquid (green -> blue; same 64x64 size)
+generic95c,cir_gen95c,0,,,retint twin
+c1a4_silo2b,cir_silo2b,0,,,retint twin
+c1a1dooredge,cir_dedge,0,,,retint twin
+babtech_bordl9,bir_bordl9,0,,,retint twin
+c4a1a_swmpwl,cir_rock11,0,,,xen-organic (frost_party precedent)
+-0out_rk5,cir_rock07,0,,,rock (grey)
+-0out_rk5,cir_mount01,0,wall-out,,rock (snowy outdoors)
+-0out_rk5,cir_snow01,0,floor-out,,outdoor ground -> snow
+out_grnd2,cir_snow01,0,out,,outdoor ground -> snow
+out_pave2,cir_snow02,0,floor-out,,outdoor ground -> snow
+out_pave1,cir_snow02,0,floor-out,,outdoor ground -> snow
+crete1_wall01,cir_snow02,0,floor-out,,outdoor ground -> snow
+c1a3floor02,cir_snow02,0,floor-out,,outdoor ground -> snow

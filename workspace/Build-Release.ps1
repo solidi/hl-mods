@@ -78,6 +78,8 @@ Remove-Item $redistDir\pak0.pak -Force -ErrorAction Ignore
 Remove-Item $redistDir\quadfrost.wad -ErrorAction Ignore
 # Defroster has no wad file.
 Remove-Item $redistDir\frost_party.wad -ErrorAction Ignore
+Remove-Item $redistDir\cryotamination.wad -ErrorAction Ignore
+
 
 if ($verifyfiles) {
     Test-Manifest "${RootDir}\manifest" $redistDir

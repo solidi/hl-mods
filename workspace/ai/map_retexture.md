@@ -3,7 +3,30 @@
 How Valve-style HLDM maps get their winter Cold Ice reskin: the procedure, the
 evidence mined from 20 original → final map pairs, the tools, and the state
 of each reskin done with them. Read this before reskinning a map, and add
-in-game test feedback to the map's log (§9).
+in-game test feedback to the map's log (§9). frost_party (§8, §9) is the
+worked example; copy its file set for the next map.
+
+## 0. Checklist (one line per operation)
+
+Every reskin produces the same set of files and goes through the same
+steps. Details are in §2; `<m>` is the map name.
+
+| # | Operation | Output | Done when |
+|---|---|---|---|
+| 1 | Pin the original map | git ref noted in §10 | rebuild starts from it |
+| 2 | Swap textures (rules in §1) | `ai/retexture/<m>_swaps.csv` | `-Check`: no `HOT` you didn't decide to keep, no `MISSING` |
+| 3 | Gray ladders | `{ladder1`/`{ladder3a`/`{ladder3b` → `{ladder2` rows in the swaps CSV | no `{ladder1`/`{ladder3a`/`{ladder3b` faces left |
+| 4 | Sky, warm lights/sprites, hand-edit carry-overs | `-SkyName`, `ai/retexture/<m>_entities.csv` | `-Check`: no `SKY`/`WARM` |
+| 5 | Snow + music | `ai/retexture/<m>_add.ent` | `-Check`: no `NO-WEATHER`/`NO-MUSIC` |
+| 6 | Single-face fixes (indoor snow, scales) | `ai/retexture/<m>_faces.csv` | `-Check`: no `INDOOR-SNOW` you didn't decide to keep |
+| 7 | Icicles (4-8 strips) | `ai/retexture/<m>_icicles.ent` + `.csv` | `-Check`: no `NO-ICICLES` |
+| 8 | Spawns to 24+ | `ai/retexture/<m>_spawns.ent` | `-Check`: no `SPAWNS` |
+| 9 | Rebuild + compile test | `add-ons/<m>/maps/<m>/<m>.map`, copy in `maps/<m>/` | hlcsg/hlbsp log: no missing textures |
+| 10 | Detail textures | `detailed-textures/maps/<m>_detail.txt` | every TGA exists (exact case), `scan-gaps` 0 |
+| 11 | Overview | `add-ons/<m>/redist/overviews/<m>.bmp` + `.txt` | shows in the in-game overview/radar |
+| 12 | Description (optional) | `add-ons/<m>/maps/<m>/<m>.txt` | maintainer's call |
+| 13 | Build registration | `Build-Maps.ps1`, `manifest`, add-on workflow arrays | release packaging finds every file |
+| 14 | In-game review | log entry in §9 / §10 | maintainer approves |
 
 ## 1. Style target (from the maintainer)
 
@@ -15,9 +38,19 @@ in-game test feedback to the map's log (§9).
   stripes, chargers, ladders, warm lights and yellow silo walls. For new maps,
   follow the maintainer's preference; `-Check` lists what is left (`HOT`) and
   how the reskins handled each texture.
+- **Ladders are gray:** in halflife.wad `{ladder2` is the gray ladder;
+  `{ladder1` is red rust and `{ladder3a`/`{ladder3b` are yellow (84% hot).
+  Swap `{ladder1`, `{ladder3a` and `{ladder3b` → `{ladder2` (snowyard did
+  `{ladder3a` → `{ladder2`). All four are 32x32 with the same rail/rung
+  layout, so a name-only swap (`fit=0`) keeps the rungs aligned.
+  `{ladder1b` → `{ladder2b` (both 48x32) for the narrow version. This
+  overrides the older reskins, which mostly kept `{ladder1`; snowcross kept
+  crossfire's yellow `{ladder3a`. (An earlier version of this guide named
+  `{ladder3a` as the gray one; it isn't — check textures by their pixels,
+  e.g. `-Check`'s `HOT` list or a contact sheet, not by their names.)
 - Be a little conservative otherwise: keep neutral greys, trims, signage,
-  tool textures and functional art (chargers, ladders, toggled lights)
-  unless they are hot.
+  tool textures and functional art (chargers, toggled lights) unless they
+  are hot.
 - Best references: `training2` (from `training`), `snowyard` (from
   `stalkyard`), `bounce2` (the only Xen/alien reskin, see §4).
 
@@ -26,6 +59,25 @@ in-game test feedback to the map's log (§9).
 1. **Original in, never edit by hand.** Keep the untouched source map
    (commit it or note its git ref). Every step regenerates the map from it
    with `Retexture-Map.ps1`, so the work is reproducible and reviewable.
+   Note the original's `"wad"` and `"skyname"` keys and whether the add-on
+   ships its own WAD (`add-ons/<m>/wads/<m>/*.bmp`): the base build can't
+   use that WAD (§5), so prefer swaps to base-WAD textures. When no base
+   texture fits, recolour into the add-on WAD as cryotamination did (§11).
+   Rebuild template (run from `workspace/`; frost_party's
+   concrete command is in §9):
+
+   ```powershell
+   git -C add-ons show <ref>:<m>/maps/<m>/<m>.map > $env:TEMP\<m>.map
+   pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\<m>.map -Out add-ons\<m>\maps\<m>\<m>.map `
+     -Swaps .\ai\retexture\<m>_swaps.csv -SkyName <cirdaymont1|cirnightmont1> -Wad '<base WADs used>' `
+     -FaceOverrides .\ai\retexture\<m>_faces.csv -EntityEdits .\ai\retexture\<m>_entities.csv `
+     -AddEntities .\ai\retexture\<m>_add.ent,.\ai\retexture\<m>_icicles.ent,.\ai\retexture\<m>_spawns.ent -Check
+   Copy-Item add-ons\<m>\maps\<m>\<m>.map maps\<m>\ -Force
+   ```
+
+   Leave out the switches whose files don't exist yet. The swaps CSV header
+   is `old,new,fit,group` (+ optional `surface`, `scale`); `group` is a free
+   label for the reasoning (see `frost_party_swaps.csv`).
 2. **Inventory.** List the map's textures by face count (and look at them:
    see §6 for contact sheets). Run `Retexture-Map.ps1 -In <orig> -Check` for
    hot textures, warm lights, sky and missing snow/music.
@@ -40,9 +92,20 @@ in-game test feedback to the map's log (§9).
    - Follow the family moves that recur across maps (§3.3).
    - Use `surface` rules when one texture must go two ways (outdoor ground
      → snow, indoor floor → pavement).
+   - **Ground open to the sky becomes snow** (it is snowing in every Cold
+     Ice map): a ground texture (dirt, grass, pavement, outdoor concrete,
+     rock tops) whose face has sky straight above it converts, even if
+     part of the face is under an overhang. Don't split brushes to snow
+     only the open part. Run with `-OutFraction 0.25`: the default
+     centre-ray test leaves large, partly overhung yard faces as dirt
+     (cryotamination round 2, §11).
    - Use `scale` from [`target_scales.csv`](retexture/target_scales.csv) for
      targets that are usually drawn at a different scale (`cir_wall06` and
      `cir_mount01` at 2, `cir_metal08` often 0.5).
+   - Add the ladder rows (§1): `{ladder1,{ladder2,0,ladders` and the same
+     for `{ladder3a`/`{ladder3b`.
+   - Xen maps: list every `c2a5mound*`/flesh brush on an indoor floor now
+     (frost_party lesson, §9 round 2) instead of waiting for review.
 4. **Entities** (`<map>_entities.csv`, `<map>_add.ent`): Cold Ice sky,
    `env_snow`, `trigger_mp3audio`, warm `light`/`light_spot`/
    `light_environment`/`env_sprite` colours → white/cyan (§3.5). The script
@@ -55,16 +118,59 @@ in-game test feedback to the map's log (§9).
    rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
    light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
 7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
-8. **Detail textures:** update `detailed-textures/maps/<map>_detail.txt` for
-   the new texture set (procedure in `detailed-textures/ai/context.md`, "After
-   a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA.
-9. **Spawns (final step):** Cold Ice maps carry at least 24
+8. **Detail textures:** write `detailed-textures/maps/<map>_detail.txt` for
+   the **reskinned** texture set, not the original's (procedure in
+   `detailed-textures/ai/detail_textures.md` — a skill: follow its "Procedure",
+   plus "After a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA. Named
+   detail TGAs are layout-specific: reuse one only on same-layout textures,
+   otherwise use a tileable material (`dt_metal1`, `wall_generic`,
+   `rockout`, ...). Map the `+a`/`-1…` frames too. Run `scan-gaps.ps1`
+   with explicit paths (`-DetailDir .\maps -MapsDir ..\add-ons\<m>\maps`
+   from `detailed-textures/`). The file lives in the `detailed-textures`
+   submodule: commit it there.
+9. **Spawns (after all geometry decisions):** Cold Ice maps carry at least 24
    `info_player_deathmatch` for large games; stock HLDM maps have 16-20.
    Run `New-Spawns.ps1 -Target 24` on the original (§7.1), review the report
    (existing spawns: stuck / no floor / inside hurt-push-water / facing a
    wall), and append the `.ent` with `-AddEntities`. `-Check` reports `SPAWNS`
    until there are 24.
-10. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
+10. **Overview:** `add-ons/<m>/redist/overviews/<m>.bmp` (1024x768, 8-bit
+   palettised, 787,510 bytes like every existing one) plus `<m>.txt`.
+   `New-Overview.ps1` renders both from the reskinned `.map` (§6), so run it
+   after the last geometry/texture change. The older overviews were captured
+   in the engine's overview mode instead (`dev_overview 1` on a local server
+   with the compiled map), with `ZOOM`, `ORIGIN` and `ROTATED` read from it
+   and `HEIGHT` set to the map's floor level. Either way, review it in game.
+   RESGen lists both files in the map's `.res`
+   automatically, and `Package-Map`/`Copy-Addons.ps1` ship them from there.
+   frost_party's `.txt` (captured in game):
+
+   ```
+   global
+   {
+   	ZOOM	2.52
+   	ORIGIN	-160.67 	95.19	-447.98
+   	ROTATED	1
+   }
+
+   layer
+   {
+   	IMAGE	"overviews/frost_party.bmp"
+   	HEIGHT	-1537
+   }
+   ```
+11. **Description (optional):** `add-ons/<m>/maps/<m>/<m>.txt` is the
+   in-game map info (`Name / by / Background / credits / moddb link`). The
+   original's text usually describes the un-reskinned setting; a winter
+   rewording is the maintainer's call.
+12. **Build registration** (once per new add-on map; cryotamination and
+   frost_party already have it): `Compile-Map` line in `Build-Maps.ps1`;
+   `maps\<m>.bsp/.res/.gbw/.txt`, `maps\<m>_detail.txt` and
+   `overviews\<m>.bmp/.txt` in `workspace/manifest`; the `addons` arrays,
+   `map:` matrix and `Expand-Archive` line in
+   `.github/workflows/add_ons_pack.yml`. Anything the manifest lists but
+   the map doesn't ship fails packaging.
+13. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map. Before each rebuild, diff it against
    the current map: anything that differs besides the requested change is a
    hand edit (e.g. a tuned `trigger_hurt`) that must move into the CSVs first.
@@ -113,7 +219,8 @@ covers 14% of human-changed faces, its target is exact on 20% of those and
 the right family on 28%, and it wrongly changes 20% of faces humans kept.
 **So the mined tables are a menu of precedents, and judgement per map is
 still required.** What is reliable:
-- **Almost always kept** (≥4 maps): `black`, `+0medkit`, `medkitedge1`,
+- **Almost always kept** (≥4 maps; `{ladder1` is now swapped to gray, §1):
+  `black`, `+0medkit`, `medkitedge1`,
   `+0recharge`, `rechargeedge1`, `{ladder1`, `{grate4a`, `stripes2`,
   `crete3_flr04`, `crete2_flr01`, `crete2_flr03c`, `lab1_trim3`,
   `c2a4x_glu`, `+0~fifts_lght5`, `silo2_wet4`, `generic012`, `c3a2a_tnk1b`,
@@ -162,7 +269,8 @@ artwork must line up with the brush (panels, crates, sphincters).
 
 - **Sky:** day originals (`desert`, `2desert`, `morningdew`, `alien1`, `dmcw`)
   → `cirdaymont1`; night ones (`night`, `morning`, `des`) → `cirnightmont1`;
-  `sky_wasteland02` went either way. frostmill uses `cirsnowlake1`.
+  `sky_wasteland02` went either way. frostmill uses `cirsnowlake1`;
+  `dusk` → `cirduskmont1` (cryotamination).
 - **Snow:** `env_snow` was added in 13 of 20 maps.
 - **Music:** every map has `trigger_mp3audio` (track list in §7).
 - **Sun:** `light_environment` → `170 255 255` in 6 maps (cold_base,
@@ -205,8 +313,22 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   160x128 white wall instead. `Retexture-Map.ps1` warns on such targets.
 - The map's `"wad"` key is ignored by the build (`-wadconfig all`); it only
   matters for opening the map in Hammer/J.A.C.K.
-- The add-on WAD (`wads/<map>.wad`) is *not* in the compile WAD list. The
-  reskin must resolve entirely from the base WADs.
+- The add-on WAD (`wads/<map>.wad`, built by `Build-Wads.ps1` from
+  `add-ons/<m>/wads/<m>/*.bmp`) is *not* in the normal compile WAD list,
+  only in the `-NoWad` list of `Compile-Map.psm1` (`quadfrost.wad`,
+  `cryotamination.wad`). CI builds add-on maps with `-NoWad`, which embeds
+  the textures in the BSP, so clients don't need the WAD. A reskin that
+  needs a texture no base WAD has (a recolour) can add a BMP there:
+  1. Add it to the add-on's BMP folder (8-bit, palettised; a palette-only
+     edit keeps the layout and the `{` mask colour 255). Name it `cir_*`,
+     at most 15 characters, and not already in any WAD.
+  2. Copy it to `wads/<m>/` (or run `Copy-Addons.ps1`) and rebuild with
+     `Compile-Wad`.
+  3. Add `wads/<m>.wad` to the `-NoWad` list.
+  4. Pass `-AddonWad <m>` to `Retexture-Map.ps1` and `New-Overview.ps1`.
+  5. Compile-test with that list and `-nowadtextures`.
+
+  Otherwise the reskin must resolve entirely from the base WADs.
 - Light textures emit what `maps/lights.rad` says, not what they look like.
   For example, `~LIGHT5F` (a yellow texture) is overridden to teal 90 190 140
   for Training 2, and `~LIGHT5A` is the "Cold Ice" 200 200 255 light.
@@ -240,7 +362,7 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 
 ## 6. Tooling
 
-All tools (`Retexture-Map.ps1`, `Find-RetexturePairs.ps1`, `New-Icicles.ps1`) share [`powershell/Retexture/RetextureLib.cs`](../powershell/Retexture/RetextureLib.cs)
+All tools (`Retexture-Map.ps1`, `Find-RetexturePairs.ps1`, `New-Icicles.ps1`, `New-Spawns.ps1`, `New-Overview.ps1`) share [`powershell/Retexture/RetextureLib.cs`](../powershell/Retexture/RetextureLib.cs)
 (loaded with `Add-Type`): a Valve220 `.map` parser, face polygons rebuilt
 from brush planes, face classification (floor/wall/ceiling by normal; `out`
 when a vertical ray from the face reaches sky or the void), plane +
@@ -259,6 +381,15 @@ yellow/orange, red, blue and white pixels).
     - `scale`: absolute scale (`2` or `0.5 0.5`), world anchor kept; wins
       over `fit`.
   - `-SkyName`, `-Wad`: worldspawn keys.
+  - `-AddonWad <m>`: also load `wads/<m>.wad` after the base WADs, for
+    recolours an add-on ships in its own WAD (§5).
+  - `-OutFraction f` (use 0.25): an upward face (floor or slope, normal
+    z ≥ 0.3) whose centre ray is blocked still counts as `out` when at
+    least `f` of its visible area is open to the sky. The area is sampled
+    every 16 units, and points buried in another brush (ground continuing
+    under a wall or step) are ignored. Also used by `-Check`, so
+    `INDOOR-SNOW` agrees. Default 0 = centre ray only, which keeps the
+    older rebuilds byte-identical.
   - `-FaceOverrides <csv>` (`plane,texture,align`): one face, matched by its
     three-point plane string; `align` optionally replaces the alignment.
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
@@ -279,6 +410,14 @@ yellow/orange, red, blue and white pixels).
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
   reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
+- **`New-Overview.ps1 -In <reskinned map> -OutDir add-ons\<m>\redist\overviews [-Step 32]`**
+  (`Retexture/Overview.cs`) writes `<m>.bmp` + `<m>.txt` in about 5 s: the
+  floors reachable from spawns/items (the `New-Spawns` flood fill, so roofs
+  drop out) and `func_water` surfaces, drawn top-down with their own texture
+  alignment, height-shaded, dark wall outlines, green background, 8-bit
+  palette. `ZOOM`/`ORIGIN` fit those floors to the image for `ROTATED 1`
+  using `hud_spectator.cpp`'s projection (pixel → world: `x = ox +
+  (px-512)·8/zoom`, `y = oy + (384-py)·8/zoom`); `HEIGHT` = lowest floor − 32.
 - **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
   [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
   places icicle strips (§7.2) and writes `<map>_icicles.csv` with every
@@ -296,8 +435,13 @@ yellow/orange, red, blue and white pixels).
   check the `.log` for missing textures.
 - Contact sheets: decode WAD3 miptex (lump type 0x43: name at +0, w/h at
   +16, offsets at +24, palette after the 4 mips + 2 bytes) and draw with
-  System.Drawing under Windows PowerShell 5.1 (pwsh 7 lacks the
-  System.Drawing references for `Add-Type`).
+  System.Drawing. Under pwsh 7, `Add-Type` needs
+  `-ReferencedAssemblies System.Drawing.Common,System.Drawing.Primitives`
+  (plain `System.Drawing` fails); Windows PowerShell 5.1 works as is.
+  Add-on source textures are plain BMPs (`add-ons/<m>/wads/<m>/`), which
+  `[System.Drawing.Bitmap]::FromFile` opens directly. Python is not
+  installed. Every pwsh tool call is a fresh process, so keep the C# source
+  in a temp file and re-`Add-Type` it each time.
 - Finding a reported spot from a screenshot: match visible entities
   (weapons, items, `barrel3` brushes, ladders) by origin, then list faces
   nearby with the library (`[Retex.MapFile]::Load`, face `Center`,
@@ -319,7 +463,7 @@ yellow/orange, red, blue and white pixels).
   (frostmill), 02-snowfall (training2, frozen_bunker), 03-frostfight
   (bounce2, frozenwarehouse), 04-gifts (canyon), 05-jubilee (chillworks,
   frosty, ice_pit), 06-serenity (coldice, frost_party), 07-catching-santa
-  (catacombs, comet, furrow, suspension), 08-lamenting (doublefrost),
+  (catacombs, comet, furrow, suspension), 08-lamenting (doublefrost, cryotamination),
   09-whispers (depot, overflow, thechill), 10-another-one (cold_base,
   glacialcore, snow_camp, storm), 12-last-rites (drift, quadfrost),
   13-topsy-turvy (datafloe, fences, snowtransit), 14-honor-guard
@@ -430,6 +574,9 @@ Kept on purpose (conservative): neutral concretes and metals (`generic029`,
 chargers, the soda machine `generic88a/b`, `barrel3`, `c2a3_door`,
 `~light3e` (already teal), `subway_lights`, `c1a0_labw2`, `c1a0_labw8`
 (name collision), fifties consoles, grates, ladders and tool textures.
+**Outstanding against the current rules:** the 20 `{ladder1` faces predate
+the gray-ladder rule (§1). Add `{ladder1,{ladder2,0,ladders` to the CSV
+on the next rebuild.
 
 Validated: hlcsg/hlbsp compile, no missing textures. The brush/leaf warnings
 were already in the source map. Not yet checked in game.
@@ -597,3 +744,200 @@ Tuning that came out of this: candidates standing on a `CLIP` top were
 rejected, and the content radius went from 384 to 256, because one pick
 landed on the outer deck at the world edge. Existing map content is
 byte-identical; compiles. Not yet play-tested.
+## 10. Reskin queue
+
+One entry per map: source, git ref of the original, and the checklist (§0)
+items still open. Start a `## N. <map> reskin` section like §8 and a
+feedback log like §9 once work begins.
+
+### cryotamination (v1 done 2026-12-04, see §11)
+
+Open: in-game review (§0 step 14) and the `.gbw` bot waypoints the manifest
+lists (`maps\cryotamination.gbw`; recorded in game like frost_party's).
+
+## 11. cryotamination reskin (v1, 2026-12-04)
+
+Source: contamination (HL25 Anniversary DM map), committed unchanged in
+the add-ons submodule as `77f5069`. Black Mesa coolant/waste plant: yellow
+`trrm_pan*`/`silo2_wall2` panels, orange tunnel lamps, green radioactive
+pools (`!radio`, `!watergreen` + `trigger_hurt` with radiation damage) lit
+by 51 green `110 255 0` lights, dirt/asphalt yard. Every texture resolves
+from the base WADs (the add-on's `contamination_dc.wad` BMPs are copies),
+so no `MISSING`. Swaps:
+[`retexture/cryotamination_swaps.csv`](retexture/cryotamination_swaps.csv),
+6196 faces (v3). Sky `dusk` → `cirduskmont1` (the Cold Ice dusk, also used by
+canyon, catacombs, frostfire). `"wad"` key keeps `cryotamination.wad` last
+(v2 recolours live there).
+
+| Group | Swaps | Rationale |
+|---|---|---|
+| Hot → blue | `trrm_pan6`→`cir_pipe01`, `trrm_pan5`→`cir_metal07`, `trrm_pan4`→`cir_pan1` (fit), `trrm_pan8`→`cir_metal11` (fit) | frost_party precedent (approved) |
+| | `-0/-2silo2_wall2`→`babtech_wall01a` (fit), `tnnl_w12c2b`→`babtech_wall03`, `-3silo2_p2b`→`cir_metal06`, `tnnl_w14e`→`bir_bordl9`, `c3a2_tnk4c`→`c3a2a_tnk1` (fit) | chillworks / snow_camp precedents; yellow trim → the blue bordl9 trim |
+| Ladders | `{ladder1`, `{ladder3a` → `{ladder2` | gray (§1) |
+| Rails (v2) | `{rail1b`→`{rail1c`, `{rail1`→`{rail2`; `{rustyrail`, `{rustyrungs` → `{cir_rustyrail`, `{cir_rustyrungs` | red → the stock gray twins (same 48x32 layout, `fit=0` keeps scale and orientation); rust → gray recolours in `cryotamination.wad` |
+| Yellow band (v2) | `c1a4i_w1a` → `cir_c1a4i_w1a` (820 faces) | the yellow band recoloured blue (palette edit, same 192x112 art) in `cryotamination.wad` |
+| Lights | `+0~tnnl_lgt4`→`+0~tnnl_lgt3`, `+0~generic86`→`+0~light5a` | `+0~generic86b` already has a teal texlight in this map, so not that one |
+| Cryo pools | `!radio`→`!cir_water01`, `!watergreen`→`!waterblue` (both same size) | green radioactive → icy blue; damage unchanged |
+| Twins (§4) | `generic95c`, `c1a4_silo2b`, `c1a1dooredge`, `babtech_bordl9` → `cir_gen95c`, `cir_silo2b`, `cir_dedge`, `bir_bordl9` | same art re-tinted |
+| Rock | `-0out_rk5` → `cir_rock07` (in), `cir_mount01` (wall-out), `cir_snow01` (floor-out); `c4a1a_swmpwl`→`cir_rock11` | grey rock inside, snowy rock outside |
+| Snow | `out_grnd2` (out) → `cir_snow01`; `out_pave1/2`, `crete1_wall01`, `c1a3floor02` (floor-out) → `cir_snow02` | outdoor ground, with `-OutFraction 0.25` (v3) so partly overhung yard faces count; indoor floors untouched, no `INDOOR-SNOW` |
+
+Entities ([`cryotamination_entities.csv`](retexture/cryotamination_entities.csv)):
+47 orange `env_glow` `255 128 64` → `221 248 255` (the map's own cool
+glow); the 51 green pool lights → `0 170 255`; sun `205 174 211 93` →
+`170 255 255 110`, diffuse → `170 220 255 93`; `info_texlights` keys
+renamed to the new light/water textures with white/cyan values instead of
+orange/yellow-green. Added `env_snow` and `trigger_mp3audio`
+`08-lamenting` (a darker track for the hazard plant, otherwise only
+doublefrost). 8 icicle strips (1448 units, all under roofs) and 10 spawns
+(14 → 24) from `New-Icicles.ps1`/`New-Spawns.ps1` on the original.
+
+Kept on purpose: chargers (`+0recharge`, `rechargeedge1`), the
+`c3a2sign04`/`c3a2sign29`/`c3a2sign42` hazard/LAMBDA signs (no blue
+equivalent), neutral concretes and greys (`c3a1_w*`, `c1a4_silo3`,
+`c1a4b_w*`, `crete4*`, `tnnl_*`), `generic031`, `con1_wall01p` (3 faces
+with hazard edges), the gray rails `{rail1c`/`{rail2`, grass, grates. The
+radiation `trigger_hurt` damage type (Geiger clicks) is unchanged.
+
+Validated (v2): `-Check -AddonWad cryotamination` leaves only the kept
+chargers/signs; hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp compile with
+no missing textures, the three recolours embedded in the BSP, and the same
+8 illegal-brush / 63 ambiguous-leaf warnings as the original. Detail file
+updated (160 entries, `scan-gaps` 0). Overview from `New-Overview.ps1`
+(ZOOM 1.93). The map's description `.txt` is the original text.
+
+Rebuild (run from `workspace/`):
+
+```powershell
+git -C add-ons show 77f5069:cryotamination/maps/cryotamination/cryotamination.map > $env:TEMP\cryo.map
+pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\cryo.map -Out add-ons\cryotamination\maps\cryotamination\cryotamination.map `
+  -Swaps .\ai\retexture\cryotamination_swaps.csv -SkyName cirduskmont1 -AddonWad cryotamination -OutFraction 0.25 `
+  -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\xeno.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\spacepirate.wad;\workspace\wads\cryotamination.wad' `
+  -FaceOverrides .\ai\retexture\cryotamination_faces.csv -EntityEdits .\ai\retexture\cryotamination_entities.csv `
+  -AddEntities .\ai\retexture\cryotamination_add.ent,.\ai\retexture\cryotamination_icicles.ent,.\ai\retexture\cryotamination_spawns.ent -Check
+Copy-Item add-ons\cryotamination\maps\cryotamination\cryotamination.map maps\cryotamination\ -Force
+pwsh .\powershell\New-Overview.ps1 -In add-ons\cryotamination\maps\cryotamination\cryotamination.map -OutDir add-ons\cryotamination\redist\overviews -AddonWad cryotamination
+```
+
+`wads\cryotamination.wad` must hold the v2 recolours first: copy
+`add-ons\cryotamination\wads\cryotamination\*.bmp` to `wads\cryotamination\`
+and run `Compile-Wad` (or `Build-Wads.ps1`).
+
+### Open questions (v1)
+
+- Pool colour: `!cir_water01`/`!waterblue` with `0 170 255` lights reads as
+  "cryo coolant". The radiation damage stays; switch the hurt type to
+  freeze if the theme should change gameplay too.
+- `babtech_wall01a` on the silo walls (fit=1 stretches its 128x128 art to the
+  old 128x208 panels).
+- Signs `c3a2sign04/29/42` stay warm (maintainer, round 2).
+
+### Feedback log
+
+#### Round 1 (2026-12-05)
+
+Approved: about 95% of v1. Fixed in v2:
+- **Red guardrails** (reported as "red ladder types"). `{rail1b` (297
+  faces) and `{rail1` (32) are bright red and `{rustyrail`/`{rustyrungs` are
+  dark rust. The red pair have exact gray twins in halflife.wad: `{rail1c`
+  and `{rail2` have the same 48x32 rail/post layout, and the map already
+  uses both. A name-only swap keeps each face's scale and horizontal
+  orientation. The rust pair have no twin, so they were recoloured gray by
+  palette (neutral, lifted ×2.5 to match `{rail1c`) as `{cir_rustyrail` and
+  `{cir_rustyrungs` in the add-on WAD.
+- **Yellow wall band:** `c1a4i_w1a` (820 faces: horizontal strips, the
+  vertical pillar notches and some floor strips; 26% warm, kept in v1).
+  `c1a4i_w1b` is its red twin; blue was wanted, so the band's palette entries
+  were rotated to hue 210 (warm hues ≤ 90°, saturation > 0.15) as
+  `cir_c1a4i_w1a`. The concrete is untouched.
+- Pipeline: `cryotamination.wad` added to the `-NoWad` compile list (§5),
+  plus `-AddonWad` for `Retexture-Map.ps1` and `New-Overview.ps1`.
+  Duplicates between the base WADs and the add-on WAD are no longer
+  reported.
+
+**Lesson:** read the screenshot colour, not the `HOT` threshold. A 26%
+warm texture is under the 30% cut-off, but its warm part is one saturated
+band that dominates the wall.
+
+#### Round 2 (2026-12-05)
+
+Approved: the v2 rails. The yellow LAMBDA/hazard signs stay as they are
+(maintainer).
+
+Reported: dirt (`out_grnd2`) and other ground still showed under open sky
+next to snow, in the yard, between the pipes and around the central pit.
+The cause was the centre-ray test. One ray from the face centre decided
+the whole face, so a large ground face whose centre is under a ledge, rock
+lip, roof edge or pipe stayed dirt even though most of it is open. Fixed
+in v3 with `-OutFraction 0.25` (§6): 37 more faces became snow. Most are
+`out_grnd2` (the 590k-unit² north-west yard, the 155k south yard,
+the 95k east yard, the rock-top ledges at the map edge), plus some
+`crete1_wall01`/`c1a3floor02`/`out_pave2` floors, one rock top and one
+dirt slope. `-Check` still reports no `INDOOR-SNOW`.
+
+How the threshold was chosen:
+- Samples inside another brush must be ignored. Ground faces here often
+  continue under walls, steps and rock masses. A ray that starts inside a
+  brush passes straight through it and "sees" sky, which made hidden
+  faces look 70% open.
+- Passing rays through low props (anything within 72 units) was tried and
+  dropped: it flipped roof-top floors under thin slabs from 0 to 100% open.
+- With buried points ignored, ground under open sky measures 0.25-1.0 and
+  roofed ground 0-0.2. The leftovers measure under 0.25: a few big faces
+  under the north rock overhang and the indoor pavements under grates and
+  silos (0.09-0.23). They stay as they are, along with the rest of the
+  overhang. Splitting brushes to snow only the open part was ruled out by
+  the maintainer.
+
+#### Round 3 (2026-12-05)
+
+Two more spots, fixed by plane in
+[`cryotamination_faces.csv`](retexture/cryotamination_faces.csv) (no
+`align`, so each face keeps its alignment):
+- **Two dirt triangles next to the blue-edged walkway and stairs.** These
+  are one `out_grnd2` triangle, (-856,-616)/(-304,-616)/(-580,-892) at
+  z -64. The walkway crosses its middle, so it shows as two triangles. Only
+  15% of it is open, under the 0.25 threshold, but the visible corners are
+  plainly under sky → `cir_snow01`.
+- **Doorway pads at x ≈ -870 (maintainer exception).** The two mirrored dirt
+  pads either side of the door are mostly under the `generic015h`
+  structure 184 units up (0% sky), plus a small visible corner at
+  (-981,-243). They were changed to `cir_snow01` so the area matches the
+  snow around it.
+
+Locating them: the remaining dirt faces were listed with their visible
+samples (points not buried in other brushes), then matched to the
+screenshots by shape and neighbouring textures (`babtech_wall03` blue
+edging, the stairs, the doorway rubble).
+
+#### Round 4 (2026-12-05)
+
+More single-face fixes in `cryotamination_faces.csv`:
+- **Dirt triangle beside the blue-edged stairs:** `out_grnd2` at
+  (-192..32, -592..-240, z -64). Only the corner the stairs don't cover is
+  visible, and 21% of it is open → `cir_snow01`.
+- **Grey tile square by the pillar:** `c1a3floor02` (-256..-192, -64..48,
+  z -32), under the pipe 111 units up. It was the only non-snow floor in
+  that yard → `cir_snow02`.
+- **Dirt strip in the doorway room:** `out_grnd2` along the far wall (x
+  -1056..-1008, z -64), under the same structure as the round 3 pads →
+  `cir_snow01`.
+- **East raised platform (z 32), blue border (maintainer exception):**
+  inside the border, 10 `out_pave1` faces had become snow through the
+  `floor-out` rule and 16 had stayed asphalt. The 10 are pinned back to
+  `out_pave1` so the platform is uniform dark asphalt.
+
+**Tooling lesson:** do the per-sample visibility count in C#. The
+PowerShell version silently reported zero visible samples (fully buried)
+for faces that are plainly visible. To find mixed areas, group touching
+coplanar faces of one original texture and look for groups that are part
+snow, part not.
+
+#### Round 5 (2026-12-05)
+
+Round 4 approved. Last spot: the dirt threshold under the east
+"MAINTENANCE ACCESS" doorway (`c3a2sign22` at x 580). It's an
+`out_grnd2` strip (520..576, -64..48, z -32) between the snow yard and the
+grate floor inside → `cir_snow01` (`cryotamination_faces.csv`). The other
+two maintenance doors (x -28, y ±428) have no dirt. Located by finding
+the sign faces and listing the visible non-snow floors within 200 units.

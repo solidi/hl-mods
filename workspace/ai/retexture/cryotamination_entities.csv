@@ -1,0 +1,9 @@
+classname,key,match,newkey,newvalue,note
+env_glow,rendercolor,255 128 64,,221 248 255,orange lamp glows -> the map's own cool white glow
+light,_light,110 255 0 50,,0 170 255 50,green radioactive pool light -> cryo blue
+light,_light,110 255 0 65,,0 170 255 65,green radioactive pool light -> cryo blue
+light_environment,_light,205 174 211 93,,170 255 255 110,dusk sun -> Cold Ice sun (170 255 255) a little brighter
+light_environment,_diffuse_light,209 168 211 93,,170 220 255 93,dusk sky light -> cold blue
+info_texlights,+0~tnnl_lgt4,*,+0~tnnl_lgt3,255 255 255 9898,orange tunnel lamp swapped to tnnl_lgt3; emit white
+info_texlights,+0~generic86,*,+0~light5a,200 220 255 7085,yellow generic86 swapped to light5a; emit cool white
+info_texlights,!watergreen,*,!waterblue,170 220 255 120,green pool swapped to blue water; emit cyan
