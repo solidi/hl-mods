@@ -1,0 +1,337 @@
+// Command Menu definition (Russian)
+// 
+// Basic Format:
+//		"<Bound Key>" "<Button Text>" "<Command sent to server>"
+//
+// Russian overlay of redist/commandmenu.txt. Keep the keys, commands and
+// structure identical to the English file; only "<Button Text>" is translated.
+// The client cuts each label at 31 BYTES (cText[32]), and this file is UTF-8,
+// so a label holds at most 15 Cyrillic characters. Test-Localization checks both.
+//
+// Limitations:
+//		Maximum of 40 menus.
+//		Maximum of 100 buttons per menu.
+
+//--------------------------------------------------------
+// Everything below here is editable
+
+"0" "Команды"
+{
+    "0" "Меню зрителя" "menu"
+    "1" "Автовыбор" "auto_join"
+    "2" "За синих" "join_blue"
+    "3" "За красных" "join_red"
+    "4" "Наблюдать" "spectate"
+}
+"1" "Голосование"
+{
+    "0" "Итоговое голос." "say vote"
+    "1" "RTV: режим" "say gamemodes"
+    "2" "RTV: карта" "say maps"
+    "3" "RTV: мутаторы" "say mutators"
+    "4" "RTV: опции игры" "say gameoptions"
+    "5" "RTV: опции сервера" "say serveroptions"
+    "6" "RTV: опции ботов" "say botoptions"
+}
+"2" "Оружие"
+{
+    "0" "Модели"
+    {
+        "0" "Оригинал" "cl_weaponmodel 0"
+        "1" "Инверсия" "cl_weaponmodel 1"
+        "2" "Ледяные" "cl_weaponmodel 2"
+        "3" "Особое издание" "cl_weaponmodel 3"
+        "4" "Серебро" "cl_weaponmodel 4"
+        "5" "Золото" "cl_weaponmodel 5"
+    }
+    "1" "Рукава HEV"
+    {
+        "0" "Оранжевые" "cl_sleevemodel 0"
+        "1" "Синие" "cl_sleevemodel 1"
+        "2" "Красные" "cl_sleevemodel 2"
+        "3" "Жёлтые" "cl_sleevemodel 3"
+        "4" "Зелёные" "cl_sleevemodel 4"
+    }
+    "2" "Эффекты"
+    {
+        "0" "Дым из ствола"
+        {
+            "0" "Вкл" "cl_gunsmoke 1"
+            "1" "Выкл" "cl_gunsmoke 0"
+        }
+        "1" "Дым от пуль"
+        {
+            "0" "Вкл" "cl_bulletsmoke 1"
+            "1" "Выкл" "cl_bulletsmoke 0"
+        }
+    }
+    "3" "Озвучка"
+    {
+        "0" "Оригинал" "cl_announcehumor 1;cl_voiceoverpath \'\'"
+        "1" "HEV" "cl_announcehumor 1;cl_voiceoverpath hev"
+        "2" "Выкл" "cl_announcehumor 0"
+    }
+    "4" "Патроны: прицел"
+    {
+        "0" "Вкл" "cl_crosshairammo 1"
+        "1" "Выкл" "cl_crosshairammo 0"
+    }
+    "4" "Модель оружия"
+    {
+        "0" "Положение рук"
+        {
+            "0" "Правая рука" "cl_righthand 1"
+            "1" "Левая рука" "cl_righthand 0"
+            "2" "Нож в левой" "cl_righthand -1"
+        }
+        "1" "Качание оружия"
+        {
+            "0" "Вкл" "cl_weaponsway 1"
+            "1" "Выкл" "cl_weaponsway 0"
+        }
+        "2" "Анимация простоя"
+        {
+            "0" "Вкл" "cl_weaponfidget 1"
+            "1" "Выкл" "cl_weaponfidget 0"
+        }
+        "3" "Отвод оружия"
+        {
+            "0" "Вкл" "cl_weaponretract 1"
+            "1" "Выкл" "cl_weaponretract 0"
+        }
+        "4" "Наклон в ходьбе"
+        {
+            "0" "Вкл" "cl_bobtilt 1"
+            "1" "Выкл" "cl_bobtilt 0"
+        }
+        "5" "Крен камеры"
+        {
+            "0" "Вкл" "cl_viewroll 1"
+            "1" "Выкл" "cl_viewroll 0"
+        }
+    }
+}
+"3" "Бой"
+{
+    "0" "Выбросить оружие" "drop"
+    "1" "Выбросить руну" "drop_rune"
+    "2" "Метнуть оружие" "impulse 216"
+    "3" "Силовой захват" "impulse 215"
+    "4" "Приёмы"
+    {
+        "0" "Удар ногой" "impulse 206"
+        "1" "Удар рукой" "impulse 207"
+        "2" "Ураганный удар" "impulse 214"
+        "3" "Подкат" "impulse 208"
+        "4" "Бросить гранату" "impulse 209"
+        "5" "Сальто вперёд" "impulse 213"
+        "6" "Сальто назад" "impulse 212"
+        "7" "Перекат вправо" "impulse 210"
+        "8" "Перекат влево" "impulse 211"
+        "9" "Парное/одиночное" "impulse 205"
+    }
+    "5" "Действия"
+    {
+        "0" "Насмешка" "taunt"
+        "1" "Изобразить труп" "feign"
+        "2" "Убрать оружие" "impulse 219"
+    }
+    "6" "Автодействия"
+    {
+        "0" "Автоудар"
+        {
+            "1" "Вкл" "cl_am 1"
+            "2" "Выкл" "cl_am 0"
+        }
+        "1" "Автобросок"
+        {
+            "1" "Вкл" "cl_awt 1"
+            "2" "Выкл" "cl_awt 0"
+        }
+        "2" "Автонасмешка"
+        {
+            "1" "Вкл" "cl_at 1"
+            "2" "Выкл" "cl_at 0"
+        }
+        "3" "Автосмена оружия"
+        {
+            "1" "Вкл" "cl_aws 1"
+            "2" "Выкл" "cl_aws 0"
+        }
+        "4" "Акробатика клав."
+        {
+            "1" "Вкл" "cl_kacro 1"
+            "2" "Выкл" "cl_kacro 0"
+        }
+        "5" "Антитошнота"
+        {
+            "1" "Вкл" "cl_antivomit 1"
+            "2" "Выкл" "cl_antivomit 0"
+        }
+    }
+}
+"4" "HUD"
+{
+    "0" "Инфо об игре"
+    {
+        "0" "Цели"
+        {
+            "0" "Вкл" "cl_objectives 1"
+            "1" "Выкл" "cl_objectives 0"
+        }
+        "1" "Серии"
+        {
+            "0" "Текст на экране" "cl_achievements 1"
+            "1" "Малая полоса" "cl_achievements 2"
+            "2" "Круги в центре" "cl_achievements 3"
+            "3" "Выкл" "cl_achievements 0"
+        }
+        "2" "Радар"
+        {
+            "0" "Радар+индикаторы" "cl_radar 2"
+            "1" "Радар" "cl_radar 1"
+            "2" "Выкл" "cl_radar 0"
+        }
+        "3" "Компас"
+        {
+            "0" "Вкл" "cl_compass 1"
+            "1" "Выкл" "cl_compass 0"
+        }
+        "4" "Подсказки"
+        {
+            "0" "Вкл" "cl_showtips 1"
+            "1" "Выкл" "cl_showtips 0"
+        }
+        "5" "Инфо: руны/оружие"
+        {
+            "0" "Вкл" "cl_minfo 1"
+            "1" "Выкл" "cl_minfo 0"
+        }
+    }
+    "1" "Таблицы лидеров"
+    {
+        "0" "Старая таблица"
+        {
+            "0" "Вкл" "cl_oldscoreboard 1"
+            "1" "Выкл" "cl_oldscoreboard 0"
+        }
+        "1" "Старый MOTD"
+        {
+            "0" "Вкл" "cl_oldmotd 1"
+            "1" "Выкл" "cl_oldmotd 0"
+        }
+        "2" "Показать место"
+        {
+            "0" "Вкл" "cl_showposition 1"
+            "1" "Выкл" "cl_showposition 0"
+        }
+    }
+    "2" "Полоса возрожд."
+    {
+        "0" "Вкл" "cl_respawnbar 1"
+        "1" "Выкл" "cl_respawnbar 0"
+    }
+    "3" "Вспышка подбора"
+    {
+        "0" "Вкл" "cl_flashonpickup 1"
+        "1" "Выкл" "cl_flashonpickup 0"
+    }
+    "4" "Эффект качания"
+    {
+        "0" "Вкл" "cl_glasshud 1"
+        "1" "Выкл" "cl_glasshud 0"
+    }
+    "5" "Индик. лазания"
+    {
+        "0" "Вкл" "cl_wallclimbindicator 1"
+        "1" "Выкл" "cl_wallclimbindicator 0"
+    }
+}
+"5" "Окружение"
+{
+    "0" "Полоски здоровья"
+    {
+        "0" "Полоска" "cl_lifemeters 1"
+        "1" "Полоска + урон" "cl_lifemeters 2"
+        "2" "Полоска + здор." "cl_lifemeters 3"
+        "3" "Выкл" "cl_lifemeters 0"
+    }
+    "1" "Вид от 3-го лица"
+    {
+        "0" "Вкл" "cl_thirdcamera 1"
+        "1" "Выкл" "cl_thirdcamera 0"
+    }
+    "2" "Погода"
+    {
+        "0" "Вкл" "cl_weather 3"
+        "1" "Выкл" "cl_weather 0"
+    }
+    "3" "Экранные эффекты"
+    {
+        "0" "Вкл" "cl_screeneffects 1"
+        "1" "Выкл" "cl_screeneffects 0"
+    }
+    "4" "Туман карты"
+    {
+        "0" "Вкл" "fog_on"
+        "1" "Выкл" "fog_off"
+    }
+    "5" "Подсветка оружия"
+    {
+        "0" "Вкл" "cl_weaponglow 1"
+        "1" "Выкл" "cl_weaponglow 0"
+    }
+}
+"6" "Звук"
+{
+    "0" "Музыка"
+    {
+        "0" "Вкл" "cl_music 1"
+        "1" "Выкл" "cl_music 0"
+    }
+    "1" "Звук за фраг"
+    {
+        "0" "Вкл" "cl_playpoint 1"
+        "1" "Выкл" "cl_playpoint 0"
+    }
+}
+"7" "Клавиатура" "keyboard"
+"8" "Эксперименты"
+{
+    "0" "Изгиб HUD"
+    {
+        "0" "Вкл" "cl_hudbend 0.05"
+        "1" "Выкл" "cl_hudbend 0"
+    }
+    "1" "Масштаб HUD"
+    {
+        "0" "Большой" "cl_hudscale 0.5"
+        "1" "Крупнее" "cl_hudscale 1"
+        "2" "Выкл" "cl_hudscale 0"
+    }
+    "2" "Частицы"
+    {
+        "0" "Вкл" "cl_particlesystem 1"
+        "1" "Выкл" "cl_particlesystem 0"
+    }
+    "3" "Тени"
+    {
+        "0" "Вкл" "r_shadows 1"
+        "1" "Выкл" "r_shadows 0"
+    }
+    "4" "Свечение моделей"
+    {
+        "0" "Вкл" "cl_glowmodels 1"
+        "1" "Выкл" "cl_glowmodels 0"
+    }
+    "5" "Особые эффекты"
+    {
+        "0" "Вкл" "cl_customtempents 1"
+        "1" "Выкл" "cl_customtempents 0"
+    }
+    "6" "Зеркало портала"
+    {
+        "0" "Вкл" "cl_portalmirror 1"
+        "1" "Выкл" "cl_portalmirror 0"
+    }
+}

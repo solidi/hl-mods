@@ -26,7 +26,8 @@ function Package-Release {
         $redistDir,
         $redistHdDir,
         $redistSpDir,
-        $gameFolder
+        $gameFolder,
+        $redistRuDir
     )
 
     Install-Module 7Zip4PowerShell -MinimumVersion 2.2.0 -Scope AllUsers -Force -Verbose
@@ -69,6 +70,12 @@ function Package-Release {
         Copy-Item $env:TEMP\release\$gameFolder\readme.txt $env:TEMP\release\${gameFolder}_sp
         Copy-Item $env:TEMP\release\$gameFolder\config.cfg $env:TEMP\release\${gameFolder}_sp
         # ---
+        # Russian language overlay, mounted by the engine when Steam runs in Russian
+        if ($redistRuDir) {
+            Copy-Item -Recurse -Force $redistRuDir $env:TEMP\release
+            Rename-Item $env:TEMP\release\redist_ru $env:TEMP\release\${gameFolder}_russian
+            "`r`nPackage version: $(Git-Hash 1)`r`n" | Add-Content $env:TEMP\release\${gameFolder}_russian\motd.txt
+        }
         Remove-Item $zipFile -Force -ErrorAction Ignore
         Compress-7Zip -Path $env:TEMP\release -ArchiveFileName $zipFile
         Remove-Item $env:TEMP\release -Recurse -Force -ErrorAction Ignore

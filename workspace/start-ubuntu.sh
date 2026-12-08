@@ -55,9 +55,11 @@ function doCopy() {
     rm -rf  ${installFolder}/${icefolder}/
     rm -rf  ${installFolder}/${icefolder}_hd/
     rm -rf  ${installFolder}/${icefolder}_sp/
+    rm -rf  ${installFolder}/${icefolder}_russian/
     cp -a redist/. ${installFolder}/${icefolder}/
     cp -a redist_hd/. ${installFolder}/${icefolder}_hd/
     cp -a redist_sp/. ${installFolder}/${icefolder}_sp/
+    cp -a redist_ru/. ${installFolder}/${icefolder}_russian/
 
     echo 'gravebot.so hashes (source and installed):'
     sha256sum libs/dlls/gravebot.so

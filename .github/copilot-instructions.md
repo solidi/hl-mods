@@ -63,6 +63,11 @@ These instructions guide Copilot when reviewing code and repository artifacts in
 - Instant mutator indices (`instant_mutator_e` in `dlls/gamerules.cpp`) are renumbered on purpose too. They follow the alphabetical (ASCII) order of each instant's operator-facing name (the trailing comment on its enum line and the name under `sv_addinstantmutator` in `redist/server_commands.txt`), so a new instant is inserted at its alphabetical place and every later index shifts by one. Do not flag the shift or ask to append the new instant at the end. Instead, flag an instant (or its `case` in the `AddInstantMutator` switch, which follows the enum order) that is out of alphabetical order, and check that every index list moved in lockstep: the enum, the `sv_addinstantmutator` list and the `"allguns" (n)` note in `redist/server_commands.txt`, the `sv_addinstantmutator` LIST in `redist/settings.scr`, the `[index]` tags in the `redist/readme.txt` New Instant Mutators list, and the numbers in `workspace/ai/mutator_system.md` §3.3 and `workspace/ai/vgui_system.md`.
 - Older mutators predate this rule; a regression pass of their filters is pending, so do not assume existing filters are complete.
 
+### Localization (Russian overlay)
+- `workspace/redist_ru/` ships as `ice_v1_2_russian`, a full-file language overlay (see `workspace/ai/localization.md`). Flag any change to player-facing text in `redist/` (`titles.txt` entries, `Ice_*` tokens in `resource/ice_v1_2_english.txt`, `modes/*.txt`, `commandmenu.txt` buttons or commands, `motd.txt`) that does not update the twin in `redist_ru/` in the same change. Do the same for a new file that is missing from `workspace/manifest_ru`.
+- Check encodings: `redist_ru/titles.txt` is Windows-1251; `resource/ice_v1_2_russian.txt` is UTF-16 LE with BOM; `modes/*.txt`, `commandmenu.txt` and `motd.txt` are UTF-8 without BOM. Russian command-menu labels must be 31 bytes or fewer (`cText[32]`).
+- `Test-Localization` (`workspace/powershell/Test-Localization.psm1`) enforces these rules in `Build-Release.ps1` and in the `verify_localization` job of `package.yml`. Do not weaken or bypass it to get a build through.
+
 ## Future Customization
 As review patterns emerge, tighten this file by adding:
 - module-specific checklists,

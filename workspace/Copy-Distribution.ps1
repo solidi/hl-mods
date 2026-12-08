@@ -39,13 +39,15 @@ $hldir = $Config['hlDir'] ?? "C:\Program Files (x86)\Steam\steamapps\common\half
 $redistDir = "${rootDir}\redist"
 $redisthddir = "${rootDir}\redist_hd"
 $redistSpDir = "${rootDir}\redist_sp"
+$redistRuDir = "${rootDir}\redist_ru"
 $gameFolder = $Config['gameFolder'] ?? "ice_v1_2"
 $iceDir = "${hldir}\${gameFolder}"
 $icehddir = "${hldir}\${gameFolder}_hd"
 $iceSpDir = "${hldir}\${gameFolder}_sp"
+$iceRuDir = "${hldir}\${gameFolder}_russian"
 
 if ($unzip -eq $true) {
     unzipDistributionFiles $rootDir $hldir $iceDir $icehddir
 } else {
-    copyDistributionFiles $rootDir $redistDir $redisthddir $redistSpDir $iceDir $icehddir $iceSpDir $detailedTextures
+    copyDistributionFiles $rootDir $redistDir $redisthddir $redistSpDir $iceDir $icehddir $iceSpDir $detailedTextures $redistRuDir $iceRuDir
 }

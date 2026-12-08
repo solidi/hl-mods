@@ -1,0 +1,1284 @@
+//TITLES FOR HALF-LIFE (Russian / CP1251)
+// This file must stay Windows-1251 encoded: the HUD draws titles byte by byte.
+// Keep every entry name identical to redist/titles.txt (Test-Localization checks it).
+// Position command $position x y 
+// x & y are from 0 to 1 to be screen resolution independent
+// -1 means center in each dimension
+// Effect command $effect <effect number>
+// effect 0 is fade in/fade out
+// effect 1 is flickery credits
+// effect 2 is write out (training room)
+// Text color r g b command $color
+// fadein time fadeout time / hold time
+// $fadein (message fade in time - per character in effect 2)
+// $fadeout (message fade out time)
+// $holdtime (stay on the screen for this long)
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 113 230
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+CR27
+{
+Исследовательский центр Черная Меза
+Черная Меза, Нью-Мексико
+}
+
+
+//INTRO CREDITS
+// Test values -- JAY
+// Lower left
+$position 0.1 0.8
+$effect 1
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 1.5
+$fadeout 0.5
+$holdtime 1.2
+
+CR1
+{
+Surreal
+}
+
+CR2
+{
+Napoleon
+}
+
+CR3
+{
+AudioCraZ
+}
+
+CR4
+{
+Infinity
+}
+
+CR5
+{
+Coconutmonkey28
+}
+
+CR6
+{
+SSJ_MicroHack
+}
+
+CR7
+{
+HUDSON
+}
+
+CR8
+{
+Plug
+}
+
+CR9
+{
+Jope
+}
+
+CR10
+{
+Panic
+}
+
+CR11
+{
+Apocalypso
+}
+
+CR12
+{
+Devious
+}
+
+CR13
+{
+Cyrus258
+}
+
+CR14
+{
+Schrade
+}
+
+CR15
+{
+tommyd
+}
+
+CR16
+{
+ToonCop
+}
+
+CR17
+{
+DarkCloud14
+}
+
+CR18
+{
+Split Spine
+}
+
+CR19
+{
+Gitbgff
+}
+
+CR20
+{
+EnemyZero
+}
+
+CR21
+{
+Kurayamikage
+}
+
+CR22
+{
+The Quamosity
+}
+
+CR23
+{
+ssfcgasl'sgo!
+}
+
+CR24
+{
+TheSpacePirate
+}
+
+CR25
+{
+Radiation Hazard
+}
+
+CR26
+{
+Kralich/David
+}
+
+CR35
+{
+BlueNightHawk
+}
+
+CR36
+{
+Bacontsu
+}
+
+CR37
+{
+Strast
+}
+
+CR38
+{
+А в будущем - может быть, и ты?
+}
+
+//END CREDITS
+$position -1 -1
+$effect 0
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 0.5
+$fadeout 0.5
+$holdtime 4
+
+VALVEIS
+{
+Над Cold Ice Remastered работали:
+}
+
+END1
+{
+[Первая команда] (1999-2002)
+Slimshady / Surreal
+Infinity
+rory
+Coconutmonkey28
+thebabel
+-TCR-CyberSpy
+Devious
+tommyd
+Schrade
+Jope
+Apocalypso
+Panic
+}
+
+END2
+{
+[Команда перезапуска] (2000-2001)
+AudioCraZ
+DarkCloud14
+CRash&bleED;
+aSsMoNkEy
+AxeL
+}
+
+END3
+{
+[Команда Remastered] (2021-2026)
+Surreal
+AudioCraZ
+Napoleon
+Bacontsu
+BlueNightHawk
+TheSpacePirate
+RadiationHazard
+Kralich/David
+ssfcgasl'sgo!
+Strast
+MitchellTheBoneLord
+}
+
+END4
+{
+[Спасибо GoldSrc Saturdays]
+crazydog
+Gryfhorn
+Ferrick
+b1rd
+pigcop
+nellia
+twten
+}
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+
+CR28
+{
+СУБЪЕКТ:
+Гордон Фримен
+Мужчина, 27 лет
+}
+
+CR29
+{
+ОБРАЗОВАНИЕ:
+Доктор философии, MIT, теоретическая физика
+}
+
+CR30
+{
+ДОЛЖНОСТЬ:
+Научный сотрудник
+}
+
+CR31
+{
+НАЗНАЧЕНИЕ:
+Лаборатория аномальных материалов
+}
+
+CR32
+{
+ДОПУСК:
+Уровень 3
+}
+
+CR33
+{
+АДМИНИСТРАТИВНЫЙ КУРАТОР:
+Засекречено
+}
+
+CR34
+{
+ПРИОРИТЕТ ПРИ ЧРЕЗВЫЧАЙНОЙ СИТУАЦИИ:
+На усмотрение
+}
+
+$fadein 0.03
+$holdtime 9
+
+GAMEOVER
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  ОЦЕНКА ПРЕКРАЩЕНА
+
+ЗАКЛЮЧЕНИЕ:
+Субъект не смог эффективно использовать
+человеческие ресурсы для достижения цели.
+}
+
+$fadein 0.03
+$holdtime 9
+TRAITOR
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  НАНЯТ
+
+ОЖИДАЕТ НАЗНАЧЕНИЯ
+}
+
+
+$fadein 0.03
+$holdtime 9
+LOSER
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  НАБЛЮДЕНИЕ ПРЕКРАЩЕНО
+
+ЗАКЛЮЧЕНИЕ:
+Субъект отклонил предложение о работе.
+}
+
+//CHAPTER TITLES
+
+$fadein 0.01
+$position -1 0.4
+$holdtime 3.5
+T0A0TITLE
+{
+УЧЕБНЫЙ КУРС
+}
+
+$position -1 0.65
+C0A0TITLE
+{
+ПРИБЫТИЕ В ЧЕРНУЮ МЕЗУ
+}
+
+OPENTITLE3
+{
+
+}
+
+OPENTITLE4
+{
+
+}
+
+C0A1TITLE
+{
+АНОМАЛЬНЫЕ МАТЕРИАЛЫ
+}
+
+C1A1TITLE
+{
+НЕПРЕДВИДЕННЫЕ ПОСЛЕДСТВИЯ
+}
+
+C1A2TITLE
+{
+ОФИСНЫЙ КОМПЛЕКС
+}
+
+C1A3TITLE
+{
+"У НАС ВРАГИ"
+}
+
+C1A4TITLE
+{
+ВЗРЫВНАЯ ШАХТА
+}
+
+C2A1TITLE
+{
+ВКЛЮЧЕНИЕ ПИТАНИЯ
+}
+
+C2A2TITLE
+{
+ПО РЕЛЬСАМ
+}
+
+C2A3TITLE
+{
+ЗАДЕРЖАНИЕ
+}
+
+C2A4TITLE1
+{
+ПЕРЕРАБОТКА ОТХОДОВ
+}
+
+C2A4TITLE2
+{
+СОМНИТЕЛЬНАЯ ЭТИКА
+}
+
+C2A5TITLE
+{
+ПОВЕРХНОСТНОЕ НАТЯЖЕНИЕ
+}
+
+C3A1TITLE
+{
+"ЗАБУДЬТЕ О ФРИМЕНЕ!"
+}
+
+C3A2TITLE
+{
+ЛЯМБДА-КОМПЛЕКС
+}
+
+C4A1TITLE
+{
+ЗЕН
+}
+
+C4A1ATITLE
+{
+НАРУШИТЕЛЬ
+}
+
+C4A1BTITLE
+{
+
+}
+
+C4A1CTITLE
+{
+
+}
+
+C4A1ETITLE
+{
+
+}
+
+C4A1FTITLE
+{
+
+}
+
+C4A2TITLE
+{
+ЛОГОВО ГОНАРХА
+}
+
+C4A3TITLE
+{
+НИХИЛАНТ
+}
+
+C5TITLE
+{
+ФИНАЛ
+}
+
+
+// In-Game messages
+$position -1 0.65
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 2.0
+// How long it takes to fade out the message after holding
+$fadeout 0.5
+
+GAMESAVED
+{
+Сохранено...
+}
+
+// Game title
+// This is a placeholder to hold the effects controls for the "Half-Life" title
+$position -1 -1
+// Only effect 0 is supported for game title
+$effect 0
+// This is the final color
+$color 180 180 180
+// Not used color2
+$color2 0 0 0
+// This is the time it takes to fade in the title
+$fadein 1.0
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.0
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+GAMETITLE
+{
+Half-Life
+}
+
+//HAZARD COURSE TEXT
+
+// Test values -- JAY
+$position -1 0.65
+// Scan-out text effect
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 200 50
+// This is the time it takes to fade each character
+$fadein 0.005
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.5
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+$position -1 0.3
+HZBUTTON1
+{
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ НАЖАТЬ КНОПКУ
+}
+
+$position -1 0.65
+HZBUTTON2
+{
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ НАЖАТЬ КНОПКУ
+}
+
+HZMOVE
+{
+ДВИЖЕНИЕ ВПЕРЕД - КЛАВИША "ВПЕРЕД"
+ДВИЖЕНИЕ НАЗАД - КЛАВИША "НАЗАД"
+ДВИЖЕНИЕ ВЛЕВО - КЛАВИША "ВЛЕВО"
+ДВИЖЕНИЕ ВПРАВО - КЛАВИША "ВПРАВО"
+}
+
+HZJUMP
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+}
+
+HZDUCK
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРИСЕСТЬ", ЧТОБЫ ПРИСЕСТЬ
+НАЖМИТЕ "ВПЕРЕД" + "ПРИСЕСТЬ" ВМЕСТЕ,
+ЧТОБЫ ДВИГАТЬСЯ СКРЫТНО
+}
+
+HZCOMBO
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+НАЖМИТЕ "ПРИСЕСТЬ", ЧТОБЫ ПРИСЕСТЬ
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+}
+
+HZDUCKJUMP
+{
+НАЖМИТЕ "ВПЕРЕД" + "ПРЫЖОК" ВМЕСТЕ,
+ЗАТЕМ КЛАВИШУ "ПРИСЕСТЬ"
+}
+
+HZLADDER
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ ПОДНИМАТЬСЯ ПО ЛЕСТНИЦЕ
+НАЖМИТЕ "НАЗАД", ЧТОБЫ СПУСКАТЬСЯ ПО ЛЕСТНИЦЕ
+}
+
+HZLJUMP
+{
+ДВИГАЯСЬ ВПЕРЕД,
+ЗАЖМИТЕ "ПРИСЕСТЬ" -
+ЗАТЕМ НАЖМИТЕ "ПРЫЖОК"
+}
+
+$position -1 0.3
+HZLMOD
+{
+УБЕДИТЕСЬ, ЧТО ВЫ ПОДОБРАЛИ МОДУЛЬ ДЛИННОГО ПРЫЖКА
+В НАЧАЛЕ ПОЛОСЫ ПРЕПЯТСТВИЙ
+}
+
+$position -1 0.65
+HZMEDKIT
+{
+ИСПОЛЬЗУЙТЕ АПТЕЧКИ, ЗАЖАВ КЛАВИШУ ИСПОЛЬЗОВАНИЯ
+ДЕРЖИТЕ ЕЕ, ПОКА ЗДОРОВЬЕ НЕ ДОСТИГНЕТ 100
+ИЛИ АПТЕЧКА НЕ ОПУСТЕЕТ
+}
+
+HZMOMENT
+{
+ВРАЩАЙТЕ КОЛЕСА И РЫЧАГИ,
+ЗАЖАВ КЛАВИШУ ИСПОЛЬЗОВАНИЯ
+ДЕРЖИТЕ ЕЕ, ПОКА МОСТ НЕ ВСТАНЕТ НА МЕСТО
+}
+
+HZPUSH
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ ПОДОЙТИ К ЯЩИКУ
+ПРОДОЛЖАЙТЕ ЖАТЬ "ВПЕРЕД", ЧТОБЫ ТОЛКАТЬ ЯЩИК
+}
+
+HZPULL
+{
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ" + "НАЗАД" ВМЕСТЕ,
+ЧТОБЫ ТЯНУТЬ ЯЩИК НА СЕБЯ
+}
+
+HZCROWBAR
+{
+ПОДОЙДИТЕ К МОНТИРОВКЕ
+НАЖМИТЕ "АТАКА 1", ЧТОБЫ ЛОМАТЬ ПРЕДМЕТЫ
+}
+ 
+HZLITEON
+{
+НАЖМИТЕ КЛАВИШУ ФОНАРИКА,
+ЧТОБЫ ВКЛЮЧИТЬ ФОНАРИК
+}
+
+HZLITEOFF
+{
+НАЖМИТЕ КЛАВИШУ ФОНАРИКА ЕЩЕ РАЗ,
+ЧТОБЫ ВЫКЛЮЧИТЬ ФОНАРИК
+}
+
+HZWEAPON
+{
+ПОДОЙДИТЕ К ОРУЖИЮ, ЧТОБЫ ПОДОБРАТЬ ЕГО
+}
+
+HZFIREWEAP
+{
+"АТАКА 1" - ОСНОВНАЯ АТАКА
+"АТАКА 2" - АЛЬТЕРНАТИВНАЯ АТАКА
+"ПЕРЕЗАРЯДКА" - ПЕРЕЗАРЯДИТЬ В ЛЮБОЙ МОМЕНТ
+}
+
+HZARMOR
+{
+НАЖМИТЕ И ДЕРЖИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ,
+ПОКА БРОНЯ КОСТЮМА НЕ ЗАРЯДИТСЯ
+ИЛИ ЗАРЯДНИК НЕ ОПУСТЕЕТ
+}
+
+HZSWIM
+{
+НАЖМИТЕ КЛАВИШУ "ВПЕРЕД"
+ЦЕЛЬТЕСЬ МЫШЬЮ ВО ВРЕМЯ ПЛАВАНИЯ
+ЕСЛИ ЗДОРОВЬЕ УБЫВАЕТ, НАЙДИТЕ ВОЗДУХ
+ОСТАВАЙТЕСЬ НА ВОЗДУХЕ, ПОКА ЗДОРОВЬЕ
+НЕ ВЕРНЕТСЯ К ПРЕЖНЕМУ УРОВНЮ
+}
+
+HZDAMAGE
+{
+НЕКОТОРЫЕ ВИДЫ УРОНА ОТОБРАЖАЮТСЯ
+НА ВАШЕМ ИНДИКАТОРЕ (HUD).
+НАПРАВЛЕНИЕ УРОНА ПОКАЗЫВАЮТ КРАСНЫЕ
+ВСПЫШКИ В ЦЕНТРЕ ЭКРАНА
+}
+
+HZHAZARD
+{
+РАДИАЦИОННАЯ ОПАСНОСТЬ
+ВКЛЮЧАЕТ СЧЕТЧИК ГЕЙГЕРА
+}
+
+HZSCIENTIST
+{
+ПОДОЙДИТЕ К УЧЕНОМУ
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ ОН ВАС ПОДЛЕЧИЛ
+}
+
+HZBARNEY
+{
+ПОДОЙДИТЕ К ОХРАННИКУ
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ ПОЛУЧИТЬ ПОМОЩЬ
+ИДИТЕ К ДВЕРИ, И ОХРАННИК
+НАЖМЕТ НА КНОПКИ
+}
+
+HZTRAIN
+{
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ", ЧТОБЫ УПРАВЛЯТЬ ВАГОНЕТКОЙ
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ УСКОРИТЬСЯ
+НАЖМИТЕ "НАЗАД", ЧТОБЫ ЗАМЕДЛИТЬСЯ
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ" ЕЩЕ РАЗ, ЧТОБЫ ОТПУСТИТЬ
+}
+
+HZDONE
+{
+ПОЗДРАВЛЯЕМ!
+ВЫ ПРОШЛИ УЧЕБНЫЙ КУРС
+ЧЕРНОЙ МЕЗЫ.
+ВОЗВРАЩАЙТЕСЬ В ЛЮБОЕ ВРЕМЯ.
+}
+
+Spec_Mode1
+{
+Закрепленная камера слежения
+}
+
+Spec_Mode2
+{
+Свободная камера слежения
+}
+
+Spec_Mode3
+{
+Свободный обзор
+}
+
+Spec_Mode4
+{
+От первого лица
+}
+
+Spec_Mode5
+{
+Свободная карта
+}
+
+Spec_Mode6
+{
+Карта со слежением
+}
+
+Spec_NoTarget
+{
+Нет доступных целей. Нельзя включить камеру слежения.
+}
+
+Spec_Help_Title
+{
+Режим зрителя
+}
+
+Spec_Help_Text
+{
+Клавиши для смены вида:
+
+ FIRE1 - следить за следующим игроком
+ FIRE2 - следить за предыдущим игроком
+ JUMP - сменить режим обзора
+ USE - сменить режим окна-вставки
+ 
+ DUCK  - меню зрителя
+  
+В режиме обзора карты:
+
+ MOVELEFT - влево
+ MOVERIGHT - вправо
+ FORWARD - приблизить
+ BACK - отдалить
+ MOUSE - вращение вокруг карты/цели
+}
+
+Spec_Slow_Motion
+{
+Замедление
+}
+
+Spec_Replay
+{
+Мгновенный повтор
+}
+
+Spec_Auto
+{
+Авто
+}
+
+// Multiplayer Scoreboard
+Spec_Map
+{
+Карта
+}
+
+Spectators
+{
+Зрители
+}
+
+Unassigned
+{
+Без команды
+}
+
+TEAMS
+{
+КОМАНДЫ
+}
+
+PLAYERS
+{
+ИГРОКИ
+}
+
+CLASS
+{
+КЛАСС
+}
+
+SCORE
+{
+СЧЕТ
+}
+
+FRAGS
+{
+ФРАГИ
+}
+
+DEATHS
+{
+СМЕРТИ
+}
+
+LATENCY
+{
+ПИНГ
+}
+
+VOICE
+{
+ГОЛОС
+}
+
+// other menu text
+Menu_OK
+{
+ОК
+}
+
+Menu_Cancel
+{
+ОТМЕНА
+}
+
+Mic_Volume
+{
+Громкость микрофона
+}
+
+Speaker_Volume
+{
+Громкость динамиков
+}
+
+Voice_Properties
+{
+Настройки голоса
+}
+
+Map_Description_not_available
+{
+Описание карты недоступно.
+}
+
+Player
+{
+игрок
+}
+
+Player_plural
+{
+игроков
+}
+
+Muted
+{
+Вы заглушили игрока %s.
+}
+
+Unmuted
+{
+Вы сняли заглушение с игрока %s.
+}
+
+No_longer_hear_that_player
+{
+Вы больше не будете слышать этого игрока.
+}
+
+OBS_NONE
+{
+Настройки камеры
+}
+
+OBS_CHASE_LOCKED
+{
+Закрепл. слежение
+}
+
+OBS_CHASE_FREE
+{
+Свободное слежение
+}
+
+OBS_ROAMING
+{
+Свободный полет
+}
+
+OBS_IN_EYE
+{
+От первого лица
+}
+
+OBS_MAP_FREE
+{
+Свободная карта
+}
+
+OBS_MAP_CHASE
+{
+Карта со слежением
+}
+
+SPECT_OPTIONS
+{
+Настройки
+}
+
+CAM_OPTIONS
+{
+Настройки камеры
+}
+
+Spec_Duck
+{
+Нажмите DUCK для меню зрителя
+}
+
+Valve_Close
+{
+Закрыть
+}
+
+Valve_Help
+{
+Помощь
+}
+
+Valve_Settings
+{
+Настройки
+}
+
+Valve_Chat_Messages
+{
+Сообщения чата
+}
+
+Valve_Show_Status
+{
+Показать статус
+}
+
+Valve_View_Cone
+{
+Конус обзора
+}
+
+Valve_Player_Names
+{
+Имена игроков
+}
+
+Valve_PIP
+{
+Картинка в картинке
+}
+
+Valve_Auto_Director
+{
+Автодиректор
+}
+
+Valve_Show_Score
+{
+Показать счет
+}
+
+Title_VoteGameplay
+{
+ГОЛОСОВАНИЕ: РЕЖИМ
+}
+
+Title_VoteMap
+{
+ГОЛОСОВАНИЕ: КАРТА
+}
+
+Title_VoteMutator
+{
+ГОЛОСОВАНИЕ: МУТАТОР
+}
+
+ffa
+{
+ВСЕ ПРОТИВ ВСЕХ
+}
+
+teamplay
+{
+КОМАНДНАЯ ИГРА
+}
+
+arena
+{
+1 НА 1
+}
+
+chilldemic
+{
+ХОЛОДЕМИЯ
+}
+
+ctc
+{
+ПОЙМАЙ ЖАБУ
+}
+
+gungame
+{
+ГАНГЕЙМ
+}
+
+jvs
+{
+ИИСУС ПРОТИВ САНТЫ
+}
+
+lms
+{
+КОРОЛЕВСКАЯ БИТВА
+}
+
+snowball
+{
+БИТВА СНЕЖКАМИ
+}
+
+random
+{
+СЛУЧАЙНЫЙ
+}
+
+You_Dead
+{
+ВЫ МЕРТВЫ
+}
+
+Next_Round
+{
+Ожидание следующего раунда.
+}
+
+coldskull
+{
+ЛЕДЯНЫЕ ЧЕРЕПА
+}
+
+ctf
+{
+ЗАХВАТ ФЛАГА
+}
+
+shidden
+{
+SHIDDEN
+}
+
+horde
+{
+ОРДА
+}
+
+instagib
+{
+ИНСТАГИБ
+}
+
+prophunt
+{
+ПРЯТКИ
+}
+
+busters
+{
+БАСТЕРЫ
+}
+
+coldspot
+{
+ЛЕДЯНАЯ ТОЧКА
+}
+
+level
+{
+УРОВЕНЬ
+}
+
+skulls
+{
+ЧЕРЕПА
+}
+
+You_Spec
+{
+ВЫ НАБЛЮДАЕТЕ
+}
+
+Spec_Menu
+{
+Меню настроек [ +COMMANDMENU ]
+}
+
+Choose_Option
+{
+Выберите пункт меню.
+}
+
+Select_Mode
+{
+ВЫБОР РЕЖИМА
+}
+
+loot
+{
+ДОБЫЧА
+}
+
+kts
+{
+ПНИ СНЕЖНЫЙ КОМ
+}
+
+// "Accept All Cookies" instant mutator wall. Keep each agreement paragraph on one line under 500 characters.
+Cookies_Title
+{
+МЫ ЦЕНИМ ВАШУ КОНФИДЕНЦИАЛЬНОСТЬ
+}
+
+Cookies_Accept
+{
+Принять все cookie
+}
+
+Cookies_Reject
+{
+Отклонить все cookie
+}
+
+Cookies_Agreement
+{
+ПОЛИТИКА COOKIE COLD ICE REMASTERED И ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ О ФРАГАХ
+Последнее обновление: за миг до того, как вас убили.
+
+Продолжая играть на этом сервере ("Арена"), вы ("Возрождаемый") соглашаетесь на хранение cookie, крошек и прочей выпечки на вашем устройстве, клавиатуре и в щелях между клавишами. Это уведомление намеренно появляется в самый неподходящий момент, в полном соответствии с отраслевыми стандартами.
+
+1. ЧТО ТАКОЕ COOKIE?
+Cookie - это небольшие текстовые файлы, которые запоминают ваши предпочтения: любимое оружие, нелюбимую карту и сколько раз вы нарочно прыгнули в лаву. Некоторые cookie - с шоколадной крошкой. Большинство - нет.
+
+2. СТРОГО НЕОБХОДИМЫЕ COOKIE
+Эти cookie обеспечивают работу игры. Они помнят, что вы живы, а это сейчас временное состояние. Отключить их нельзя, но вы можете попробовать.
+
+3. COOKIE ПРОИЗВОДИТЕЛЬНОСТИ
+Мы собираем анонимную статистику о том, как часто вы мажете из рейлгана, сколько времени читаете это соглашение и сколько врагов целится в вас прямо сейчас. Ответ на последний вопрос: все.
+
+4. ЦЕЛЕВЫЕ COOKIE
+Целевые cookie показывают вам подходящую рекламу и помогают другим игрокам взять вас на прицел. Пока это окно открыто, вы остаетесь законной целью. Советуем все равно читать дальше.
+
+5. ФУНКЦИОНАЛЬНЫЕ COOKIE
+Эти cookie помнят ваш прицел, чувствительность и обиды. Ими делятся с учеными Черной Мезы в исследовательских целях и со снарками в развлекательных.
+
+6. COOKIE ТРЕТЬИХ ЛИЦ
+Среди наших партнеров - столовая Черной Мезы, хедкраб по имени Ламарр, туристическое бюро Зена и человек в синем костюме, который не называет своего имени. У каждого партнера своя политика конфиденциальности, и никто из них ее не читал.
+
+7. ХРАНЕНИЕ ДАННЫХ
+Ваши данные хранятся до тепловой смерти Вселенной или до следующей смены карты, смотря что наступит раньше. Снежки хранятся, пока не растают.
+
+8. ВАШИ ПРАВА
+Вы вправе получить, исправить или удалить свои данные. Для этого заполните форму 27Б/6 в трех экземплярах и отправьте ее факсом в лабораторию аномальных материалов. Ответ - в течение семи-десяти рабочих резонансных каскадов.
+
+9. ИЗМЕНЕНИЯ ПОЛИТИКИ
+Мы можем изменить эту политику в любой момент, без предупреждения, посреди перестрелки. Продолжая играть после изменения, вы принимаете его, предыдущее и все, что мы придумаем потом.
+
+10. СОГЛАСИЕ
+Нажимая "Принять все cookie", вы соглашаетесь со всем, что выше, ниже и сбоку от этого текста. Нажав "Отклонить все cookie", вы будете немедленно удалены с сервера, ведь без cookie мы не можем вспомнить, кто вы. Выбирайте мудро. В вас стреляют.
+}
+
+// "bsod" instant mutator crash screen. Keep each paragraph on one line under 500 characters.
+BSOD_Title
+{
+COLD ICE OS
+}
+
+BSOD_Button
+{
+Сбой прошел успешно
+}
+
+BSOD_Body
+{
+Произошла критическая ошибка 0E по адресу 0028:C0FFEE11 в VXD FRAGMGR(01) + 00001999. Текущий матч завершен, чтобы не повредить ваше соотношение убийств и смертей.
+
+FRAG_LIMIT_NOT_LESS_OR_EQUAL
+
+*** STOP: 0x0000001E (0xC0000005, 0xBFF9DFFF, 0x00000000, 0x0000DEAD)
+*** HEADCRAB.SYS - Address BFF9DFFF base at BFF90000, DateStamp 1998c01d
+
+EAX=00C0FFEE  EBX=0000DEAD  ECX=00000067  EDX=BADF00D5
+ESI=00000069  EDI=00000000  EBP=0064FEC4  ESP=0064FE84
+
+*  Нажмите любую клавишу для продолжения. Шутка, используйте кнопку.
+*  Нажмите CTRL+ALT+DEL, чтобы потерять все несохраненные фраги на всех картах.
+
+Начинается дамп физической памяти...
+Сброс снарков на диск... 100
+Дамп физической памяти завершен.
+
+Обратитесь к системному администратору или ученому в лабораторном халате за помощью.
+}
