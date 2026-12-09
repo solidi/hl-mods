@@ -22,11 +22,18 @@ function Read-Utf8NoBom($path, $errors) {
         $errors.Add("${path}: must be UTF-8 without a BOM")
     }
     try {
-        return (Get-StrictEncoding 65001).GetString($bytes)
+        $text = (Get-StrictEncoding 65001).GetString($bytes)
     } catch {
         $errors.Add("${path}: is not valid UTF-8")
         return ""
     }
+    # VGUI1 panels draw these files through CUtf8Font (cl_dll/vgui_SchemeManager.cpp), which maps
+    # UTF-8 continuation bytes to А-я only. Ё/ё and other characters would show as the wrong letter.
+    $bad = [regex]::Matches($text, '[^\x00-\x7F\u0410-\u044F]') | ForEach-Object { $_.Value } | Sort-Object -Unique
+    if ($bad) {
+        $errors.Add("${path}: characters VGUI1 cannot show: $($bad -join ' ') (use е for ё, ASCII quotes and hyphens)")
+    }
+    return $text
 }
 
 function Get-ResourceTokens($text) {

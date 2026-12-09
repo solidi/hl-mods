@@ -22,7 +22,7 @@ remove or reword a player-facing string in `redist/`, update its twin in
 | Overlay file (`workspace/redist_ru/`) | English source (`workspace/redist/`) | Encoding | Rendered by |
 |---|---|---|---|
 | `resource/ice_v1_2_russian.txt` | `resource/ice_v1_2_english.txt` | **UTF-16 LE with BOM**, CRLF | VGUI2 GameUI (options, create server) |
-| `titles.txt` | `titles.txt` | **UTF-8, no BOM**, CRLF | `#Token` lookups (`TextMessageGet`) shown in chat, console, center prints and HUD strings (engine font, decodes UTF-8) and in VGUI1 panels (not Cyrillic-capable yet, see §1.1) |
+| `titles.txt` | `titles.txt` | **UTF-8, no BOM**, CRLF | `#Token` lookups (`TextMessageGet`) shown in chat, console, center prints and HUD strings (engine font, decodes UTF-8) and in VGUI1 panels (`CUtf8Font`, see §1.1) |
 | `modes/*.txt` (all 20) | `modes/*.txt` | UTF-8, no BOM, CRLF | Vote-gameplay panel (`vgui_VoteGameplayWindow.cpp`) and the mode MOTD (`world.cpp` sets `motdfile`) |
 | `commandmenu.txt` | `commandmenu.txt` | UTF-8, no BOM, CRLF | VGUI1 command menu (`CreateCommandMenu`) |
 | `motd.txt` | `motd.txt` | UTF-8, no BOM, CRLF | MOTD |
@@ -37,7 +37,7 @@ Do not change an encoding without a fresh in-game test.
 |---|---|---|
 | Chat, console, notify (`SayTextPrint`, `ConsolePrint`, `DrawConsoleString`), HUD strings (`pfnDrawString`: pro tips, HUD scoreboard) | HL25 engine font | **UTF-8 only.** CP1251 bytes are dropped (blank gaps); typed `say Привет` shows correctly |
 | Center prints (`HUD_PRINTCENTER`) | engine `pfnCenterPrint` lays out one glyph per byte, so UTF-8 shows as widely spaced junk | Non-ASCII center prints are drawn by `CHudTextMessage::Draw` (`SetCenterPrint` in `text_message.cpp`) with `DrawHudString`, centered at 35% height for `scr_centertime`. ASCII still uses the engine path |
-| VGUI1 panels (spectator bar, vote windows, VGUI scoreboard, MOTD and mode briefing panels, command menu) | `vgui::Label`/`Button` with `vgui_SchemeManager` fonts | **Not yet.** Each byte is drawn as a Latin-1 glyph (CP1251 showed `ÂÛ ÍÀÁËÞÄÀÅÒÅ`; UTF-8 shows two-glyph `Ð…` pairs). `bitmapfonts 0` made no difference |
+| VGUI1 panels (spectator bar, vote windows, VGUI scoreboard, MOTD and mode briefing panels, command menu) | `vgui::Label`/`Button`; the engine (`EngineSurfaceWrap::drawSetTextFont`) builds a 256-glyph atlas from the font's virtual `getCharRGBA`/`getCharABCwide` and draws one glyph per byte | **Yes, through `CUtf8Font`** (`cl_dll/vgui_SchemeManager.cpp`, every scheme font). UTF-8 lead bytes `D0`/`D1` draw with zero width; continuation bytes `80–BF` draw as the letter they encode (`90–BF` → А-п, `80–8F` → р-я), rendered once from the scheme's Windows font by `cl_dll/cyrillic_glyphs.cpp` (GDI; its own file because SDK headers set `NOGDI`). Other bytes use the stock bitmap font, so English is unchanged. **Ё/ё collide** with Б/с, so VGUI-visible files must use е; `Test-Localization` allows only ASCII and А-я. Windows only: Linux keeps Latin-1 junk (the engine skips non-printable bytes there). Before the fix, CP1251 showed `ÂÛ ÍÀÁËÞÄÀÅÒÅ` and UTF-8 showed `Ð…` pairs; `bitmapfonts 0` made no difference |
 | `titles.txt` HUD messages with effects (`message.cpp` → `pfnDrawCharacter`, one byte per call) | engine | Untested with UTF-8; a byte-per-call draw cannot decode multi-byte characters |
 | GameUI (options, create server) | VGUI2 + `resource/ice_v1_2_russian.txt` | Works |
 
@@ -66,8 +66,9 @@ The reverse-scan batch (§2.2) added 211 more, which covers every player-facing
 `ClientPrint`/`UTIL_ClientPrintAll` literal on the server. Phase 3 (§2.3)
 added 108 client entries: HUD, scoreboard, pro tips and VGUI labels.
 
-In titles.txt, prefer `е` over `ё` and ASCII quotes and hyphens over `«»` or `—`, to keep
-the existing entries consistent and avoid glyphs the HUD fonts may lack.
+In every UTF-8 overlay file (titles.txt, commandmenu.txt, modes, motd), write
+`е` for `ё` and use ASCII quotes and hyphens instead of `«»` or `—`. VGUI1 can
+only show ASCII and А-я (§1.1), and `Test-Localization` rejects anything else.
 
 Deliberately **not** translated yet:
 - Server prints kept in English on purpose: the JOPE easter eggs
