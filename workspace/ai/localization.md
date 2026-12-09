@@ -50,17 +50,21 @@ Translated: all GameUI `Ice_*` tokens, every `titles.txt` entry (stock HL
 campaign and hazard-course text included, credits names kept), the mode
 briefings, the command menu labels and the MOTD. Phase 2 (2026-12-08) added
 81 `CI_*` entries: 63 server messages and team words, plus the 18 scoreboard mode names (§2.1).
+The reverse-scan batch (§2.2) added 211 more, which covers every player-facing
+`ClientPrint`/`UTIL_ClientPrintAll` literal on the server.
 
 In titles.txt, use `Е` rather than `ё` and ASCII quotes and hyphens instead of `«»` or `—`.
 The byte-drawn HUD font may lack those glyphs.
 
 Deliberately **not** translated yet:
-- The remaining hard-coded server strings (`UTIL_ClientPrintAll`,
-  `ClientPrint`, `UTIL_SayText`, `UTIL_HudMessage`; about 210 sites left).
-  Mostly these are vote replies in `dlls/client.cpp` and `multiplay_gamerules.cpp`,
-  instant-mutator chat in `dlls/gamerules.cpp`, console-only admin and debug
-  output, and the `"You're on team '%s'"` join lines. The server sends them as
-  raw English.
+- Server prints kept in English on purpose: the JOPE easter eggs
+  (`[GSS] ALL HAIL KING JOPE!`, `You've been JOPED!`, `The JOPE is over
+  with!`) and `[Mutators] %s!`, whose only content is the English mutator name.
+  `HUD_PRINTCONSOLE` replies (usage lines, `*_status` dumps, the
+  `"You're on team '%s'"` join hints) stay English as console output.
+- Names passed as parameters stay English: mutator, weapon, item, rune and
+  ammo names, gameplay-mode names in vote results, Loot team model names, and
+  vote-row titles from `gameoptions.txt`/`serveroptions.txt`/`botoptions.txt`.
 - `WRITE_STRING` payloads of other messages (e.g. `gmsgObjective` lines such as
   `"%s is the victor!"`), which the client draws without a titles lookup.
 - Client literals (`new Label("...")`, `DrawHudString`, scoreboard and
@@ -126,6 +130,41 @@ English entry to the `// Server messages` block at the end of
 (with `srcDir`) fails when code uses a `#CI_*` token that has no entry in English
 titles.txt. **The server and client DLLs must ship together**: an older client
 shows the raw `#CI_*` token.
+
+### 2.2 Reverse scan: `powershell/Find-HardcodedStrings.ps1`
+
+The script lists English literals passed to text sinks in `src/dlls` and
+`src/cl_dll` (comments are ignored):
+
+- server: `UTIL_ClientPrintAll`, `ClientPrint` (literal or `UTIL_VarArgs("...")`),
+  `UTIL_SayText(All)`, `UTIL_HudMessage(All)`
+- client: `new Label/CommandButton/...("...")`, `DrawHudString*`,
+  `DrawConsoleString`, `CenterPrint`
+
+```powershell
+cd workspace
+& .\powershell\Find-HardcodedStrings.ps1                              # summary + rows
+& .\powershell\Find-HardcodedStrings.ps1 -Category player -Side server # what still needs a token
+& .\powershell\Find-HardcodedStrings.ps1 -OutCsv hardcoded.csv          # worklist with SuggestedToken
+```
+
+The categories are `player` (center/talk/notify or client label: localize),
+`console` (`HUD_PRINTCONSOLE`: usually keep English) and `token` (already
+`#...`). Run it in-process (`&`). Through `pwsh -File` the objects reach the
+caller as text. It only sees literals at the call site, so a message built
+earlier in a buffer (`snprintf(message, ...)` then `ClientPrint(..., message)`)
+needs a manual search.
+
+The 2026-12-08 pass converted every server `player` row except the
+intentional ones in §2. Most of the 236 sites went through a one-off converter
+with these rules:
+`%s` stays a parameter, `%d`/`%i` becomes `UTIL_dtosN(x)`, the first float
+becomes `UTIL_VarArgs("%.Nf", x)`, and a second `%.0f` becomes
+`UTIL_dtosN((int)(x + 0.5f))`. Literal `%` is written `%%` in titles.txt. The
+plurals (`Point%s`, `monster%s`), ternary messages and `snprintf` buffers were
+converted by hand into pairs of tokens (`#CI_SpotScored1` / `#CI_SpotScored`).
+Use the same rules for new prints. In CI, `verify_localization` prints the
+remaining server `player` rows as a non-blocking report.
 
 ## 3. When you change English text, also do this
 
@@ -204,18 +243,10 @@ English to confirm nothing regressed.
 
 ## 7. Roadmap (not done)
 
-1. **Reverse scan of hard-coded strings**: a
-   `powershell/Find-HardcodedStrings.ps1` that lists every player-facing
-   literal (sink, file, line, text, suggested token) as CSV, plus a stub of
-   `titles.txt` entries. CI could use it to report new untokenized strings.
-2. **Remaining server strings to tokens.** The first batch is done (§2.1):
-   97 call sites covering round win/draw/start messages, Battle Royale, match
-   flow, spectator replies, CTF, Cold Spot, CtC, Gun Game, Loot, plus the
-   scoreboard mode names. Next batch: vote replies (`[VOTE] ...` in
-   `dlls/client.cpp` and `multiplay_gamerules.cpp`), instant-mutator chat
-   (`[Mutators] ...` in `dlls/gamerules.cpp`), the rest of the mode center
-   prints (Prop Hunt decoys, Shidden, KtS, Busters), and the `gmsgObjective`
-   `WRITE_STRING` lines (these need a client-side lookup).
-3. **Client literals** via `CHudTextMessage::BufferedLocaliseTextString`
-   (scoreboard, spectator panel, HUD labels), and optional `#Mut_<name>`
+1. **Server prints**: done (§2.1, §2.2). What's left is the `gmsgObjective`
+   and other `WRITE_STRING` lines, which need a client-side titles lookup
+   before they can carry tokens.
+2. **Client literals** (Phase 3, 52 `player` rows from the reverse scan) via
+   `CHudTextMessage::BufferedLocaliseTextString` / `LookupLine` (scoreboard,
+   spectator panel, server browser, HUD labels), and optional `#Mut_<name>`
    descriptions for `sMutators[]`.

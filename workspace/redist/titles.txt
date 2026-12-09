@@ -1699,3 +1699,1079 @@ CI_Mode_Snowball
 {
 Snowball Fight
 }
+
+// Server messages, batch 2 (from powershell/Find-HardcodedStrings.ps1): votes, instant mutators, mode events.
+
+CI_NoVictorsStartingAnother
+{
+No victors, starting another round.
+}
+
+CI_PrepareForArenaBattle
+{
+Prepare for Arena battle
+
+%s...
+}
+
+CI_CannotPortalSky
+{
+Cannot portal sky!
+}
+
+CI_Bust_HasKilledTheBuster
+{
+[Busters] %s has killed the Buster!
+}
+
+CI_Bust_Died
+{
+[Busters] %s died!
+}
+
+CI_LongLiveTheNew
+{
+Long live the new Buster!
+}
+
+CI_Bust_IsBusting
+{
+[Busters] %s is busting!
+}
+
+CI_DoledTheMostFrags
+{
+%s doled the most frags!
+}
+
+CI_PrepareForChilldemic
+{
+Prepare for Chilldemic
+
+%s...
+}
+
+CI_Demic_IsPatientZero
+{
+[Demic] %s is patient zero!
+}
+
+CI_Demic_HasBeenInfectedSurvivors
+{
+[Demic] %s has been infected! %s Survivors remain!
+}
+
+CI_Demic_SurvivorsDefeated
+{
+[Demic] Survivors defeated!
+}
+
+CI_Vote_SinglePersonGetsThe
+{
+[VOTE] Single person gets the vote.
+}
+
+CI_Vote_WeNeedVoteS
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "vote" to rock the vote.
+}
+
+CI_Vote_VoteSuccess
+{
+[VOTE] Vote success!
+}
+
+CI_Vote_Voted
+{
+[VOTE] %s voted (%s / %s)
+}
+
+CI_Vote_RtvIsOnlyAvailable
+{
+[VOTE] RTV is only available during a match. Use the end of game votes.
+}
+
+CI_Vote_AnotherRtvIsIn
+{
+[VOTE] Another RTV is in progress (%s). Wait %s second(s) before starting another.
+}
+
+CI_Vote_AnotherRtvIsIn2
+{
+[VOTE] Another RTV is in progress (%s vote open). Wait %s second(s) before starting another.
+}
+
+CI_Vote_RtvCooldownIsActive
+{
+[VOTE] RTV cooldown is active after %s. Wait %s second(s) before starting another.
+}
+
+CI_Vote_WeNeedVoteS2
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "mutators" to vote.
+}
+
+CI_Vote_MutatorVoteSuccess
+{
+[VOTE] Mutator vote success!
+}
+
+CI_Vote_WeNeedVoteS3
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "gamemodes" to vote.
+}
+
+CI_Vote_GamemodesVoteSuccess
+{
+[VOTE] Gamemodes vote success!
+}
+
+CI_Vote_WeNeedVoteS4
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "maps" to vote.
+}
+
+CI_Vote_MapsVoteSuccess
+{
+[VOTE] Maps vote success!
+}
+
+CI_Vote_YouVotedForWaiting
+{
+[VOTE] You voted for "%s". Waiting for others to tally vote.
+}
+
+CI_Vote_NoGameOptionsVote
+{
+[VOTE] No game-options vote is currently open.
+}
+
+CI_Vote_YouVotedOn
+{
+[VOTE] You voted "%s" on %s.
+}
+
+CI_Vote_NoServerOptionsVote
+{
+[VOTE] No server-options vote is currently open.
+}
+
+CI_Vote_NoBotOptionsVote
+{
+[VOTE] No bot-options vote is currently open.
+}
+
+CI_Vote_WeNeedVoteS5
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "gameoptions" to vote.
+}
+
+CI_Vote_GameOptionsVoteSuccess
+{
+[VOTE] Game-options vote success!
+}
+
+CI_Vote_WeNeedVoteS6
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "serveroptions" to vote.
+}
+
+CI_Vote_ServerOptionsVoteSuccess
+{
+[VOTE] Server-options vote success!
+}
+
+CI_Vote_BotOptionsCanOnly
+{
+[VOTE] Bot options can only be voted on during a match.
+}
+
+CI_Vote_WeNeedVoteS7
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "botoptions" to vote.
+}
+
+CI_Vote_BotOptionsVoteSuccess
+{
+[VOTE] Bot-options vote success!
+}
+
+CI_DiscardedRune
+{
+Discarded Rune
+}
+
+CI_CannotSpectateMidRound
+{
+Cannot spectate mid-round.
+You will be able to choose after this round.
+}
+
+CI_AllDecoysAreDeployed
+{
+All decoys are deployed.
+}
+
+CI_Ctc_HasCapturedTheChumtoad
+{
+[CtC] %s has captured the chumtoad!
+}
+
+CI_Ctc_HasDroppedTheChumtoad
+{
+[CtC] %s has dropped the chumtoad!
+}
+
+CI_Ctc_HasScoredAPoint
+{
+[CtC] %s has scored a point!
+}
+
+CI_DontShootFistsKicks
+{
+Don't Shoot!!!
+(fists / kicks / slides only!)
+}
+
+CI_Mut_RemoveFuncNothingLeft
+{
+[Mutators] Remove func_*: nothing left to remove!
+}
+
+CI_Mut_UnarmedNothingAllowedHere
+{
+[Mutators] Unarmed: nothing allowed here!
+}
+
+CI_Mut_Unarmed
+{
+[Mutators] Unarmed!
+}
+
+CI_Mut_RandomWeaponNothingAllowed
+{
+[Mutators] Random Weapon: nothing allowed here!
+}
+
+CI_Mut_RandomWeapon
+{
+[Mutators] Random Weapon: %s!
+}
+
+CI_Mut_AllGunsNothingAllowed
+{
+[Mutators] All Guns: nothing allowed here!
+}
+
+CI_Mut_AllGuns
+{
+[Mutators] All Guns!
+}
+
+CI_Mut_RandomItemNothingAllowed
+{
+[Mutators] Random Item: nothing allowed here!
+}
+
+CI_Mut_RandomItem
+{
+[Mutators] Random Item: %s!
+}
+
+CI_Mut_LongJumpNothingAllowed
+{
+[Mutators] Long Jump: nothing allowed here!
+}
+
+CI_Mut_LongJump
+{
+[Mutators] Long Jump!
+}
+
+CI_Mut_RandomRuneNothingAllowed
+{
+[Mutators] Random Rune: nothing allowed here!
+}
+
+CI_Mut_RandomRune
+{
+[Mutators] Random Rune: %s!
+}
+
+CI_Mut_ButterfingersNothingAllowedHere
+{
+[Mutators] Butterfingers: nothing allowed here!
+}
+
+CI_Mut_Butterfingers
+{
+[Mutators] Butterfingers!
+}
+
+CI_Mut_DualWieldNothingAllowed
+{
+[Mutators] Dual Wield: nothing allowed here!
+}
+
+CI_Mut_DualWield
+{
+[Mutators] Dual Wield!
+}
+
+CI_Mut_WeaponRouletteNothingAllowed
+{
+[Mutators] Weapon Roulette: nothing allowed here!
+}
+
+CI_Mut_WeaponRoulette
+{
+[Mutators] Weapon Roulette!
+}
+
+CI_Mut_RuneBurstNobodyHad
+{
+[Mutators] Rune Burst: nobody had a rune!
+}
+
+CI_Mut_RuneBurst
+{
+[Mutators] Rune Burst!
+}
+
+CI_Mut_RobinHoodNothingAllowed
+{
+[Mutators] Robin Hood: nothing allowed here!
+}
+
+CI_Mut_RobinHoodNobodyTo
+{
+[Mutators] Robin Hood: nobody to rob!
+}
+
+CI_Mut_RobinHoodWasRobbed
+{
+[Mutators] Robin Hood: %s was robbed, %s got the loot!
+}
+
+CI_Mut_RandomAmmoNothingAllowed
+{
+[Mutators] Random Ammo: nothing allowed here!
+}
+
+CI_Mut_RandomAmmo
+{
+[Mutators] Random Ammo: %s!
+}
+
+CI_Mut_HotfingersNothingAllowedHere
+{
+[Mutators] Hotfingers: nothing allowed here!
+}
+
+CI_Mut_Hotfingers
+{
+[Mutators] Hotfingers!
+}
+
+CI_Mut_MaxAmmo
+{
+[Mutators] Max Ammo!
+}
+
+CI_Mut_DryFire
+{
+[Mutators] Dry Fire!
+}
+
+CI_Mut_NoArmor
+{
+[Mutators] No Armor!
+}
+
+CI_Mut_PassItLeftNothing
+{
+[Mutators] Pass It Left: nothing allowed here!
+}
+
+CI_Mut_PassItLeftNobody
+{
+[Mutators] Pass It Left: nobody to pass to!
+}
+
+CI_Mut_PassItLeft
+{
+[Mutators] Pass It Left!
+}
+
+CI_Mut_RuneShuffleNobodyTo
+{
+[Mutators] Rune Shuffle: nobody to shuffle!
+}
+
+CI_Mut_RuneShuffle
+{
+[Mutators] Rune Shuffle!
+}
+
+CI_Mut_NothingAllowedHere
+{
+[Mutators] %s: nothing allowed here!
+}
+
+CI_Mut_Run
+{
+[Mutators] %s! Run!
+}
+
+CI_Mut_KaboomNothingLeftTo
+{
+[Mutators] Kaboom: nothing left to blow up!
+}
+
+CI_Mut_Kaboom
+{
+[Mutators] Kaboom!
+}
+
+CI_Mut_1Health
+{
+[Mutators] +1 health!
+}
+
+CI_Mut_100Armor
+{
+[Mutators] +100 armor!
+}
+
+CI_Mut_100Health
+{
+[Mutators] +100 health!
+}
+
+CI_Mut_1Health2
+{
+[Mutators] 1 health!
+}
+
+CI_Mut_AcceptAllCookies
+{
+[Mutators] Accept All Cookies!
+}
+
+CI_Mut_BlueScreenOfDeath
+{
+[Mutators] Blue Screen of Death!
+}
+
+CI_Mut_ExtraAmmo
+{
+[Mutators] Extra Ammo!
+}
+
+CI_Mut_HotPotato
+{
+[Mutators] Hot potato!
+}
+
+CI_Mut_HumanAssassin
+{
+[Mutators] Human assassin!
+}
+
+CI_Mut_Nice
+{
+[Mutators] Nice!
+}
+
+CI_Mut_NothingSelected
+{
+[Mutators] Nothing selected!
+}
+
+CI_Mut_PetChumtoad
+{
+[Mutators] Pet Chumtoad!
+}
+
+CI_Mut_PetSnark
+{
+[Mutators] Pet Snark!
+}
+
+CI_Mut_RandomDamage
+{
+[Mutators] Random damage!
+}
+
+CI_Mut_SixSeeeeven
+{
+[Mutators] Six, seeeeven!
+}
+
+CI_Mut_SwapHealthAndArmor
+{
+[Mutators] Swap health and armor!
+}
+
+CI_Mut_Tripmine
+{
+[Mutators] Tripmine!
+}
+
+CI_LauncherMode
+{
+Launcher Mode: %s
+}
+
+CI_CannotGrappleSky
+{
+Cannot grapple sky!
+}
+
+CI_Gg_YourLevelWasLost
+{
+[GunGame] Your level was lost by suicide!
+}
+
+CI_Gg_YourLevelWasStolen
+{
+[GunGame] Your level was stolen by %s!
+}
+
+CI_Gg_YourLevelWasIncreased
+{
+[GunGame] Your level was increased by a steal!
+}
+
+CI_Gg_YouIncreasedYourLevel
+{
+[GunGame] You increased your level to %s (obtained %s)!
+}
+
+CI_Gg_YouNeedFragsTo
+{
+[GunGame] You need %s frags to reach level %s!
+}
+
+CI_Gg_YouNeedFragsTo2
+{
+[GunGame] You need %s frags to reach level %s.
+}
+
+CI_Gg_YouHaveReachedThe
+{
+[GunGame] You have reached the final weapon.
+}
+
+CI_DispatchedTheMostEnemies
+{
+%s dispatched the most enemies!
+}
+
+CI_TiedWithFrags
+{
+%s tied with %s frags!
+}
+
+CI_Horde_WinnersTiedWithFrags
+{
+[Horde] Winners: %s (tied with %s frags)
+}
+
+CI_PlayersJoiningWaveBegins
+{
+Players joining. Wave #%s begins soon.
+}
+
+CI_PrepareForHorde
+{
+Prepare for Horde
+
+%s...
+}
+
+CI_Horde_HasBeenDefeatedSurvivors
+{
+[Horde] %s has been defeated! %s survivors remain!
+}
+
+CI_Horde_SurvivorsDefeatedByHorde
+{
+[Horde] Survivors defeated by horde!
+}
+
+CI_PrepareForJesusVs
+{
+Prepare for Jesus vs Santa
+
+%s...
+}
+
+CI_Jvs_HasBeenEliminatedSantas
+{
+[JvS] %s has been eliminated! %s Santas remain!
+}
+
+CI_Jvs_JesusHasBeenDefeated
+{
+[JvS] Jesus has been defeated by %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated2
+{
+[JvS] Jesus has been defeated!
+}
+
+CI_ScrumBallPoppedLoose
+{
+Scrum! Ball popped loose
+}
+
+CI_BallResetToMid
+{
+Ball reset to mid field!
+}
+
+CI_PrepareForBattleRoyale
+{
+Prepare for Battle Royale
+
+%s...
+}
+
+CI_Loot_HasTheLoot
+{
+[Loot] %s has the loot!
+}
+
+CI_Loot_DroppedTheLoot
+{
+[Loot] %s dropped the loot!
+}
+
+CI_ScoredForTeam
+{
+%s scored for team %s!
+}
+
+CI_Loot_DeliveredTheLootTeam
+{
+[Loot] %s delivered the loot! Team %s wins!
+}
+
+CI_TeamWins
+{
+Team %s wins!
+}
+
+CI_Loot_TeamWinsByHold
+{
+[Loot] Team %s wins by hold time (%ss)!
+}
+
+CI_TheLootHasChosen
+{
+The loot has chosen a bearer!
+}
+
+CI_Loot_NeedAtLeast4
+{
+[Loot] Need at least 4 players to start.
+}
+
+CI_PrepareForLoot
+{
+Prepare for Loot
+
+%s...
+}
+
+CI_Vote_NotEnoughVotesReceived
+{
+[VOTE] Not enough votes received for gameplay.
+}
+
+CI_Vote_RandomizingGameplayMode
+{
+[VOTE] Randomizing gameplay mode...
+}
+
+CI_Vote_IsTheNextGameplay
+{
+[VOTE] %s is the next gameplay mode with %s votes!
+}
+
+CI_Vote_NoGameOptionsTo
+{
+[VOTE] No game options to vote on for current mode.
+}
+
+CI_Vote_NoServerOptionsTo
+{
+[VOTE] No server options to vote on.
+}
+
+CI_Vote_ClearWinsWithVotes
+{
+[VOTE] CLEAR wins with %s votes. No mutators next map.
+}
+
+CI_Vote_NotEnoughVotesReceived2
+{
+[VOTE] Not enough votes received for mutators.
+}
+
+CI_Vote_RandomizingMutatorMode1
+{
+[VOTE] Randomizing mutator mode #1...
+}
+
+CI_Vote_RandomizingMutatorMode2
+{
+[VOTE] Randomizing mutator mode #2...
+}
+
+CI_Vote_RandomizingMutatorMode3
+{
+[VOTE] Randomizing mutator mode #3...
+}
+
+CI_Vote_AndAreTheNext
+{
+[VOTE] "%s", "%s" and "%s" are the next mutators!
+}
+
+CI_Vote_AndAreTheNext2
+{
+[VOTE] "%s" and "%s" are the next mutators!
+}
+
+CI_Vote_IsTheNextMutator
+{
+[VOTE] "%s" is the next mutator with %s votes!
+}
+
+CI_Vote_InstantMutatorsEnabledFor
+{
+[VOTE] INSTANT MUTATORS enabled for next map.
+}
+
+CI_Vote_NoMutatorSelectedFor
+{
+[VOTE] No mutator selected for next map.
+}
+
+CI_Vote_NotEnoughVotesReceived3
+{
+[VOTE] Not enough votes received for next map. Using mapcycle.txt.
+}
+
+CI_Vote_RandomizingMap
+{
+[VOTE] Randomizing map...
+}
+
+CI_Vote_IsTheNextMap
+{
+[VOTE] %s is the next map with %s votes!
+}
+
+CI_Vote_AllVotesAreIn
+{
+[VOTE] All votes are in. Closing the vote early.
+}
+
+CI_Vote_ClearWinsWithVotes2
+{
+[VOTE] CLEAR wins with %s votes. No mutators, please!
+}
+
+CI_Vote_AndAreTheNew
+{
+[VOTE] "%s", "%s" and "%s" are the new mutators!
+}
+
+CI_Vote_AndAreTheNew2
+{
+[VOTE] "%s" and "%s" are the new mutators!
+}
+
+CI_Vote_IsTheNewMutator
+{
+[VOTE] "%s" is the new mutator!
+}
+
+CI_Vote_NoMutatorSelected
+{
+[VOTE] No mutator selected.
+}
+
+CI_Vote_InstantMutatorsEnabled
+{
+[VOTE] INSTANT MUTATORS enabled.
+}
+
+CI_Vote_NotEnoughVotesReceived4
+{
+[VOTE] Not enough votes received for gameplay RTV.
+}
+
+CI_Vote_RtvSuccessGameplayMode
+{
+[VOTE] RTV success! Gameplay mode changing to %s. Ending game to intermission...
+}
+
+CI_Vote_NotEnoughVotesReceived5
+{
+[VOTE] Not enough votes received for maps RTV.
+}
+
+CI_Vote_RtvSuccessMapChanging
+{
+[VOTE] RTV success! Map changing to %s. Ending game to intermission...
+}
+
+CI_Vote_NoMapsAvailableTo
+{
+[VOTE] No maps available to vote on.
+}
+
+CI_Game_RecordIsFor
+{
+[Game] %s record is %s for %s [%s%%]
+}
+
+CI_Vote_NoVotesOnLeaving
+{
+[VOTE] No votes on %s, leaving cvar.
+}
+
+CI_Vote_InternalErrorApplyingValue
+{
+[VOTE] internal error applying %s, value rejected.
+}
+
+CI_Vote_CvarGoneSkipped
+{
+[VOTE] %s: cvar gone, skipped.
+}
+
+CI_Vote_NoGameOptionsAvailable
+{
+[VOTE] No game options available for the current mode.
+}
+
+CI_Vote_NoServerOptionsAvailable
+{
+[VOTE] No server options available.
+}
+
+CI_Vote_NoBotOptionsAvailable
+{
+[VOTE] No bot options available.
+}
+
+CI_NukeDoesNothingOn
+{
+Nuke does nothing on this server!
+}
+
+CI_CantMorphExitArea
+{
+Can't Morph!
+Exit area. Try another item.
+}
+
+CI_Loot_SwappedWeapon
+{
+[Loot] Swapped weapon
+}
+
+CI_Stomped
+{
+%s %s stomped %s!
+}
+
+CI_CantHolsterWhileCarrying
+{
+Can't holster while carrying the chumtoad!
+}
+
+CI_ForcegrabDisabledInThis
+{
+Forcegrab disabled in this gamemode.
+}
+
+CI_YourWeaponHasBeen
+{
+Your weapon has been taken!
+}
+
+CI_NoCheatersWhenSv
+{
+No cheaters when sv_cheats is OFF!
+}
+
+CI_DecoysAreDeployed
+{
+%s decoys are deployed.
+}
+
+CI_1PointForDecoy
+{
++1 point for decoy touch. (%s decoys left)
+}
+
+CI_MorphedStayNearThe
+{
+Morphed!  Stay near the item to keep it hidden.
+}
+
+CI_ScoredTheMostPoints
+{
+%s scored the most points!
+}
+
+CI_Ph_IsTheLastProp
+{
+[PropHunt] %s is the last prop standing!
+}
+
+CI_YouAreFrozenHunt
+{
+You are frozen... hunt in %s seconds
+}
+
+CI_PrepareForPropHunt
+{
+Prepare for Prop Hunt
+
+%s...
+}
+
+CI_DecoyDestroyed1Point
+{
+Decoy destroyed! -1 point :(
+}
+
+CI_PrepareForShidden
+{
+Prepare for Shidden
+
+%s...
+}
+
+CI_UseYourKnife
+{
+Use your knife!
+}
+
+CI_FartedOnYoureFrozen
+{
+Farted on! You're frozen!
+}
+
+CI_Shid_HasBeenDealtedSmelters
+{
+[Shidden] %s has been dealted! %s Smelters remain!
+}
+
+CI_Shid_SmeltersDefeated
+{
+[Shidden] Smelters defeated!
+}
+
+CI_Shid_HasBeenSmeltedDealters
+{
+[Shidden] %s has been smelted! %s Dealters remain!
+}
+
+CI_Shid_DealtersDefeated
+{
+[Shidden] Dealters defeated!
+}
+
+CI_ThrowIsDisabledIn
+{
+Throw is disabled in this gamemode.
+}
+
+CI_Game_YouPickedUpA
+{
+[Game] You picked up a dual weapon. Swap between dual and single using "impulse 205".
+}
+
+CI_BusterDead
+{
+The Buster is dead!!
+}
+
+CI_BustersOneDead
+{
+A Buster is dead!!
+}
+
+CI_Ctc_ToadTeleported
+{
+[CtC] The chumtoad has teleported!
+}
+
+CI_Ctc_ToadsTeleported
+{
+[CtC] The chumtoads have teleported!
+}
+
+CI_Horde_Teleported1
+{
+[Horde] Teleported %s monster
+}
+
+CI_Horde_Teleported
+{
+[Horde] Teleported %s monsters
+}
+
+CI_SpotScored1
+{
+%s Team Scored %s Point!
+}
+
+CI_SpotScored
+{
+%s Team Scored %s Points!
+}
+
+CI_DangerKeyIs
+{
+%s is the danger key!
+}
+
+CI_DangerKey
+{
+Danger key: %s
+}
+
+CI_Mut_RemoveFuncRemoved
+{
+[Mutators] Remove func_*: %s was removed!
+}
+
+CI_DropYourWeapon
+{
+Drop your weapon first!
+}
+
+CI_DropAWeapon
+{
+Drop a weapon first!
+}
+
+CI_Vote_Result
+{
+[VOTE] %s: %s
+}
+
+CI_Vote_ResultTie
+{
+[VOTE] %s: %s (tie breaker)
+}

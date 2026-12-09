@@ -1701,3 +1701,1079 @@ CI_Mode_Snowball
 {
 Битва снежками
 }
+
+// Server messages, batch 2 (from powershell/Find-HardcodedStrings.ps1): votes, instant mutators, mode events.
+
+CI_NoVictorsStartingAnother
+{
+Победителей нет, начинается новый раунд.
+}
+
+CI_PrepareForArenaBattle
+{
+Приготовьтесь к бою на арене
+
+%s...
+}
+
+CI_CannotPortalSky
+{
+Нельзя открыть портал в небо!
+}
+
+CI_Bust_HasKilledTheBuster
+{
+[Busters] %s убивает бастера!
+}
+
+CI_Bust_Died
+{
+[Busters] %s погибает!
+}
+
+CI_LongLiveTheNew
+{
+Да здравствует новый бастер!
+}
+
+CI_Bust_IsBusting
+{
+[Busters] %s теперь бастер!
+}
+
+CI_DoledTheMostFrags
+{
+%s набирает больше всех фрагов!
+}
+
+CI_PrepareForChilldemic
+{
+Приготовьтесь к Холодемии
+
+%s...
+}
+
+CI_Demic_IsPatientZero
+{
+[Demic] %s - нулевой пациент!
+}
+
+CI_Demic_HasBeenInfectedSurvivors
+{
+[Demic] %s заражен! Осталось выживших: %s!
+}
+
+CI_Demic_SurvivorsDefeated
+{
+[Demic] Выжившие повержены!
+}
+
+CI_Vote_SinglePersonGetsThe
+{
+[VOTE] Голос единственного игрока решает.
+}
+
+CI_Vote_WeNeedVoteS
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "vote".
+}
+
+CI_Vote_VoteSuccess
+{
+[VOTE] Голосование успешно!
+}
+
+CI_Vote_Voted
+{
+[VOTE] %s голосует (%s / %s)
+}
+
+CI_Vote_RtvIsOnlyAvailable
+{
+[VOTE] RTV доступно только во время матча. Голосуйте в конце игры.
+}
+
+CI_Vote_AnotherRtvIsIn
+{
+[VOTE] Уже идет другое RTV (%s). Подождите %s сек.
+}
+
+CI_Vote_AnotherRtvIsIn2
+{
+[VOTE] Уже идет другое RTV (открыто: %s). Подождите %s сек.
+}
+
+CI_Vote_RtvCooldownIsActive
+{
+[VOTE] RTV на перезарядке после %s. Подождите %s сек.
+}
+
+CI_Vote_WeNeedVoteS2
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "mutators".
+}
+
+CI_Vote_MutatorVoteSuccess
+{
+[VOTE] Голосование за мутаторы успешно!
+}
+
+CI_Vote_WeNeedVoteS3
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "gamemodes".
+}
+
+CI_Vote_GamemodesVoteSuccess
+{
+[VOTE] Голосование за режим успешно!
+}
+
+CI_Vote_WeNeedVoteS4
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "maps".
+}
+
+CI_Vote_MapsVoteSuccess
+{
+[VOTE] Голосование за карту успешно!
+}
+
+CI_Vote_YouVotedForWaiting
+{
+[VOTE] Ваш голос: "%s". Ждем остальных.
+}
+
+CI_Vote_NoGameOptionsVote
+{
+[VOTE] Голосование за опции игры сейчас не открыто.
+}
+
+CI_Vote_YouVotedOn
+{
+[VOTE] Ваш голос: "%s" за %s.
+}
+
+CI_Vote_NoServerOptionsVote
+{
+[VOTE] Голосование за опции сервера сейчас не открыто.
+}
+
+CI_Vote_NoBotOptionsVote
+{
+[VOTE] Голосование за опции ботов сейчас не открыто.
+}
+
+CI_Vote_WeNeedVoteS5
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "gameoptions".
+}
+
+CI_Vote_GameOptionsVoteSuccess
+{
+[VOTE] Голосование за опции игры успешно!
+}
+
+CI_Vote_WeNeedVoteS6
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "serveroptions".
+}
+
+CI_Vote_ServerOptionsVoteSuccess
+{
+[VOTE] Голосование за опции сервера успешно!
+}
+
+CI_Vote_BotOptionsCanOnly
+{
+[VOTE] За опции ботов можно голосовать только во время матча.
+}
+
+CI_Vote_WeNeedVoteS7
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "botoptions".
+}
+
+CI_Vote_BotOptionsVoteSuccess
+{
+[VOTE] Голосование за опции ботов успешно!
+}
+
+CI_DiscardedRune
+{
+Руна выброшена
+}
+
+CI_CannotSpectateMidRound
+{
+Нельзя стать зрителем посреди раунда.
+Выбор будет доступен после раунда.
+}
+
+CI_AllDecoysAreDeployed
+{
+Все приманки уже расставлены.
+}
+
+CI_Ctc_HasCapturedTheChumtoad
+{
+[CtC] %s хватает жабу!
+}
+
+CI_Ctc_HasDroppedTheChumtoad
+{
+[CtC] %s роняет жабу!
+}
+
+CI_Ctc_HasScoredAPoint
+{
+[CtC] %s зарабатывает очко!
+}
+
+CI_DontShootFistsKicks
+{
+Не стрелять!!!
+(только кулаки / пинки / подкаты!)
+}
+
+CI_Mut_RemoveFuncNothingLeft
+{
+[Mutators] Remove func_*: удалять больше нечего!
+}
+
+CI_Mut_UnarmedNothingAllowedHere
+{
+[Mutators] Безоружные: здесь ничего не разрешено!
+}
+
+CI_Mut_Unarmed
+{
+[Mutators] Безоружные!
+}
+
+CI_Mut_RandomWeaponNothingAllowed
+{
+[Mutators] Случайное оружие: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomWeapon
+{
+[Mutators] Случайное оружие: %s!
+}
+
+CI_Mut_AllGunsNothingAllowed
+{
+[Mutators] Весь арсенал: здесь ничего не разрешено!
+}
+
+CI_Mut_AllGuns
+{
+[Mutators] Весь арсенал!
+}
+
+CI_Mut_RandomItemNothingAllowed
+{
+[Mutators] Случайный предмет: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomItem
+{
+[Mutators] Случайный предмет: %s!
+}
+
+CI_Mut_LongJumpNothingAllowed
+{
+[Mutators] Длинный прыжок: здесь ничего не разрешено!
+}
+
+CI_Mut_LongJump
+{
+[Mutators] Длинный прыжок!
+}
+
+CI_Mut_RandomRuneNothingAllowed
+{
+[Mutators] Случайная руна: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomRune
+{
+[Mutators] Случайная руна: %s!
+}
+
+CI_Mut_ButterfingersNothingAllowedHere
+{
+[Mutators] Дырявые руки: здесь ничего не разрешено!
+}
+
+CI_Mut_Butterfingers
+{
+[Mutators] Дырявые руки!
+}
+
+CI_Mut_DualWieldNothingAllowed
+{
+[Mutators] Оружие в обеих руках: здесь ничего не разрешено!
+}
+
+CI_Mut_DualWield
+{
+[Mutators] Оружие в обеих руках!
+}
+
+CI_Mut_WeaponRouletteNothingAllowed
+{
+[Mutators] Оружейная рулетка: здесь ничего не разрешено!
+}
+
+CI_Mut_WeaponRoulette
+{
+[Mutators] Оружейная рулетка!
+}
+
+CI_Mut_RuneBurstNobodyHad
+{
+[Mutators] Взрыв рун: ни у кого не было руны!
+}
+
+CI_Mut_RuneBurst
+{
+[Mutators] Взрыв рун!
+}
+
+CI_Mut_RobinHoodNothingAllowed
+{
+[Mutators] Робин Гуд: здесь ничего не разрешено!
+}
+
+CI_Mut_RobinHoodNobodyTo
+{
+[Mutators] Робин Гуд: грабить некого!
+}
+
+CI_Mut_RobinHoodWasRobbed
+{
+[Mutators] Робин Гуд: %s ограблен, добыча у %s!
+}
+
+CI_Mut_RandomAmmoNothingAllowed
+{
+[Mutators] Случайные патроны: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomAmmo
+{
+[Mutators] Случайные патроны: %s!
+}
+
+CI_Mut_HotfingersNothingAllowedHere
+{
+[Mutators] Горячие пальцы: здесь ничего не разрешено!
+}
+
+CI_Mut_Hotfingers
+{
+[Mutators] Горячие пальцы!
+}
+
+CI_Mut_MaxAmmo
+{
+[Mutators] Полный боезапас!
+}
+
+CI_Mut_DryFire
+{
+[Mutators] Холостой выстрел!
+}
+
+CI_Mut_NoArmor
+{
+[Mutators] Без брони!
+}
+
+CI_Mut_PassItLeftNothing
+{
+[Mutators] Передай налево: здесь ничего не разрешено!
+}
+
+CI_Mut_PassItLeftNobody
+{
+[Mutators] Передай налево: передавать некому!
+}
+
+CI_Mut_PassItLeft
+{
+[Mutators] Передай налево!
+}
+
+CI_Mut_RuneShuffleNobodyTo
+{
+[Mutators] Перетасовка рун: тасовать нечего!
+}
+
+CI_Mut_RuneShuffle
+{
+[Mutators] Перетасовка рун!
+}
+
+CI_Mut_NothingAllowedHere
+{
+[Mutators] %s: здесь ничего не разрешено!
+}
+
+CI_Mut_Run
+{
+[Mutators] %s! Беги!
+}
+
+CI_Mut_KaboomNothingLeftTo
+{
+[Mutators] Бабах: взрывать больше нечего!
+}
+
+CI_Mut_Kaboom
+{
+[Mutators] Бабах!
+}
+
+CI_Mut_1Health
+{
+[Mutators] +1 здоровья!
+}
+
+CI_Mut_100Armor
+{
+[Mutators] +100 брони!
+}
+
+CI_Mut_100Health
+{
+[Mutators] +100 здоровья!
+}
+
+CI_Mut_1Health2
+{
+[Mutators] 1 здоровья!
+}
+
+CI_Mut_AcceptAllCookies
+{
+[Mutators] Принять все cookie!
+}
+
+CI_Mut_BlueScreenOfDeath
+{
+[Mutators] Синий экран смерти!
+}
+
+CI_Mut_ExtraAmmo
+{
+[Mutators] Дополнительные патроны!
+}
+
+CI_Mut_HotPotato
+{
+[Mutators] Горячая картошка!
+}
+
+CI_Mut_HumanAssassin
+{
+[Mutators] Человек-убийца!
+}
+
+CI_Mut_Nice
+{
+[Mutators] Неплохо!
+}
+
+CI_Mut_NothingSelected
+{
+[Mutators] Ничего не выбрано!
+}
+
+CI_Mut_PetChumtoad
+{
+[Mutators] Ручная жаба!
+}
+
+CI_Mut_PetSnark
+{
+[Mutators] Ручной снарк!
+}
+
+CI_Mut_RandomDamage
+{
+[Mutators] Случайный урон!
+}
+
+CI_Mut_SixSeeeeven
+{
+[Mutators] Six, seeeeven!
+}
+
+CI_Mut_SwapHealthAndArmor
+{
+[Mutators] Здоровье и броня меняются местами!
+}
+
+CI_Mut_Tripmine
+{
+[Mutators] Растяжка!
+}
+
+CI_LauncherMode
+{
+Режим гранатомета: %s
+}
+
+CI_CannotGrappleSky
+{
+Нельзя зацепиться за небо!
+}
+
+CI_Gg_YourLevelWasLost
+{
+[GunGame] Уровень потерян из-за самоубийства!
+}
+
+CI_Gg_YourLevelWasStolen
+{
+[GunGame] Ваш уровень украл %s!
+}
+
+CI_Gg_YourLevelWasIncreased
+{
+[GunGame] Уровень повышен за кражу!
+}
+
+CI_Gg_YouIncreasedYourLevel
+{
+[GunGame] Ваш уровень: %s (получено: %s)!
+}
+
+CI_Gg_YouNeedFragsTo
+{
+[GunGame] Нужно фрагов: %s до уровня %s!
+}
+
+CI_Gg_YouNeedFragsTo2
+{
+[GunGame] Нужно фрагов: %s до уровня %s.
+}
+
+CI_Gg_YouHaveReachedThe
+{
+[GunGame] Вы добрались до последнего оружия.
+}
+
+CI_DispatchedTheMostEnemies
+{
+%s уничтожает больше всех врагов!
+}
+
+CI_TiedWithFrags
+{
+%s: ничья, фрагов: %s!
+}
+
+CI_Horde_WinnersTiedWithFrags
+{
+[Horde] Победители: %s (ничья, фрагов: %s)
+}
+
+CI_PlayersJoiningWaveBegins
+{
+Игроки подключаются. Волна %s скоро начнется.
+}
+
+CI_PrepareForHorde
+{
+Приготовьтесь к Орде
+
+%s...
+}
+
+CI_Horde_HasBeenDefeatedSurvivors
+{
+[Horde] %s повержен! Осталось выживших: %s!
+}
+
+CI_Horde_SurvivorsDefeatedByHorde
+{
+[Horde] Орда победила выживших!
+}
+
+CI_PrepareForJesusVs
+{
+Приготовьтесь: Иисус против Санты
+
+%s...
+}
+
+CI_Jvs_HasBeenEliminatedSantas
+{
+[JvS] %s выбывает! Осталось Сант: %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated
+{
+[JvS] Иисуса победил %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated2
+{
+[JvS] Иисус повержен!
+}
+
+CI_ScrumBallPoppedLoose
+{
+Схватка! Мяч выбит
+}
+
+CI_BallResetToMid
+{
+Мяч возвращен в центр поля!
+}
+
+CI_PrepareForBattleRoyale
+{
+Приготовьтесь к Королевской битве
+
+%s...
+}
+
+CI_Loot_HasTheLoot
+{
+[Loot] Добыча у %s!
+}
+
+CI_Loot_DroppedTheLoot
+{
+[Loot] %s роняет добычу!
+}
+
+CI_ScoredForTeam
+{
+%s приносит очко команде %s!
+}
+
+CI_Loot_DeliveredTheLootTeam
+{
+[Loot] %s доставляет добычу! Побеждает команда %s!
+}
+
+CI_TeamWins
+{
+Побеждает команда %s!
+}
+
+CI_Loot_TeamWinsByHold
+{
+[Loot] Команда %s побеждает по времени удержания (%s с)!
+}
+
+CI_TheLootHasChosen
+{
+Добыча выбрала носителя!
+}
+
+CI_Loot_NeedAtLeast4
+{
+[Loot] Для начала нужно минимум 4 игрока.
+}
+
+CI_PrepareForLoot
+{
+Приготовьтесь к Добыче
+
+%s...
+}
+
+CI_Vote_NotEnoughVotesReceived
+{
+[VOTE] Недостаточно голосов за режим.
+}
+
+CI_Vote_RandomizingGameplayMode
+{
+[VOTE] Выбираем случайный режим...
+}
+
+CI_Vote_IsTheNextGameplay
+{
+[VOTE] Следующий режим: %s (голосов: %s)!
+}
+
+CI_Vote_NoGameOptionsTo
+{
+[VOTE] Для этого режима нет опций игры для голосования.
+}
+
+CI_Vote_NoServerOptionsTo
+{
+[VOTE] Нет опций сервера для голосования.
+}
+
+CI_Vote_ClearWinsWithVotes
+{
+[VOTE] CLEAR побеждает (голосов: %s). Без мутаторов на след. карте.
+}
+
+CI_Vote_NotEnoughVotesReceived2
+{
+[VOTE] Недостаточно голосов за мутаторы.
+}
+
+CI_Vote_RandomizingMutatorMode1
+{
+[VOTE] Выбираем случайный мутатор #1...
+}
+
+CI_Vote_RandomizingMutatorMode2
+{
+[VOTE] Выбираем случайный мутатор #2...
+}
+
+CI_Vote_RandomizingMutatorMode3
+{
+[VOTE] Выбираем случайный мутатор #3...
+}
+
+CI_Vote_AndAreTheNext
+{
+[VOTE] Следующие мутаторы: "%s", "%s" и "%s"!
+}
+
+CI_Vote_AndAreTheNext2
+{
+[VOTE] Следующие мутаторы: "%s" и "%s"!
+}
+
+CI_Vote_IsTheNextMutator
+{
+[VOTE] Следующий мутатор: "%s" (голосов: %s)!
+}
+
+CI_Vote_InstantMutatorsEnabledFor
+{
+[VOTE] На следующей карте включены МГНОВЕННЫЕ МУТАТОРЫ.
+}
+
+CI_Vote_NoMutatorSelectedFor
+{
+[VOTE] На следующую карту мутатор не выбран.
+}
+
+CI_Vote_NotEnoughVotesReceived3
+{
+[VOTE] Недостаточно голосов за карту. Используется mapcycle.txt.
+}
+
+CI_Vote_RandomizingMap
+{
+[VOTE] Выбираем случайную карту...
+}
+
+CI_Vote_IsTheNextMap
+{
+[VOTE] Следующая карта: %s (голосов: %s)!
+}
+
+CI_Vote_AllVotesAreIn
+{
+[VOTE] Все проголосовали. Голосование закрыто досрочно.
+}
+
+CI_Vote_ClearWinsWithVotes2
+{
+[VOTE] CLEAR побеждает (голосов: %s). Никаких мутаторов!
+}
+
+CI_Vote_AndAreTheNew
+{
+[VOTE] Новые мутаторы: "%s", "%s" и "%s"!
+}
+
+CI_Vote_AndAreTheNew2
+{
+[VOTE] Новые мутаторы: "%s" и "%s"!
+}
+
+CI_Vote_IsTheNewMutator
+{
+[VOTE] Новый мутатор: "%s"!
+}
+
+CI_Vote_NoMutatorSelected
+{
+[VOTE] Мутатор не выбран.
+}
+
+CI_Vote_InstantMutatorsEnabled
+{
+[VOTE] Включены МГНОВЕННЫЕ МУТАТОРЫ.
+}
+
+CI_Vote_NotEnoughVotesReceived4
+{
+[VOTE] Недостаточно голосов для RTV режима.
+}
+
+CI_Vote_RtvSuccessGameplayMode
+{
+[VOTE] RTV успешно! Режим меняется на %s. Переход к антракту...
+}
+
+CI_Vote_NotEnoughVotesReceived5
+{
+[VOTE] Недостаточно голосов для RTV карты.
+}
+
+CI_Vote_RtvSuccessMapChanging
+{
+[VOTE] RTV успешно! Карта меняется на %s. Переход к антракту...
+}
+
+CI_Vote_NoMapsAvailableTo
+{
+[VOTE] Нет карт для голосования.
+}
+
+CI_Game_RecordIsFor
+{
+[Game] Счет %s: %s из %s [%s%%]
+}
+
+CI_Vote_NoVotesOnLeaving
+{
+[VOTE] Нет голосов за %s, значение не меняется.
+}
+
+CI_Vote_InternalErrorApplyingValue
+{
+[VOTE] Внутренняя ошибка при применении %s, значение отклонено.
+}
+
+CI_Vote_CvarGoneSkipped
+{
+[VOTE] %s: cvar не найден, пропущено.
+}
+
+CI_Vote_NoGameOptionsAvailable
+{
+[VOTE] Для этого режима нет опций игры.
+}
+
+CI_Vote_NoServerOptionsAvailable
+{
+[VOTE] Нет доступных опций сервера.
+}
+
+CI_Vote_NoBotOptionsAvailable
+{
+[VOTE] Нет доступных опций ботов.
+}
+
+CI_NukeDoesNothingOn
+{
+На этом сервере ядерный заряд бесполезен!
+}
+
+CI_CantMorphExitArea
+{
+Нельзя превратиться!
+Выйдите из зоны. Попробуйте другой предмет.
+}
+
+CI_Loot_SwappedWeapon
+{
+[Loot] Оружие заменено
+}
+
+CI_Stomped
+{
+%s %s растоптал %s!
+}
+
+CI_CantHolsterWhileCarrying
+{
+Нельзя убрать оружие, пока несете жабу!
+}
+
+CI_ForcegrabDisabledInThis
+{
+Силовой захват отключен в этом режиме.
+}
+
+CI_YourWeaponHasBeen
+{
+Ваше оружие отобрали!
+}
+
+CI_NoCheatersWhenSv
+{
+Никаких читов при выключенном sv_cheats!
+}
+
+CI_DecoysAreDeployed
+{
+Расставлено приманок: %s.
+}
+
+CI_1PointForDecoy
+{
++1 очко за касание приманки. (осталось приманок: %s)
+}
+
+CI_MorphedStayNearThe
+{
+Превращение! Оставайтесь рядом с предметом, чтобы не выдать себя.
+}
+
+CI_ScoredTheMostPoints
+{
+%s набирает больше всех очков!
+}
+
+CI_Ph_IsTheLastProp
+{
+[PropHunt] %s - последний оставшийся проп!
+}
+
+CI_YouAreFrozenHunt
+{
+Вы заморожены... охота через %s сек.
+}
+
+CI_PrepareForPropHunt
+{
+Приготовьтесь к Пряткам
+
+%s...
+}
+
+CI_DecoyDestroyed1Point
+{
+Приманка уничтожена! -1 очко :(
+}
+
+CI_PrepareForShidden
+{
+Приготовьтесь к Shidden
+
+%s...
+}
+
+CI_UseYourKnife
+{
+Используйте нож!
+}
+
+CI_FartedOnYoureFrozen
+{
+Вас обдали газами! Вы заморожены!
+}
+
+CI_Shid_HasBeenDealtedSmelters
+{
+[Shidden] %s повержен пускателем! Осталось нюхачей: %s!
+}
+
+CI_Shid_SmeltersDefeated
+{
+[Shidden] Нюхачи повержены!
+}
+
+CI_Shid_HasBeenSmeltedDealters
+{
+[Shidden] %s повержен нюхачами! Осталось пускателей: %s!
+}
+
+CI_Shid_DealtersDefeated
+{
+[Shidden] Пускатели повержены!
+}
+
+CI_ThrowIsDisabledIn
+{
+Бросок отключен в этом режиме.
+}
+
+CI_Game_YouPickedUpA
+{
+[Game] Вы подобрали парное оружие. Переключение: "impulse 205".
+}
+
+CI_BusterDead
+{
+Бастер мертв!!
+}
+
+CI_BustersOneDead
+{
+Один из бастеров мертв!!
+}
+
+CI_Ctc_ToadTeleported
+{
+[CtC] Жаба телепортировалась!
+}
+
+CI_Ctc_ToadsTeleported
+{
+[CtC] Жабы телепортировались!
+}
+
+CI_Horde_Teleported1
+{
+[Horde] Телепортировано монстров: %s
+}
+
+CI_Horde_Teleported
+{
+[Horde] Телепортировано монстров: %s
+}
+
+CI_SpotScored1
+{
+Команда %s получает очков: %s!
+}
+
+CI_SpotScored
+{
+Команда %s получает очков: %s!
+}
+
+CI_DangerKeyIs
+{
+Опасная клавиша: %s!
+}
+
+CI_DangerKey
+{
+Опасная клавиша: %s
+}
+
+CI_Mut_RemoveFuncRemoved
+{
+[Mutators] Remove func_*: %s удален!
+}
+
+CI_DropYourWeapon
+{
+Сначала выбросьте оружие!
+}
+
+CI_DropAWeapon
+{
+Сначала выбросьте одно из оружий!
+}
+
+CI_Vote_Result
+{
+[VOTE] %s: %s
+}
+
+CI_Vote_ResultTie
+{
+[VOTE] %s: %s (решено жребием)
+}
