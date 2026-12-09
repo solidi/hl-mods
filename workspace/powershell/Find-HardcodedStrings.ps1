@@ -96,7 +96,7 @@ foreach ($file in $files) {
             if ($str -match '^\s*(%[-+ #0-9.]*[sdifc]|\\n)*\s*$') { continue }
 
             $dest = ([regex]::Match($stmt, 'HUD_PRINT(\w+)')).Groups[1].Value
-            $category = if ($str.StartsWith('#')) { 'token' }
+            $cat = if ($str.StartsWith('#') -or $stmt -match 'Lookup(Line|Text)\s*\(|LocaliseTextString\s*\(') { 'token' }
                         elseif ($dest -eq 'CONSOLE') { 'console' }
                         else { 'player' }
 
@@ -109,10 +109,10 @@ foreach ($file in $files) {
                 Side           = $sink.Side
                 Sink           = $sink.Name
                 Dest           = $dest
-                Category       = $category
+                Category       = $cat
                 VarArgs        = [bool]($stmt -match 'UTIL_VarArgs\s*\(\s*"')
                 Text           = $str
-                SuggestedToken = if ($category -eq 'player') { Get-SuggestedToken $str } else { '' }
+                SuggestedToken = if ($cat -eq 'player') { Get-SuggestedToken $str } else { '' }
             })
         }
     }

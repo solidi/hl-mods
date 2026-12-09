@@ -68,6 +68,7 @@ These instructions guide Copilot when reviewing code and repository artifacts in
 - Check encodings: `redist_ru/titles.txt` is Windows-1251; `resource/ice_v1_2_russian.txt` is UTF-16 LE with BOM; `modes/*.txt`, `commandmenu.txt` and `motd.txt` are UTF-8 without BOM. Russian command-menu labels must be 31 bytes or fewer (`cText[32]`).
 - `Test-Localization` (`workspace/powershell/Test-Localization.psm1`) enforces these rules in `Build-Release.ps1` and in the `verify_localization` job of `package.yml`. Do not weaken or bypass it to get a build through.
 - Server messages that players see (`UTIL_ClientPrintAll` / `ClientPrint` center, talk and notify prints) are moving to `#CI_*` titles.txt tokens with string parameters (see `workspace/ai/localization.md` §2.1). Flag a converted message that went back to a raw English literal. For a new `#CI_*` token, check that both titles files have the entry with the same `%s` count and order, that numbers are sent with `UTIL_dtos1..4`, and that there is at most one `UTIL_VarArgs` per call.
+- Client HUD/VGUI text uses `CHudTextMessage::LookupLine`/`LookupText("CI_*", "English fallback")` (`workspace/ai/localization.md` §2.3). Flag new hard-coded English labels, a titles template that is used as a format and contains anything but `%s`, a stored pointer to a `Lookup*` result (those buffers rotate), and `charWidths[c]` indexed with a signed `char`.
 
 ## Future Customization
 As review patterns emerge, tighten this file by adding:

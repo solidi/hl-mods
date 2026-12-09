@@ -2775,3 +2775,548 @@ CI_Vote_ResultTie
 {
 [VOTE] %s: %s (tie breaker)
 }
+
+// Client HUD and VGUI text (Phase 3). Looked up with CHudTextMessage::LookupLine/LookupText; the code keeps the English fallback.
+// CI_Tip_* are the pro tips (protip.cpp resolves "#CI_Tip_*").
+
+CI_Sb_Player
+{
+Player
+}
+
+CI_Sb_Teams
+{
+Teams
+}
+
+CI_Sb_Lives
+{
+Lives
+}
+
+CI_Sb_Points
+{
+Points
+}
+
+CI_Sb_Frags
+{
+Frags
+}
+
+CI_Sb_Deaths
+{
+Deaths
+}
+
+CI_Sb_Level
+{
+Level
+}
+
+CI_Sb_Skulls
+{
+Skulls
+}
+
+CI_Sb_Score
+{
+Score
+}
+
+CI_Sb_Assists
+{
+Assists
+}
+
+CI_Sb_Ping
+{
+Ping
+}
+
+CI_Sb_PktLoss
+{
+pkt loss
+}
+
+CI_Sb_NoAwards
+{
+No awards yet
+}
+
+CI_Award_1
+{
+Lemming Award
+}
+
+CI_Award_2
+{
+Where's the Ammo?
+}
+
+CI_Award_3
+{
+Where's the Armor?
+}
+
+CI_Award_4
+{
+AC-10 Award
+}
+
+CI_Award_5
+{
+Marksmanship Award
+}
+
+CI_Award_6
+{
+Most Professional
+}
+
+CI_Award_7
+{
+Most Deadly
+}
+
+CI_Award_8
+{
+Mostly Harmless
+}
+
+CI_Award_9
+{
+Most Cowardly
+}
+
+CI_Award_10
+{
+Most Frantic
+}
+
+CI_Award_11
+{
+Most Honorable
+}
+
+CI_Award_12
+{
+Most Dishonorable
+}
+
+CI_Award_13
+{
+Shortest Innings
+}
+
+CI_Award_14
+{
+Longest Innings
+}
+
+CI_Award_15
+{
+Double Kill
+}
+
+CI_Award_16
+{
+Triple Kill
+}
+
+CI_Award_17
+{
+Quad Kill (Doh!)
+}
+
+CI_Sb_AssistsCaps
+{
+ASSISTS
+}
+
+CI_UnknownServer
+{
+Unknown server name
+}
+
+CI_Spree_Double
+{
+Double Kill!
+}
+
+CI_Spree_Multi
+{
+Multi Kill!
+}
+
+CI_Spree_Ultra
+{
+Ultra Kill!
+}
+
+CI_Spree_Monster
+{
+MONSTER KILL!
+}
+
+CI_Spree_Ludicrous
+{
+LUDICROUS KILL!!
+}
+
+CI_Spree_Holy
+{
+HOLY SHIT!!!
+}
+
+CI_Spree_Wtf
+{
+WTF!!!!
+}
+
+CI_Ammo_Reload
+{
+RELOAD
+}
+
+CI_Ammo_Low
+{
+LOW AMMO
+}
+
+CI_Ammo_None
+{
+NO AMMO
+}
+
+CI_Hud_FastWeapons
+{
+Fast weapons
+}
+
+CI_Hud_SlowWeapons
+{
+Slow weapons
+}
+
+CI_Hud_Farts
+{
+Farts!
+}
+
+CI_Hud_NoReload
+{
+No reload
+}
+
+CI_Hud_Ricochet
+{
+Ricochet
+}
+
+CI_Spec_Commands
+{
+Switch targets [ +ATTACK ]
+Switch mode [ +JUMP ]
+View inset [ +USE ]
+}
+
+CI_Spec_AutoJoin
+{
+Auto Join
+}
+
+CI_Spec_JoinBlue
+{
+Join Blue
+}
+
+CI_Spec_JoinRed
+{
+Join Red
+}
+
+CI_Spec_SurpriseMe
+{
+Surprise Me
+}
+
+CI_Spec_Spectate
+{
+Spectate
+}
+
+CI_Sv_Connect
+{
+Connect
+}
+
+CI_Sv_Refresh
+{
+Refresh
+}
+
+CI_Sv_Stop
+{
+Stop
+}
+
+CI_Sv_Test
+{
+Test
+}
+
+CI_Sv_Sort
+{
+Sort
+}
+
+CI_Sv_Close
+{
+Close
+}
+
+CI_Sv_Waiting
+{
+Waiting for servers to respond...
+}
+
+CI_Sv_PressRefresh
+{
+Press 'Refresh' to search for servers...
+}
+
+CI_Vote_WaitBot
+{
+Waiting for bot-options manifest...
+}
+
+CI_Vote_WaitGame
+{
+Waiting for game-options manifest...
+}
+
+CI_Vote_WaitServer
+{
+Waiting for server-options manifest...
+}
+
+CI_Vote_NoModeDesc
+{
+Gamemode description not available.
+}
+
+CI_Tip_ASHPOD_TIP
+{
+Use RELOAD to clear portals
+}
+
+CI_Tip_CANNON_TIP
+{
+Use RELOAD to blast a close-range shockwave
+}
+
+CI_Tip_CHAINGUN_TIP
+{
+Hold RELOAD to pre-spin for better accuracy
+}
+
+CI_Tip_CHAINSAW_TIP
+{
+Hold secondary attack to climb up walls
+}
+
+CI_Tip_CHUMTOAD_TIP
+{
+Use RELOAD button to detonate your thrown chumtoads
+}
+
+CI_Tip_DROP_TIP
+{
+Drop a explosive weapon, press O or bind "impulse 216"
+}
+
+CI_Tip_DUAL_FLAMETHROWER_TIP
+{
+Use RELOAD to throw napalm pools
+}
+
+CI_Tip_DUAL_TIP
+{
+Swap single and dual, press N or bind "impulse 205"
+}
+
+CI_Tip_EGON_TIP
+{
+Hold RELOAD to fire a nova bomb
+}
+
+CI_Tip_FEIGN_TIP
+{
+Feign your death, press 7 or bind "feign"
+}
+
+CI_Tip_FIST_TIP
+{
+Perform a hurricane kick with RELOAD
+}
+
+CI_Tip_FLAMETHROWER_TIP
+{
+Use secondary attack to throw fireballs
+}
+
+CI_Tip_FORCEGRAB_TIP
+{
+Use forcegrab, press G or bind "impulse 215"
+}
+
+CI_Tip_FREEZE_TIP
+{
+Use RELOAD button to throw a freeze grenade
+}
+
+CI_Tip_GAUSS_TIP
+{
+Hold RELOAD to fire a disarming EMP blast
+}
+
+CI_Tip_GRENADE_TIP
+{
+Use offhand grenades, press Q or bind "impulse 209"
+}
+
+CI_Tip_HGUN_TIP
+{
+Hold RELOAD to regenerate hornets faster
+}
+
+CI_Tip_IRONSIGHTS_TIP
+{
+Use ironsights, press I or bind "+ironsight"
+}
+
+CI_Tip_JUMP_TIP
+{
+Press JUMP three times for a triple jump
+}
+
+CI_Tip_KICK_TIP
+{
+Kicks knock weapons out of hands
+}
+
+CI_Tip_KNIFE_TIP
+{
+Use RELOAD button to knife snipe
+}
+
+CI_Tip_LASER_TIP
+{
+Use ATTACK2 to blow up ice plasma
+}
+
+CI_Tip_NUKE_TIP
+{
+Use RELOAD button to place a nuclear proximity mine
+}
+
+CI_Tip_PROP_TIP
+{
+You're a prop. ATTACK - models / RELOAD - decoy / Q - grenade
+}
+
+CI_Tip_PROX_TIP
+{
+Use RELOAD button to place proxmines
+}
+
+CI_Tip_RAIL_TIP
+{
+Hold RELOAD to fire an explosive nova rail attack
+}
+
+CI_Tip_ROCKETCROWBAR_TIP
+{
+Use RELOAD button to detonate your drunk rockets
+}
+
+CI_Tip_RPG_TIP
+{
+Toggle the laser on/off with the RELOAD button
+}
+
+CI_Tip_RUNE_TIP
+{
+Drop a rune, press J or bind "drop_rune"
+}
+
+CI_Tip_SILENCER_TIP
+{
+Use secondary attack to attach a silencer
+}
+
+CI_Tip_SNARK_TIP
+{
+Use secondary attack to throw all snarks
+}
+
+CI_Tip_SNOWBALL_TIP
+{
+Use RELOAD to make a new snowball
+}
+
+CI_Tip_THROW_TIP
+{
+Use secondary attack to throw the crowbar
+}
+
+CI_Tip_VEST_TIP
+{
+RELOAD enables proximity mode; ATTACK2 cancels
+}
+
+CI_Tip_WRENCH_TIP
+{
+Taunt your enemy, press 8 or bind "taunt"
+}
+
+CI_Tip_ZAPGUN_TIP
+{
+Use RELOAD button to fire a stun laser
+}
+
+CI_Hud_Respawn
+{
+Can respawn in %s ...
+}
+
+CI_VoteHdr
+{
+%s | Your Vote: %s | Time Left: %s
+}
+
+CI_VoteHdr_For
+{
+%s for %s | Your Vote: %s | Time Left: %s
+}
+
+CI_Vote_None
+{
+None
+}
+
+CI_VoteHdr_Bot
+{
+Bot Options for %s | Items: %s | Time Left: %s
+}
+
+CI_VoteHdr_Game
+{
+Game Options for %s | Items: %s | Time Left: %s
+}
+
+CI_VoteHdr_Server
+{
+Server Options for %s | Items: %s | Time Left: %s
+}

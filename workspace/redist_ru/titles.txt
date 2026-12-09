@@ -2777,3 +2777,548 @@ CI_Vote_ResultTie
 {
 [VOTE] %s: %s (решено жребием)
 }
+
+// Client HUD and VGUI text (Phase 3). Looked up with CHudTextMessage::LookupLine/LookupText; the code keeps the English fallback.
+// CI_Tip_* are the pro tips (protip.cpp resolves "#CI_Tip_*").
+
+CI_Sb_Player
+{
+Игрок
+}
+
+CI_Sb_Teams
+{
+Команды
+}
+
+CI_Sb_Lives
+{
+Жизни
+}
+
+CI_Sb_Points
+{
+Очки
+}
+
+CI_Sb_Frags
+{
+Фраги
+}
+
+CI_Sb_Deaths
+{
+Смерти
+}
+
+CI_Sb_Level
+{
+Уровень
+}
+
+CI_Sb_Skulls
+{
+Черепа
+}
+
+CI_Sb_Score
+{
+Счет
+}
+
+CI_Sb_Assists
+{
+Помощь
+}
+
+CI_Sb_Ping
+{
+Пинг
+}
+
+CI_Sb_PktLoss
+{
+потери
+}
+
+CI_Sb_NoAwards
+{
+Наград пока нет
+}
+
+CI_Award_1
+{
+Награда лемминга
+}
+
+CI_Award_2
+{
+Где патроны?
+}
+
+CI_Award_3
+{
+Где броня?
+}
+
+CI_Award_4
+{
+Награда AC-10
+}
+
+CI_Award_5
+{
+Награда за меткость
+}
+
+CI_Award_6
+{
+Самый профессиональный
+}
+
+CI_Award_7
+{
+Самый смертоносный
+}
+
+CI_Award_8
+{
+В основном безвредный
+}
+
+CI_Award_9
+{
+Самый трусливый
+}
+
+CI_Award_10
+{
+Самый суетливый
+}
+
+CI_Award_11
+{
+Самый благородный
+}
+
+CI_Award_12
+{
+Самый бесчестный
+}
+
+CI_Award_13
+{
+Самая короткая жизнь
+}
+
+CI_Award_14
+{
+Самая долгая жизнь
+}
+
+CI_Award_15
+{
+Двойное убийство
+}
+
+CI_Award_16
+{
+Тройное убийство
+}
+
+CI_Award_17
+{
+Четверное убийство (Д'оу!)
+}
+
+CI_Sb_AssistsCaps
+{
+ПОМОЩЬ
+}
+
+CI_UnknownServer
+{
+Неизвестный сервер
+}
+
+CI_Spree_Double
+{
+Двойное убийство!
+}
+
+CI_Spree_Multi
+{
+Мультиубийство!
+}
+
+CI_Spree_Ultra
+{
+Ультраубийство!
+}
+
+CI_Spree_Monster
+{
+МОНСТР-УБИЙСТВО!
+}
+
+CI_Spree_Ludicrous
+{
+НЕВЕРОЯТНОЕ УБИЙСТВО!!
+}
+
+CI_Spree_Holy
+{
+ОХРЕНЕТЬ!!!
+}
+
+CI_Spree_Wtf
+{
+ЧТО ЗА...!!!!
+}
+
+CI_Ammo_Reload
+{
+ПЕРЕЗАРЯДКА
+}
+
+CI_Ammo_Low
+{
+МАЛО ПАТРОНОВ
+}
+
+CI_Ammo_None
+{
+НЕТ ПАТРОНОВ
+}
+
+CI_Hud_FastWeapons
+{
+Быстрое оружие
+}
+
+CI_Hud_SlowWeapons
+{
+Медленное оружие
+}
+
+CI_Hud_Farts
+{
+Газы!
+}
+
+CI_Hud_NoReload
+{
+Без перезарядки
+}
+
+CI_Hud_Ricochet
+{
+Рикошет
+}
+
+CI_Spec_Commands
+{
+Сменить цель [ +ATTACK ]
+Сменить режим [ +JUMP ]
+Окно-вставка [ +USE ]
+}
+
+CI_Spec_AutoJoin
+{
+Автовыбор
+}
+
+CI_Spec_JoinBlue
+{
+За синих
+}
+
+CI_Spec_JoinRed
+{
+За красных
+}
+
+CI_Spec_SurpriseMe
+{
+Удиви меня
+}
+
+CI_Spec_Spectate
+{
+Наблюдать
+}
+
+CI_Sv_Connect
+{
+Войти
+}
+
+CI_Sv_Refresh
+{
+Обновить
+}
+
+CI_Sv_Stop
+{
+Стоп
+}
+
+CI_Sv_Test
+{
+Тест
+}
+
+CI_Sv_Sort
+{
+Сорт.
+}
+
+CI_Sv_Close
+{
+Закрыть
+}
+
+CI_Sv_Waiting
+{
+Ожидание ответа серверов...
+}
+
+CI_Sv_PressRefresh
+{
+Нажмите 'Обновить' для поиска серверов...
+}
+
+CI_Vote_WaitBot
+{
+Ожидание списка опций ботов...
+}
+
+CI_Vote_WaitGame
+{
+Ожидание списка опций игры...
+}
+
+CI_Vote_WaitServer
+{
+Ожидание списка опций сервера...
+}
+
+CI_Vote_NoModeDesc
+{
+Описание режима недоступно.
+}
+
+CI_Tip_ASHPOD_TIP
+{
+RELOAD - убрать порталы
+}
+
+CI_Tip_CANNON_TIP
+{
+RELOAD - ударная волна вблизи
+}
+
+CI_Tip_CHAINGUN_TIP
+{
+Держите RELOAD, чтобы раскрутить стволы для точности
+}
+
+CI_Tip_CHAINSAW_TIP
+{
+Держите вторичную атаку, чтобы лезть по стенам
+}
+
+CI_Tip_CHUMTOAD_TIP
+{
+RELOAD - взорвать брошенных жаб
+}
+
+CI_Tip_DROP_TIP
+{
+Выбросить взрывное оружие: O или бинд "impulse 216"
+}
+
+CI_Tip_DUAL_FLAMETHROWER_TIP
+{
+RELOAD - разлить лужи напалма
+}
+
+CI_Tip_DUAL_TIP
+{
+Парное/одиночное: N или бинд "impulse 205"
+}
+
+CI_Tip_EGON_TIP
+{
+Держите RELOAD для новой бомбы
+}
+
+CI_Tip_FEIGN_TIP
+{
+Притвориться мертвым: 7 или бинд "feign"
+}
+
+CI_Tip_FIST_TIP
+{
+RELOAD - ураганный удар
+}
+
+CI_Tip_FLAMETHROWER_TIP
+{
+Вторичная атака - метнуть огненный шар
+}
+
+CI_Tip_FORCEGRAB_TIP
+{
+Силовой захват: G или бинд "impulse 215"
+}
+
+CI_Tip_FREEZE_TIP
+{
+RELOAD - бросить замораживающую гранату
+}
+
+CI_Tip_GAUSS_TIP
+{
+Держите RELOAD для обезоруживающего ЭМИ
+}
+
+CI_Tip_GRENADE_TIP
+{
+Граната второй рукой: Q или бинд "impulse 209"
+}
+
+CI_Tip_HGUN_TIP
+{
+Держите RELOAD, чтобы быстрее восстанавливать шершней
+}
+
+CI_Tip_IRONSIGHTS_TIP
+{
+Механический прицел: I или бинд "+ironsight"
+}
+
+CI_Tip_JUMP_TIP
+{
+Нажмите JUMP три раза для тройного прыжка
+}
+
+CI_Tip_KICK_TIP
+{
+Пинки выбивают оружие из рук
+}
+
+CI_Tip_KNIFE_TIP
+{
+RELOAD - метнуть нож
+}
+
+CI_Tip_LASER_TIP
+{
+ATTACK2 - взорвать ледяную плазму
+}
+
+CI_Tip_NUKE_TIP
+{
+RELOAD - поставить ядерную мину
+}
+
+CI_Tip_PROP_TIP
+{
+Вы - проп. ATTACK - модели / RELOAD - приманка / Q - граната
+}
+
+CI_Tip_PROX_TIP
+{
+RELOAD - поставить мины-ловушки
+}
+
+CI_Tip_RAIL_TIP
+{
+Держите RELOAD для взрывного рейл-выстрела
+}
+
+CI_Tip_ROCKETCROWBAR_TIP
+{
+RELOAD - взорвать пьяные ракеты
+}
+
+CI_Tip_RPG_TIP
+{
+RELOAD - включить/выключить лазер
+}
+
+CI_Tip_RUNE_TIP
+{
+Выбросить руну: J или бинд "drop_rune"
+}
+
+CI_Tip_SILENCER_TIP
+{
+Вторичная атака - надеть глушитель
+}
+
+CI_Tip_SNARK_TIP
+{
+Вторичная атака - бросить всех снарков
+}
+
+CI_Tip_SNOWBALL_TIP
+{
+RELOAD - слепить новый снежок
+}
+
+CI_Tip_THROW_TIP
+{
+Вторичная атака - метнуть монтировку
+}
+
+CI_Tip_VEST_TIP
+{
+RELOAD - режим сближения; ATTACK2 - отмена
+}
+
+CI_Tip_WRENCH_TIP
+{
+Насмешка над врагом: 8 или бинд "taunt"
+}
+
+CI_Tip_ZAPGUN_TIP
+{
+RELOAD - оглушающий лазер
+}
+
+CI_Hud_Respawn
+{
+Возрождение через %s ...
+}
+
+CI_VoteHdr
+{
+%s | Ваш голос: %s | Осталось: %s
+}
+
+CI_VoteHdr_For
+{
+%s: %s | Ваш голос: %s | Осталось: %s
+}
+
+CI_Vote_None
+{
+Нет
+}
+
+CI_VoteHdr_Bot
+{
+Опции ботов: %s | Пунктов: %s | Осталось: %s
+}
+
+CI_VoteHdr_Game
+{
+Опции игры: %s | Пунктов: %s | Осталось: %s
+}
+
+CI_VoteHdr_Server
+{
+Опции сервера: %s | Пунктов: %s | Осталось: %s
+}

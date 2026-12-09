@@ -164,6 +164,21 @@ function Test-Localization {
                 $errors.Add("source uses #$token but redist\titles.txt has no entry for it")
             }
         }
+
+        # Client lookups pass the titles text as a printf format with a fixed argument list,
+        # so the in-code English fallback and the titles entry must agree on the %s count.
+        $lookups = Get-ChildItem "$srcDir\cl_dll" -Recurse -Include *.cpp |
+            Select-String -Pattern 'Lookup(?:Line|Text)\s*\(\s*"(CI_[A-Za-z0-9_]+)"\s*,\s*"((?:[^"\\]|\\.)*)"' -AllMatches |
+            ForEach-Object { $_.Matches }
+        foreach ($m in $lookups) {
+            $token = $m.Groups[1].Value
+            if (!$enTitles.Contains($token)) { continue }
+            $codeArgs = ([regex]::Matches($m.Groups[2].Value, '%s')).Count
+            $titleArgs = ([regex]::Matches(($enTitles[$token] -join "`n"), '%s')).Count
+            if ($codeArgs -ne $titleArgs) {
+                $errors.Add("client fallback for $token has $codeArgs %s, titles.txt has $titleArgs")
+            }
+        }
     }
 
     # Mode briefings: same files, UTF-8, within the MOTD cap (MAX_MOTD_LENGTH 1536).

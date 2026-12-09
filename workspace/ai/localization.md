@@ -51,7 +51,8 @@ campaign and hazard-course text included, credits names kept), the mode
 briefings, the command menu labels and the MOTD. Phase 2 (2026-12-08) added
 81 `CI_*` entries: 63 server messages and team words, plus the 18 scoreboard mode names (§2.1).
 The reverse-scan batch (§2.2) added 211 more, which covers every player-facing
-`ClientPrint`/`UTIL_ClientPrintAll` literal on the server.
+`ClientPrint`/`UTIL_ClientPrintAll` literal on the server. Phase 3 (§2.3)
+added 108 client entries: HUD, scoreboard, pro tips and VGUI labels.
 
 In titles.txt, use `Е` rather than `ё` and ASCII quotes and hyphens instead of `«»` or `—`.
 The byte-drawn HUD font may lack those glyphs.
@@ -67,8 +68,11 @@ Deliberately **not** translated yet:
   vote-row titles from `gameoptions.txt`/`serveroptions.txt`/`botoptions.txt`.
 - `WRITE_STRING` payloads of other messages (e.g. `gmsgObjective` lines such as
   `"%s is the victor!"`), which the client draws without a titles lookup.
-- Client literals (`new Label("...")`, `DrawHudString`, scoreboard and
-  spectator panel text) and `sMutators[]` descriptions.
+- Client text left in English: `sMutators[]` descriptions (skipped by
+  decision), weapon names in the scoreboard award line, the server browser's
+  `LAN` button, placeholders (`0`, `00:00`, `/`, `x`, `Extra Info`, the
+  `? ` vote titles before the first update), and the unused
+  `vgui_ControlConfigPanel` (never created; it does not include `hud.h`).
 - `settings.scr` / `user.scr` labels, `readme.txt`, `server_commands.txt`,
   `client_commands.txt`, map `maps/*.txt` credits, `sound/sentences.txt`,
   bot chat, sprites and HUD graphics.
@@ -166,6 +170,39 @@ converted by hand into pairs of tokens (`#CI_SpotScored1` / `#CI_SpotScored`).
 Use the same rules for new prints. In CI, `verify_localization` prints the
 remaining server `player` rows as a non-blocking report.
 
+### 2.3 Client text (Phase 3)
+
+Client strings live in titles.txt too (CP1251, drawn by the engine font through
+`pfnDrawString`/`pfnDrawConsoleString`/VGUI1). Look them up with an English
+fallback, so the client still works with an older titles.txt:
+
+```cpp
+gHUD.DrawHudString( x, y, ScreenWidth, (char *)CHudTextMessage::LookupLine( "CI_Sb_Deaths", "Deaths" ), r, g, b );
+commands->setText( CHudTextMessage::LookupText( "CI_Spec_Commands", "Switch targets [ +ATTACK ]\nSwitch mode [ +JUMP ]\nView inset [ +USE ]" ) );
+ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and copies it
+```
+
+- `LookupLine` returns the first line only and `LookupText` keeps every line.
+  Both return the fallback when the entry is missing. Results sit in small
+  rotating static buffers (4 for `LookupLine`, 8 for `LookupText`), so copy
+  anything you keep (as `CHudProTip` does into `protip_s.message[128]`).
+- **Formats:** the titles text is used as the printf format with a fixed
+  argument list, so it may contain only `%s`. Pre-format numbers into strings
+  (`sprintf(szTimeLeft, "%.1f", t)`). `Test-Localization` with `srcDir` fails
+  when an in-code fallback and its titles entry disagree on the `%s` count.
+  A mismatch would crash the client.
+- **Byte widths:** index `gHUD.m_scrinfo.charWidths[]` with
+  `(unsigned char)c`. A plain `char` is negative for Cyrillic and reads out of
+  bounds. Fixed in `protip.cpp`, `banner.cpp`, `MOTD.cpp` and `message.cpp`.
+- Token groups: `CI_Sb_*` (HUD scoreboard; `CI_Sb_AssistsCaps` for the VGUI
+  board), `CI_Award_<n>` (`g_szAwardNames` index, built at runtime in
+  `GetAwardName`), `CI_Spree_*`, `CI_Ammo_*`, `CI_Hud_*` (crosshair labels,
+  respawn countdown), `CI_Tip_<TIP_ID>`, `CI_Spec_*`, `CI_Sv_*` (server
+  browser), `CI_Vote_Wait*`, `CI_VoteHdr*` (vote window titles), `CI_Vote_None`,
+  `CI_Vote_NoModeDesc` and `CI_UnknownServer`.
+- Russian is usually longer than English. Fixed-width spots (scoreboard columns,
+  server browser buttons) use short words, so check them in game.
+
 ## 3. When you change English text, also do this
 
 | Change in `redist/` | Required change in `redist_ru/` |
@@ -243,10 +280,8 @@ English to confirm nothing regressed.
 
 ## 7. Roadmap (not done)
 
-1. **Server prints**: done (§2.1, §2.2). What's left is the `gmsgObjective`
-   and other `WRITE_STRING` lines, which need a client-side titles lookup
-   before they can carry tokens.
-2. **Client literals** (Phase 3, 52 `player` rows from the reverse scan) via
-   `CHudTextMessage::BufferedLocaliseTextString` / `LookupLine` (scoreboard,
-   spectator panel, server browser, HUD labels), and optional `#Mut_<name>`
-   descriptions for `sMutators[]`.
+1. **Objective HUD lines:** `gmsgObjective` and other `WRITE_STRING`
+   payloads still carry English. They need a client-side titles lookup (send
+   `#CI_*` plus parameters and resolve them in the message handler).
+2. **Optional:** `#Mut_<name>` descriptions for `sMutators[]`,
+   `settings.scr`/`user.scr` labels, and Russian `readme.txt`.
