@@ -27,8 +27,8 @@ function Read-Utf8NoBom($path, $errors) {
         $errors.Add("${path}: is not valid UTF-8")
         return ""
     }
-    # VGUI1 panels draw these files through CUtf8Font (cl_dll/vgui_SchemeManager.cpp), which maps
-    # UTF-8 continuation bytes to А-я only. Ё/ё and other characters would show as the wrong letter.
+    # VGUI1 converts these files to Windows-1251 (Utf8ToVgui) and its fonts only carry Cyrillic,
+    # so anything beyond ASCII and А-я shows as '?' in menus. Keep е for ё for consistency.
     $bad = [regex]::Matches($text, '[^\x00-\x7F\u0410-\u044F]') | ForEach-Object { $_.Value } | Sort-Object -Unique
     if ($bad) {
         $errors.Add("${path}: characters VGUI1 cannot show: $($bad -join ' ') (use е for ё, ASCII quotes and hyphens)")
@@ -167,7 +167,7 @@ function Test-Localization {
         # Client lookups pass the titles text as a printf format with a fixed argument list,
         # so the in-code English fallback and the titles entry must agree on the %s count.
         $lookups = Get-ChildItem "$srcDir\cl_dll" -Recurse -Include *.cpp |
-            Select-String -Pattern 'Lookup(?:Line|Text)\s*\(\s*"(CI_[A-Za-z0-9_]+)"\s*,\s*"((?:[^"\\]|\\.)*)"' -AllMatches |
+            Select-String -Pattern '(?:Lookup|Vgui)(?:Line|Text)\s*\(\s*"(CI_[A-Za-z0-9_]+)"\s*,\s*"((?:[^"\\]|\\.)*)"' -AllMatches |
             ForEach-Object { $_.Matches }
         foreach ($m in $lookups) {
             $token = $m.Groups[1].Value

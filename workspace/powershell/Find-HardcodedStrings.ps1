@@ -96,7 +96,7 @@ foreach ($file in $files) {
             if ($str -match '^\s*(%[-+ #0-9.]*[sdifc]|\\n)*\s*$') { continue }
 
             $dest = ([regex]::Match($stmt, 'HUD_PRINT(\w+)')).Groups[1].Value
-            $cat = if ($str.StartsWith('#') -or $stmt -match 'Lookup(Line|Text)\s*\(|LocaliseTextString\s*\(') { 'token' }
+            $cat = if ($str.StartsWith('#') -or $stmt -match '(Lookup|Vgui)(Line|Text)\s*\(|Localise(TextString|Vgui)\s*\(') { 'token' }
                         elseif ($dest -eq 'CONSOLE') { 'console' }
                         else { 'player' }
 
