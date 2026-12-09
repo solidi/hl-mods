@@ -48,16 +48,21 @@ Hard limits enforced by `Test-Localization`:
 
 Translated: all GameUI `Ice_*` tokens, every `titles.txt` entry (stock HL
 campaign and hazard-course text included, credits names kept), the mode
-briefings, the command menu labels and the MOTD.
+briefings, the command menu labels and the MOTD. Phase 2 (2026-12-08) added
+81 `CI_*` entries: 63 server messages and team words, plus the 18 scoreboard mode names (§2.1).
 
 In titles.txt, use `Е` rather than `ё` and ASCII quotes and hyphens instead of `«»` or `—`.
 The byte-drawn HUD font may lack those glyphs.
 
 Deliberately **not** translated yet:
-- Hard-coded server strings (`UTIL_ClientPrintAll`, `ClientPrint`,
-  `UTIL_SayText`, `UTIL_HudMessage`; about 280 sites, most in
-  `dlls/*gamerules.cpp` and `dlls/client.cpp`). The server sends them as raw
-  English, so no client file can translate them.
+- The remaining hard-coded server strings (`UTIL_ClientPrintAll`,
+  `ClientPrint`, `UTIL_SayText`, `UTIL_HudMessage`; about 210 sites left).
+  Mostly these are vote replies in `dlls/client.cpp` and `multiplay_gamerules.cpp`,
+  instant-mutator chat in `dlls/gamerules.cpp`, console-only admin and debug
+  output, and the `"You're on team '%s'"` join lines. The server sends them as
+  raw English.
+- `WRITE_STRING` payloads of other messages (e.g. `gmsgObjective` lines such as
+  `"%s is the victor!"`), which the client draws without a titles lookup.
 - Client literals (`new Label("...")`, `DrawHudString`, scoreboard and
   spectator panel text) and `sMutators[]` descriptions.
 - `settings.scr` / `user.scr` labels, `readme.txt`, `server_commands.txt`,
@@ -69,6 +74,58 @@ Deliberately **not** translated yet:
 Known source quirks mirrored on purpose: English `Ice_DualMag60` and
 `Ice_DualSmg` text is swapped, and `Ice_SpawnProtection` appears twice. The
 Russian file follows English token by token. Fix English first, then mirror.
+
+### 2.1 Server messages as `#CI_*` tokens (Phase 2)
+
+The server sends a token instead of English text, and each client resolves it
+from its own `titles.txt`. Russian and English players can share one server,
+and the network protocol is unchanged.
+
+```cpp
+// before
+UTIL_ClientPrintAll(HUD_PRINTCENTER, UTIL_VarArgs("%s is the victor!\n", STRING(plr->pev->netname)));
+// after: up to 4 string params, filled into %s in order
+UTIL_ClientPrintAll(HUD_PRINTCENTER, "#CI_Victor", STRING(plr->pev->netname));
+ClientPrint(pPlayer->pev, HUD_PRINTCENTER, "#CI_HaveFlag", "#CI_Team_Blue");   // a param can be a token too
+UTIL_ClientPrintAll(HUD_PRINTTALK, "#CI_WonRoundOf", name, UTIL_dtos1(round), UTIL_dtos2(limit));
+```
+
+How it works and the rules:
+- **Client** (`cl_dll/text_message.cpp`, `CHudTextMessage::MsgFunc_TextMsg`).
+  `LookupString` resolves the message and each parameter that starts with `#`.
+  `safe_sprintf` then fills the `%s` slots. Parameters are always strings: send
+  numbers with `UTIL_dtos1..4` (separate static buffers) or a single
+  `UTIL_VarArgs("%.0f", x)`. Never call `UTIL_VarArgs` twice in one call.
+  Positional `%1$s` is not supported, so the Russian text must use the
+  parameters in the same order as English.
+- **Chat timestamp.** `UTIL_ClientPrintAll`/`ClientPrint` prefix
+  `HUD_PRINTTALK` text with `[HH:MM] ` (`dlls/util.cpp`). `SplitTimestampPrefix`
+  splits `[HH:MM] #Token` so the token still resolves.
+- **Line endings.** The engine (`tmessage.cpp`) cuts only the final `\n` of an
+  entry. In a CRLF titles file every entry therefore keeps a trailing `\r`, and
+  multi-line entries keep `\r\n`. `NormalizeNewlines` collapses these and
+  guarantees a trailing `\n` for chat, notify and console. Write a multi-line
+  center print as a multi-line entry, and never type a literal `\n` in titles.txt.
+- **Size.** The client formats into `MSG_BUF_SIZE` (128 bytes) including the
+  timestamp and parameters. Keep each `CI_*` template under 100 bytes;
+  `Test-Localization` enforces this.
+- **Tags** like `[Demic]`, `[Royale]` and `[Loot]` stay English. Shared sentences take the tag
+  as the first parameter (`#CI_RoundNoWinners`, `"[Horde]"`).
+- **Team words** `#CI_Team_Red` / `#CI_Team_Blue` are Russian genitive
+  (`красных`/`синих`), so they fit `Флаг %s` and `команде %s`.
+- **Labels on the client** use `CHudTextMessage::LookupLine("CI_x", "English
+  fallback")`, as `GetGameName()` in `cl_dll/util.cpp` does for `CI_Mode_*`. It
+  returns a single trimmed line, or the fallback when titles.txt lacks the entry.
+- Leave console-only admin and debug output (`HUD_PRINTCONSOLE` usage lines, `*_status`
+  dumps) in English.
+
+**Adding or converting a server message:** pick a `CI_<Name>` token. Add the
+English entry to the `// Server messages` block at the end of
+`redist/titles.txt` and the Russian twin to `redist_ru/titles.txt` (CP1251, same
+`%s` count and order). Then send `"#CI_<Name>"` plus params. `Test-Localization`
+(with `srcDir`) fails when code uses a `#CI_*` token that has no entry in English
+titles.txt. **The server and client DLLs must ship together**: an older client
+shows the raw `#CI_*` token.
 
 ## 3. When you change English text, also do this
 
@@ -117,8 +174,12 @@ cd workspace
 Import-Module .\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
 Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking
 Test-Manifest "$PWD\manifest_ru" "$PWD\redist_ru"
-Test-Localization "$PWD\redist" "$PWD\redist_ru" ice_v1_2
+Test-Localization "$PWD\redist" "$PWD\redist_ru" ice_v1_2 "$PWD\src"
 ```
+
+The optional fourth argument (`srcDir`) also checks that every `"#CI_*"`
+token in `src/dlls` and `src/cl_dll` has a `redist/titles.txt` entry, and that
+each `CI_*` template is under 100 bytes.
 
 It runs in:
 - `Build-Release.ps1` (with the other manifests, unless `-SkipVerify`),
@@ -127,7 +188,11 @@ It runs in:
 
 In-game smoke test: set Steam's language to Russian. Then check the Options > Cold Ice extras, the
 `+commandmenu` menu, the vote-gameplay panel, the scoreboard headers, and the
-`cookies`/`bsod` instant mutators.
+`cookies`/`bsod` instant mutators. For Phase 2, also check the scoreboard
+title (mode name), the welcome chat line (the `[HH:MM]` prefix must stay), and
+the `Battle will begin in N` countdown and round-end prints of a round-based
+mode (Arena, LMS). In CTF, pick up and return a flag. Run the same checks in
+English to confirm nothing regressed.
 
 ## 6. Packaging wiring
 
@@ -143,12 +208,14 @@ In-game smoke test: set Steam's language to Russian. Then check the Options > Co
    `powershell/Find-HardcodedStrings.ps1` that lists every player-facing
    literal (sink, file, line, text, suggested token) as CSV, plus a stub of
    `titles.txt` entries. CI could use it to report new untokenized strings.
-2. **Server strings to tokens** (about 80 high-visibility ones first: round
-   win/draw center prints, mode names from `util.cpp`, common `client.cpp`
-   replies). Send `#CI_*` tokens through `ClientPrint`/`UTIL_ClientPrintAll`
-   with up to 4 `%s` args, so each client resolves them from its own
-   `titles.txt`. That works per player on mixed-language servers with no
-   protocol change. Add every new token to **both** titles files.
+2. **Remaining server strings to tokens.** The first batch is done (§2.1):
+   97 call sites covering round win/draw/start messages, Battle Royale, match
+   flow, spectator replies, CTF, Cold Spot, CtC, Gun Game, Loot, plus the
+   scoreboard mode names. Next batch: vote replies (`[VOTE] ...` in
+   `dlls/client.cpp` and `multiplay_gamerules.cpp`), instant-mutator chat
+   (`[Mutators] ...` in `dlls/gamerules.cpp`), the rest of the mode center
+   prints (Prop Hunt decoys, Shidden, KtS, Busters), and the `gmsgObjective`
+   `WRITE_STRING` lines (these need a client-side lookup).
 3. **Client literals** via `CHudTextMessage::BufferedLocaliseTextString`
    (scoreboard, spectator panel, HUD labels), and optional `#Mut_<name>`
    descriptions for `sMutators[]`.

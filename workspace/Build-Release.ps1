@@ -88,7 +88,7 @@ if ($verifyfiles) {
     Test-Manifest "${RootDir}\manifest_hd" $redisthddir
     Test-Manifest "${RootDir}\manifest_sp" $redistSPDir
     Test-Manifest "${RootDir}\manifest_ru" $redistRuDir
-    Test-Localization $redistDir $redistRuDir $gameFolder
+    Test-Localization $redistDir $redistRuDir $gameFolder "${rootDir}\src"
 }
 
 try {

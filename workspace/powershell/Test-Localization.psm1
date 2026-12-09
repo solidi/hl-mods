@@ -88,7 +88,8 @@ function Test-Localization {
     param (
         $redistDir,
         $redistRuDir,
-        $gameFolder = "ice_v1_2"
+        $gameFolder = "ice_v1_2",
+        $srcDir = $null
     )
 
     $errors = [System.Collections.Generic.List[string]]::new()
@@ -140,6 +141,27 @@ function Test-Localization {
         foreach ($line in $ruTitles[$name]) {
             if ($cp1251.GetByteCount($line) -ge 500) {
                 $errors.Add("titles entry ${name}: a line is 500+ bytes")
+            }
+        }
+        # CI_* entries are TextMsg templates formatted into MSG_BUF_SIZE (128) on the client.
+        if ($name.StartsWith('CI_')) {
+            foreach ($pair in @(@('English', $enTitles[$name]), @('Russian', $ruTitles[$name]))) {
+                $bytes = $cp1251.GetByteCount(($pair[1] -join "`n"))
+                if ($bytes -gt 100) {
+                    $errors.Add("titles entry ${name}: $($pair[0]) text is $bytes bytes; TextMsg templates must stay under 100")
+                }
+            }
+        }
+    }
+
+    # Every #CI_* token the game code sends or looks up must exist in titles.txt.
+    if ($srcDir) {
+        $used = Get-ChildItem "$srcDir\dlls", "$srcDir\cl_dll" -Recurse -Include *.cpp, *.h |
+            Select-String -Pattern '"#?(CI_[A-Za-z0-9_]+)"' -AllMatches |
+            ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+        foreach ($token in $used) {
+            if (!$enTitles.Contains($token)) {
+                $errors.Add("source uses #$token but redist\titles.txt has no entry for it")
             }
         }
     }

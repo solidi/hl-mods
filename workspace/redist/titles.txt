@@ -1280,3 +1280,422 @@ Physical memory dump complete.
 
 Contact your system administrator or a scientist in a lab coat for further assistance.
 }
+
+
+// Server messages sent as "#CI_*" tokens through TextMsg (UTIL_ClientPrintAll / ClientPrint).
+// %s are parameters filled by the client, in order. Keep each entry under 100 bytes:
+// the client formats into a 128-byte buffer (MSG_BUF_SIZE in cl_dll/text_message.cpp).
+// CI_Mode_* are the scoreboard mode names (GetGameName in cl_dll/util.cpp).
+
+CI_Victors
+{
+Numerous victors!
+}
+
+CI_Victor
+{
+%s is the victor!
+}
+
+CI_TimeVictor
+{
+Time is Up: %s is the Victor!
+}
+
+CI_NoWinner
+{
+Round is over!
+No one has won!
+}
+
+CI_NoWinnerRound
+{
+No winner this round!
+}
+
+CI_EveryoneKilled
+{
+Everyone has been killed!
+}
+
+CI_DrawTime
+{
+Time is Up: Match ends in a draw!
+}
+
+CI_BattleBegins
+{
+Battle will begin in %s
+}
+
+CI_PlayersEntered
+{
+%s %s players have entered the arena!
+}
+
+CI_RoundWinners
+{
+%s Round ends with winners!
+}
+
+CI_RoundNoWinners
+{
+%s Round ends with no winners!
+}
+
+CI_NoWinnersRound
+{
+%s No winners in this round!
+}
+
+CI_DestroyHorde
+{
+Destroy the horde!
+Not your teammate!
+}
+
+CI_DestroyJesus
+{
+Destroy Jesus!
+Not your teammate!
+}
+
+CI_DestroyProps
+{
+Destroy the props!
+Not your teammate!
+}
+
+CI_DestroyShidden
+{
+Destroy the Shidden!
+Not your teammate!
+}
+
+CI_WaveBegins
+{
+Wave %s begins!
+}
+
+CI_HordeBegun
+{
+Horde has begun!
+}
+
+CI_HuntersFree
+{
+Hunters are free!
+}
+
+CI_GreenZone
+{
+Taking damage - find the green zone!
+}
+
+CI_SafeAppeared
+{
+[Royale] The safe spot has appeared!
+}
+
+CI_SafeShrunk
+{
+[Royale] The safe spot has shrunk!
+}
+
+CI_BothEliminated
+{
+Both teams eliminated - Draw!
+}
+
+CI_RedWins
+{
+Red team wins!
+}
+
+CI_BlueWins
+{
+Blue team wins!
+}
+
+CI_TimeRedWins
+{
+Time is Up: Red team wins!
+}
+
+CI_TimeBlueWins
+{
+Time is Up: Blue team wins!
+}
+
+CI_Standing
+{
+%s
+is standing!
+}
+
+CI_NoneStanding
+{
+No player is standing!
+}
+
+CI_RoyaleBegun
+{
+Battle Royale has begun!
+}
+
+CI_Eliminated
+{
+[Royale] %s has been eliminated from the round!
+}
+
+CI_SecondWarning
+{
+[Game] %s second warning...
+}
+
+CI_WonRoundOf
+{
+[Game] %s has won round #%s of %s!
+}
+
+CI_WonRound
+{
+[Game] %s has won the round!
+}
+
+CI_Joined
+{
+[Game] %s has joined the game
+}
+
+CI_Welcome
+{
+[System] Welcome to Cold Ice Remastered v1.2. For commands, type "help" in the console.
+}
+
+CI_WelcomeVersion
+{
+[System] Welcome to Cold Ice Remastered v1.2 (%s). For commands, type "help" in the console.
+}
+
+CI_Headshot
+{
+Headshot required for frag!
+}
+
+CI_FirstBlood
+{
+%s achieves first blood!
+}
+
+CI_PlayNextRound
+{
+You will play next round
+}
+
+CI_RemainSpectator
+{
+You will remain in spectator mode
+Use +commandmenu for the menu
+}
+
+CI_SwitchedSpectator
+{
+[Game] %s switched to spectator mode
+}
+
+CI_Team_Red
+{
+Red
+}
+
+CI_Team_Blue
+{
+Blue
+}
+
+CI_FlagReturned
+{
+%s flag returned to base!
+}
+
+CI_FlagReturnedBy
+{
+%s flag returned by %s!
+}
+
+CI_HaveFlag
+{
+You have the %s flag!
+}
+
+CI_CantReturnFlag
+{
+Cannot return while holding a flag!
+}
+
+CI_YouScored
+{
+You've scored!
+}
+
+CI_ScoredFor
+{
+%s scored for the %s team!
+}
+
+CI_CantScoreFlag
+{
+Cannot score while flag is missing!
+}
+
+CI_SpotCenter
+{
+To score, see the cold spot center!
+}
+
+CI_SpotContested
+{
+Spot contested. Hold it alone to score!
+}
+
+CI_SpotMoved
+{
+[ColdSpot] The cold spot has moved!
+}
+
+CI_ToadSpawned
+{
+[CtC] A chumtoad has spawned!
+}
+
+CI_ToadSlipped
+{
+The chumtoad slipped away!
+}
+
+CI_ToadPoint
+{
+You Have Scored a Point!
+}
+
+CI_LeveledUp
+{
+You Have Leveled Up!
+}
+
+CI_GunGameWon
+{
+%s has won GunGame!
+}
+
+CI_LootExposed
+{
+Loot Exposed!
+Find it!
+}
+
+CI_LootEntered
+{
+[Loot] %s players have entered! Find and break crates!
+}
+
+CI_CratesDropped
+{
+[Loot] Crates have been dropped! One contains the loot!
+}
+
+CI_Mode_Ffa
+{
+Free for All
+}
+
+CI_Mode_Teamplay
+{
+Team Deathmatch
+}
+
+CI_Mode_Arena
+{
+1 vs. 1
+}
+
+CI_Mode_Lms
+{
+Battle Royale
+}
+
+CI_Mode_Busters
+{
+Busters
+}
+
+CI_Mode_Chilldemic
+{
+Chilldemic
+}
+
+CI_Mode_Coldskull
+{
+Coldskull
+}
+
+CI_Mode_Coldspot
+{
+Coldspot
+}
+
+CI_Mode_Ctc
+{
+Capture the Chumtoad
+}
+
+CI_Mode_Ctf
+{
+Capture the Flag
+}
+
+CI_Mode_Gungame
+{
+Gun Game
+}
+
+CI_Mode_Horde
+{
+Horde
+}
+
+CI_Mode_Instagib
+{
+Instagib
+}
+
+CI_Mode_Jvs
+{
+Santas vs. Jesus
+}
+
+CI_Mode_Kts
+{
+Kick the Snowball
+}
+
+CI_Mode_Loot
+{
+Loot
+}
+
+CI_Mode_Prophunt
+{
+Prop Hunt
+}
+
+CI_Mode_Shidden
+{
+Stealth Hidden
+}
+
+CI_Mode_Snowball
+{
+Snowball Fight
+}

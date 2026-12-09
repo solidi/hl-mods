@@ -568,8 +568,12 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
+        submodules: recursive
 
     # redist_ru must track redist: same manifest, resource tokens, titles entries, mode briefings and command menu.
+    # Every #CI_* token sent by the game code (src submodule) must have a titles.txt entry.
     - name: Verify Russian localization
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
@@ -577,7 +581,7 @@ jobs:
         Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Localization.psm1 -Force -DisableNameChecking
         $root = (Resolve-Path .\${{env.FOLDER_NAME}}).Path
         Test-Manifest "$root\manifest_ru" "$root\redist_ru"
-        Test-Localization "$root\redist" "$root\redist_ru" "${{env.GAME_FOLDER}}"
+        Test-Localization "$root\redist" "$root\redist_ru" "${{env.GAME_FOLDER}}" "$root\src"
 
   package_coldice:
     runs-on: windows-latest

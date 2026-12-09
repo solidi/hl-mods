@@ -1282,3 +1282,422 @@ ESI=00000069  EDI=00000000  EBP=0064FEC4  ESP=0064FE84
 
 Обратитесь к системному администратору или ученому в лабораторном халате за помощью.
 }
+
+
+// Server messages sent as "#CI_*" tokens through TextMsg (UTIL_ClientPrintAll / ClientPrint).
+// %s are parameters filled by the client, in order. Keep each entry under 100 bytes:
+// the client formats into a 128-byte buffer (MSG_BUF_SIZE in cl_dll/text_message.cpp).
+// CI_Mode_* are the scoreboard mode names (GetGameName in cl_dll/util.cpp).
+
+CI_Victors
+{
+Победителей несколько!
+}
+
+CI_Victor
+{
+%s побеждает!
+}
+
+CI_TimeVictor
+{
+Время вышло: побеждает %s!
+}
+
+CI_NoWinner
+{
+Раунд окончен!
+Победителей нет!
+}
+
+CI_NoWinnerRound
+{
+В этом раунде нет победителя!
+}
+
+CI_EveryoneKilled
+{
+Все погибли!
+}
+
+CI_DrawTime
+{
+Время вышло: ничья!
+}
+
+CI_BattleBegins
+{
+Бой начнется через %s
+}
+
+CI_PlayersEntered
+{
+%s Игроков на арене: %s!
+}
+
+CI_RoundWinners
+{
+%s Раунд окончен, есть победители!
+}
+
+CI_RoundNoWinners
+{
+%s Раунд окончен без победителей!
+}
+
+CI_NoWinnersRound
+{
+%s В этом раунде нет победителей!
+}
+
+CI_DestroyHorde
+{
+Уничтожай орду!
+Не своих!
+}
+
+CI_DestroyJesus
+{
+Уничтожь Иисуса!
+Не своих!
+}
+
+CI_DestroyProps
+{
+Уничтожай пропы!
+Не своих!
+}
+
+CI_DestroyShidden
+{
+Уничтожай Shidden!
+Не своих!
+}
+
+CI_WaveBegins
+{
+Волна %s начинается!
+}
+
+CI_HordeBegun
+{
+Орда наступает!
+}
+
+CI_HuntersFree
+{
+Охотники на свободе!
+}
+
+CI_GreenZone
+{
+Вы получаете урон - найдите зеленую зону!
+}
+
+CI_SafeAppeared
+{
+[Royale] Появилась безопасная зона!
+}
+
+CI_SafeShrunk
+{
+[Royale] Безопасная зона сузилась!
+}
+
+CI_BothEliminated
+{
+Обе команды выбыли - ничья!
+}
+
+CI_RedWins
+{
+Победа красных!
+}
+
+CI_BlueWins
+{
+Победа синих!
+}
+
+CI_TimeRedWins
+{
+Время вышло: победа красных!
+}
+
+CI_TimeBlueWins
+{
+Время вышло: победа синих!
+}
+
+CI_Standing
+{
+%s
+остается на ногах!
+}
+
+CI_NoneStanding
+{
+Никто не устоял!
+}
+
+CI_RoyaleBegun
+{
+Королевская битва началась!
+}
+
+CI_Eliminated
+{
+[Royale] %s выбывает из раунда!
+}
+
+CI_SecondWarning
+{
+[Game] Осталось %s сек...
+}
+
+CI_WonRoundOf
+{
+[Game] %s выигрывает раунд %s из %s!
+}
+
+CI_WonRound
+{
+[Game] %s выигрывает раунд!
+}
+
+CI_Joined
+{
+[Game] %s входит в игру
+}
+
+CI_Welcome
+{
+[System] Добро пожаловать в Cold Ice Remastered v1.2. Список команд: "help" в консоли.
+}
+
+CI_WelcomeVersion
+{
+[System] Добро пожаловать в Cold Ice Remastered v1.2 (%s). Список команд: "help" в консоли.
+}
+
+CI_Headshot
+{
+Для фрага нужен выстрел в голову!
+}
+
+CI_FirstBlood
+{
+%s проливает первую кровь!
+}
+
+CI_PlayNextRound
+{
+Вы сыграете в следующем раунде
+}
+
+CI_RemainSpectator
+{
+Вы остаетесь зрителем
+Меню: +commandmenu
+}
+
+CI_SwitchedSpectator
+{
+[Game] %s переходит в режим зрителя
+}
+
+CI_Team_Red
+{
+красных
+}
+
+CI_Team_Blue
+{
+синих
+}
+
+CI_FlagReturned
+{
+Флаг %s возвращен на базу!
+}
+
+CI_FlagReturnedBy
+{
+Флаг %s вернул игрок %s!
+}
+
+CI_HaveFlag
+{
+У вас флаг %s!
+}
+
+CI_CantReturnFlag
+{
+Нельзя вернуть флаг, пока несете другой!
+}
+
+CI_YouScored
+{
+Очко ваше!
+}
+
+CI_ScoredFor
+{
+%s приносит очко команде %s!
+}
+
+CI_CantScoreFlag
+{
+Нельзя забить, пока ваш флаг не на базе!
+}
+
+CI_SpotCenter
+{
+Чтобы набрать очки, встаньте в центр ледяной точки!
+}
+
+CI_SpotContested
+{
+Точка оспаривается. Удерживайте ее в одиночку!
+}
+
+CI_SpotMoved
+{
+[ColdSpot] Ледяная точка переместилась!
+}
+
+CI_ToadSpawned
+{
+[CtC] Появилась жаба!
+}
+
+CI_ToadSlipped
+{
+Жаба ускользнула!
+}
+
+CI_ToadPoint
+{
+Вы заработали очко!
+}
+
+CI_LeveledUp
+{
+Новый уровень!
+}
+
+CI_GunGameWon
+{
+%s побеждает в GunGame!
+}
+
+CI_LootExposed
+{
+Добыча обнаружена!
+Найди ее!
+}
+
+CI_LootEntered
+{
+[Loot] Игроков в игре: %s! Ищите и ломайте ящики!
+}
+
+CI_CratesDropped
+{
+[Loot] Ящики сброшены! В одном из них добыча!
+}
+
+CI_Mode_Ffa
+{
+Все против всех
+}
+
+CI_Mode_Teamplay
+{
+Командный бой
+}
+
+CI_Mode_Arena
+{
+1 на 1
+}
+
+CI_Mode_Lms
+{
+Королевская битва
+}
+
+CI_Mode_Busters
+{
+Бастеры
+}
+
+CI_Mode_Chilldemic
+{
+Холодемия
+}
+
+CI_Mode_Coldskull
+{
+Ледяные черепа
+}
+
+CI_Mode_Coldspot
+{
+Ледяная точка
+}
+
+CI_Mode_Ctc
+{
+Поймай жабу
+}
+
+CI_Mode_Ctf
+{
+Захват флага
+}
+
+CI_Mode_Gungame
+{
+Гангейм
+}
+
+CI_Mode_Horde
+{
+Орда
+}
+
+CI_Mode_Instagib
+{
+Инстагиб
+}
+
+CI_Mode_Jvs
+{
+Санты против Иисуса
+}
+
+CI_Mode_Kts
+{
+Пни снежный ком
+}
+
+CI_Mode_Loot
+{
+Добыча
+}
+
+CI_Mode_Prophunt
+{
+Прятки
+}
+
+CI_Mode_Shidden
+{
+Невидимки
+}
+
+CI_Mode_Snowball
+{
+Битва снежками
+}
