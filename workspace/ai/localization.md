@@ -210,7 +210,9 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 - Token groups: `CI_Sb_*` (HUD scoreboard; `CI_Sb_AssistsCaps` for the VGUI
   board), `CI_Award_<n>` (`g_szAwardNames` index, built at runtime in
   `GetAwardName`), `CI_Spree_*`, `CI_Ammo_*`, `CI_Hud_*` (crosshair labels,
-  respawn countdown), `CI_Tip_<TIP_ID>`, `CI_Spec_*`, `CI_Sv_*` (server
+  respawn countdown), `CI_Tip_<TIP_ID>`, `CI_TextTip_NN` (the `cl_showtips`
+  chat tips: the `s_szTextTips` token/fallback table in `CHud::ShowTextTips`,
+  `hud_redraw.cpp`; a new tip gets the next number in both titles files), `CI_Spec_*`, `CI_Sv_*` (server
   browser), `CI_Vote_Wait*`, `CI_VoteHdr*` (vote window titles), `CI_Vote_None`,
   `CI_Vote_NoModeDesc` and `CI_UnknownServer`.
 - Russian is usually longer than English. Fixed-width spots (scoreboard columns,

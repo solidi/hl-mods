@@ -3286,6 +3286,241 @@ CI_Tip_ZAPGUN_TIP
 Use RELOAD button to fire a stun laser
 }
 
+CI_TextTip_01
+{
+Tired of blue skins? Type "cl_weaponmodel 0" in the console switches to real-life skins.
+}
+
+CI_TextTip_02
+{
+To five-high your friend with your leg, bind "impulse 206" to a button to kick.
+}
+
+CI_TextTip_03
+{
+Did you know you can shut off the humour? Type "cl_announcehumor 0" to make them shut up.
+}
+
+CI_TextTip_04
+{
+To stop these tips, type "cl_showtips 0".
+}
+
+CI_TextTip_05
+{
+For updates to this mod, see http://moddb.com/mods/cold-ice-remastered
+}
+
+CI_TextTip_06
+{
+This mod supports a grappling hook. If allowed by the server, bind "+hook" to deploy.
+}
+
+CI_TextTip_07
+{
+Cold Ice Remastered contains works from the community. For all credits, see readme.txt.
+}
+
+CI_TextTip_08
+{
+Swap between single and dual weapons, if available, bind "impulse 205".
+}
+
+CI_TextTip_09
+{
+To enable experimental model shadows, type "r_shadows 1".
+}
+
+CI_TextTip_10
+{
+To five-high your friend with your hand, bind "impulse 207" to a button to punch.
+}
+
+CI_TextTip_11
+{
+While looking ahead, tap "+forward" three times to perform a slide kick.
+}
+
+CI_TextTip_12
+{
+Did you know you can pick up live grenades? Look at a live grenade and tap "+use".
+}
+
+CI_TextTip_13
+{
+Did you know you can kick live grenades? Walk up to a live grenade and kick it!
+}
+
+CI_TextTip_14
+{
+Type "cl_righthand 0" for weapons held in the left hand.
+}
+
+CI_TextTip_15
+{
+To drop a rune, type "drop_rune" in the console or bind it to a key.
+}
+
+CI_TextTip_16
+{
+To turn off lifemeters/damage numbers of other players, type "cl_lifemeters 0" in the console.
+}
+
+CI_TextTip_17
+{
+Fast fragging announcements can be reduced by typing "cl_achievements 1" in the console.
+}
+
+CI_TextTip_18
+{
+To turn off weapon and rune messages, type "cl_minfo 0" in the console.
+}
+
+CI_TextTip_19
+{
+Throw a grenade if you have one, bind "impulse 209" to a button.
+}
+
+CI_TextTip_20
+{
+To turn off keyboard flips and slide, type "cl_kacro 0".
+}
+
+CI_TextTip_21
+{
+To turn screen roll while flipping, type "cl_antivomit 0" in the console.
+}
+
+CI_TextTip_22
+{
+Bind "impulse 210" to a button to perform a right flip.
+}
+
+CI_TextTip_23
+{
+Tap "+back" three times to perform a backflip.
+}
+
+CI_TextTip_24
+{
+Tap "+jump" against a wall to perform a wall climb.
+}
+
+CI_TextTip_25
+{
+To turn off weather effects, type "cl_weather 0" into the console.
+}
+
+CI_TextTip_26
+{
+Type "cl_wallclimbindicator 0" to turn off the hint above.
+}
+
+CI_TextTip_27
+{
+Join our Cold Ice Discord at discord.com/invite/Hu2Q6pcJn3
+}
+
+CI_TextTip_28
+{
+To fake your death, type "feign" in the console or bind it to a key.
+}
+
+CI_TextTip_29
+{
+Custom voiceover support is available. Try cl_voiceoverpath "hev".
+}
+
+CI_TextTip_30
+{
+Type "cl_weaponmodel 0" and "cl_sleevemodel 1" for real-life skins with blue sleeves.
+}
+
+CI_TextTip_31
+{
+Tap "+jump" two times to perform a double jump.
+}
+
+CI_TextTip_32
+{
+Tap "+jump" three times while running to perform a frontflip.
+}
+
+CI_TextTip_33
+{
+Bind "impulse 211" to a button to perform a left flip.
+}
+
+CI_TextTip_34
+{
+Tap "semicolon (;)" to show a menu of useful client commands.
+}
+
+CI_TextTip_35
+{
+Bind "impulse 212" to a button to perform a back flip.
+}
+
+CI_TextTip_36
+{
+Bind "impulse 213" to a button to perform a front flip.
+}
+
+CI_TextTip_37
+{
+Bind "feign" to pass out, at least for a minute.
+}
+
+CI_TextTip_38
+{
+Type "vote" in the chat to start a vote request.
+}
+
+CI_TextTip_39
+{
+Bind "taunt" to let the competition know how you feel.
+}
+
+CI_TextTip_40
+{
+Type "mutators" in the chat to start a rtv request.
+}
+
+CI_TextTip_41
+{
+Type "cl_thirdcamera 0" to turn off thirdperson in gamemodes.
+}
+
+CI_TextTip_42
+{
+Type "gameoptions" in the chat to start an option rtv request.
+}
+
+CI_TextTip_43
+{
+Type "serveroptions" in the chat to start an option rtv request.
+}
+
+CI_TextTip_44
+{
+Type "botoptions" in the chat to start a bot option rtv request.
+}
+
+CI_TextTip_45
+{
+Type "gamemodes" in the chat to start a game mode rtv request.
+}
+
+CI_TextTip_46
+{
+Type "maps" in the chat to start a map rtv request.
+}
+
+CI_TextTip_47
+{
+Holster your weapon to calm monsters and still kick or punch, press MOUSE3 or bind "impulse 219".
+}
+
 CI_Hud_Respawn
 {
 Can respawn in %s ...
