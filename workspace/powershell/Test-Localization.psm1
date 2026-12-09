@@ -93,7 +93,6 @@ function Test-Localization {
     )
 
     $errors = [System.Collections.Generic.List[string]]::new()
-    $cp1251 = Get-StrictEncoding 1251
     $utf8 = Get-StrictEncoding 65001
 
     # GameUI resource: UTF-16 LE with BOM, same Ice_* token set as English.
@@ -114,18 +113,10 @@ function Test-Localization {
         $errors.Add("resource token $($_.InputObject) $side")
     }
 
-    # titles.txt: CP1251, same entry names, same %s count, lines under 500 bytes.
+    # titles.txt: UTF-8 without BOM (the HL25 engine font decodes UTF-8), same entry names,
+    # same %s count, lines under 500 bytes.
     $ruTitlesPath = "$redistRuDir\titles.txt"
-    $ruTitleBytes = [IO.File]::ReadAllBytes($ruTitlesPath)
-    if (Test-HasBom $ruTitleBytes) {
-        $errors.Add("${ruTitlesPath}: must not have a BOM")
-    }
-    $looksUtf8 = $false
-    try { $u = $utf8.GetString($ruTitleBytes); $looksUtf8 = $u -match '[^\x00-\x7F]' } catch { }
-    if ($looksUtf8) {
-        $errors.Add("${ruTitlesPath}: looks UTF-8; it must be Windows-1251")
-    }
-    $ruTitles = Get-TitleEntries ($cp1251.GetString($ruTitleBytes))
+    $ruTitles = Get-TitleEntries (Read-Utf8NoBom $ruTitlesPath $errors)
     $enTitles = Get-TitleEntries ([IO.File]::ReadAllText("$redistDir\titles.txt"))
     Compare-Object ([string[]]$enTitles.Keys) ([string[]]$ruTitles.Keys) | ForEach-Object {
         $side = if ($_.SideIndicator -eq '<=') { "missing from $ruTitlesPath" } else { "not in redist\titles.txt" }
@@ -139,16 +130,17 @@ function Test-Localization {
             $errors.Add("titles entry ${name}: has $ruArgs %s, English has $enArgs")
         }
         foreach ($line in $ruTitles[$name]) {
-            if ($cp1251.GetByteCount($line) -ge 500) {
+            if ($utf8.GetByteCount($line) -ge 500) {
                 $errors.Add("titles entry ${name}: a line is 500+ bytes")
             }
         }
-        # CI_* entries are TextMsg templates formatted into MSG_BUF_SIZE (128) on the client.
+        # CI_* entries are TextMsg templates formatted into MSG_BUF_SIZE (256) on the client,
+        # together with the [HH:MM] prefix and the parameters.
         if ($name.StartsWith('CI_')) {
             foreach ($pair in @(@('English', $enTitles[$name]), @('Russian', $ruTitles[$name]))) {
-                $bytes = $cp1251.GetByteCount(($pair[1] -join "`n"))
-                if ($bytes -gt 100) {
-                    $errors.Add("titles entry ${name}: $($pair[0]) text is $bytes bytes; TextMsg templates must stay under 100")
+                $bytes = $utf8.GetByteCount(($pair[1] -join "`n"))
+                if ($bytes -gt 180) {
+                    $errors.Add("titles entry ${name}: $($pair[0]) text is $bytes bytes; TextMsg templates must stay under 180")
                 }
             }
         }

@@ -22,13 +22,24 @@ remove or reword a player-facing string in `redist/`, update its twin in
 | Overlay file (`workspace/redist_ru/`) | English source (`workspace/redist/`) | Encoding | Rendered by |
 |---|---|---|---|
 | `resource/ice_v1_2_russian.txt` | `resource/ice_v1_2_english.txt` | **UTF-16 LE with BOM**, CRLF | VGUI2 GameUI (options, create server) |
-| `titles.txt` | `titles.txt` | **Windows-1251 (CP1251)**, no BOM, CRLF | HUD and VGUI1 `#Token` lookups (`TextMessageGet`, drawn byte by byte through `pfnDrawCharacter`) |
+| `titles.txt` | `titles.txt` | **UTF-8, no BOM**, CRLF | `#Token` lookups (`TextMessageGet`) shown in chat, console, center prints and HUD strings (engine font, decodes UTF-8) and in VGUI1 panels (not Cyrillic-capable yet, see §1.1) |
 | `modes/*.txt` (all 20) | `modes/*.txt` | UTF-8, no BOM, CRLF | Vote-gameplay panel (`vgui_VoteGameplayWindow.cpp`) and the mode MOTD (`world.cpp` sets `motdfile`) |
 | `commandmenu.txt` | `commandmenu.txt` | UTF-8, no BOM, CRLF | VGUI1 command menu (`CreateCommandMenu`) |
 | `motd.txt` | `motd.txt` | UTF-8, no BOM, CRLF | MOTD |
 
-The owner chose these encodings: CP1251 for titles.txt, UTF-8 for the other
-byte files. Do not change an encoding without a fresh in-game test.
+Every byte-encoded overlay file is UTF-8 without a BOM. `titles.txt` started
+out as CP1251 and was switched to UTF-8 on 2026-12-08 after in-game tests (§1.1).
+Do not change an encoding without a fresh in-game test.
+
+### 1.1 Renderers (tested in game 2026-12-08)
+
+| Path | Code | Cyrillic |
+|---|---|---|
+| Chat, console, notify (`SayTextPrint`, `ConsolePrint`, `DrawConsoleString`), HUD strings (`pfnDrawString`: pro tips, HUD scoreboard) | HL25 engine font | **UTF-8 only.** CP1251 bytes are dropped (blank gaps); typed `say Привет` shows correctly |
+| Center prints (`HUD_PRINTCENTER`) | engine `pfnCenterPrint` lays out one glyph per byte, so UTF-8 shows as widely spaced junk | Non-ASCII center prints are drawn by `CHudTextMessage::Draw` (`SetCenterPrint` in `text_message.cpp`) with `DrawHudString`, centered at 35% height for `scr_centertime`. ASCII still uses the engine path |
+| VGUI1 panels (spectator bar, vote windows, VGUI scoreboard, MOTD and mode briefing panels, command menu) | `vgui::Label`/`Button` with `vgui_SchemeManager` fonts | **Not yet.** Each byte is drawn as a Latin-1 glyph (CP1251 showed `ÂÛ ÍÀÁËÞÄÀÅÒÅ`; UTF-8 shows two-glyph `Ð…` pairs). `bitmapfonts 0` made no difference |
+| `titles.txt` HUD messages with effects (`message.cpp` → `pfnDrawCharacter`, one byte per call) | engine | Untested with UTF-8; a byte-per-call draw cannot decode multi-byte characters |
+| GameUI (options, create server) | VGUI2 + `resource/ice_v1_2_russian.txt` | Works |
 
 Hard limits enforced by `Test-Localization`:
 - **commandmenu labels: 31 bytes or fewer** (`cText[32]` in
@@ -37,9 +48,10 @@ Hard limits enforced by `Test-Localization`:
   multi-byte character.
 - **commandmenu structure** (keys, commands, submenus, order) must match
   English exactly. Only the button text is translated.
-- **titles.txt lines under 500 bytes** (engine 512-byte line buffer; one
-  paragraph per line for `Cookies_Agreement` / `BSOD_Body`), same entry names
-  as English, same `%s` count per entry.
+- **titles.txt** must decode as UTF-8 without a BOM. **Lines under 500 bytes**
+  (engine 512-byte line buffer; in UTF-8 a Cyrillic letter is 2 bytes, so split
+  long paragraphs such as `Cookies_Agreement` / `BSOD_Body` at sentence ends),
+  same entry names as English, same `%s` count per entry.
 - **modes/*.txt under 1536 bytes** (`MAX_MOTD_LENGTH`), same file set as
   English.
 - **resource**: same `Ice_*` token set as English and `"Language" "Russian"`.
@@ -54,8 +66,8 @@ The reverse-scan batch (§2.2) added 211 more, which covers every player-facing
 `ClientPrint`/`UTIL_ClientPrintAll` literal on the server. Phase 3 (§2.3)
 added 108 client entries: HUD, scoreboard, pro tips and VGUI labels.
 
-In titles.txt, use `Е` rather than `ё` and ASCII quotes and hyphens instead of `«»` or `—`.
-The byte-drawn HUD font may lack those glyphs.
+In titles.txt, prefer `е` over `ё` and ASCII quotes and hyphens over `«»` or `—`, to keep
+the existing entries consistent and avoid glyphs the HUD fonts may lack.
 
 Deliberately **not** translated yet:
 - Server prints kept in English on purpose: the JOPE easter eggs
@@ -114,8 +126,8 @@ How it works and the rules:
   multi-line entries keep `\r\n`. `NormalizeNewlines` collapses these and
   guarantees a trailing `\n` for chat, notify and console. Write a multi-line
   center print as a multi-line entry, and never type a literal `\n` in titles.txt.
-- **Size.** The client formats into `MSG_BUF_SIZE` (128 bytes) including the
-  timestamp and parameters. Keep each `CI_*` template under 100 bytes;
+- **Size.** The client formats into `MSG_BUF_SIZE` (256 bytes) including the
+  timestamp and parameters. Keep each `CI_*` template at 180 bytes or less (UTF-8: a Cyrillic letter is 2 bytes);
   `Test-Localization` enforces this.
 - **Tags** like `[Demic]`, `[Royale]` and `[Loot]` stay English. Shared sentences take the tag
   as the first parameter (`#CI_RoundNoWinners`, `"[Horde]"`).
@@ -129,7 +141,7 @@ How it works and the rules:
 
 **Adding or converting a server message:** pick a `CI_<Name>` token. Add the
 English entry to the `// Server messages` block at the end of
-`redist/titles.txt` and the Russian twin to `redist_ru/titles.txt` (CP1251, same
+`redist/titles.txt` and the Russian twin to `redist_ru/titles.txt` (UTF-8, same
 `%s` count and order). Then send `"#CI_<Name>"` plus params. `Test-Localization`
 (with `srcDir`) fails when code uses a `#CI_*` token that has no entry in English
 titles.txt. **The server and client DLLs must ship together**: an older client
@@ -172,8 +184,8 @@ remaining server `player` rows as a non-blocking report.
 
 ### 2.3 Client text (Phase 3)
 
-Client strings live in titles.txt too (CP1251, drawn by the engine font through
-`pfnDrawString`/`pfnDrawConsoleString`/VGUI1). Look them up with an English
+Client strings live in titles.txt too (UTF-8; see §1.1 for which renderers can
+show them). Look them up with an English
 fallback, so the client still works with an older titles.txt:
 
 ```cpp
@@ -185,7 +197,7 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 - `LookupLine` returns the first line only and `LookupText` keeps every line.
   Both return the fallback when the entry is missing. Results sit in small
   rotating static buffers (4 for `LookupLine`, 8 for `LookupText`), so copy
-  anything you keep (as `CHudProTip` does into `protip_s.message[128]`).
+  anything you keep (as `CHudProTip` does into `protip_s.message[256]`).
 - **Formats:** the titles text is used as the printf format with a fixed
   argument list, so it may contain only `%s`. Pre-format numbers into strings
   (`sprintf(szTimeLeft, "%.1f", t)`). `Test-Localization` with `srcDir` fails
@@ -208,7 +220,7 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 | Change in `redist/` | Required change in `redist_ru/` |
 |---|---|
 | New/renamed `Ice_*` token in `resource/ice_v1_2_english.txt` (new cvar in `settings.scr`/`user.scr`, new weapon) | Same token in `resource/ice_v1_2_russian.txt` |
-| New/renamed entry in `titles.txt` (new mode name, VGUI panel string, instant-mutator wall) | Same entry name in `titles.txt` (CP1251), same `%s` count |
+| New/renamed entry in `titles.txt` (new mode name, VGUI panel string, instant-mutator wall) | Same entry name in `titles.txt` (UTF-8), same `%s` count |
 | New game mode (`modes/<mode>.txt` + mode-name entry in `titles.txt`) | `modes/<mode>.txt` (UTF-8) + `titles.txt` entry, and add the file to `workspace/manifest_ru` |
 | New/moved/removed `commandmenu.txt` button or command | Same key/command/submenu at the same place; translated label of 31 bytes or fewer |
 | `motd.txt` wording | `motd.txt` |
@@ -221,22 +233,19 @@ shows the raw `#Ice_*` token, and the HUD shows nothing.
 
 ## 4. Editing the non-UTF-8 files safely
 
-`view`/`edit` and most editors assume UTF-8. Round-trip CP1251 and UTF-16
-files explicitly (PowerShell 7):
+`view`/`edit` and most editors assume UTF-8, which is right for everything
+except the GameUI resource file (UTF-16 LE). Round-trip that one explicitly
+(PowerShell 7):
 
 ```powershell
-[Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
-$cp = [Text.Encoding]::GetEncoding(1251, [Text.EncoderFallback]::ExceptionFallback, [Text.DecoderFallback]::ExceptionFallback)
-# titles.txt: decode -> edit as UTF-8 -> re-encode (strict: throws on characters CP1251 lacks)
-$p = 'workspace\redist_ru\titles.txt'
-[IO.File]::WriteAllText("$p.utf8", $cp.GetString([IO.File]::ReadAllBytes($p)), [Text.UTF8Encoding]::new($false))
-# ...edit titles.txt.utf8...
-[IO.File]::WriteAllBytes($p, $cp.GetBytes([IO.File]::ReadAllText("$p.utf8"))); Remove-Item "$p.utf8"
 # resource: UTF-16 LE with BOM
 $r = 'workspace\redist_ru\resource\ice_v1_2_russian.txt'
 $t = [IO.File]::ReadAllText($r, [Text.Encoding]::Unicode)   # edit $t
 [IO.File]::WriteAllText($r, $t, [Text.UnicodeEncoding]::new($false, $true))
 ```
+
+In VS Code, open it with **Reopen with Encoding → UTF-16 LE**; text with a
+space between every letter means it was opened with the wrong encoding.
 
 Keep CRLF line endings. Write UTF-8 files with `[Text.UTF8Encoding]::new($false)`
 (no BOM). A BOM would show up as garbage in the vote panel and MOTD.
@@ -255,7 +264,7 @@ Test-Localization "$PWD\redist" "$PWD\redist_ru" ice_v1_2 "$PWD\src"
 
 The optional fourth argument (`srcDir`) also checks that every `"#CI_*"`
 token in `src/dlls` and `src/cl_dll` has a `redist/titles.txt` entry, and that
-each `CI_*` template is under 100 bytes.
+each `CI_*` template is 180 bytes or less.
 
 It runs in:
 - `Build-Release.ps1` (with the other manifests, unless `-SkipVerify`),
