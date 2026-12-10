@@ -629,7 +629,7 @@ or on demand with `sv_addinstantmutator 4`.
   returns are stripped and the text is wrapped by VGUI; each paragraph is one
   line in `titles.txt` (keep lines under the engine's 512-character line
   buffer) separated by blank lines. Mirror any change in the Russian
-  overlay `redist_ru/titles.txt` (CP1251, see [localization.md](localization.md)).
+  overlay `redist_ru/titles.txt` (UTF-8 without a BOM, see [localization.md](localization.md)).
 
 ### 3.3.2 `bsod` blue screen of death
 A gag instant mutator that throws a fake system crash over the player's view.

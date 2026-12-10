@@ -101,7 +101,7 @@ function Launch-HL {
     }
 
     $hlexe = ".\$hlExe"
-    $startProgram = "$hlexe $gameParameters -game $gameFolder -language russian +developer 2 " `
+    $startProgram = "$hlexe $gameParameters -game $gameFolder +developer 2 " `
                     + " +log on +sv_lan 1 +map $map +deathmatch 1 " `
                     + " +maxplayers $players"
 
