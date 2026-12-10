@@ -1280,3 +1280,2278 @@ Physical memory dump complete.
 
 Contact your system administrator or a scientist in a lab coat for further assistance.
 }
+
+
+// Server messages sent as "#CI_*" tokens through TextMsg (UTIL_ClientPrintAll / ClientPrint).
+// %s are parameters filled by the client, in order. Keep each entry under 100 bytes:
+// the client formats into a 128-byte buffer (MSG_BUF_SIZE in cl_dll/text_message.cpp).
+// CI_Mode_* are the scoreboard mode names (GetGameName in cl_dll/util.cpp).
+
+CI_Victors
+{
+Numerous victors!
+}
+
+CI_Victor
+{
+%s is the victor!
+}
+
+CI_TimeVictor
+{
+Time is Up: %s is the Victor!
+}
+
+CI_NoWinner
+{
+Round is over!
+No one has won!
+}
+
+CI_NoWinnerRound
+{
+No winner this round!
+}
+
+CI_EveryoneKilled
+{
+Everyone has been killed!
+}
+
+CI_DrawTime
+{
+Time is Up: Match ends in a draw!
+}
+
+CI_BattleBegins
+{
+Battle will begin in %s
+}
+
+CI_PlayersEntered
+{
+%s %s players have entered the arena!
+}
+
+CI_RoundWinners
+{
+%s Round ends with winners!
+}
+
+CI_RoundNoWinners
+{
+%s Round ends with no winners!
+}
+
+CI_NoWinnersRound
+{
+%s No winners in this round!
+}
+
+CI_DestroyHorde
+{
+Destroy the horde!
+Not your teammate!
+}
+
+CI_DestroyJesus
+{
+Destroy Jesus!
+Not your teammate!
+}
+
+CI_DestroyProps
+{
+Destroy the props!
+Not your teammate!
+}
+
+CI_DestroyShidden
+{
+Destroy the Shidden!
+Not your teammate!
+}
+
+CI_WaveBegins
+{
+Wave %s begins!
+}
+
+CI_HordeBegun
+{
+Horde has begun!
+}
+
+CI_HuntersFree
+{
+Hunters are free!
+}
+
+CI_GreenZone
+{
+Taking damage - find the green zone!
+}
+
+CI_SafeAppeared
+{
+[Royale] The safe spot has appeared!
+}
+
+CI_SafeShrunk
+{
+[Royale] The safe spot has shrunk!
+}
+
+CI_BothEliminated
+{
+Both teams eliminated - Draw!
+}
+
+CI_RedWins
+{
+Red team wins!
+}
+
+CI_BlueWins
+{
+Blue team wins!
+}
+
+CI_TimeRedWins
+{
+Time is Up: Red team wins!
+}
+
+CI_TimeBlueWins
+{
+Time is Up: Blue team wins!
+}
+
+CI_Standing
+{
+%s
+is standing!
+}
+
+CI_NoneStanding
+{
+No player is standing!
+}
+
+CI_RoyaleBegun
+{
+Battle Royale has begun!
+}
+
+CI_Eliminated
+{
+[Royale] %s has been eliminated from the round!
+}
+
+CI_SecondWarning
+{
+[Game] %s second warning...
+}
+
+CI_WonRoundOf
+{
+[Game] %s has won round #%s of %s!
+}
+
+CI_WonRound
+{
+[Game] %s has won the round!
+}
+
+CI_Joined
+{
+[Game] %s has joined the game
+}
+
+CI_Welcome
+{
+[System] Welcome to Cold Ice Remastered v1.2. For commands, type "help" in the console.
+}
+
+CI_WelcomeVersion
+{
+[System] Welcome to Cold Ice Remastered v1.2 (%s). For commands, type "help" in the console.
+}
+
+CI_Headshot
+{
+Headshot required for frag!
+}
+
+CI_FirstBlood
+{
+%s achieves first blood!
+}
+
+CI_PlayNextRound
+{
+You will play next round
+}
+
+CI_RemainSpectator
+{
+You will remain in spectator mode
+Use +commandmenu for the menu
+}
+
+CI_SwitchedSpectator
+{
+[Game] %s switched to spectator mode
+}
+
+CI_Team_Red
+{
+Red
+}
+
+CI_Team_Blue
+{
+Blue
+}
+
+CI_FlagReturned
+{
+%s flag returned to base!
+}
+
+CI_FlagReturnedBy
+{
+%s flag returned by %s!
+}
+
+CI_HaveFlag
+{
+You have the %s flag!
+}
+
+CI_CantReturnFlag
+{
+Cannot return while holding a flag!
+}
+
+CI_YouScored
+{
+You've scored!
+}
+
+CI_ScoredFor
+{
+%s scored for the %s team!
+}
+
+CI_CantScoreFlag
+{
+Cannot score while flag is missing!
+}
+
+CI_SpotCenter
+{
+To score, see the cold spot center!
+}
+
+CI_SpotContested
+{
+Spot contested. Hold it alone to score!
+}
+
+CI_SpotMoved
+{
+[ColdSpot] The cold spot has moved!
+}
+
+CI_ToadSpawned
+{
+[CtC] A chumtoad has spawned!
+}
+
+CI_ToadSlipped
+{
+The chumtoad slipped away!
+}
+
+CI_ToadPoint
+{
+You Have Scored a Point!
+}
+
+CI_LeveledUp
+{
+You Have Leveled Up!
+}
+
+CI_GunGameWon
+{
+%s has won GunGame!
+}
+
+CI_LootExposed
+{
+Loot Exposed!
+Find it!
+}
+
+CI_LootEntered
+{
+[Loot] %s players have entered! Find and break crates!
+}
+
+CI_CratesDropped
+{
+[Loot] Crates have been dropped! One contains the loot!
+}
+
+CI_Mode_Ffa
+{
+Free for All
+}
+
+CI_Mode_Teamplay
+{
+Team Deathmatch
+}
+
+CI_Mode_Arena
+{
+1 vs. 1
+}
+
+CI_Mode_Lms
+{
+Battle Royale
+}
+
+CI_Mode_Busters
+{
+Busters
+}
+
+CI_Mode_Chilldemic
+{
+Chilldemic
+}
+
+CI_Mode_Coldskull
+{
+Coldskull
+}
+
+CI_Mode_Coldspot
+{
+Coldspot
+}
+
+CI_Mode_Ctc
+{
+Capture the Chumtoad
+}
+
+CI_Mode_Ctf
+{
+Capture the Flag
+}
+
+CI_Mode_Gungame
+{
+Gun Game
+}
+
+CI_Mode_Horde
+{
+Horde
+}
+
+CI_Mode_Instagib
+{
+Instagib
+}
+
+CI_Mode_Jvs
+{
+Santas vs. Jesus
+}
+
+CI_Mode_Kts
+{
+Kick the Snowball
+}
+
+CI_Mode_Loot
+{
+Loot
+}
+
+CI_Mode_Prophunt
+{
+Prop Hunt
+}
+
+CI_Mode_Shidden
+{
+Stealth Hidden
+}
+
+CI_Mode_Snowball
+{
+Snowball Fight
+}
+
+// Server messages, batch 2 (from powershell/Find-HardcodedStrings.ps1): votes, instant mutators, mode events.
+
+CI_NoVictorsStartingAnother
+{
+No victors, starting another round.
+}
+
+CI_PrepareForArenaBattle
+{
+Prepare for Arena battle
+
+%s...
+}
+
+CI_CannotPortalSky
+{
+Cannot portal sky!
+}
+
+CI_Bust_HasKilledTheBuster
+{
+[Busters] %s has killed the Buster!
+}
+
+CI_Bust_Died
+{
+[Busters] %s died!
+}
+
+CI_LongLiveTheNew
+{
+Long live the new Buster!
+}
+
+CI_Bust_IsBusting
+{
+[Busters] %s is busting!
+}
+
+CI_DoledTheMostFrags
+{
+%s doled the most frags!
+}
+
+CI_PrepareForChilldemic
+{
+Prepare for Chilldemic
+
+%s...
+}
+
+CI_Demic_IsPatientZero
+{
+[Demic] %s is patient zero!
+}
+
+CI_Demic_HasBeenInfectedSurvivors
+{
+[Demic] %s has been infected! %s Survivors remain!
+}
+
+CI_Demic_SurvivorsDefeated
+{
+[Demic] Survivors defeated!
+}
+
+CI_Vote_SinglePersonGetsThe
+{
+[VOTE] Single person gets the vote.
+}
+
+CI_Vote_WeNeedVoteS
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "vote" to rock the vote.
+}
+
+CI_Vote_VoteSuccess
+{
+[VOTE] Vote success!
+}
+
+CI_Vote_Voted
+{
+[VOTE] %s voted (%s / %s)
+}
+
+CI_Vote_RtvIsOnlyAvailable
+{
+[VOTE] RTV is only available during a match. Use the end of game votes.
+}
+
+CI_Vote_AnotherRtvIsIn
+{
+[VOTE] Another RTV is in progress (%s). Wait %s second(s) before starting another.
+}
+
+CI_Vote_AnotherRtvIsIn2
+{
+[VOTE] Another RTV is in progress (%s vote open). Wait %s second(s) before starting another.
+}
+
+CI_Vote_RtvCooldownIsActive
+{
+[VOTE] RTV cooldown is active after %s. Wait %s second(s) before starting another.
+}
+
+CI_Vote_WeNeedVoteS2
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "mutators" to vote.
+}
+
+CI_Vote_MutatorVoteSuccess
+{
+[VOTE] Mutator vote success!
+}
+
+CI_Vote_WeNeedVoteS3
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "gamemodes" to vote.
+}
+
+CI_Vote_GamemodesVoteSuccess
+{
+[VOTE] Gamemodes vote success!
+}
+
+CI_Vote_WeNeedVoteS4
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "maps" to vote.
+}
+
+CI_Vote_MapsVoteSuccess
+{
+[VOTE] Maps vote success!
+}
+
+CI_Vote_YouVotedForWaiting
+{
+[VOTE] You voted for "%s". Waiting for others to tally vote.
+}
+
+CI_Vote_NoGameOptionsVote
+{
+[VOTE] No game-options vote is currently open.
+}
+
+CI_Vote_YouVotedOn
+{
+[VOTE] You voted "%s" on %s.
+}
+
+CI_Vote_NoServerOptionsVote
+{
+[VOTE] No server-options vote is currently open.
+}
+
+CI_Vote_NoBotOptionsVote
+{
+[VOTE] No bot-options vote is currently open.
+}
+
+CI_Vote_WeNeedVoteS5
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "gameoptions" to vote.
+}
+
+CI_Vote_GameOptionsVoteSuccess
+{
+[VOTE] Game-options vote success!
+}
+
+CI_Vote_WeNeedVoteS6
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "serveroptions" to vote.
+}
+
+CI_Vote_ServerOptionsVoteSuccess
+{
+[VOTE] Server-options vote success!
+}
+
+CI_Vote_BotOptionsCanOnly
+{
+[VOTE] Bot options can only be voted on during a match.
+}
+
+CI_Vote_WeNeedVoteS7
+{
+[VOTE] We need %s vote(s) in %s seconds. Others, type "botoptions" to vote.
+}
+
+CI_Vote_BotOptionsVoteSuccess
+{
+[VOTE] Bot-options vote success!
+}
+
+CI_DiscardedRune
+{
+Discarded Rune
+}
+
+CI_CannotSpectateMidRound
+{
+Cannot spectate mid-round.
+You will be able to choose after this round.
+}
+
+CI_AllDecoysAreDeployed
+{
+All decoys are deployed.
+}
+
+CI_Ctc_HasCapturedTheChumtoad
+{
+[CtC] %s has captured the chumtoad!
+}
+
+CI_Ctc_HasDroppedTheChumtoad
+{
+[CtC] %s has dropped the chumtoad!
+}
+
+CI_Ctc_HasScoredAPoint
+{
+[CtC] %s has scored a point!
+}
+
+CI_DontShootFistsKicks
+{
+Don't Shoot!!!
+(fists / kicks / slides only!)
+}
+
+CI_Mut_RemoveFuncNothingLeft
+{
+[Mutators] Remove func_*: nothing left to remove!
+}
+
+CI_Mut_UnarmedNothingAllowedHere
+{
+[Mutators] Unarmed: nothing allowed here!
+}
+
+CI_Mut_Unarmed
+{
+[Mutators] Unarmed!
+}
+
+CI_Mut_RandomWeaponNothingAllowed
+{
+[Mutators] Random Weapon: nothing allowed here!
+}
+
+CI_Mut_RandomWeapon
+{
+[Mutators] Random Weapon: %s!
+}
+
+CI_Mut_AllGunsNothingAllowed
+{
+[Mutators] All Guns: nothing allowed here!
+}
+
+CI_Mut_AllGuns
+{
+[Mutators] All Guns!
+}
+
+CI_Mut_RandomItemNothingAllowed
+{
+[Mutators] Random Item: nothing allowed here!
+}
+
+CI_Mut_RandomItem
+{
+[Mutators] Random Item: %s!
+}
+
+CI_Mut_LongJumpNothingAllowed
+{
+[Mutators] Long Jump: nothing allowed here!
+}
+
+CI_Mut_LongJump
+{
+[Mutators] Long Jump!
+}
+
+CI_Mut_RandomRuneNothingAllowed
+{
+[Mutators] Random Rune: nothing allowed here!
+}
+
+CI_Mut_RandomRune
+{
+[Mutators] Random Rune: %s!
+}
+
+CI_Mut_ButterfingersNothingAllowedHere
+{
+[Mutators] Butterfingers: nothing allowed here!
+}
+
+CI_Mut_Butterfingers
+{
+[Mutators] Butterfingers!
+}
+
+CI_Mut_DualWieldNothingAllowed
+{
+[Mutators] Dual Wield: nothing allowed here!
+}
+
+CI_Mut_DualWield
+{
+[Mutators] Dual Wield!
+}
+
+CI_Mut_WeaponRouletteNothingAllowed
+{
+[Mutators] Weapon Roulette: nothing allowed here!
+}
+
+CI_Mut_WeaponRoulette
+{
+[Mutators] Weapon Roulette!
+}
+
+CI_Mut_RuneBurstNobodyHad
+{
+[Mutators] Rune Burst: nobody had a rune!
+}
+
+CI_Mut_RuneBurst
+{
+[Mutators] Rune Burst!
+}
+
+CI_Mut_RobinHoodNothingAllowed
+{
+[Mutators] Robin Hood: nothing allowed here!
+}
+
+CI_Mut_RobinHoodNobodyTo
+{
+[Mutators] Robin Hood: nobody to rob!
+}
+
+CI_Mut_RobinHoodWasRobbed
+{
+[Mutators] Robin Hood: %s was robbed, %s got the loot!
+}
+
+CI_Mut_RandomAmmoNothingAllowed
+{
+[Mutators] Random Ammo: nothing allowed here!
+}
+
+CI_Mut_RandomAmmo
+{
+[Mutators] Random Ammo: %s!
+}
+
+CI_Mut_HotfingersNothingAllowedHere
+{
+[Mutators] Hotfingers: nothing allowed here!
+}
+
+CI_Mut_Hotfingers
+{
+[Mutators] Hotfingers!
+}
+
+CI_Mut_MaxAmmo
+{
+[Mutators] Max Ammo!
+}
+
+CI_Mut_DryFire
+{
+[Mutators] Dry Fire!
+}
+
+CI_Mut_NoArmor
+{
+[Mutators] No Armor!
+}
+
+CI_Mut_PassItLeftNothing
+{
+[Mutators] Pass It Left: nothing allowed here!
+}
+
+CI_Mut_PassItLeftNobody
+{
+[Mutators] Pass It Left: nobody to pass to!
+}
+
+CI_Mut_PassItLeft
+{
+[Mutators] Pass It Left!
+}
+
+CI_Mut_RuneShuffleNobodyTo
+{
+[Mutators] Rune Shuffle: nobody to shuffle!
+}
+
+CI_Mut_RuneShuffle
+{
+[Mutators] Rune Shuffle!
+}
+
+CI_Mut_NothingAllowedHere
+{
+[Mutators] %s: nothing allowed here!
+}
+
+CI_Mut_Run
+{
+[Mutators] %s! Run!
+}
+
+CI_Mut_KaboomNothingLeftTo
+{
+[Mutators] Kaboom: nothing left to blow up!
+}
+
+CI_Mut_Kaboom
+{
+[Mutators] Kaboom!
+}
+
+CI_Mut_1Health
+{
+[Mutators] +1 health!
+}
+
+CI_Mut_100Armor
+{
+[Mutators] +100 armor!
+}
+
+CI_Mut_100Health
+{
+[Mutators] +100 health!
+}
+
+CI_Mut_1Health2
+{
+[Mutators] 1 health!
+}
+
+CI_Mut_AcceptAllCookies
+{
+[Mutators] Accept All Cookies!
+}
+
+CI_Mut_BlueScreenOfDeath
+{
+[Mutators] Blue Screen of Death!
+}
+
+CI_Mut_ExtraAmmo
+{
+[Mutators] Extra Ammo!
+}
+
+CI_Mut_HotPotato
+{
+[Mutators] Hot potato!
+}
+
+CI_Mut_HumanAssassin
+{
+[Mutators] Human assassin!
+}
+
+CI_Mut_Nice
+{
+[Mutators] Nice!
+}
+
+CI_Mut_NothingSelected
+{
+[Mutators] Nothing selected!
+}
+
+CI_Mut_PetChumtoad
+{
+[Mutators] Pet Chumtoad!
+}
+
+CI_Mut_PetSnark
+{
+[Mutators] Pet Snark!
+}
+
+CI_Mut_RandomDamage
+{
+[Mutators] Random damage!
+}
+
+CI_Mut_SixSeeeeven
+{
+[Mutators] Six, seeeeven!
+}
+
+CI_Mut_SwapHealthAndArmor
+{
+[Mutators] Swap health and armor!
+}
+
+CI_Mut_Tripmine
+{
+[Mutators] Tripmine!
+}
+
+CI_LauncherMode
+{
+Launcher Mode: %s
+}
+
+CI_CannotGrappleSky
+{
+Cannot grapple sky!
+}
+
+CI_Gg_YourLevelWasLost
+{
+[GunGame] Your level was lost by suicide!
+}
+
+CI_Gg_YourLevelWasStolen
+{
+[GunGame] Your level was stolen by %s!
+}
+
+CI_Gg_YourLevelWasIncreased
+{
+[GunGame] Your level was increased by a steal!
+}
+
+CI_Gg_YouIncreasedYourLevel
+{
+[GunGame] You increased your level to %s (obtained %s)!
+}
+
+CI_Gg_YouNeedFragsTo
+{
+[GunGame] You need %s frags to reach level %s!
+}
+
+CI_Gg_YouNeedFragsTo2
+{
+[GunGame] You need %s frags to reach level %s.
+}
+
+CI_Gg_YouHaveReachedThe
+{
+[GunGame] You have reached the final weapon.
+}
+
+CI_DispatchedTheMostEnemies
+{
+%s dispatched the most enemies!
+}
+
+CI_TiedWithFrags
+{
+%s tied with %s frags!
+}
+
+CI_Horde_WinnersTiedWithFrags
+{
+[Horde] Winners: %s (tied with %s frags)
+}
+
+CI_PlayersJoiningWaveBegins
+{
+Players joining. Wave #%s begins soon.
+}
+
+CI_PrepareForHorde
+{
+Prepare for Horde
+
+%s...
+}
+
+CI_Horde_HasBeenDefeatedSurvivors
+{
+[Horde] %s has been defeated! %s survivors remain!
+}
+
+CI_Horde_SurvivorsDefeatedByHorde
+{
+[Horde] Survivors defeated by horde!
+}
+
+CI_PrepareForJesusVs
+{
+Prepare for Jesus vs Santa
+
+%s...
+}
+
+CI_Jvs_HasBeenEliminatedSantas
+{
+[JvS] %s has been eliminated! %s Santas remain!
+}
+
+CI_Jvs_JesusHasBeenDefeated
+{
+[JvS] Jesus has been defeated by %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated2
+{
+[JvS] Jesus has been defeated!
+}
+
+CI_ScrumBallPoppedLoose
+{
+Scrum! Ball popped loose
+}
+
+CI_BallResetToMid
+{
+Ball reset to mid field!
+}
+
+CI_PrepareForBattleRoyale
+{
+Prepare for Battle Royale
+
+%s...
+}
+
+CI_Loot_HasTheLoot
+{
+[Loot] %s has the loot!
+}
+
+CI_Loot_DroppedTheLoot
+{
+[Loot] %s dropped the loot!
+}
+
+CI_ScoredForTeam
+{
+%s scored for team %s!
+}
+
+CI_Loot_DeliveredTheLootTeam
+{
+[Loot] %s delivered the loot! Team %s wins!
+}
+
+CI_TeamWins
+{
+Team %s wins!
+}
+
+CI_Loot_TeamWinsByHold
+{
+[Loot] Team %s wins by hold time (%ss)!
+}
+
+CI_TheLootHasChosen
+{
+The loot has chosen a bearer!
+}
+
+CI_Loot_NeedAtLeast4
+{
+[Loot] Need at least 4 players to start.
+}
+
+CI_PrepareForLoot
+{
+Prepare for Loot
+
+%s...
+}
+
+CI_Vote_NotEnoughVotesReceived
+{
+[VOTE] Not enough votes received for gameplay.
+}
+
+CI_Vote_RandomizingGameplayMode
+{
+[VOTE] Randomizing gameplay mode...
+}
+
+CI_Vote_IsTheNextGameplay
+{
+[VOTE] %s is the next gameplay mode with %s votes!
+}
+
+CI_Vote_NoGameOptionsTo
+{
+[VOTE] No game options to vote on for current mode.
+}
+
+CI_Vote_NoServerOptionsTo
+{
+[VOTE] No server options to vote on.
+}
+
+CI_Vote_ClearWinsWithVotes
+{
+[VOTE] CLEAR wins with %s votes. No mutators next map.
+}
+
+CI_Vote_NotEnoughVotesReceived2
+{
+[VOTE] Not enough votes received for mutators.
+}
+
+CI_Vote_RandomizingMutatorMode1
+{
+[VOTE] Randomizing mutator mode #1...
+}
+
+CI_Vote_RandomizingMutatorMode2
+{
+[VOTE] Randomizing mutator mode #2...
+}
+
+CI_Vote_RandomizingMutatorMode3
+{
+[VOTE] Randomizing mutator mode #3...
+}
+
+CI_Vote_AndAreTheNext
+{
+[VOTE] "%s", "%s" and "%s" are the next mutators!
+}
+
+CI_Vote_AndAreTheNext2
+{
+[VOTE] "%s" and "%s" are the next mutators!
+}
+
+CI_Vote_IsTheNextMutator
+{
+[VOTE] "%s" is the next mutator with %s votes!
+}
+
+CI_Vote_InstantMutatorsEnabledFor
+{
+[VOTE] INSTANT MUTATORS enabled for next map.
+}
+
+CI_Vote_NoMutatorSelectedFor
+{
+[VOTE] No mutator selected for next map.
+}
+
+CI_Vote_NotEnoughVotesReceived3
+{
+[VOTE] Not enough votes received for next map. Using mapcycle.txt.
+}
+
+CI_Vote_RandomizingMap
+{
+[VOTE] Randomizing map...
+}
+
+CI_Vote_IsTheNextMap
+{
+[VOTE] %s is the next map with %s votes!
+}
+
+CI_Vote_AllVotesAreIn
+{
+[VOTE] All votes are in. Closing the vote early.
+}
+
+CI_Vote_ClearWinsWithVotes2
+{
+[VOTE] CLEAR wins with %s votes. No mutators, please!
+}
+
+CI_Vote_AndAreTheNew
+{
+[VOTE] "%s", "%s" and "%s" are the new mutators!
+}
+
+CI_Vote_AndAreTheNew2
+{
+[VOTE] "%s" and "%s" are the new mutators!
+}
+
+CI_Vote_IsTheNewMutator
+{
+[VOTE] "%s" is the new mutator!
+}
+
+CI_Vote_NoMutatorSelected
+{
+[VOTE] No mutator selected.
+}
+
+CI_Vote_InstantMutatorsEnabled
+{
+[VOTE] INSTANT MUTATORS enabled.
+}
+
+CI_Vote_NotEnoughVotesReceived4
+{
+[VOTE] Not enough votes received for gameplay RTV.
+}
+
+CI_Vote_RtvSuccessGameplayMode
+{
+[VOTE] RTV success! Gameplay mode changing to %s. Ending game to intermission...
+}
+
+CI_Vote_NotEnoughVotesReceived5
+{
+[VOTE] Not enough votes received for maps RTV.
+}
+
+CI_Vote_RtvSuccessMapChanging
+{
+[VOTE] RTV success! Map changing to %s. Ending game to intermission...
+}
+
+CI_Vote_NoMapsAvailableTo
+{
+[VOTE] No maps available to vote on.
+}
+
+CI_Game_RecordIsFor
+{
+[Game] %s record is %s for %s [%s%%]
+}
+
+CI_Vote_NoVotesOnLeaving
+{
+[VOTE] No votes on %s, leaving cvar.
+}
+
+CI_Vote_InternalErrorApplyingValue
+{
+[VOTE] internal error applying %s, value rejected.
+}
+
+CI_Vote_CvarGoneSkipped
+{
+[VOTE] %s: cvar gone, skipped.
+}
+
+CI_Vote_NoGameOptionsAvailable
+{
+[VOTE] No game options available for the current mode.
+}
+
+CI_Vote_NoServerOptionsAvailable
+{
+[VOTE] No server options available.
+}
+
+CI_Vote_NoBotOptionsAvailable
+{
+[VOTE] No bot options available.
+}
+
+CI_NukeDoesNothingOn
+{
+Nuke does nothing on this server!
+}
+
+CI_CantMorphExitArea
+{
+Can't Morph!
+Exit area. Try another item.
+}
+
+CI_Loot_SwappedWeapon
+{
+[Loot] Swapped weapon
+}
+
+CI_Stomped
+{
+%s %s stomped %s!
+}
+
+CI_CantHolsterWhileCarrying
+{
+Can't holster while carrying the chumtoad!
+}
+
+CI_ForcegrabDisabledInThis
+{
+Forcegrab disabled in this gamemode.
+}
+
+CI_YourWeaponHasBeen
+{
+Your weapon has been taken!
+}
+
+CI_NoCheatersWhenSv
+{
+No cheaters when sv_cheats is OFF!
+}
+
+CI_DecoysAreDeployed
+{
+%s decoys are deployed.
+}
+
+CI_1PointForDecoy
+{
++1 point for decoy touch. (%s decoys left)
+}
+
+CI_MorphedStayNearThe
+{
+Morphed!  Stay near the item to keep it hidden.
+}
+
+CI_ScoredTheMostPoints
+{
+%s scored the most points!
+}
+
+CI_Ph_IsTheLastProp
+{
+[PropHunt] %s is the last prop standing!
+}
+
+CI_YouAreFrozenHunt
+{
+You are frozen... hunt in %s seconds
+}
+
+CI_PrepareForPropHunt
+{
+Prepare for Prop Hunt
+
+%s...
+}
+
+CI_DecoyDestroyed1Point
+{
+Decoy destroyed! -1 point :(
+}
+
+CI_PrepareForShidden
+{
+Prepare for Shidden
+
+%s...
+}
+
+CI_UseYourKnife
+{
+Use your knife!
+}
+
+CI_FartedOnYoureFrozen
+{
+Farted on! You're frozen!
+}
+
+CI_Shid_HasBeenDealtedSmelters
+{
+[Shidden] %s has been dealted! %s Smelters remain!
+}
+
+CI_Shid_SmeltersDefeated
+{
+[Shidden] Smelters defeated!
+}
+
+CI_Shid_HasBeenSmeltedDealters
+{
+[Shidden] %s has been smelted! %s Dealters remain!
+}
+
+CI_Shid_DealtersDefeated
+{
+[Shidden] Dealters defeated!
+}
+
+CI_ThrowIsDisabledIn
+{
+Throw is disabled in this gamemode.
+}
+
+CI_Game_YouPickedUpA
+{
+[Game] You picked up a dual weapon. Swap between dual and single using "impulse 205".
+}
+
+CI_BusterDead
+{
+The Buster is dead!!
+}
+
+CI_BustersOneDead
+{
+A Buster is dead!!
+}
+
+CI_Ctc_ToadTeleported
+{
+[CtC] The chumtoad has teleported!
+}
+
+CI_Ctc_ToadsTeleported
+{
+[CtC] The chumtoads have teleported!
+}
+
+CI_Horde_Teleported1
+{
+[Horde] Teleported %s monster
+}
+
+CI_Horde_Teleported
+{
+[Horde] Teleported %s monsters
+}
+
+CI_SpotScored1
+{
+%s Team Scored %s Point!
+}
+
+CI_SpotScored
+{
+%s Team Scored %s Points!
+}
+
+CI_DangerKeyIs
+{
+%s is the danger key!
+}
+
+CI_DangerKey
+{
+Danger key: %s
+}
+
+CI_Mut_RemoveFuncRemoved
+{
+[Mutators] Remove func_*: %s was removed!
+}
+
+CI_DropYourWeapon
+{
+Drop your weapon first!
+}
+
+CI_DropAWeapon
+{
+Drop a weapon first!
+}
+
+CI_Vote_Result
+{
+[VOTE] %s: %s
+}
+
+CI_Vote_ResultTie
+{
+[VOTE] %s: %s (tie breaker)
+}
+
+// Client HUD and VGUI text (Phase 3). Looked up with CHudTextMessage::LookupLine/LookupText; the code keeps the English fallback.
+// CI_Tip_* are the pro tips (protip.cpp resolves "#CI_Tip_*").
+
+CI_Sb_Player
+{
+Player
+}
+
+CI_Sb_Teams
+{
+Teams
+}
+
+CI_Sb_Lives
+{
+Lives
+}
+
+CI_Sb_Points
+{
+Points
+}
+
+CI_Sb_Frags
+{
+Frags
+}
+
+CI_Sb_Deaths
+{
+Deaths
+}
+
+CI_Sb_Level
+{
+Level
+}
+
+CI_Sb_Skulls
+{
+Skulls
+}
+
+CI_Sb_Score
+{
+Score
+}
+
+CI_Sb_Assists
+{
+Assists
+}
+
+CI_Sb_Ping
+{
+Ping
+}
+
+CI_Sb_PktLoss
+{
+pkt loss
+}
+
+CI_Sb_NoAwards
+{
+No awards yet
+}
+
+CI_Award_1
+{
+Lemming Award
+}
+
+CI_Award_2
+{
+Where's the Ammo?
+}
+
+CI_Award_3
+{
+Where's the Armor?
+}
+
+CI_Award_4
+{
+AC-10 Award
+}
+
+CI_Award_5
+{
+Marksmanship Award
+}
+
+CI_Award_6
+{
+Most Professional
+}
+
+CI_Award_7
+{
+Most Deadly
+}
+
+CI_Award_8
+{
+Mostly Harmless
+}
+
+CI_Award_9
+{
+Most Cowardly
+}
+
+CI_Award_10
+{
+Most Frantic
+}
+
+CI_Award_11
+{
+Most Honorable
+}
+
+CI_Award_12
+{
+Most Dishonorable
+}
+
+CI_Award_13
+{
+Shortest Innings
+}
+
+CI_Award_14
+{
+Longest Innings
+}
+
+CI_Award_15
+{
+Double Kill
+}
+
+CI_Award_16
+{
+Triple Kill
+}
+
+CI_Award_17
+{
+Quad Kill (Doh!)
+}
+
+CI_Sb_AssistsCaps
+{
+ASSISTS
+}
+
+CI_UnknownServer
+{
+Unknown server name
+}
+
+CI_Spree_Double
+{
+Double Kill!
+}
+
+CI_Spree_Multi
+{
+Multi Kill!
+}
+
+CI_Spree_Ultra
+{
+Ultra Kill!
+}
+
+CI_Spree_Monster
+{
+MONSTER KILL!
+}
+
+CI_Spree_Ludicrous
+{
+LUDICROUS KILL!!
+}
+
+CI_Spree_Holy
+{
+HOLY SHIT!!!
+}
+
+CI_Spree_Wtf
+{
+WTF!!!!
+}
+
+CI_Ammo_Reload
+{
+RELOAD
+}
+
+CI_Ammo_Low
+{
+LOW AMMO
+}
+
+CI_Ammo_None
+{
+NO AMMO
+}
+
+CI_Hud_FastWeapons
+{
+Fast weapons
+}
+
+CI_Hud_SlowWeapons
+{
+Slow weapons
+}
+
+CI_Hud_Farts
+{
+Farts!
+}
+
+CI_Hud_NoReload
+{
+No reload
+}
+
+CI_Hud_Ricochet
+{
+Ricochet
+}
+
+CI_Spec_Commands
+{
+Switch targets [ +ATTACK ]
+Switch mode [ +JUMP ]
+View inset [ +USE ]
+}
+
+CI_Spec_AutoJoin
+{
+Auto Join
+}
+
+CI_Spec_JoinBlue
+{
+Join Blue
+}
+
+CI_Spec_JoinRed
+{
+Join Red
+}
+
+CI_Spec_SurpriseMe
+{
+Surprise Me
+}
+
+CI_Spec_Spectate
+{
+Spectate
+}
+
+CI_Sv_Connect
+{
+Connect
+}
+
+CI_Sv_Refresh
+{
+Refresh
+}
+
+CI_Sv_Stop
+{
+Stop
+}
+
+CI_Sv_Test
+{
+Test
+}
+
+CI_Sv_Sort
+{
+Sort
+}
+
+CI_Sv_Close
+{
+Close
+}
+
+CI_Sv_Waiting
+{
+Waiting for servers to respond...
+}
+
+CI_Sv_PressRefresh
+{
+Press 'Refresh' to search for servers...
+}
+
+CI_Vote_WaitBot
+{
+Waiting for bot-options manifest...
+}
+
+CI_Vote_WaitGame
+{
+Waiting for game-options manifest...
+}
+
+CI_Vote_WaitServer
+{
+Waiting for server-options manifest...
+}
+
+CI_Vote_NoModeDesc
+{
+Gamemode description not available.
+}
+
+CI_Tip_ASHPOD_TIP
+{
+Use RELOAD to clear portals
+}
+
+CI_Tip_CANNON_TIP
+{
+Use RELOAD to blast a close-range shockwave
+}
+
+CI_Tip_CHAINGUN_TIP
+{
+Hold RELOAD to pre-spin for better accuracy
+}
+
+CI_Tip_CHAINSAW_TIP
+{
+Hold secondary attack to climb up walls
+}
+
+CI_Tip_CHUMTOAD_TIP
+{
+Use RELOAD button to detonate your thrown chumtoads
+}
+
+CI_Tip_DROP_TIP
+{
+Drop a explosive weapon, press O or bind "impulse 216"
+}
+
+CI_Tip_DUAL_FLAMETHROWER_TIP
+{
+Use RELOAD to throw napalm pools
+}
+
+CI_Tip_DUAL_TIP
+{
+Swap single and dual, press N or bind "impulse 205"
+}
+
+CI_Tip_EGON_TIP
+{
+Hold RELOAD to fire a nova bomb
+}
+
+CI_Tip_FEIGN_TIP
+{
+Feign your death, press 7 or bind "feign"
+}
+
+CI_Tip_FIST_TIP
+{
+Perform a hurricane kick with RELOAD
+}
+
+CI_Tip_FLAMETHROWER_TIP
+{
+Use secondary attack to throw fireballs
+}
+
+CI_Tip_FORCEGRAB_TIP
+{
+Use forcegrab, press G or bind "impulse 215"
+}
+
+CI_Tip_FREEZE_TIP
+{
+Use RELOAD button to throw a freeze grenade
+}
+
+CI_Tip_GAUSS_TIP
+{
+Hold RELOAD to fire a disarming EMP blast
+}
+
+CI_Tip_GRENADE_TIP
+{
+Use offhand grenades, press Q or bind "impulse 209"
+}
+
+CI_Tip_HGUN_TIP
+{
+Hold RELOAD to regenerate hornets faster
+}
+
+CI_Tip_IRONSIGHTS_TIP
+{
+Use ironsights, press I or bind "+ironsight"
+}
+
+CI_Tip_JUMP_TIP
+{
+Press JUMP three times for a triple jump
+}
+
+CI_Tip_KICK_TIP
+{
+Kicks knock weapons out of hands
+}
+
+CI_Tip_KNIFE_TIP
+{
+Use RELOAD button to knife snipe
+}
+
+CI_Tip_LASER_TIP
+{
+Use ATTACK2 to blow up ice plasma
+}
+
+CI_Tip_NUKE_TIP
+{
+Use RELOAD button to place a nuclear proximity mine
+}
+
+CI_Tip_PROP_TIP
+{
+You're a prop. ATTACK - models / RELOAD - decoy / Q - grenade
+}
+
+CI_Tip_PROX_TIP
+{
+Use RELOAD button to place proxmines
+}
+
+CI_Tip_RAIL_TIP
+{
+Hold RELOAD to fire an explosive nova rail attack
+}
+
+CI_Tip_ROCKETCROWBAR_TIP
+{
+Use RELOAD button to detonate your drunk rockets
+}
+
+CI_Tip_RPG_TIP
+{
+Toggle the laser on/off with the RELOAD button
+}
+
+CI_Tip_RUNE_TIP
+{
+Drop a rune, press J or bind "drop_rune"
+}
+
+CI_Tip_SILENCER_TIP
+{
+Use secondary attack to attach a silencer
+}
+
+CI_Tip_SNARK_TIP
+{
+Use secondary attack to throw all snarks
+}
+
+CI_Tip_SNOWBALL_TIP
+{
+Use RELOAD to make a new snowball
+}
+
+CI_Tip_THROW_TIP
+{
+Use secondary attack to throw the crowbar
+}
+
+CI_Tip_VEST_TIP
+{
+RELOAD enables proximity mode; ATTACK2 cancels
+}
+
+CI_Tip_WRENCH_TIP
+{
+Taunt your enemy, press 8 or bind "taunt"
+}
+
+CI_Tip_ZAPGUN_TIP
+{
+Use RELOAD button to fire a stun laser
+}
+
+CI_TextTip_01
+{
+Tired of blue skins? Type "cl_weaponmodel 0" in the console switches to real-life skins.
+}
+
+CI_TextTip_02
+{
+To five-high your friend with your leg, bind "impulse 206" to a button to kick.
+}
+
+CI_TextTip_03
+{
+Did you know you can shut off the humour? Type "cl_announcehumor 0" to make them shut up.
+}
+
+CI_TextTip_04
+{
+To stop these tips, type "cl_showtips 0".
+}
+
+CI_TextTip_05
+{
+For updates to this mod, see http://moddb.com/mods/cold-ice-remastered
+}
+
+CI_TextTip_06
+{
+This mod supports a grappling hook. If allowed by the server, bind "+hook" to deploy.
+}
+
+CI_TextTip_07
+{
+Cold Ice Remastered contains works from the community. For all credits, see readme.txt.
+}
+
+CI_TextTip_08
+{
+Swap between single and dual weapons, if available, bind "impulse 205".
+}
+
+CI_TextTip_09
+{
+To enable experimental model shadows, type "r_shadows 1".
+}
+
+CI_TextTip_10
+{
+To five-high your friend with your hand, bind "impulse 207" to a button to punch.
+}
+
+CI_TextTip_11
+{
+While looking ahead, tap "+forward" three times to perform a slide kick.
+}
+
+CI_TextTip_12
+{
+Did you know you can pick up live grenades? Look at a live grenade and tap "+use".
+}
+
+CI_TextTip_13
+{
+Did you know you can kick live grenades? Walk up to a live grenade and kick it!
+}
+
+CI_TextTip_14
+{
+Type "cl_righthand 0" for weapons held in the left hand.
+}
+
+CI_TextTip_15
+{
+To drop a rune, type "drop_rune" in the console or bind it to a key.
+}
+
+CI_TextTip_16
+{
+To turn off lifemeters/damage numbers of other players, type "cl_lifemeters 0" in the console.
+}
+
+CI_TextTip_17
+{
+Fast fragging announcements can be reduced by typing "cl_achievements 1" in the console.
+}
+
+CI_TextTip_18
+{
+To turn off weapon and rune messages, type "cl_minfo 0" in the console.
+}
+
+CI_TextTip_19
+{
+Throw a grenade if you have one, bind "impulse 209" to a button.
+}
+
+CI_TextTip_20
+{
+To turn off keyboard flips and slide, type "cl_kacro 0".
+}
+
+CI_TextTip_21
+{
+To turn screen roll while flipping, type "cl_antivomit 0" in the console.
+}
+
+CI_TextTip_22
+{
+Bind "impulse 210" to a button to perform a right flip.
+}
+
+CI_TextTip_23
+{
+Tap "+back" three times to perform a backflip.
+}
+
+CI_TextTip_24
+{
+Tap "+jump" against a wall to perform a wall climb.
+}
+
+CI_TextTip_25
+{
+To turn off weather effects, type "cl_weather 0" into the console.
+}
+
+CI_TextTip_26
+{
+Type "cl_wallclimbindicator 0" to turn off the hint above.
+}
+
+CI_TextTip_27
+{
+Join our Cold Ice Discord at discord.com/invite/Hu2Q6pcJn3
+}
+
+CI_TextTip_28
+{
+To fake your death, type "feign" in the console or bind it to a key.
+}
+
+CI_TextTip_29
+{
+Custom voiceover support is available. Try cl_voiceoverpath "hev".
+}
+
+CI_TextTip_30
+{
+Type "cl_weaponmodel 0" and "cl_sleevemodel 1" for real-life skins with blue sleeves.
+}
+
+CI_TextTip_31
+{
+Tap "+jump" two times to perform a double jump.
+}
+
+CI_TextTip_32
+{
+Tap "+jump" three times while running to perform a frontflip.
+}
+
+CI_TextTip_33
+{
+Bind "impulse 211" to a button to perform a left flip.
+}
+
+CI_TextTip_34
+{
+Tap "semicolon (;)" to show a menu of useful client commands.
+}
+
+CI_TextTip_35
+{
+Bind "impulse 212" to a button to perform a back flip.
+}
+
+CI_TextTip_36
+{
+Bind "impulse 213" to a button to perform a front flip.
+}
+
+CI_TextTip_37
+{
+Bind "feign" to pass out, at least for a minute.
+}
+
+CI_TextTip_38
+{
+Type "vote" in the chat to start a vote request.
+}
+
+CI_TextTip_39
+{
+Bind "taunt" to let the competition know how you feel.
+}
+
+CI_TextTip_40
+{
+Type "mutators" in the chat to start a rtv request.
+}
+
+CI_TextTip_41
+{
+Type "cl_thirdcamera 0" to turn off thirdperson in gamemodes.
+}
+
+CI_TextTip_42
+{
+Type "gameoptions" in the chat to start an option rtv request.
+}
+
+CI_TextTip_43
+{
+Type "serveroptions" in the chat to start an option rtv request.
+}
+
+CI_TextTip_44
+{
+Type "botoptions" in the chat to start a bot option rtv request.
+}
+
+CI_TextTip_45
+{
+Type "gamemodes" in the chat to start a game mode rtv request.
+}
+
+CI_TextTip_46
+{
+Type "maps" in the chat to start a map rtv request.
+}
+
+CI_TextTip_47
+{
+Holster your weapon to calm monsters and still kick or punch, press MOUSE3 or bind "impulse 219".
+}
+
+CI_Hud_Respawn
+{
+Can respawn in %s ...
+}
+
+CI_VoteHdr
+{
+%s | Your Vote: %s | Time Left: %s
+}
+
+CI_VoteHdr_For
+{
+%s for %s | Your Vote: %s | Time Left: %s
+}
+
+CI_Vote_None
+{
+None
+}
+
+CI_VoteHdr_Bot
+{
+Bot Options for %s | Items: %s | Time Left: %s
+}
+
+CI_VoteHdr_Game
+{
+Game Options for %s | Items: %s | Time Left: %s
+}
+
+CI_VoteHdr_Server
+{
+Server Options for %s | Items: %s | Time Left: %s
+}

@@ -563,9 +563,37 @@ jobs:
         name: compiled_maps
         path: ./${{env.FOLDER_NAME}}/maps.zip
 
+  verify_localization:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
+        submodules: recursive
+
+    # redist_ru must track redist: same manifest, resource tokens, titles entries, mode briefings and command menu.
+    # Every #CI_* token sent by the game code (src submodule) must have a titles.txt entry.
+    - name: Verify Russian localization
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: |
+        Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
+        Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Localization.psm1 -Force -DisableNameChecking
+        $root = (Resolve-Path .\${{env.FOLDER_NAME}}).Path
+        Test-Manifest "$root\manifest_ru" "$root\redist_ru"
+        Test-Localization "$root\redist" "$root\redist_ru" "${{env.GAME_FOLDER}}" "$root\src"
+
+    # Non-blocking report of server prints that are still raw English (see ai/localization.md §2.2).
+    - name: Report hard-coded server strings
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: |
+        $rows = @(& .\${{env.FOLDER_NAME}}\powershell\Find-HardcodedStrings.ps1 -Category player -Side server)
+        $rows | Format-Table File, Line, Dest, Text -AutoSize | Out-String -Width 300
+        Write-Output "$($rows.Count) server print(s) still send raw English."
+
   package_coldice:
     runs-on: windows-latest
-    needs: [windows_libs, linux_libs, compile_models, combine_maps, compile_sprites, compile_sounds]
+    needs: [windows_libs, linux_libs, compile_models, combine_maps, compile_sprites, compile_sounds, verify_localization]
 
     steps:
     - uses: actions/checkout@v4

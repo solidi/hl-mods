@@ -53,3 +53,7 @@ Docker support is available in `docker/`. However its building time is very slow
 
 1. Execute `Copy-Distribution.ps1` to copy files to game directory
 1. Execute `Build-Release.ps1` to generated a distributable zip file with pak file.
+
+## Localization
+
+`redist_ru/` is the Russian language overlay, shipped as `ice_v1_2_russian` (listed in `manifest_ru`). Any change to player-facing text in `redist/` must update its twin there. `powershell/Test-Localization.psm1` verifies this during `Build-Release.ps1` and in CI. See [ai/localization.md](ai/localization.md).

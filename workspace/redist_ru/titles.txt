@@ -1,0 +1,3560 @@
+//TITLES FOR HALF-LIFE (Russian / UTF-8)
+// This file must stay UTF-8 without a BOM: the HL25 engine font (chat, console, HUD strings) decodes UTF-8.
+// Keep every entry name identical to redist/titles.txt (Test-Localization checks it).
+// Position command $position x y 
+// x & y are from 0 to 1 to be screen resolution independent
+// -1 means center in each dimension
+// Effect command $effect <effect number>
+// effect 0 is fade in/fade out
+// effect 1 is flickery credits
+// effect 2 is write out (training room)
+// Text color r g b command $color
+// fadein time fadeout time / hold time
+// $fadein (message fade in time - per character in effect 2)
+// $fadeout (message fade out time)
+// $holdtime (stay on the screen for this long)
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 113 230
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+CR27
+{
+Исследовательский центр Черная Меза
+Черная Меза, Нью-Мексико
+}
+
+
+//INTRO CREDITS
+// Test values -- JAY
+// Lower left
+$position 0.1 0.8
+$effect 1
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 1.5
+$fadeout 0.5
+$holdtime 1.2
+
+CR1
+{
+Surreal
+}
+
+CR2
+{
+Napoleon
+}
+
+CR3
+{
+AudioCraZ
+}
+
+CR4
+{
+Infinity
+}
+
+CR5
+{
+Coconutmonkey28
+}
+
+CR6
+{
+SSJ_MicroHack
+}
+
+CR7
+{
+HUDSON
+}
+
+CR8
+{
+Plug
+}
+
+CR9
+{
+Jope
+}
+
+CR10
+{
+Panic
+}
+
+CR11
+{
+Apocalypso
+}
+
+CR12
+{
+Devious
+}
+
+CR13
+{
+Cyrus258
+}
+
+CR14
+{
+Schrade
+}
+
+CR15
+{
+tommyd
+}
+
+CR16
+{
+ToonCop
+}
+
+CR17
+{
+DarkCloud14
+}
+
+CR18
+{
+Split Spine
+}
+
+CR19
+{
+Gitbgff
+}
+
+CR20
+{
+EnemyZero
+}
+
+CR21
+{
+Kurayamikage
+}
+
+CR22
+{
+The Quamosity
+}
+
+CR23
+{
+ssfcgasl'sgo!
+}
+
+CR24
+{
+TheSpacePirate
+}
+
+CR25
+{
+Radiation Hazard
+}
+
+CR26
+{
+Kralich/David
+}
+
+CR35
+{
+BlueNightHawk
+}
+
+CR36
+{
+Bacontsu
+}
+
+CR37
+{
+Strast
+}
+
+CR38
+{
+А в будущем - может быть, и ты?
+}
+
+//END CREDITS
+$position -1 -1
+$effect 0
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 0.5
+$fadeout 0.5
+$holdtime 4
+
+VALVEIS
+{
+Над Cold Ice Remastered работали:
+}
+
+END1
+{
+[Первая команда] (1999-2002)
+Slimshady / Surreal
+Infinity
+rory
+Coconutmonkey28
+thebabel
+-TCR-CyberSpy
+Devious
+tommyd
+Schrade
+Jope
+Apocalypso
+Panic
+}
+
+END2
+{
+[Команда перезапуска] (2000-2001)
+AudioCraZ
+DarkCloud14
+CRash&bleED;
+aSsMoNkEy
+AxeL
+}
+
+END3
+{
+[Команда Remastered] (2021-2026)
+Surreal
+AudioCraZ
+Napoleon
+Bacontsu
+BlueNightHawk
+TheSpacePirate
+RadiationHazard
+Kralich/David
+ssfcgasl'sgo!
+Strast
+MitchellTheBoneLord
+}
+
+END4
+{
+[Спасибо GoldSrc Saturdays]
+crazydog
+Gryfhorn
+Ferrick
+b1rd
+pigcop
+nellia
+twten
+}
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+
+CR28
+{
+СУБЪЕКТ:
+Гордон Фримен
+Мужчина, 27 лет
+}
+
+CR29
+{
+ОБРАЗОВАНИЕ:
+Доктор философии, MIT, теоретическая физика
+}
+
+CR30
+{
+ДОЛЖНОСТЬ:
+Научный сотрудник
+}
+
+CR31
+{
+НАЗНАЧЕНИЕ:
+Лаборатория аномальных материалов
+}
+
+CR32
+{
+ДОПУСК:
+Уровень 3
+}
+
+CR33
+{
+АДМИНИСТРАТИВНЫЙ КУРАТОР:
+Засекречено
+}
+
+CR34
+{
+ПРИОРИТЕТ ПРИ ЧРЕЗВЫЧАЙНОЙ СИТУАЦИИ:
+На усмотрение
+}
+
+$fadein 0.03
+$holdtime 9
+
+GAMEOVER
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  ОЦЕНКА ПРЕКРАЩЕНА
+
+ЗАКЛЮЧЕНИЕ:
+Субъект не смог эффективно использовать
+человеческие ресурсы для достижения цели.
+}
+
+$fadein 0.03
+$holdtime 9
+TRAITOR
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  НАНЯТ
+
+ОЖИДАЕТ НАЗНАЧЕНИЯ
+}
+
+
+$fadein 0.03
+$holdtime 9
+LOSER
+{
+СУБЪЕКТ:  ФРИМЕН
+
+СТАТУС:  НАБЛЮДЕНИЕ ПРЕКРАЩЕНО
+
+ЗАКЛЮЧЕНИЕ:
+Субъект отклонил предложение о работе.
+}
+
+//CHAPTER TITLES
+
+$fadein 0.01
+$position -1 0.4
+$holdtime 3.5
+T0A0TITLE
+{
+УЧЕБНЫЙ КУРС
+}
+
+$position -1 0.65
+C0A0TITLE
+{
+ПРИБЫТИЕ В ЧЕРНУЮ МЕЗУ
+}
+
+OPENTITLE3
+{
+
+}
+
+OPENTITLE4
+{
+
+}
+
+C0A1TITLE
+{
+АНОМАЛЬНЫЕ МАТЕРИАЛЫ
+}
+
+C1A1TITLE
+{
+НЕПРЕДВИДЕННЫЕ ПОСЛЕДСТВИЯ
+}
+
+C1A2TITLE
+{
+ОФИСНЫЙ КОМПЛЕКС
+}
+
+C1A3TITLE
+{
+"У НАС ВРАГИ"
+}
+
+C1A4TITLE
+{
+ВЗРЫВНАЯ ШАХТА
+}
+
+C2A1TITLE
+{
+ВКЛЮЧЕНИЕ ПИТАНИЯ
+}
+
+C2A2TITLE
+{
+ПО РЕЛЬСАМ
+}
+
+C2A3TITLE
+{
+ЗАДЕРЖАНИЕ
+}
+
+C2A4TITLE1
+{
+ПЕРЕРАБОТКА ОТХОДОВ
+}
+
+C2A4TITLE2
+{
+СОМНИТЕЛЬНАЯ ЭТИКА
+}
+
+C2A5TITLE
+{
+ПОВЕРХНОСТНОЕ НАТЯЖЕНИЕ
+}
+
+C3A1TITLE
+{
+"ЗАБУДЬТЕ О ФРИМЕНЕ!"
+}
+
+C3A2TITLE
+{
+ЛЯМБДА-КОМПЛЕКС
+}
+
+C4A1TITLE
+{
+ЗЕН
+}
+
+C4A1ATITLE
+{
+НАРУШИТЕЛЬ
+}
+
+C4A1BTITLE
+{
+
+}
+
+C4A1CTITLE
+{
+
+}
+
+C4A1ETITLE
+{
+
+}
+
+C4A1FTITLE
+{
+
+}
+
+C4A2TITLE
+{
+ЛОГОВО ГОНАРХА
+}
+
+C4A3TITLE
+{
+НИХИЛАНТ
+}
+
+C5TITLE
+{
+ФИНАЛ
+}
+
+
+// In-Game messages
+$position -1 0.65
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 2.0
+// How long it takes to fade out the message after holding
+$fadeout 0.5
+
+GAMESAVED
+{
+Сохранено...
+}
+
+// Game title
+// This is a placeholder to hold the effects controls for the "Half-Life" title
+$position -1 -1
+// Only effect 0 is supported for game title
+$effect 0
+// This is the final color
+$color 180 180 180
+// Not used color2
+$color2 0 0 0
+// This is the time it takes to fade in the title
+$fadein 1.0
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.0
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+GAMETITLE
+{
+Half-Life
+}
+
+//HAZARD COURSE TEXT
+
+// Test values -- JAY
+$position -1 0.65
+// Scan-out text effect
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 200 50
+// This is the time it takes to fade each character
+$fadein 0.005
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.5
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+$position -1 0.3
+HZBUTTON1
+{
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ НАЖАТЬ КНОПКУ
+}
+
+$position -1 0.65
+HZBUTTON2
+{
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ НАЖАТЬ КНОПКУ
+}
+
+HZMOVE
+{
+ДВИЖЕНИЕ ВПЕРЕД - КЛАВИША "ВПЕРЕД"
+ДВИЖЕНИЕ НАЗАД - КЛАВИША "НАЗАД"
+ДВИЖЕНИЕ ВЛЕВО - КЛАВИША "ВЛЕВО"
+ДВИЖЕНИЕ ВПРАВО - КЛАВИША "ВПРАВО"
+}
+
+HZJUMP
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+}
+
+HZDUCK
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРИСЕСТЬ", ЧТОБЫ ПРИСЕСТЬ
+НАЖМИТЕ "ВПЕРЕД" + "ПРИСЕСТЬ" ВМЕСТЕ,
+ЧТОБЫ ДВИГАТЬСЯ СКРЫТНО
+}
+
+HZCOMBO
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ БЕЖАТЬ ВПЕРЕД
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+НАЖМИТЕ "ПРИСЕСТЬ", ЧТОБЫ ПРИСЕСТЬ
+НАЖМИТЕ "ПРЫЖОК", ЧТОБЫ ПРЫГНУТЬ
+}
+
+HZDUCKJUMP
+{
+НАЖМИТЕ "ВПЕРЕД" + "ПРЫЖОК" ВМЕСТЕ,
+ЗАТЕМ КЛАВИШУ "ПРИСЕСТЬ"
+}
+
+HZLADDER
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ ПОДНИМАТЬСЯ ПО ЛЕСТНИЦЕ
+НАЖМИТЕ "НАЗАД", ЧТОБЫ СПУСКАТЬСЯ ПО ЛЕСТНИЦЕ
+}
+
+HZLJUMP
+{
+ДВИГАЯСЬ ВПЕРЕД,
+ЗАЖМИТЕ "ПРИСЕСТЬ" -
+ЗАТЕМ НАЖМИТЕ "ПРЫЖОК"
+}
+
+$position -1 0.3
+HZLMOD
+{
+УБЕДИТЕСЬ, ЧТО ВЫ ПОДОБРАЛИ МОДУЛЬ ДЛИННОГО ПРЫЖКА
+В НАЧАЛЕ ПОЛОСЫ ПРЕПЯТСТВИЙ
+}
+
+$position -1 0.65
+HZMEDKIT
+{
+ИСПОЛЬЗУЙТЕ АПТЕЧКИ, ЗАЖАВ КЛАВИШУ ИСПОЛЬЗОВАНИЯ
+ДЕРЖИТЕ ЕЕ, ПОКА ЗДОРОВЬЕ НЕ ДОСТИГНЕТ 100
+ИЛИ АПТЕЧКА НЕ ОПУСТЕЕТ
+}
+
+HZMOMENT
+{
+ВРАЩАЙТЕ КОЛЕСА И РЫЧАГИ,
+ЗАЖАВ КЛАВИШУ ИСПОЛЬЗОВАНИЯ
+ДЕРЖИТЕ ЕЕ, ПОКА МОСТ НЕ ВСТАНЕТ НА МЕСТО
+}
+
+HZPUSH
+{
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ ПОДОЙТИ К ЯЩИКУ
+ПРОДОЛЖАЙТЕ ЖАТЬ "ВПЕРЕД", ЧТОБЫ ТОЛКАТЬ ЯЩИК
+}
+
+HZPULL
+{
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ" + "НАЗАД" ВМЕСТЕ,
+ЧТОБЫ ТЯНУТЬ ЯЩИК НА СЕБЯ
+}
+
+HZCROWBAR
+{
+ПОДОЙДИТЕ К МОНТИРОВКЕ
+НАЖМИТЕ "АТАКА 1", ЧТОБЫ ЛОМАТЬ ПРЕДМЕТЫ
+}
+ 
+HZLITEON
+{
+НАЖМИТЕ КЛАВИШУ ФОНАРИКА,
+ЧТОБЫ ВКЛЮЧИТЬ ФОНАРИК
+}
+
+HZLITEOFF
+{
+НАЖМИТЕ КЛАВИШУ ФОНАРИКА ЕЩЕ РАЗ,
+ЧТОБЫ ВЫКЛЮЧИТЬ ФОНАРИК
+}
+
+HZWEAPON
+{
+ПОДОЙДИТЕ К ОРУЖИЮ, ЧТОБЫ ПОДОБРАТЬ ЕГО
+}
+
+HZFIREWEAP
+{
+"АТАКА 1" - ОСНОВНАЯ АТАКА
+"АТАКА 2" - АЛЬТЕРНАТИВНАЯ АТАКА
+"ПЕРЕЗАРЯДКА" - ПЕРЕЗАРЯДИТЬ В ЛЮБОЙ МОМЕНТ
+}
+
+HZARMOR
+{
+НАЖМИТЕ И ДЕРЖИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ,
+ПОКА БРОНЯ КОСТЮМА НЕ ЗАРЯДИТСЯ
+ИЛИ ЗАРЯДНИК НЕ ОПУСТЕЕТ
+}
+
+HZSWIM
+{
+НАЖМИТЕ КЛАВИШУ "ВПЕРЕД"
+ЦЕЛЬТЕСЬ МЫШЬЮ ВО ВРЕМЯ ПЛАВАНИЯ
+ЕСЛИ ЗДОРОВЬЕ УБЫВАЕТ, НАЙДИТЕ ВОЗДУХ
+ОСТАВАЙТЕСЬ НА ВОЗДУХЕ, ПОКА ЗДОРОВЬЕ
+НЕ ВЕРНЕТСЯ К ПРЕЖНЕМУ УРОВНЮ
+}
+
+HZDAMAGE
+{
+НЕКОТОРЫЕ ВИДЫ УРОНА ОТОБРАЖАЮТСЯ
+НА ВАШЕМ ИНДИКАТОРЕ (HUD).
+НАПРАВЛЕНИЕ УРОНА ПОКАЗЫВАЮТ КРАСНЫЕ
+ВСПЫШКИ В ЦЕНТРЕ ЭКРАНА
+}
+
+HZHAZARD
+{
+РАДИАЦИОННАЯ ОПАСНОСТЬ
+ВКЛЮЧАЕТ СЧЕТЧИК ГЕЙГЕРА
+}
+
+HZSCIENTIST
+{
+ПОДОЙДИТЕ К УЧЕНОМУ
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ ОН ВАС ПОДЛЕЧИЛ
+}
+
+HZBARNEY
+{
+ПОДОЙДИТЕ К ОХРАННИКУ
+НАЖМИТЕ КЛАВИШУ ИСПОЛЬЗОВАНИЯ, ЧТОБЫ ПОЛУЧИТЬ ПОМОЩЬ
+ИДИТЕ К ДВЕРИ, И ОХРАННИК
+НАЖМЕТ НА КНОПКИ
+}
+
+HZTRAIN
+{
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ", ЧТОБЫ УПРАВЛЯТЬ ВАГОНЕТКОЙ
+НАЖМИТЕ "ВПЕРЕД", ЧТОБЫ УСКОРИТЬСЯ
+НАЖМИТЕ "НАЗАД", ЧТОБЫ ЗАМЕДЛИТЬСЯ
+НАЖМИТЕ "ИСПОЛЬЗОВАТЬ" ЕЩЕ РАЗ, ЧТОБЫ ОТПУСТИТЬ
+}
+
+HZDONE
+{
+ПОЗДРАВЛЯЕМ!
+ВЫ ПРОШЛИ УЧЕБНЫЙ КУРС
+ЧЕРНОЙ МЕЗЫ.
+ВОЗВРАЩАЙТЕСЬ В ЛЮБОЕ ВРЕМЯ.
+}
+
+Spec_Mode1
+{
+Закрепленная камера слежения
+}
+
+Spec_Mode2
+{
+Свободная камера слежения
+}
+
+Spec_Mode3
+{
+Свободный обзор
+}
+
+Spec_Mode4
+{
+От первого лица
+}
+
+Spec_Mode5
+{
+Свободная карта
+}
+
+Spec_Mode6
+{
+Карта со слежением
+}
+
+Spec_NoTarget
+{
+Нет доступных целей. Нельзя включить камеру слежения.
+}
+
+Spec_Help_Title
+{
+Режим зрителя
+}
+
+Spec_Help_Text
+{
+Клавиши для смены вида:
+
+ FIRE1 - следить за следующим игроком
+ FIRE2 - следить за предыдущим игроком
+ JUMP - сменить режим обзора
+ USE - сменить режим окна-вставки
+ 
+ DUCK  - меню зрителя
+  
+В режиме обзора карты:
+
+ MOVELEFT - влево
+ MOVERIGHT - вправо
+ FORWARD - приблизить
+ BACK - отдалить
+ MOUSE - вращение вокруг карты/цели
+}
+
+Spec_Slow_Motion
+{
+Замедление
+}
+
+Spec_Replay
+{
+Мгновенный повтор
+}
+
+Spec_Auto
+{
+Авто
+}
+
+// Multiplayer Scoreboard
+Spec_Map
+{
+Карта
+}
+
+Spectators
+{
+Зрители
+}
+
+Unassigned
+{
+Без команды
+}
+
+TEAMS
+{
+КОМАНДЫ
+}
+
+PLAYERS
+{
+ИГРОКИ
+}
+
+CLASS
+{
+КЛАСС
+}
+
+SCORE
+{
+СЧЕТ
+}
+
+FRAGS
+{
+ФРАГИ
+}
+
+DEATHS
+{
+СМЕРТИ
+}
+
+LATENCY
+{
+ПИНГ
+}
+
+VOICE
+{
+ГОЛОС
+}
+
+// other menu text
+Menu_OK
+{
+ОК
+}
+
+Menu_Cancel
+{
+ОТМЕНА
+}
+
+Mic_Volume
+{
+Громкость микрофона
+}
+
+Speaker_Volume
+{
+Громкость динамиков
+}
+
+Voice_Properties
+{
+Настройки голоса
+}
+
+Map_Description_not_available
+{
+Описание карты недоступно.
+}
+
+Player
+{
+игрок
+}
+
+Player_plural
+{
+игроков
+}
+
+Muted
+{
+Вы заглушили игрока %s.
+}
+
+Unmuted
+{
+Вы сняли заглушение с игрока %s.
+}
+
+No_longer_hear_that_player
+{
+Вы больше не будете слышать этого игрока.
+}
+
+OBS_NONE
+{
+Настройки камеры
+}
+
+OBS_CHASE_LOCKED
+{
+Закрепл. слежение
+}
+
+OBS_CHASE_FREE
+{
+Свободное слежение
+}
+
+OBS_ROAMING
+{
+Свободный полет
+}
+
+OBS_IN_EYE
+{
+От первого лица
+}
+
+OBS_MAP_FREE
+{
+Свободная карта
+}
+
+OBS_MAP_CHASE
+{
+Карта со слежением
+}
+
+SPECT_OPTIONS
+{
+Настройки
+}
+
+CAM_OPTIONS
+{
+Настройки камеры
+}
+
+Spec_Duck
+{
+Нажмите DUCK для меню зрителя
+}
+
+Valve_Close
+{
+Закрыть
+}
+
+Valve_Help
+{
+Помощь
+}
+
+Valve_Settings
+{
+Настройки
+}
+
+Valve_Chat_Messages
+{
+Сообщения чата
+}
+
+Valve_Show_Status
+{
+Показать статус
+}
+
+Valve_View_Cone
+{
+Конус обзора
+}
+
+Valve_Player_Names
+{
+Имена игроков
+}
+
+Valve_PIP
+{
+Картинка в картинке
+}
+
+Valve_Auto_Director
+{
+Автодиректор
+}
+
+Valve_Show_Score
+{
+Показать счет
+}
+
+Title_VoteGameplay
+{
+ГОЛОСОВАНИЕ: РЕЖИМ
+}
+
+Title_VoteMap
+{
+ГОЛОСОВАНИЕ: КАРТА
+}
+
+Title_VoteMutator
+{
+ГОЛОСОВАНИЕ: МУТАТОР
+}
+
+ffa
+{
+ВСЕ ПРОТИВ ВСЕХ
+}
+
+teamplay
+{
+КОМАНДНАЯ ИГРА
+}
+
+arena
+{
+1 НА 1
+}
+
+chilldemic
+{
+ХОЛОДЕМИЯ
+}
+
+ctc
+{
+ПОЙМАЙ ЖАБУ
+}
+
+gungame
+{
+ГАНГЕЙМ
+}
+
+jvs
+{
+ИИСУС ПРОТИВ САНТЫ
+}
+
+lms
+{
+КОРОЛЕВСКАЯ БИТВА
+}
+
+snowball
+{
+БИТВА СНЕЖКАМИ
+}
+
+random
+{
+СЛУЧАЙНЫЙ
+}
+
+You_Dead
+{
+ВЫ МЕРТВЫ
+}
+
+Next_Round
+{
+Ожидание следующего раунда.
+}
+
+coldskull
+{
+ЛЕДЯНЫЕ ЧЕРЕПА
+}
+
+ctf
+{
+ЗАХВАТ ФЛАГА
+}
+
+shidden
+{
+SHIDDEN
+}
+
+horde
+{
+ОРДА
+}
+
+instagib
+{
+ИНСТАГИБ
+}
+
+prophunt
+{
+ПРЯТКИ
+}
+
+busters
+{
+БАСТЕРЫ
+}
+
+coldspot
+{
+ЛЕДЯНАЯ ТОЧКА
+}
+
+level
+{
+УРОВЕНЬ
+}
+
+skulls
+{
+ЧЕРЕПА
+}
+
+You_Spec
+{
+ВЫ НАБЛЮДАЕТЕ
+}
+
+Spec_Menu
+{
+Меню настроек [ +COMMANDMENU ]
+}
+
+Choose_Option
+{
+Выберите пункт меню.
+}
+
+Select_Mode
+{
+ВЫБОР РЕЖИМА
+}
+
+loot
+{
+ДОБЫЧА
+}
+
+kts
+{
+ПНИ СНЕЖНЫЙ КОМ
+}
+
+// "Accept All Cookies" instant mutator wall. Keep each agreement paragraph on one line under 500 characters.
+Cookies_Title
+{
+МЫ ЦЕНИМ ВАШУ КОНФИДЕНЦИАЛЬНОСТЬ
+}
+
+Cookies_Accept
+{
+Принять все cookie
+}
+
+Cookies_Reject
+{
+Отклонить все cookie
+}
+
+Cookies_Agreement
+{
+ПОЛИТИКА COOKIE COLD ICE REMASTERED И ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ О ФРАГАХ
+Последнее обновление: за миг до того, как вас убили.
+
+Продолжая играть на этом сервере ("Арена"), вы ("Возрождаемый") соглашаетесь на хранение cookie, крошек и прочей выпечки на вашем устройстве, клавиатуре и в щелях между клавишами.
+Это уведомление намеренно появляется в самый неподходящий момент, в полном соответствии с отраслевыми стандартами.
+
+1. ЧТО ТАКОЕ COOKIE?
+Cookie - это небольшие текстовые файлы, которые запоминают ваши предпочтения: любимое оружие, нелюбимую карту и сколько раз вы нарочно прыгнули в лаву. Некоторые cookie - с шоколадной крошкой. Большинство - нет.
+
+2. СТРОГО НЕОБХОДИМЫЕ COOKIE
+Эти cookie обеспечивают работу игры. Они помнят, что вы живы, а это сейчас временное состояние. Отключить их нельзя, но вы можете попробовать.
+
+3. COOKIE ПРОИЗВОДИТЕЛЬНОСТИ
+Мы собираем анонимную статистику о том, как часто вы мажете из рейлгана, сколько времени читаете это соглашение и сколько врагов целится в вас прямо сейчас. Ответ на последний вопрос: все.
+
+4. ЦЕЛЕВЫЕ COOKIE
+Целевые cookie показывают вам подходящую рекламу и помогают другим игрокам взять вас на прицел. Пока это окно открыто, вы остаетесь законной целью. Советуем все равно читать дальше.
+
+5. ФУНКЦИОНАЛЬНЫЕ COOKIE
+Эти cookie помнят ваш прицел, чувствительность и обиды. Ими делятся с учеными Черной Мезы в исследовательских целях и со снарками в развлекательных.
+
+6. COOKIE ТРЕТЬИХ ЛИЦ
+Среди наших партнеров - столовая Черной Мезы, хедкраб по имени Ламарр, туристическое бюро Зена и человек в синем костюме, который не называет своего имени. У каждого партнера своя политика конфиденциальности, и никто из них ее не читал.
+
+7. ХРАНЕНИЕ ДАННЫХ
+Ваши данные хранятся до тепловой смерти Вселенной или до следующей смены карты, смотря что наступит раньше. Снежки хранятся, пока не растают.
+
+8. ВАШИ ПРАВА
+Вы вправе получить, исправить или удалить свои данные. Для этого заполните форму 27Б/6 в трех экземплярах и отправьте ее факсом в лабораторию аномальных материалов. Ответ - в течение семи-десяти рабочих резонансных каскадов.
+
+9. ИЗМЕНЕНИЯ ПОЛИТИКИ
+Мы можем изменить эту политику в любой момент, без предупреждения, посреди перестрелки. Продолжая играть после изменения, вы принимаете его, предыдущее и все, что мы придумаем потом.
+
+10. СОГЛАСИЕ
+Нажимая "Принять все cookie", вы соглашаетесь со всем, что выше, ниже и сбоку от этого текста. Нажав "Отклонить все cookie", вы будете немедленно удалены с сервера, ведь без cookie мы не можем вспомнить, кто вы. Выбирайте мудро. В вас стреляют.
+}
+
+// "bsod" instant mutator crash screen. Keep each paragraph on one line under 500 characters.
+BSOD_Title
+{
+COLD ICE OS
+}
+
+BSOD_Button
+{
+Сбой прошел успешно
+}
+
+BSOD_Body
+{
+Произошла критическая ошибка 0E по адресу 0028:C0FFEE11 в VXD FRAGMGR(01) + 00001999. Текущий матч завершен, чтобы не повредить ваше соотношение убийств и смертей.
+
+FRAG_LIMIT_NOT_LESS_OR_EQUAL
+
+*** STOP: 0x0000001E (0xC0000005, 0xBFF9DFFF, 0x00000000, 0x0000DEAD)
+*** HEADCRAB.SYS - Address BFF9DFFF base at BFF90000, DateStamp 1998c01d
+
+EAX=00C0FFEE  EBX=0000DEAD  ECX=00000067  EDX=BADF00D5
+ESI=00000069  EDI=00000000  EBP=0064FEC4  ESP=0064FE84
+
+*  Нажмите любую клавишу для продолжения. Шутка, используйте кнопку.
+*  Нажмите CTRL+ALT+DEL, чтобы потерять все несохраненные фраги на всех картах.
+
+Начинается дамп физической памяти...
+Сброс снарков на диск... 100
+Дамп физической памяти завершен.
+
+Обратитесь к системному администратору или ученому в лабораторном халате за помощью.
+}
+
+
+// Server messages sent as "#CI_*" tokens through TextMsg (UTIL_ClientPrintAll / ClientPrint).
+// %s are parameters filled by the client, in order. Keep each entry under 100 bytes:
+// the client formats into a 128-byte buffer (MSG_BUF_SIZE in cl_dll/text_message.cpp).
+// CI_Mode_* are the scoreboard mode names (GetGameName in cl_dll/util.cpp).
+
+CI_Victors
+{
+Победителей несколько!
+}
+
+CI_Victor
+{
+%s побеждает!
+}
+
+CI_TimeVictor
+{
+Время вышло: побеждает %s!
+}
+
+CI_NoWinner
+{
+Раунд окончен!
+Победителей нет!
+}
+
+CI_NoWinnerRound
+{
+В этом раунде нет победителя!
+}
+
+CI_EveryoneKilled
+{
+Все погибли!
+}
+
+CI_DrawTime
+{
+Время вышло: ничья!
+}
+
+CI_BattleBegins
+{
+Бой начнется через %s
+}
+
+CI_PlayersEntered
+{
+%s Игроков на арене: %s!
+}
+
+CI_RoundWinners
+{
+%s Раунд окончен, есть победители!
+}
+
+CI_RoundNoWinners
+{
+%s Раунд окончен без победителей!
+}
+
+CI_NoWinnersRound
+{
+%s В этом раунде нет победителей!
+}
+
+CI_DestroyHorde
+{
+Уничтожай орду!
+Не своих!
+}
+
+CI_DestroyJesus
+{
+Уничтожь Иисуса!
+Не своих!
+}
+
+CI_DestroyProps
+{
+Уничтожай пропы!
+Не своих!
+}
+
+CI_DestroyShidden
+{
+Уничтожай Shidden!
+Не своих!
+}
+
+CI_WaveBegins
+{
+Волна %s начинается!
+}
+
+CI_HordeBegun
+{
+Орда наступает!
+}
+
+CI_HuntersFree
+{
+Охотники на свободе!
+}
+
+CI_GreenZone
+{
+Вы получаете урон - найдите зеленую зону!
+}
+
+CI_SafeAppeared
+{
+[Royale] Появилась безопасная зона!
+}
+
+CI_SafeShrunk
+{
+[Royale] Безопасная зона сузилась!
+}
+
+CI_BothEliminated
+{
+Обе команды выбыли - ничья!
+}
+
+CI_RedWins
+{
+Победа красных!
+}
+
+CI_BlueWins
+{
+Победа синих!
+}
+
+CI_TimeRedWins
+{
+Время вышло: победа красных!
+}
+
+CI_TimeBlueWins
+{
+Время вышло: победа синих!
+}
+
+CI_Standing
+{
+%s
+остается на ногах!
+}
+
+CI_NoneStanding
+{
+Никто не устоял!
+}
+
+CI_RoyaleBegun
+{
+Королевская битва началась!
+}
+
+CI_Eliminated
+{
+[Royale] %s выбывает из раунда!
+}
+
+CI_SecondWarning
+{
+[Game] Осталось %s сек...
+}
+
+CI_WonRoundOf
+{
+[Game] %s выигрывает раунд %s из %s!
+}
+
+CI_WonRound
+{
+[Game] %s выигрывает раунд!
+}
+
+CI_Joined
+{
+[Game] %s входит в игру
+}
+
+CI_Welcome
+{
+[System] Добро пожаловать в Cold Ice Remastered v1.2. Список команд: "help" в консоли.
+}
+
+CI_WelcomeVersion
+{
+[System] Добро пожаловать в Cold Ice Remastered v1.2 (%s). Список команд: "help" в консоли.
+}
+
+CI_Headshot
+{
+Для фрага нужен выстрел в голову!
+}
+
+CI_FirstBlood
+{
+%s проливает первую кровь!
+}
+
+CI_PlayNextRound
+{
+Вы сыграете в следующем раунде
+}
+
+CI_RemainSpectator
+{
+Вы остаетесь зрителем
+Меню: +commandmenu
+}
+
+CI_SwitchedSpectator
+{
+[Game] %s переходит в режим зрителя
+}
+
+CI_Team_Red
+{
+красных
+}
+
+CI_Team_Blue
+{
+синих
+}
+
+CI_FlagReturned
+{
+Флаг %s возвращен на базу!
+}
+
+CI_FlagReturnedBy
+{
+Флаг %s вернул игрок %s!
+}
+
+CI_HaveFlag
+{
+У вас флаг %s!
+}
+
+CI_CantReturnFlag
+{
+Нельзя вернуть флаг, пока несете другой!
+}
+
+CI_YouScored
+{
+Очко ваше!
+}
+
+CI_ScoredFor
+{
+%s приносит очко команде %s!
+}
+
+CI_CantScoreFlag
+{
+Нельзя забить, пока ваш флаг не на базе!
+}
+
+CI_SpotCenter
+{
+Чтобы набрать очки, встаньте в центр ледяной точки!
+}
+
+CI_SpotContested
+{
+Точка оспаривается. Удерживайте ее в одиночку!
+}
+
+CI_SpotMoved
+{
+[ColdSpot] Ледяная точка переместилась!
+}
+
+CI_ToadSpawned
+{
+[CtC] Появилась жаба!
+}
+
+CI_ToadSlipped
+{
+Жаба ускользнула!
+}
+
+CI_ToadPoint
+{
+Вы заработали очко!
+}
+
+CI_LeveledUp
+{
+Новый уровень!
+}
+
+CI_GunGameWon
+{
+%s побеждает в GunGame!
+}
+
+CI_LootExposed
+{
+Добыча обнаружена!
+Найди ее!
+}
+
+CI_LootEntered
+{
+[Loot] Игроков в игре: %s! Ищите и ломайте ящики!
+}
+
+CI_CratesDropped
+{
+[Loot] Ящики сброшены! В одном из них добыча!
+}
+
+CI_Mode_Ffa
+{
+Все против всех
+}
+
+CI_Mode_Teamplay
+{
+Командный бой
+}
+
+CI_Mode_Arena
+{
+1 на 1
+}
+
+CI_Mode_Lms
+{
+Королевская битва
+}
+
+CI_Mode_Busters
+{
+Бастеры
+}
+
+CI_Mode_Chilldemic
+{
+Холодемия
+}
+
+CI_Mode_Coldskull
+{
+Ледяные черепа
+}
+
+CI_Mode_Coldspot
+{
+Ледяная точка
+}
+
+CI_Mode_Ctc
+{
+Поймай жабу
+}
+
+CI_Mode_Ctf
+{
+Захват флага
+}
+
+CI_Mode_Gungame
+{
+Гангейм
+}
+
+CI_Mode_Horde
+{
+Орда
+}
+
+CI_Mode_Instagib
+{
+Инстагиб
+}
+
+CI_Mode_Jvs
+{
+Санты против Иисуса
+}
+
+CI_Mode_Kts
+{
+Пни снежный ком
+}
+
+CI_Mode_Loot
+{
+Добыча
+}
+
+CI_Mode_Prophunt
+{
+Прятки
+}
+
+CI_Mode_Shidden
+{
+Невидимки
+}
+
+CI_Mode_Snowball
+{
+Битва снежками
+}
+
+// Server messages, batch 2 (from powershell/Find-HardcodedStrings.ps1): votes, instant mutators, mode events.
+
+CI_NoVictorsStartingAnother
+{
+Победителей нет, начинается новый раунд.
+}
+
+CI_PrepareForArenaBattle
+{
+Приготовьтесь к бою на арене
+
+%s...
+}
+
+CI_CannotPortalSky
+{
+Нельзя открыть портал в небо!
+}
+
+CI_Bust_HasKilledTheBuster
+{
+[Busters] %s убивает бастера!
+}
+
+CI_Bust_Died
+{
+[Busters] %s погибает!
+}
+
+CI_LongLiveTheNew
+{
+Да здравствует новый бастер!
+}
+
+CI_Bust_IsBusting
+{
+[Busters] %s теперь бастер!
+}
+
+CI_DoledTheMostFrags
+{
+%s набирает больше всех фрагов!
+}
+
+CI_PrepareForChilldemic
+{
+Приготовьтесь к Холодемии
+
+%s...
+}
+
+CI_Demic_IsPatientZero
+{
+[Demic] %s - нулевой пациент!
+}
+
+CI_Demic_HasBeenInfectedSurvivors
+{
+[Demic] %s заражен! Осталось выживших: %s!
+}
+
+CI_Demic_SurvivorsDefeated
+{
+[Demic] Выжившие повержены!
+}
+
+CI_Vote_SinglePersonGetsThe
+{
+[VOTE] Голос единственного игрока решает.
+}
+
+CI_Vote_WeNeedVoteS
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "vote".
+}
+
+CI_Vote_VoteSuccess
+{
+[VOTE] Голосование успешно!
+}
+
+CI_Vote_Voted
+{
+[VOTE] %s голосует (%s / %s)
+}
+
+CI_Vote_RtvIsOnlyAvailable
+{
+[VOTE] RTV доступно только во время матча. Голосуйте в конце игры.
+}
+
+CI_Vote_AnotherRtvIsIn
+{
+[VOTE] Уже идет другое RTV (%s). Подождите %s сек.
+}
+
+CI_Vote_AnotherRtvIsIn2
+{
+[VOTE] Уже идет другое RTV (открыто: %s). Подождите %s сек.
+}
+
+CI_Vote_RtvCooldownIsActive
+{
+[VOTE] RTV на перезарядке после %s. Подождите %s сек.
+}
+
+CI_Vote_WeNeedVoteS2
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "mutators".
+}
+
+CI_Vote_MutatorVoteSuccess
+{
+[VOTE] Голосование за мутаторы успешно!
+}
+
+CI_Vote_WeNeedVoteS3
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "gamemodes".
+}
+
+CI_Vote_GamemodesVoteSuccess
+{
+[VOTE] Голосование за режим успешно!
+}
+
+CI_Vote_WeNeedVoteS4
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "maps".
+}
+
+CI_Vote_MapsVoteSuccess
+{
+[VOTE] Голосование за карту успешно!
+}
+
+CI_Vote_YouVotedForWaiting
+{
+[VOTE] Ваш голос: "%s". Ждем остальных.
+}
+
+CI_Vote_NoGameOptionsVote
+{
+[VOTE] Голосование за опции игры сейчас не открыто.
+}
+
+CI_Vote_YouVotedOn
+{
+[VOTE] Ваш голос: "%s" за %s.
+}
+
+CI_Vote_NoServerOptionsVote
+{
+[VOTE] Голосование за опции сервера сейчас не открыто.
+}
+
+CI_Vote_NoBotOptionsVote
+{
+[VOTE] Голосование за опции ботов сейчас не открыто.
+}
+
+CI_Vote_WeNeedVoteS5
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "gameoptions".
+}
+
+CI_Vote_GameOptionsVoteSuccess
+{
+[VOTE] Голосование за опции игры успешно!
+}
+
+CI_Vote_WeNeedVoteS6
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "serveroptions".
+}
+
+CI_Vote_ServerOptionsVoteSuccess
+{
+[VOTE] Голосование за опции сервера успешно!
+}
+
+CI_Vote_BotOptionsCanOnly
+{
+[VOTE] За опции ботов можно голосовать только во время матча.
+}
+
+CI_Vote_WeNeedVoteS7
+{
+[VOTE] Нужно голосов: %s за %s сек. Остальные, введите "botoptions".
+}
+
+CI_Vote_BotOptionsVoteSuccess
+{
+[VOTE] Голосование за опции ботов успешно!
+}
+
+CI_DiscardedRune
+{
+Руна выброшена
+}
+
+CI_CannotSpectateMidRound
+{
+Нельзя стать зрителем посреди раунда.
+Выбор будет доступен после раунда.
+}
+
+CI_AllDecoysAreDeployed
+{
+Все приманки уже расставлены.
+}
+
+CI_Ctc_HasCapturedTheChumtoad
+{
+[CtC] %s хватает жабу!
+}
+
+CI_Ctc_HasDroppedTheChumtoad
+{
+[CtC] %s роняет жабу!
+}
+
+CI_Ctc_HasScoredAPoint
+{
+[CtC] %s зарабатывает очко!
+}
+
+CI_DontShootFistsKicks
+{
+Не стрелять!!!
+(только кулаки / пинки / подкаты!)
+}
+
+CI_Mut_RemoveFuncNothingLeft
+{
+[Mutators] Remove func_*: удалять больше нечего!
+}
+
+CI_Mut_UnarmedNothingAllowedHere
+{
+[Mutators] Безоружные: здесь ничего не разрешено!
+}
+
+CI_Mut_Unarmed
+{
+[Mutators] Безоружные!
+}
+
+CI_Mut_RandomWeaponNothingAllowed
+{
+[Mutators] Случайное оружие: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomWeapon
+{
+[Mutators] Случайное оружие: %s!
+}
+
+CI_Mut_AllGunsNothingAllowed
+{
+[Mutators] Весь арсенал: здесь ничего не разрешено!
+}
+
+CI_Mut_AllGuns
+{
+[Mutators] Весь арсенал!
+}
+
+CI_Mut_RandomItemNothingAllowed
+{
+[Mutators] Случайный предмет: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomItem
+{
+[Mutators] Случайный предмет: %s!
+}
+
+CI_Mut_LongJumpNothingAllowed
+{
+[Mutators] Длинный прыжок: здесь ничего не разрешено!
+}
+
+CI_Mut_LongJump
+{
+[Mutators] Длинный прыжок!
+}
+
+CI_Mut_RandomRuneNothingAllowed
+{
+[Mutators] Случайная руна: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomRune
+{
+[Mutators] Случайная руна: %s!
+}
+
+CI_Mut_ButterfingersNothingAllowedHere
+{
+[Mutators] Дырявые руки: здесь ничего не разрешено!
+}
+
+CI_Mut_Butterfingers
+{
+[Mutators] Дырявые руки!
+}
+
+CI_Mut_DualWieldNothingAllowed
+{
+[Mutators] Оружие в обеих руках: здесь ничего не разрешено!
+}
+
+CI_Mut_DualWield
+{
+[Mutators] Оружие в обеих руках!
+}
+
+CI_Mut_WeaponRouletteNothingAllowed
+{
+[Mutators] Оружейная рулетка: здесь ничего не разрешено!
+}
+
+CI_Mut_WeaponRoulette
+{
+[Mutators] Оружейная рулетка!
+}
+
+CI_Mut_RuneBurstNobodyHad
+{
+[Mutators] Взрыв рун: ни у кого не было руны!
+}
+
+CI_Mut_RuneBurst
+{
+[Mutators] Взрыв рун!
+}
+
+CI_Mut_RobinHoodNothingAllowed
+{
+[Mutators] Робин Гуд: здесь ничего не разрешено!
+}
+
+CI_Mut_RobinHoodNobodyTo
+{
+[Mutators] Робин Гуд: грабить некого!
+}
+
+CI_Mut_RobinHoodWasRobbed
+{
+[Mutators] Робин Гуд: %s ограблен, добыча у %s!
+}
+
+CI_Mut_RandomAmmoNothingAllowed
+{
+[Mutators] Случайные патроны: здесь ничего не разрешено!
+}
+
+CI_Mut_RandomAmmo
+{
+[Mutators] Случайные патроны: %s!
+}
+
+CI_Mut_HotfingersNothingAllowedHere
+{
+[Mutators] Горячие пальцы: здесь ничего не разрешено!
+}
+
+CI_Mut_Hotfingers
+{
+[Mutators] Горячие пальцы!
+}
+
+CI_Mut_MaxAmmo
+{
+[Mutators] Полный боезапас!
+}
+
+CI_Mut_DryFire
+{
+[Mutators] Холостой выстрел!
+}
+
+CI_Mut_NoArmor
+{
+[Mutators] Без брони!
+}
+
+CI_Mut_PassItLeftNothing
+{
+[Mutators] Передай налево: здесь ничего не разрешено!
+}
+
+CI_Mut_PassItLeftNobody
+{
+[Mutators] Передай налево: передавать некому!
+}
+
+CI_Mut_PassItLeft
+{
+[Mutators] Передай налево!
+}
+
+CI_Mut_RuneShuffleNobodyTo
+{
+[Mutators] Перетасовка рун: тасовать нечего!
+}
+
+CI_Mut_RuneShuffle
+{
+[Mutators] Перетасовка рун!
+}
+
+CI_Mut_NothingAllowedHere
+{
+[Mutators] %s: здесь ничего не разрешено!
+}
+
+CI_Mut_Run
+{
+[Mutators] %s! Беги!
+}
+
+CI_Mut_KaboomNothingLeftTo
+{
+[Mutators] Бабах: взрывать больше нечего!
+}
+
+CI_Mut_Kaboom
+{
+[Mutators] Бабах!
+}
+
+CI_Mut_1Health
+{
+[Mutators] +1 здоровья!
+}
+
+CI_Mut_100Armor
+{
+[Mutators] +100 брони!
+}
+
+CI_Mut_100Health
+{
+[Mutators] +100 здоровья!
+}
+
+CI_Mut_1Health2
+{
+[Mutators] 1 здоровья!
+}
+
+CI_Mut_AcceptAllCookies
+{
+[Mutators] Принять все cookie!
+}
+
+CI_Mut_BlueScreenOfDeath
+{
+[Mutators] Синий экран смерти!
+}
+
+CI_Mut_ExtraAmmo
+{
+[Mutators] Дополнительные патроны!
+}
+
+CI_Mut_HotPotato
+{
+[Mutators] Горячая картошка!
+}
+
+CI_Mut_HumanAssassin
+{
+[Mutators] Человек-убийца!
+}
+
+CI_Mut_Nice
+{
+[Mutators] Неплохо!
+}
+
+CI_Mut_NothingSelected
+{
+[Mutators] Ничего не выбрано!
+}
+
+CI_Mut_PetChumtoad
+{
+[Mutators] Ручная жаба!
+}
+
+CI_Mut_PetSnark
+{
+[Mutators] Ручной снарк!
+}
+
+CI_Mut_RandomDamage
+{
+[Mutators] Случайный урон!
+}
+
+CI_Mut_SixSeeeeven
+{
+[Mutators] Six, seeeeven!
+}
+
+CI_Mut_SwapHealthAndArmor
+{
+[Mutators] Здоровье и броня меняются местами!
+}
+
+CI_Mut_Tripmine
+{
+[Mutators] Растяжка!
+}
+
+CI_LauncherMode
+{
+Режим гранатомета: %s
+}
+
+CI_CannotGrappleSky
+{
+Нельзя зацепиться за небо!
+}
+
+CI_Gg_YourLevelWasLost
+{
+[GunGame] Уровень потерян из-за самоубийства!
+}
+
+CI_Gg_YourLevelWasStolen
+{
+[GunGame] Ваш уровень украл %s!
+}
+
+CI_Gg_YourLevelWasIncreased
+{
+[GunGame] Уровень повышен за кражу!
+}
+
+CI_Gg_YouIncreasedYourLevel
+{
+[GunGame] Ваш уровень: %s (получено: %s)!
+}
+
+CI_Gg_YouNeedFragsTo
+{
+[GunGame] Нужно фрагов: %s до уровня %s!
+}
+
+CI_Gg_YouNeedFragsTo2
+{
+[GunGame] Нужно фрагов: %s до уровня %s.
+}
+
+CI_Gg_YouHaveReachedThe
+{
+[GunGame] Вы добрались до последнего оружия.
+}
+
+CI_DispatchedTheMostEnemies
+{
+%s уничтожает больше всех врагов!
+}
+
+CI_TiedWithFrags
+{
+%s: ничья, фрагов: %s!
+}
+
+CI_Horde_WinnersTiedWithFrags
+{
+[Horde] Победители: %s (ничья, фрагов: %s)
+}
+
+CI_PlayersJoiningWaveBegins
+{
+Игроки подключаются. Волна %s скоро начнется.
+}
+
+CI_PrepareForHorde
+{
+Приготовьтесь к Орде
+
+%s...
+}
+
+CI_Horde_HasBeenDefeatedSurvivors
+{
+[Horde] %s повержен! Осталось выживших: %s!
+}
+
+CI_Horde_SurvivorsDefeatedByHorde
+{
+[Horde] Орда победила выживших!
+}
+
+CI_PrepareForJesusVs
+{
+Приготовьтесь: Иисус против Санты
+
+%s...
+}
+
+CI_Jvs_HasBeenEliminatedSantas
+{
+[JvS] %s выбывает! Осталось Сант: %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated
+{
+[JvS] Иисуса победил %s!
+}
+
+CI_Jvs_JesusHasBeenDefeated2
+{
+[JvS] Иисус повержен!
+}
+
+CI_ScrumBallPoppedLoose
+{
+Схватка! Мяч выбит
+}
+
+CI_BallResetToMid
+{
+Мяч возвращен в центр поля!
+}
+
+CI_PrepareForBattleRoyale
+{
+Приготовьтесь к Королевской битве
+
+%s...
+}
+
+CI_Loot_HasTheLoot
+{
+[Loot] Добыча у %s!
+}
+
+CI_Loot_DroppedTheLoot
+{
+[Loot] %s роняет добычу!
+}
+
+CI_ScoredForTeam
+{
+%s приносит очко команде %s!
+}
+
+CI_Loot_DeliveredTheLootTeam
+{
+[Loot] %s доставляет добычу! Побеждает команда %s!
+}
+
+CI_TeamWins
+{
+Побеждает команда %s!
+}
+
+CI_Loot_TeamWinsByHold
+{
+[Loot] Команда %s побеждает по времени удержания (%s с)!
+}
+
+CI_TheLootHasChosen
+{
+Добыча выбрала носителя!
+}
+
+CI_Loot_NeedAtLeast4
+{
+[Loot] Для начала нужно минимум 4 игрока.
+}
+
+CI_PrepareForLoot
+{
+Приготовьтесь к Добыче
+
+%s...
+}
+
+CI_Vote_NotEnoughVotesReceived
+{
+[VOTE] Недостаточно голосов за режим.
+}
+
+CI_Vote_RandomizingGameplayMode
+{
+[VOTE] Выбираем случайный режим...
+}
+
+CI_Vote_IsTheNextGameplay
+{
+[VOTE] Следующий режим: %s (голосов: %s)!
+}
+
+CI_Vote_NoGameOptionsTo
+{
+[VOTE] Для этого режима нет опций игры для голосования.
+}
+
+CI_Vote_NoServerOptionsTo
+{
+[VOTE] Нет опций сервера для голосования.
+}
+
+CI_Vote_ClearWinsWithVotes
+{
+[VOTE] CLEAR побеждает (голосов: %s). Без мутаторов на след. карте.
+}
+
+CI_Vote_NotEnoughVotesReceived2
+{
+[VOTE] Недостаточно голосов за мутаторы.
+}
+
+CI_Vote_RandomizingMutatorMode1
+{
+[VOTE] Выбираем случайный мутатор #1...
+}
+
+CI_Vote_RandomizingMutatorMode2
+{
+[VOTE] Выбираем случайный мутатор #2...
+}
+
+CI_Vote_RandomizingMutatorMode3
+{
+[VOTE] Выбираем случайный мутатор #3...
+}
+
+CI_Vote_AndAreTheNext
+{
+[VOTE] Следующие мутаторы: "%s", "%s" и "%s"!
+}
+
+CI_Vote_AndAreTheNext2
+{
+[VOTE] Следующие мутаторы: "%s" и "%s"!
+}
+
+CI_Vote_IsTheNextMutator
+{
+[VOTE] Следующий мутатор: "%s" (голосов: %s)!
+}
+
+CI_Vote_InstantMutatorsEnabledFor
+{
+[VOTE] На следующей карте включены МГНОВЕННЫЕ МУТАТОРЫ.
+}
+
+CI_Vote_NoMutatorSelectedFor
+{
+[VOTE] На следующую карту мутатор не выбран.
+}
+
+CI_Vote_NotEnoughVotesReceived3
+{
+[VOTE] Недостаточно голосов за карту. Используется mapcycle.txt.
+}
+
+CI_Vote_RandomizingMap
+{
+[VOTE] Выбираем случайную карту...
+}
+
+CI_Vote_IsTheNextMap
+{
+[VOTE] Следующая карта: %s (голосов: %s)!
+}
+
+CI_Vote_AllVotesAreIn
+{
+[VOTE] Все проголосовали. Голосование закрыто досрочно.
+}
+
+CI_Vote_ClearWinsWithVotes2
+{
+[VOTE] CLEAR побеждает (голосов: %s). Никаких мутаторов!
+}
+
+CI_Vote_AndAreTheNew
+{
+[VOTE] Новые мутаторы: "%s", "%s" и "%s"!
+}
+
+CI_Vote_AndAreTheNew2
+{
+[VOTE] Новые мутаторы: "%s" и "%s"!
+}
+
+CI_Vote_IsTheNewMutator
+{
+[VOTE] Новый мутатор: "%s"!
+}
+
+CI_Vote_NoMutatorSelected
+{
+[VOTE] Мутатор не выбран.
+}
+
+CI_Vote_InstantMutatorsEnabled
+{
+[VOTE] Включены МГНОВЕННЫЕ МУТАТОРЫ.
+}
+
+CI_Vote_NotEnoughVotesReceived4
+{
+[VOTE] Недостаточно голосов для RTV режима.
+}
+
+CI_Vote_RtvSuccessGameplayMode
+{
+[VOTE] RTV успешно! Режим меняется на %s. Переход к антракту...
+}
+
+CI_Vote_NotEnoughVotesReceived5
+{
+[VOTE] Недостаточно голосов для RTV карты.
+}
+
+CI_Vote_RtvSuccessMapChanging
+{
+[VOTE] RTV успешно! Карта меняется на %s. Переход к антракту...
+}
+
+CI_Vote_NoMapsAvailableTo
+{
+[VOTE] Нет карт для голосования.
+}
+
+CI_Game_RecordIsFor
+{
+[Game] Счет %s: %s из %s [%s%%]
+}
+
+CI_Vote_NoVotesOnLeaving
+{
+[VOTE] Нет голосов за %s, значение не меняется.
+}
+
+CI_Vote_InternalErrorApplyingValue
+{
+[VOTE] Внутренняя ошибка при применении %s, значение отклонено.
+}
+
+CI_Vote_CvarGoneSkipped
+{
+[VOTE] %s: cvar не найден, пропущено.
+}
+
+CI_Vote_NoGameOptionsAvailable
+{
+[VOTE] Для этого режима нет опций игры.
+}
+
+CI_Vote_NoServerOptionsAvailable
+{
+[VOTE] Нет доступных опций сервера.
+}
+
+CI_Vote_NoBotOptionsAvailable
+{
+[VOTE] Нет доступных опций ботов.
+}
+
+CI_NukeDoesNothingOn
+{
+На этом сервере ядерный заряд бесполезен!
+}
+
+CI_CantMorphExitArea
+{
+Нельзя превратиться!
+Выйдите из зоны. Попробуйте другой предмет.
+}
+
+CI_Loot_SwappedWeapon
+{
+[Loot] Оружие заменено
+}
+
+CI_Stomped
+{
+%s %s растоптал %s!
+}
+
+CI_CantHolsterWhileCarrying
+{
+Нельзя убрать оружие, пока несете жабу!
+}
+
+CI_ForcegrabDisabledInThis
+{
+Силовой захват отключен в этом режиме.
+}
+
+CI_YourWeaponHasBeen
+{
+Ваше оружие отобрали!
+}
+
+CI_NoCheatersWhenSv
+{
+Никаких читов при выключенном sv_cheats!
+}
+
+CI_DecoysAreDeployed
+{
+Расставлено приманок: %s.
+}
+
+CI_1PointForDecoy
+{
++1 очко за касание приманки. (осталось приманок: %s)
+}
+
+CI_MorphedStayNearThe
+{
+Превращение! Оставайтесь рядом с предметом, чтобы не выдать себя.
+}
+
+CI_ScoredTheMostPoints
+{
+%s набирает больше всех очков!
+}
+
+CI_Ph_IsTheLastProp
+{
+[PropHunt] %s - последний оставшийся проп!
+}
+
+CI_YouAreFrozenHunt
+{
+Вы заморожены... охота через %s сек.
+}
+
+CI_PrepareForPropHunt
+{
+Приготовьтесь к Пряткам
+
+%s...
+}
+
+CI_DecoyDestroyed1Point
+{
+Приманка уничтожена! -1 очко :(
+}
+
+CI_PrepareForShidden
+{
+Приготовьтесь к Shidden
+
+%s...
+}
+
+CI_UseYourKnife
+{
+Используйте нож!
+}
+
+CI_FartedOnYoureFrozen
+{
+Вас обдали газами! Вы заморожены!
+}
+
+CI_Shid_HasBeenDealtedSmelters
+{
+[Shidden] %s повержен пускателем! Осталось нюхачей: %s!
+}
+
+CI_Shid_SmeltersDefeated
+{
+[Shidden] Нюхачи повержены!
+}
+
+CI_Shid_HasBeenSmeltedDealters
+{
+[Shidden] %s повержен нюхачами! Осталось пускателей: %s!
+}
+
+CI_Shid_DealtersDefeated
+{
+[Shidden] Пускатели повержены!
+}
+
+CI_ThrowIsDisabledIn
+{
+Бросок отключен в этом режиме.
+}
+
+CI_Game_YouPickedUpA
+{
+[Game] Вы подобрали парное оружие. Переключение: "impulse 205".
+}
+
+CI_BusterDead
+{
+Бастер мертв!!
+}
+
+CI_BustersOneDead
+{
+Один из бастеров мертв!!
+}
+
+CI_Ctc_ToadTeleported
+{
+[CtC] Жаба телепортировалась!
+}
+
+CI_Ctc_ToadsTeleported
+{
+[CtC] Жабы телепортировались!
+}
+
+CI_Horde_Teleported1
+{
+[Horde] Телепортировано монстров: %s
+}
+
+CI_Horde_Teleported
+{
+[Horde] Телепортировано монстров: %s
+}
+
+CI_SpotScored1
+{
+Команда %s получает очков: %s!
+}
+
+CI_SpotScored
+{
+Команда %s получает очков: %s!
+}
+
+CI_DangerKeyIs
+{
+Опасная клавиша: %s!
+}
+
+CI_DangerKey
+{
+Опасная клавиша: %s
+}
+
+CI_Mut_RemoveFuncRemoved
+{
+[Mutators] Remove func_*: %s удален!
+}
+
+CI_DropYourWeapon
+{
+Сначала выбросьте оружие!
+}
+
+CI_DropAWeapon
+{
+Сначала выбросьте одно из оружий!
+}
+
+CI_Vote_Result
+{
+[VOTE] %s: %s
+}
+
+CI_Vote_ResultTie
+{
+[VOTE] %s: %s (решено жребием)
+}
+
+// Client HUD and VGUI text (Phase 3). Looked up with CHudTextMessage::LookupLine/LookupText; the code keeps the English fallback.
+// CI_Tip_* are the pro tips (protip.cpp resolves "#CI_Tip_*").
+
+CI_Sb_Player
+{
+Игрок
+}
+
+CI_Sb_Teams
+{
+Команды
+}
+
+CI_Sb_Lives
+{
+Жизни
+}
+
+CI_Sb_Points
+{
+Очки
+}
+
+CI_Sb_Frags
+{
+Фраги
+}
+
+CI_Sb_Deaths
+{
+Смерти
+}
+
+CI_Sb_Level
+{
+Уровень
+}
+
+CI_Sb_Skulls
+{
+Черепа
+}
+
+CI_Sb_Score
+{
+Счет
+}
+
+CI_Sb_Assists
+{
+Помощь
+}
+
+CI_Sb_Ping
+{
+Пинг
+}
+
+CI_Sb_PktLoss
+{
+потери
+}
+
+CI_Sb_NoAwards
+{
+Наград пока нет
+}
+
+CI_Award_1
+{
+Награда лемминга
+}
+
+CI_Award_2
+{
+Где патроны?
+}
+
+CI_Award_3
+{
+Где броня?
+}
+
+CI_Award_4
+{
+Награда AC-10
+}
+
+CI_Award_5
+{
+Награда за меткость
+}
+
+CI_Award_6
+{
+Самый профессиональный
+}
+
+CI_Award_7
+{
+Самый смертоносный
+}
+
+CI_Award_8
+{
+В основном безвредный
+}
+
+CI_Award_9
+{
+Самый трусливый
+}
+
+CI_Award_10
+{
+Самый суетливый
+}
+
+CI_Award_11
+{
+Самый благородный
+}
+
+CI_Award_12
+{
+Самый бесчестный
+}
+
+CI_Award_13
+{
+Самая короткая жизнь
+}
+
+CI_Award_14
+{
+Самая долгая жизнь
+}
+
+CI_Award_15
+{
+Двойное убийство
+}
+
+CI_Award_16
+{
+Тройное убийство
+}
+
+CI_Award_17
+{
+Четверное убийство (Д'оу!)
+}
+
+CI_Sb_AssistsCaps
+{
+ПОМОЩЬ
+}
+
+CI_UnknownServer
+{
+Неизвестный сервер
+}
+
+CI_Spree_Double
+{
+Двойное убийство!
+}
+
+CI_Spree_Multi
+{
+Мультиубийство!
+}
+
+CI_Spree_Ultra
+{
+Ультраубийство!
+}
+
+CI_Spree_Monster
+{
+МОНСТР-УБИЙСТВО!
+}
+
+CI_Spree_Ludicrous
+{
+НЕВЕРОЯТНОЕ УБИЙСТВО!!
+}
+
+CI_Spree_Holy
+{
+ОХРЕНЕТЬ!!!
+}
+
+CI_Spree_Wtf
+{
+ЧТО ЗА...!!!!
+}
+
+CI_Ammo_Reload
+{
+ПЕРЕЗАРЯДКА
+}
+
+CI_Ammo_Low
+{
+МАЛО ПАТРОНОВ
+}
+
+CI_Ammo_None
+{
+НЕТ ПАТРОНОВ
+}
+
+CI_Hud_FastWeapons
+{
+Быстрое оружие
+}
+
+CI_Hud_SlowWeapons
+{
+Медленное оружие
+}
+
+CI_Hud_Farts
+{
+Газы!
+}
+
+CI_Hud_NoReload
+{
+Без перезарядки
+}
+
+CI_Hud_Ricochet
+{
+Рикошет
+}
+
+CI_Spec_Commands
+{
+Сменить цель [ +ATTACK ]
+Сменить режим [ +JUMP ]
+Окно-вставка [ +USE ]
+}
+
+CI_Spec_AutoJoin
+{
+Автовыбор
+}
+
+CI_Spec_JoinBlue
+{
+За синих
+}
+
+CI_Spec_JoinRed
+{
+За красных
+}
+
+CI_Spec_SurpriseMe
+{
+Удиви меня
+}
+
+CI_Spec_Spectate
+{
+Наблюдать
+}
+
+CI_Sv_Connect
+{
+Войти
+}
+
+CI_Sv_Refresh
+{
+Обновить
+}
+
+CI_Sv_Stop
+{
+Стоп
+}
+
+CI_Sv_Test
+{
+Тест
+}
+
+CI_Sv_Sort
+{
+Сорт.
+}
+
+CI_Sv_Close
+{
+Закрыть
+}
+
+CI_Sv_Waiting
+{
+Ожидание ответа серверов...
+}
+
+CI_Sv_PressRefresh
+{
+Нажмите 'Обновить' для поиска серверов...
+}
+
+CI_Vote_WaitBot
+{
+Ожидание списка опций ботов...
+}
+
+CI_Vote_WaitGame
+{
+Ожидание списка опций игры...
+}
+
+CI_Vote_WaitServer
+{
+Ожидание списка опций сервера...
+}
+
+CI_Vote_NoModeDesc
+{
+Описание режима недоступно.
+}
+
+CI_Tip_ASHPOD_TIP
+{
+RELOAD - убрать порталы
+}
+
+CI_Tip_CANNON_TIP
+{
+RELOAD - ударная волна вблизи
+}
+
+CI_Tip_CHAINGUN_TIP
+{
+Держите RELOAD, чтобы раскрутить стволы для точности
+}
+
+CI_Tip_CHAINSAW_TIP
+{
+Держите вторичную атаку, чтобы лезть по стенам
+}
+
+CI_Tip_CHUMTOAD_TIP
+{
+RELOAD - взорвать брошенных жаб
+}
+
+CI_Tip_DROP_TIP
+{
+Выбросить взрывное оружие: O или бинд "impulse 216"
+}
+
+CI_Tip_DUAL_FLAMETHROWER_TIP
+{
+RELOAD - разлить лужи напалма
+}
+
+CI_Tip_DUAL_TIP
+{
+Парное/одиночное: N или бинд "impulse 205"
+}
+
+CI_Tip_EGON_TIP
+{
+Держите RELOAD для новой бомбы
+}
+
+CI_Tip_FEIGN_TIP
+{
+Притвориться мертвым: 7 или бинд "feign"
+}
+
+CI_Tip_FIST_TIP
+{
+RELOAD - ураганный удар
+}
+
+CI_Tip_FLAMETHROWER_TIP
+{
+Вторичная атака - метнуть огненный шар
+}
+
+CI_Tip_FORCEGRAB_TIP
+{
+Силовой захват: G или бинд "impulse 215"
+}
+
+CI_Tip_FREEZE_TIP
+{
+RELOAD - бросить замораживающую гранату
+}
+
+CI_Tip_GAUSS_TIP
+{
+Держите RELOAD для обезоруживающего ЭМИ
+}
+
+CI_Tip_GRENADE_TIP
+{
+Граната второй рукой: Q или бинд "impulse 209"
+}
+
+CI_Tip_HGUN_TIP
+{
+Держите RELOAD, чтобы быстрее восстанавливать шершней
+}
+
+CI_Tip_IRONSIGHTS_TIP
+{
+Механический прицел: I или бинд "+ironsight"
+}
+
+CI_Tip_JUMP_TIP
+{
+Нажмите JUMP три раза для тройного прыжка
+}
+
+CI_Tip_KICK_TIP
+{
+Пинки выбивают оружие из рук
+}
+
+CI_Tip_KNIFE_TIP
+{
+RELOAD - метнуть нож
+}
+
+CI_Tip_LASER_TIP
+{
+ATTACK2 - взорвать ледяную плазму
+}
+
+CI_Tip_NUKE_TIP
+{
+RELOAD - поставить ядерную мину
+}
+
+CI_Tip_PROP_TIP
+{
+Вы - проп. ATTACK - модели / RELOAD - приманка / Q - граната
+}
+
+CI_Tip_PROX_TIP
+{
+RELOAD - поставить мины-ловушки
+}
+
+CI_Tip_RAIL_TIP
+{
+Держите RELOAD для взрывного рейл-выстрела
+}
+
+CI_Tip_ROCKETCROWBAR_TIP
+{
+RELOAD - взорвать пьяные ракеты
+}
+
+CI_Tip_RPG_TIP
+{
+RELOAD - включить/выключить лазер
+}
+
+CI_Tip_RUNE_TIP
+{
+Выбросить руну: J или бинд "drop_rune"
+}
+
+CI_Tip_SILENCER_TIP
+{
+Вторичная атака - надеть глушитель
+}
+
+CI_Tip_SNARK_TIP
+{
+Вторичная атака - бросить всех снарков
+}
+
+CI_Tip_SNOWBALL_TIP
+{
+RELOAD - слепить новый снежок
+}
+
+CI_Tip_THROW_TIP
+{
+Вторичная атака - метнуть монтировку
+}
+
+CI_Tip_VEST_TIP
+{
+RELOAD - режим сближения; ATTACK2 - отмена
+}
+
+CI_Tip_WRENCH_TIP
+{
+Насмешка над врагом: 8 или бинд "taunt"
+}
+
+CI_Tip_ZAPGUN_TIP
+{
+RELOAD - оглушающий лазер
+}
+
+CI_TextTip_01
+{
+Надоели синие скины? Введите "cl_weaponmodel 0" в консоли для реалистичных скинов.
+}
+
+CI_TextTip_02
+{
+Чтобы дать другу пять ногой, назначьте "impulse 206" на кнопку пинка.
+}
+
+CI_TextTip_03
+{
+Юмор можно отключить! Введите "cl_announcehumor 0", чтобы они замолчали.
+}
+
+CI_TextTip_04
+{
+Чтобы отключить эти советы, введите "cl_showtips 0".
+}
+
+CI_TextTip_05
+{
+Обновления мода: http://moddb.com/mods/cold-ice-remastered
+}
+
+CI_TextTip_06
+{
+В моде есть крюк-кошка. Если сервер разрешает, назначьте "+hook" на кнопку.
+}
+
+CI_TextTip_07
+{
+Cold Ice Remastered включает работы сообщества. Все авторы указаны в readme.txt.
+}
+
+CI_TextTip_08
+{
+Смена одиночного и парного оружия: назначьте "impulse 205" на кнопку.
+}
+
+CI_TextTip_09
+{
+Экспериментальные тени моделей: введите "r_shadows 1".
+}
+
+CI_TextTip_10
+{
+Чтобы дать другу пять рукой, назначьте "impulse 207" на кнопку удара.
+}
+
+CI_TextTip_11
+{
+Глядя вперед, нажмите "+forward" три раза, чтобы сделать подкат.
+}
+
+CI_TextTip_12
+{
+Живые гранаты можно поднимать! Посмотрите на гранату и нажмите "+use".
+}
+
+CI_TextTip_13
+{
+Живые гранаты можно пинать! Подойдите к гранате и пните ее!
+}
+
+CI_TextTip_14
+{
+Введите "cl_righthand 0", чтобы держать оружие в левой руке.
+}
+
+CI_TextTip_15
+{
+Чтобы выбросить руну, введите "drop_rune" в консоли или назначьте на клавишу.
+}
+
+CI_TextTip_16
+{
+Скрыть здоровье и урон других игроков: введите "cl_lifemeters 0" в консоли.
+}
+
+CI_TextTip_17
+{
+Меньше объявлений о быстрых фрагах: введите "cl_achievements 1" в консоли.
+}
+
+CI_TextTip_18
+{
+Отключить сообщения об оружии и рунах: введите "cl_minfo 0" в консоли.
+}
+
+CI_TextTip_19
+{
+Чтобы бросить гранату, назначьте "impulse 209" на кнопку.
+}
+
+CI_TextTip_20
+{
+Отключить сальто и подкат с клавиатуры: введите "cl_kacro 0".
+}
+
+CI_TextTip_21
+{
+Чтобы экран вращался при сальто, введите "cl_antivomit 0" в консоли.
+}
+
+CI_TextTip_22
+{
+Назначьте "impulse 210" на кнопку для сальто вправо.
+}
+
+CI_TextTip_23
+{
+Нажмите "+back" три раза, чтобы сделать сальто назад.
+}
+
+CI_TextTip_24
+{
+Нажимайте "+jump" у стены, чтобы взбираться по ней.
+}
+
+CI_TextTip_25
+{
+Отключить погодные эффекты: введите "cl_weather 0" в консоли.
+}
+
+CI_TextTip_26
+{
+Введите "cl_wallclimbindicator 0", чтобы скрыть подсказку о стене.
+}
+
+CI_TextTip_27
+{
+Наш Discord Cold Ice: discord.com/invite/Hu2Q6pcJn3
+}
+
+CI_TextTip_28
+{
+Чтобы притвориться мертвым, введите "feign" в консоли или назначьте на клавишу.
+}
+
+CI_TextTip_29
+{
+Поддерживается своя озвучка. Попробуйте cl_voiceoverpath "hev".
+}
+
+CI_TextTip_30
+{
+Введите "cl_weaponmodel 0" и "cl_sleevemodel 1" для реалистичных скинов с синими рукавами.
+}
+
+CI_TextTip_31
+{
+Нажмите "+jump" два раза для двойного прыжка.
+}
+
+CI_TextTip_32
+{
+Нажмите "+jump" три раза на бегу для сальто вперед.
+}
+
+CI_TextTip_33
+{
+Назначьте "impulse 211" на кнопку для сальто влево.
+}
+
+CI_TextTip_34
+{
+Нажмите "точку с запятой (;)", чтобы открыть меню полезных команд.
+}
+
+CI_TextTip_35
+{
+Назначьте "impulse 212" на кнопку для сальто назад.
+}
+
+CI_TextTip_36
+{
+Назначьте "impulse 213" на кнопку для сальто вперед.
+}
+
+CI_TextTip_37
+{
+Назначьте "feign", чтобы отключиться хотя бы на минуту.
+}
+
+CI_TextTip_38
+{
+Напишите "vote" в чат, чтобы начать голосование.
+}
+
+CI_TextTip_39
+{
+Назначьте "taunt", чтобы соперники знали, что вы о них думаете.
+}
+
+CI_TextTip_40
+{
+Напишите "mutators" в чат для голосования за мутаторы.
+}
+
+CI_TextTip_41
+{
+Введите "cl_thirdcamera 0", чтобы отключить вид от третьего лица в режимах.
+}
+
+CI_TextTip_42
+{
+Напишите "gameoptions" в чат для голосования за настройки игры.
+}
+
+CI_TextTip_43
+{
+Напишите "serveroptions" в чат для голосования за настройки сервера.
+}
+
+CI_TextTip_44
+{
+Напишите "botoptions" в чат для голосования за настройки ботов.
+}
+
+CI_TextTip_45
+{
+Напишите "gamemodes" в чат для голосования за режим игры.
+}
+
+CI_TextTip_46
+{
+Напишите "maps" в чат для голосования за карту.
+}
+
+CI_TextTip_47
+{
+Уберите оружие (MOUSE3 или "impulse 219"), чтобы успокоить монстров. Пинки и удары остаются.
+}
+
+CI_Hud_Respawn
+{
+Возрождение через %s ...
+}
+
+CI_VoteHdr
+{
+%s | Ваш голос: %s | Осталось: %s
+}
+
+CI_VoteHdr_For
+{
+%s: %s | Ваш голос: %s | Осталось: %s
+}
+
+CI_Vote_None
+{
+Нет
+}
+
+CI_VoteHdr_Bot
+{
+Опции ботов: %s | Пунктов: %s | Осталось: %s
+}
+
+CI_VoteHdr_Game
+{
+Опции игры: %s | Пунктов: %s | Осталось: %s
+}
+
+CI_VoteHdr_Server
+{
+Опции сервера: %s | Пунктов: %s | Осталось: %s
+}

@@ -178,6 +178,8 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [x] Develop GoldenEye award system during multiplayer, including weapon of choice + awards
 1. Fixes
     1. [x] black blood of hornets?
+1. Misc
+    1. [x] Russian translations (berry from moddb)
 
 ### Unscheduled
 
@@ -481,7 +483,6 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [ ] Ice spike gun (AudioCraZ)
     1. [ ] “fight club mode” no weapons. Just fists, slides, health packs and batteries and buffs. (AudioCraZ)
     1. [ ] Do not drop list, nuke and vest on that list. (AudioCraZ)
-    1. [ ] Russian translations (berry from moddb)
     1. [ ] Small radius device that delivers [continious damage](https://discord.com/channels/849001008645668874/900139554185547776/1035274797569015931)
     1. [ ] what about instead of a jet pack, you have the “go away boost” where you mele range with a “rocket” (slap a rocket on another player) and they take off like a rocket from a rocket crowbar? (AudioCraZ)
 

@@ -8,7 +8,9 @@ function copyDistributionFiles {
         $iceDir,
         $icehddir,
         $iceSpDir,
-        $detailedTextures
+        $detailedTextures,
+        $redistRuDir,
+        $iceRuDir
     )
 
     Write-Output "Copying distribution files..."
@@ -16,6 +18,12 @@ function copyDistributionFiles {
     Remove-Item $iceDir\\* -Recurse -Force -ErrorAction Ignore
     Remove-Item $icehddir\\* -Recurse -Force -ErrorAction Ignore
     Remove-Item $iceSPDir\\* -Recurse -Force -ErrorAction Ignore
+    if ($iceRuDir) {
+        Remove-Item $iceRuDir\\* -Recurse -Force -ErrorAction Ignore
+        if (!(Test-Path $iceRuDir)) {
+            New-Item -ItemType directory -Path $iceRuDir
+        }
+    }
     if (!(Test-Path $iceDir)) {
         New-Item -ItemType directory -Path $iceDir
     }
@@ -33,6 +41,9 @@ function copyDistributionFiles {
     Copy-Item $redistdir\\* $iceDir -Recurse -Force
     Copy-Item $redisthddir\\* $icehddir -Recurse -Force
     Copy-Item $redistSpDir\\* $iceSpDir -Recurse -Force
+    if ($iceRuDir) {
+        Copy-Item $redistRuDir\\* $iceRuDir -Recurse -Force
+    }
 
     if ($detailedTextures -eq $true) {
         $detailedTexturesDir = "$rootDir\detailed-textures"

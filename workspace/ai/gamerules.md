@@ -50,7 +50,7 @@ CGameRules                     (src/dlls/gamerules.h, .cpp)
     └── (per-mode subclass)
 ```
 
-`InstallGameRules()` in `src/dlls/gamerules.cpp` (~line 510) is the dispatcher: it reads `g_GameMode` and `new`s the right subclass. Adding a mode means a new `case GAME_<MODE>:` entry there + a new `*_gamerules.{h,cpp}` pair + a `Is<Mode>()` query method on `CGameRules`.
+`InstallGameRules()` in `src/dlls/gamerules.cpp` (~line 510) is the dispatcher: it reads `g_GameMode` and `new`s the right subclass. Adding a mode means a new `case GAME_<MODE>:` entry there + a new `*_gamerules.{h,cpp}` pair + a `Is<Mode>()` query method on `CGameRules`. Its player-facing text also needs a Russian twin: `redist/modes/<mode>.txt` -> `redist_ru/modes/<mode>.txt` (+ `manifest_ru`) and the mode-name entry in both `titles.txt` files (see [localization.md](localization.md)).
 
 ## CGameRules — The Common Contract
 

@@ -126,7 +126,7 @@ Revision handling matches server-options (G6): every chunk and the open message 
 
 ### Distribution
 - `workspace/redist/botoptions.txt`, listed in `workspace/manifest`.
-- `redist/commandmenu.txt` ("RTV Bot Options"), `client_commands.txt`, `server_commands.txt` (`sv_botaccuracy`), `readme.txt`.
+- `redist/commandmenu.txt` ("RTV Bot Options") and its Russian twin `redist_ru/commandmenu.txt` ([localization.md](localization.md)), `client_commands.txt`, `server_commands.txt` (`sv_botaccuracy`), `readme.txt`.
 
 ## Adding a Bot-Option
 
