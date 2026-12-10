@@ -36,7 +36,7 @@ Do not change an encoding without a fresh in-game test.
 | Path | Code | Cyrillic |
 |---|---|---|
 | Chat, console, notify (`SayTextPrint`, `ConsolePrint`, `DrawConsoleString`), HUD strings (`pfnDrawString`: pro tips, HUD scoreboard) | HL25 engine font | **UTF-8 only.** CP1251 bytes are dropped (blank gaps); typed `say Привет` shows correctly |
-| Center prints (`HUD_PRINTCENTER`) | engine `pfnCenterPrint` lays out one glyph per byte, so UTF-8 shows as widely spaced junk | Non-ASCII center prints are drawn by `CHudTextMessage::Draw` (`SetCenterPrint` in `text_message.cpp`) with `DrawHudString`, centered at 35% height for `scr_centertime`. ASCII still uses the engine path |
+| Center prints (`HUD_PRINTCENTER`) | engine `pfnCenterPrint` lays out one glyph per byte, so UTF-8 shows as widely spaced junk | Non-ASCII center prints are drawn by `CHudTextMessage::DrawCenterPrint` (`SetCenterPrint` in `text_message.cpp`) with `DrawHudString`, centered at 35% height for `scr_centertime`. `CHud::Redraw` calls it outside the HUD visibility gates (`hud_draw 0`, `HIDEHUD_ALL`, No HUD mutator, intermission), matching the engine center print. ASCII still uses the engine path |
 | VGUI1 panels (spectator bar, vote windows, VGUI scoreboard, MOTD and mode briefing panels, command menu) | `vgui::Label`/`Button` with the bitmap fonts `gfx/vgui/fonts/<res>_<scheme>.tga`. The engine draws one glyph per byte and takes each byte's width from its own font metrics, not from the bitmap or from a `vgui::Font` subclass (2026-12-09: a blank 1 px lead-byte cell still advanced by the width of the Latin letter in that slot, leaving a letter-wide gap before every UTF-8 letter) | **Yes, on Windows: one byte per letter.** Text entering VGUI1 is converted to Windows-1251 by `Utf8ToVgui` (`cl_dll/text_message.cpp`): VGUI code uses `CHudTextMessage::VguiLine`/`VguiText`/`BufferedLocaliseVgui`/`LocaliseVgui` instead of `LookupLine`/`LookupText`/`BufferedLocaliseTextString`/`LocaliseTextString`, and file text (command menu labels, mode briefings, map/class briefings, the VGUI MOTD), player names in the scoreboard and spectator buttons, and the Cookies/BSOD bodies are converted in place. `PatchBitmapFontCyrillic` (`cl_dll/cyrillic_glyphs.cpp`) draws А-я into cells `C0-FF` and Ё/ё into `A8`/`B8`, styled to match the bitmap's Latin `A`; Latin-1 letters in those cells are lost in VGUI1. **New VGUI1 text from titles.txt or a file must go through these helpers**, or it shows as two-letter Latin junk per Cyrillic letter. HUD, chat and console keep UTF-8. Linux keeps the stock bitmaps |
 | `titles.txt` HUD messages with effects (`message.cpp` → `pfnDrawCharacter`, one byte per call) | engine | Untested with UTF-8; a byte-per-call draw cannot decode multi-byte characters |
 | GameUI (options, create server) | VGUI2 + `resource/ice_v1_2_russian.txt` | Works |
@@ -207,6 +207,13 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 - **Byte widths:** index `gHUD.m_scrinfo.charWidths[]` with
   `(unsigned char)c`. A plain `char` is negative for Cyrillic and reads out of
   bounds. Fixed in `protip.cpp`, `banner.cpp`, `MOTD.cpp` and `message.cpp`.
+- **Centering HUD text:** measure text drawn with `DrawHudString` by calling
+  `gHUD.HudStringWidth(text[, length])`, not by summing `charWidths`. Those
+  widths are per byte and cannot measure a two-byte UTF-8 letter, so
+  `HudStringWidth` measures non-ASCII text with the engine font itself (drawn
+  unlit below the screen). ASCII still uses `charWidths`, so English layout
+  does not change. Used by the center print, pro tips, the HUD MOTD and the
+  banner subtitle.
 - Token groups: `CI_Sb_*` (HUD scoreboard; `CI_Sb_AssistsCaps` for the VGUI
   board), `CI_Award_<n>` (`g_szAwardNames` index, built at runtime in
   `GetAwardName`), `CI_Spree_*`, `CI_Ammo_*`, `CI_Hud_*` (crosshair labels,
