@@ -387,6 +387,18 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 - `+0`/`+a` toggled/animated textures need the whole family in the WAD.
   Only swap to another family that has the same frames
   (`+0~tnnl_lgt3`/`+a~tnnl_lgt3`, `+0~generic86b`/`+a~generic86b` exist).
+  When no cool family exists, recolour the frame the map shows and ship
+  the other frame as a plain copy under the new family name (rimewaste:
+  green `+abuttonlite` → `+acir_btnlite` cool white, red off frame copied
+  as `+0cir_btnlite`). Names stay at most 15 characters including the
+  `+0`/`+a`.
+- **Small indicator lights count.** Tiny glowing squares (`+abuttonlite`
+  on stairs and panels) are few pixels but hundreds of faces, and they set
+  the colour of a corridor. Treat green/yellow ones as hot. They usually
+  carry an `env_glow` sprite each (rimewaste: 120 `21 251 163` glows at
+  scale 0.35); recolour the glow with the texture. The maintainer's
+  palette for these: cool white (`225 240 255`) where the larger lamps are
+  already blue.
 - Keep the `!`/`{`/`+`/`~` prefix class when swapping (water, masked,
   animated, light).
 - `null` is a ZHLT tool texture (zhlt.wad, not in the compile list); it is
@@ -1078,9 +1090,8 @@ spawns (12 → 24) from `New-Icicles.ps1`/`New-Spawns.ps1` on the original.
 Kept on purpose: hazard/info signs (`c3a2sign05/24/42`, `sign3/11/37/58/65/68/79`,
 `c2a5w_sign`, `c2a5g_sign1`), the 1-face gadgets `tnnl_gad4`,
 `+0tnnl_gad1`, `freezer_bx7`; red/white `barrel4`, red pipes
-`c1a4_fuel3`/`-Nc1a4_fuel`, colour-coded pipes `generic029/030/031`; the
-small green indicator lights `+abuttonlite` (607 tiny faces) and the teal
-`21 251 163` glows; dark `!gwater4a` water; the rust-brown tank pads
+`c1a4_fuel3`/`-Nc1a4_fuel`, colour-coded pipes `generic029/030/031`;
+dark `!gwater4a` water; the rust-brown tank pads
 `generic039`; grass and vines; roofs (not snowed, out of reach). The
 pool `trigger_hurt` radiation damage is unchanged.
 
@@ -1118,6 +1129,8 @@ pwsh $r -In "$d\c1a3_w1a.bmp"  -Out "$d\cir_c1a3_w1a.bmp"  -FromHue 335..50 -ToH
 pwsh $r -In "$d\c1a4i_w1a.bmp" -Out "$d\cir_c1a4i_w1s.bmp" -FromHue 15..60  -ToHue 196 -MinSat 0.08 -SatScale 0.6 -SatFloor 0.3 -ValScale 0.85
 pwsh $r -In "$d\c1a4i_w1b.bmp" -Out "$d\cir_c1a4i_w1v.bmp" -FromHue 330..20 -ToHue 252 -MinSat 0.08 -SatScale 0.75 -SatFloor 0.35 -ValScale 1.15
 pwsh $r -In "$d\c1a3yellow.bmp" -Out "$d\cir_c1a3blue.bmp" -FromHue 20..70 -ToHue 200
+pwsh $r -In "$d\+abuttonlite.bmp" -Out "$d\+acir_btnlite.bmp" -FromHue 80..200 -ToHue 205 -MinSat 0.05 -SatScale 0.18 -ValScale 1.15
+Copy-Item -LiteralPath "$d\+0buttonlite.bmp" -Destination "$d\+0cir_btnlite.bmp"
 ```
 
 ### Open questions (v1)
@@ -1127,8 +1140,8 @@ pwsh $r -In "$d\c1a3yellow.bmp" -Out "$d\cir_c1a3blue.bmp" -FromHue 20..70 -ToHu
   saturated and darker)? A teal (hue ~170) is the alternative for the
   centre.
 - Toxic pools as blue coolant, radiation damage kept (as cryotamination).
-- `+abuttonlite` green indicators and the teal glows kept; recolour if they
-  read as "toxic".
+- ~~`+abuttonlite` green indicators and the teal glows kept~~ cool white
+  (round 2).
 - Roofs (`-2silo2_cor2`, `c2a4e_w1b`, `crete3_flr04`) not snowed.
 - Icicle #28 hangs under a `+0~light2a` lamp underside; #66 is short (68).
 
@@ -1142,3 +1155,21 @@ has about 1008, and the reskin's spawns, icicles, snow, music and texlights
 pushed it over). Fixed in the tool, not the map: limit raised to 4096,
 `BSP_tool` rebuilt, and `Compile-WPT` bounded to 3 attempts (§5). rimewaste.wpt
 now generates on the first attempt.
+
+#### Round 2 (2026-12-13): stair lights
+
+Approved overall at first look; improvements requested one at a time.
+Reported: the small green lights on the stairs (and on panels across the
+map) still read as toxic next to the blue lamps. They are `+abuttonlite`
+(607 faces, the green "on" frame of the red/green button toggle; no
+`lights.rad` entry, so they don't emit) plus one teal `env_glow` each
+(`21 251 163`, 120 of them). Fixed:
+- `+abuttonlite` → `+acir_btnlite` (`rimewaste_swaps.csv`): palette recolour
+  to a faint blue-white (hue 205, saturation ×0.18, value ×1.15);
+  `+0cir_btnlite` is a plain copy of the red off frame so the family is
+  complete.
+- The glows `21 251 163` → `225 240 255` (`rimewaste_entities.csv`).
+- Detail entries renamed to the new pair (`crystallized1`); overview
+  regenerated. Compile: no leak, no missing textures, warnings unchanged.
+
+Rule added to §5 (toggle-family recolours, small indicator lights).

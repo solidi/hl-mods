@@ -79,16 +79,19 @@ Each step has a "done when" taken from the §0 checklist.
    - ladders gray: `{ladder1,{ladder2,0,ladders`, same for `{ladder3a` and
      `{ladder3b`; `{ladder1b` → `{ladder2b`,
    - keep the `!`/`{`/`+`/`~` prefix class; swap `+0`/`+a` families only to
-     families with the same frames; avoid names duplicated across WADs
+     families with the same frames (or recolour the shown frame and copy
+     the other under the new family name, §5); avoid names duplicated across WADs
      (first WAD in `Compile-Map.psm1` order wins, §5),
+   - small green/yellow indicator lights (`+abuttonlite`) are hot too:
+     cool white, with their `env_glow` sprites (§5),
    - Xen maps: list every `c2a5mound*`/flesh brush on an indoor floor now.
 
    Done when: `-Check` shows no `MISSING` and no `HOT` you did not decide
    to keep.
 4. **Entities** → `-SkyName cirdaymont1|cirnightmont1`,
    `ai/retexture/<m>_entities.csv` (warm `light`/`light_spot`/
-   `light_environment` `_light` and `env_sprite` `rendercolor` → white/cyan,
-   §3.6), `ai/retexture/<m>_add.ent` with one `env_snow` and one
+   `light_environment` `_light` and `env_sprite`/`env_glow` `rendercolor` → white/cyan,
+   §3.6; a glow follows the texture it sits on), `ai/retexture/<m>_add.ent` with one `env_snow` and one
    `trigger_mp3audio` (`"message" "media/NN-name.mp3"`, `"spawnflags" "1"`;
    pick a little-used track from §7). Light textures emit what
    `maps/lights.rad` / `info_texlights` say; the script renames

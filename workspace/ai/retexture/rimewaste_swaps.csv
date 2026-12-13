@@ -47,3 +47,4 @@ c3a1_w3b,cir_snow01,0,floor-out,,outdoor ground -> snow
 c1a3floor02,cir_snow02,0,floor-out,,outdoor walkways -> snow (cryotamination precedent)
 tnnl_swr1,cir_snow02,0,floor-out,,outdoor trench floor -> snow
 tnnl_swr2,cir_snow02,0,floor-out,,outdoor trench floor -> snow
++abuttonlite,+acir_btnlite,0,,,light (green stair/indicator lights -> cool white recolour in rimewaste.wad; +0cir_btnlite = red off frame copy)
