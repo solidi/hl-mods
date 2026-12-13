@@ -48,3 +48,6 @@ c1a3floor02,cir_snow02,0,floor-out,,outdoor walkways -> snow (cryotamination pre
 tnnl_swr1,cir_snow02,0,floor-out,,outdoor trench floor -> snow
 tnnl_swr2,cir_snow02,0,floor-out,,outdoor trench floor -> snow
 +abuttonlite,+acir_btnlite,0,,,light (green stair/indicator lights -> cool white recolour in rimewaste.wad; +0cir_btnlite = red off frame copy)
+crate09,cir_crate11,1,,,crates (half-height tarp crate 64x48 -> snowyard steel crate with blue stripe; fit squashes 80x80 to one image per 64x48 side)
+crate09c,cir_crate11,1,,,crates (tarp crate variant -> same striped steel crate so the band runs around the box)
+crate09b,cir_crate15,0,,0.8,crates (green tarp top 32x32 -> plain steel lid; scale 0.8 = one 80x80 lid per 64x64 top)

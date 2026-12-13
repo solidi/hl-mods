@@ -282,6 +282,17 @@ and set `scale` to the target's usual scale where it matters
 2 2, `cir_metal08` 1/0.5/0.25, `cir_wall10` 1 1.2). Use `fit=1` only when
 artwork must line up with the brush (panels, crates, sphincters).
 
+**Crates** (maintainer preference, rimewaste round 3): crates become
+snowyard's steel crates: `cir_crate11` (blue stripe) on the sides,
+`cir_crate10` (plain) as a variant, and `cir_crate15` (plain steel) on the
+lids. Swap the sides with `fit=1`. When the original art isn't square
+(half-height 64x48 crates such as `crate09`), `fit=1` squashes the 80x80
+crate to one whole image per original tile rather than cropping it. First
+check that the original is one tile per side with the offsets on the box
+edges (measure the texel span of each face); otherwise use `-FaceOverrides`
+with an explicit alignment. A plain lid only needs a scale (0.8 = one
+80x80 lid per 64x64 top).
+
 ### 3.6 Entity conventions
 
 - **Sky:** day originals (`desert`, `2desert`, `morningdew`, `alien1`, `dmcw`)
@@ -1067,7 +1078,7 @@ own cool colour (§1):
 | Hot → blue | `tnnl_gad3` (pendulum machines, 275) and `trrm_pan6` → `cir_pipe01`; `-0out_w4`, `trrm_pan1` → `cir_wall19` (both 48x96 ribs); `c3a2b_reac5`, `trrm_pan5/3` → `cir_metal07`; `trrm_pan4` → `cir_pan1` (fit); `trrm_pan8` → `cir_metal11` (fit); `tnnl_w14g` → `bir_bordl9`; `tnnl_w12c2b` → `babtech_wall03` | frost_party/cryotamination precedents; same sizes where possible |
 | Hot → white/grey | `c1a1_dr3b` → `c1a1_dr3`, `lab1_trim4` → `lab1_trim3` | stock twins |
 | Beacons | `c1a3yellow` (2 `func_rotating`) → `cir_c1a3blue` | recoloured gradient; their `255 255 0` glows → `80 200 255` |
-| Crates, barrels | `crate20/23` → `cir_crate17` (fit); `nwbarrel` → `cir_barrel01`, `barreltop` → `cir_barrel02` (fit) | pale wood / precedent |
+| Crates, barrels | `crate20/23` → `cir_crate17` (fit); tarp crates `crate09`/`crate09c` → `cir_crate11` (fit), `crate09b` lids → `cir_crate15` (scale 0.8) (round 3); `nwbarrel` → `cir_barrel01`, `barreltop` → `cir_barrel02` (fit) | pale wood / snowyard steel crates / precedent |
 | Ladders, rails | `{ladder3b` → `{ladder2`; `{rustyrail` → `{cir_rustyrail` (copy of cryotamination's) | gray (§1) |
 | Lights | `+0~generic86`, `+0~light4a` → `+0~light5a` | precedent |
 | Liquids | `!toxicgrn` → `!waterblue`, `!radio` → `!cir_water01` | toxic → coolant blue; `!waterblue` glow via a second `info_texlights` (§5) |
@@ -1099,7 +1110,7 @@ Validated: `-Check -AddonWad rimewaste` leaves only the kept signs/gadgets
 and 9 `LIGHT-TEXTURE` findings that the original has too (those panels
 never emitted). hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp: no missing
 textures, no leak, the same 48 illegal-brush / 11 ambiguous-leaf warnings
-as the original. Detail file 325 entries, `scan-gaps` 0. Overview from
+as the original. Detail file 324 entries (after round 3), `scan-gaps` 0. Overview from
 `New-Overview.ps1` (ZOOM 1.61; the west pit has no walkable floor, so it
 drops out). Description `.txt` unchanged.
 
@@ -1173,3 +1184,26 @@ map) still read as toxic next to the blue lamps. They are `+abuttonlite`
   regenerated. Compile: no leak, no missing textures, warnings unchanged.
 
 Rule added to §5 (toggle-family recolours, small indicator lights).
+
+#### Round 3 (2026-12-13): tarp crates
+
+Reported: the wooden crates with green tarp tops (yard and corridors)
+should be snowyard's steel crates with the blue stripe. They are 29
+worldspawn boxes, mostly 64x64x48 (half the height of a 64 cube), a few
+128 long or 96 tall. Sides are `crate09`/`crate09c` (64x48 art, one tile
+per side at scale 1, offsets on the box edges), tops `crate09b` (32x32
+green tarp), some bottoms `crate09`.
+- `crate09`, `crate09c` → `cir_crate11` with `fit=1`: the 80x80 steel crate
+  is scaled 0.8 x 0.6 so one whole crate image (frame, panels, stripe)
+  fills each 64x48 side; 96-tall boxes show two stacked, 128-long ones two
+  side by side, like the original. All four sides use the striped crate
+  so the band runs around the box (snowyard mixes in the plain
+  `cir_crate10`).
+- `crate09b` → `cir_crate15` (snowyard's plain steel lid) at scale 0.8,
+  one 80x80 lid per 64x64 top.
+- Verified on the output: every visible side spans exactly 80x80 texels
+  starting on a tile edge; the only other spans are unseen bottoms.
+- Detail: `crate09/b/c` retired, `cir_crate11` → `cir_crate16` (same panel
+  layout, unanimous in 9 maps), `cir_crate15` → its own TGA.
+
+Rule added to §3.5 (half-height crates).
