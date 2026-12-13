@@ -54,6 +54,7 @@ These instructions guide Copilot when reviewing code and repository artifacts in
 ## Module Checklists
 
 ### Mutators (full and instant)
+- The authoring procedure is the `mutator` skill (`.github/skills/mutator/SKILL.md`); use its "Done when" list as the completeness check for a mutator change.
 - Mutator IDs are renumbered on purpose. `MUTATOR_*` IDs follow alphabetical order, so a new mutator is inserted at its alphabetical place and every later ID shifts by one. Do not flag the shift or ask to restore old values and append the new mutator at the end. Numeric IDs (`sv_addmutator <number>`, `gmsgAddMutator`, vote numbers, the `startspot` mirror, grave_bot) only have to agree within one release: client, server and bot ship together, and configs should use mutator names.
 - Instead, check that every ID list moved in lockstep: `workspace/src/common/const.h`, `workspace/grave-bot-src/common/const.h`, `g_szMutators[]` (`dlls/gamerules.cpp`), `sMutators[]` (`cl_dll/vgui_TeamFortressViewport.cpp`), the renumbered values in `workspace/redist/settings.scr`, `MAX_MUTATORS` / `MAX_MUTATORS_CL`, plus `redist/server_commands.txt`, `redist/readme.txt`, the `sprites/hud.txt` alias and declaration count, and the catalogue in `workspace/ai/mutator_system.md` §8.
 - Every new mutator needs an explicit review of every game mode's filter, recorded in the mutator's section of `workspace/ai/mutator_system.md` as a "Mode filters" line (procedure: §9 step 6; current matrix: §3.4). Flag a new mutator that ships without it, even if the answer is "allowed everywhere".

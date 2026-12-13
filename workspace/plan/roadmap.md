@@ -123,8 +123,8 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [x] [VVVVV mode/metal storm](https://www.youtube.com/watch?v=1h3nTAeNvl4) - jump flips gravity, walk on the ceiling
     1. [x] Everyone Disco
     1. [x] See Through Walls / X-Ray Vision
+    1. [x] insurrection / drop in grunts
     1. [ ] bouncing https://x.com/TheCanadianGTR/status/2113374239336362402
-    1. [ ] insurrection / drop in grunts
     1. [ ] menu / required update / authenticate (defer 5 minutes)
 1. visual mutators
     1. [x] thermal heat 
@@ -158,7 +158,7 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [x] coldspot counter, zone - make green? and zone tick, make small beep?
         1. [x] all cam_ icons are color coded so they pop out in the HUD.
 1. Instant Mutators
-    1. [ ] freezer - random half of players are frozen for maximum time just prior to shattering
+    1. [x] freezer - random half of players are frozen for maximum time just prior to shattering
     1. [ ] insta mutators filter run - like in kts, does it make sense to have chumtoads and assassins?
         1. [ ] sv_mutatorfilter "instant"
     1. [ ] incoming - A rpg_rocket launches at each player from a random spot in line of sight.

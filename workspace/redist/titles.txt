@@ -2168,6 +2168,11 @@ CI_Mut_ExtraAmmo
 [Mutators] Extra Ammo!
 }
 
+CI_Mut_Freezer
+{
+[Mutators] Freezer! Half of you are frozen, the other half got freeze guns!
+}
+
 CI_Mut_HotPotato
 {
 [Mutators] Hot potato!
@@ -2176,6 +2181,11 @@ CI_Mut_HotPotato
 CI_Mut_HumanAssassin
 {
 [Mutators] Human assassin!
+}
+
+CI_Mut_Insurrection
+{
+[Mutators] Insurrection! Grunts are storming the spawn points!
 }
 
 CI_Mut_Nice
