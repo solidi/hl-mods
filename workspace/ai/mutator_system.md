@@ -13,7 +13,13 @@ This document is the single source of truth for the mutator subsystem. It
 supersedes `mutator_pause_system.md` (round-based pause/restore is folded in
 below).
 
-## 0. Recent delta (2026-12-02)
+## 0. Recent delta (2026-12-12)
+
+- Added two **instant** mutators at their alphabetical places: `INSTANT_FREEZER = 12` (`freezer`, after `extra ammo`) and `INSTANT_INSURRECTION = 16` (`insurrection`, after `human assassin`); roll and `sv_addinstantmutator` range are now `0..44`. Old -> new: 0..11 unchanged, 12..14 -> +1 (`hot potato` 13, `hotfingers` 14, `human assassin` 15), 15..42 -> +2 (`kaboom` 17, `longjump` 19, `remove func_*` 35, `unarm` 43, `wrenchvolley` 44). Cookie wall (4), `allguns` (5) and `bsod` (6) did not move. Server-only; no client or asset change. New titles `CI_Mut_Freezer` and `CI_Mut_Insurrection` (English and Russian).
+- `freezer` freezes a random half of the players for the full 6 s and gives the other half a freeze gun, whose first hit shatters a fresh victim (§3.3.8). `insurrection` spawns 3..6 human grunts on deathmatch spots, telefragging bystanders, and sends each after the nearest player (§3.3.9). `monster_human_grunt` is now precached on every map in `W_Precache`, which retires `giPrecacheGrunt` (impulse 76 spawns a grunt at once), and `RemoveAndFillItems` removes insurrection grunts between rounds.
+- The add-a-mutator procedure now lives in the skill [`.github/skills/mutator/SKILL.md`](../../.github/skills/mutator/SKILL.md); §3.3 and §9 below stay as the reference it points to.
+
+## 0.0.2 Earlier delta (2026-12-02)
 
 - Added four GoldenEye 007 monster cheats at their alphabetical places: `cantaim` (`MUTATOR_CANTAIM = 15`), `fastanimation` (31), `rocketenemies` (100) and `weakenemies` (133). Old -> new: 1..14 unchanged, 15..29 -> +1 (`chumxplode` 16, `fadetoblack` 30), 30..97 -> +2 (`fastweapons` 32, `noclip` 70, `predator` 89, `rocketcrowbar` 99), 98..129 -> +3 (`rocketjump` 101, `three` 119, `topsyturvy` 122, `virtualboy` 129, `vvvvvv` 131, `waterhurt` 132), `xray` 130 -> 134. Canonical shared mutator range is now `MUTATOR_CHAOS`..`MUTATOR_XRAY` = `1..134`, with `MAX_MUTATORS_CL = 135` including trailing `RANDOM`. `hud.txt` declaration count is 383 (`cantaim` reuses the `autoaim` icon rect, `fastanimation` `fastweapons`, `rocketenemies` `rockets`, `weakenemies` `skeleton`). The grave_bot `const.h` was renumbered in the same change; the bot checks `dontshoot` (23 -> 24), `lightsout` (54 -> 56) and `topsyturvy` (119 -> 122), so rebuild the bot DLL with the mod.
 - Enemy monsters cannot aim (`cantaim`), animate, move and attack at double speed (`fastanimation`), fire rockets instead of bullets and on sight even when unarmed (`rocketenemies`), or die from any single hit (`weakenemies`). Server only; single player and Horde only (the base `MutatorAllowed` refuses them in every other multiplayer mode). New `CBaseMonster` members `m_flNextEnemyRocket`, `m_fFastAnimation` and `m_flFastAnimFramerate` are saved. See §3.37.
@@ -203,6 +209,11 @@ below).
   `CProxMine` and `DeployProxMineAt`; `SF_PROXMINE_PARTY` mines from the
   mine party instants trigger on their placer, keep the placer's frag
   credit and expire (§3.3.6).
+- [workspace/src/dlls/weapons.cpp](workspace/src/dlls/weapons.cpp) and
+  [multiplay_gamerules.cpp](workspace/src/dlls/multiplay_gamerules.cpp) —
+  `W_Precache` precaches `monster_human_grunt` for the `insurrection`
+  instant, and `RemoveAndFillItems` removes grunts tagged
+  `INSURRECTION_TAG` (`gamerules.h`) between rounds (§3.3.9).
 - [workspace/src/dlls/monsters.cpp](workspace/src/dlls/monsters.cpp) —
   `CBaseMonster::CallMonsterThink` (hitstun, freeze) and the GoldenEye 007
   monster cheat helpers (`IsMutatorEnemy`, `CantAimDirection`,
@@ -375,7 +386,7 @@ break the read loop; `254` is a "clear all" signal (see §4).
 | Cvar | Default | Purpose |
 |---|---|---|
 | `sv_addmutator` | `""` | Set by admins / vote / round-transition to enqueue a mutator addition. Consumed by `MutatorsThink`. Supports names, numeric IDs, `chaos`, `unchaos`, `clear`, `three`, and an optional trailing duration (`"name 0"` = permanent). |
-| `sv_addinstantmutator` | `""` | Set by admins to fire one instant mutator by index (`instant_mutator_e`, `0..42`). Consumed and cleared by `MutatorsThink` on the next 1 Hz tick; works with `sv_instantmutators 0`. `-1` = none (silent, the `settings.scr` default); other out-of-range or non-numeric values log a warning (§3.3). |
+| `sv_addinstantmutator` | `""` | Set by admins to fire one instant mutator by index (`instant_mutator_e`, `0..44`). Consumed and cleared by `MutatorsThink` on the next 1 Hz tick; works with `sv_instantmutators 0`. `-1` = none (silent, the `settings.scr` default); other out-of-range or non-numeric values log a warning (§3.3). |
 | `sv_instantmutators` | `"0"` | Enables one-shot Instant Mutators on the chaos cadence. `server.cfg` / `listenserver.cfg` set it to `1`. |
 | `sv_mutatorlist` | `""` | Semi-colon delimited "next up" list. Consumed by `MutatorsThink`: pops the first entry into `sv_addmutator` each tick until empty. Set by the vote tally and by admin. |
 | `sv_mutatorcount` | `"3"` | Number of *simultaneously active* mutators Chaos Mode targets. Clamped `[0, 7]`. |
@@ -487,7 +498,8 @@ digits come before letters and a space comes before any letter, so
 instant shifts every later value by one, and that is intended. Never append
 a new instant at the end to keep the old numbers.
 
-To add one:
+To add one (the step-by-step procedure is the `mutator` skill,
+[`.github/skills/mutator/SKILL.md`](../../.github/skills/mutator/SKILL.md)):
 1. Pick its operator-facing name (lowercase, usually the chat announcement)
    and find its alphabetical place among the names below.
 2. Insert its `INSTANT_*` entry there in `instant_mutator_e` with that value
@@ -530,49 +542,51 @@ refused in multiplayer with
 - 11 `INSTANT_EXTRA_AMMO` (`extra ammo`): grants a current-weapon ammo bonus
   to each eligible player when the equipped weapon has a valid primary ammo
   type.
-- 12 `INSTANT_HOT_POTATO` (`hot potato`): spawns a live timed `CGrenade` in
+- 12 `INSTANT_FREEZER` (`freezer`): see §3.3.8.
+- 13 `INSTANT_HOT_POTATO` (`hot potato`): spawns a live timed `CGrenade` in
   front of each player.
-- 13 `INSTANT_HOTFINGERS` (`hotfingers`): see §3.3.4.
-- 14 `INSTANT_HUMAN_ASSASSIN` (`human assassin`): spawns a
+- 14 `INSTANT_HOTFINGERS` (`hotfingers`): see §3.3.4.
+- 15 `INSTANT_HUMAN_ASSASSIN` (`human assassin`): spawns a
   `monster_human_assassin` in front of the player.
-- 15 `INSTANT_KABOOM` (`kaboom`): every breakable `func_breakable` breaks
+- 16 `INSTANT_INSURRECTION` (`insurrection`): see §3.3.9.
+- 17 `INSTANT_KABOOM` (`kaboom`): every breakable `func_breakable` breaks
   and explodes at once (see §3.3.7).
-- 16 `INSTANT_KNIFE_VOLLEY` (`knifevolley`): see §3.3.5.
-- 17 `INSTANT_LONG_JUMP` (`longjump`): see §3.3.4.
-- 18 `INSTANT_MAX_AMMO` (`maxammo`): see §3.3.4.
-- 19 `INSTANT_NICE` (`nice`): HP=armour=69 ("Nice!").
-- 20 `INSTANT_NO_ARMOR` (`noarmor`): see §3.3.4.
-- 21 `INSTANT_NOTHING` (`nothing`): no-op announcement.
-- 22 `INSTANT_NUKE_PARTY` (`nukeparty`): see §3.3.6.
-- 23 `INSTANT_PASS_IT_LEFT` (`passitleft`): see §3.3.4.
-- 24 `INSTANT_PET_CHUMTOAD` (`pet chumtoad`): spawns a `monster_chumtoad` —
+- 18 `INSTANT_KNIFE_VOLLEY` (`knifevolley`): see §3.3.5.
+- 19 `INSTANT_LONG_JUMP` (`longjump`): see §3.3.4.
+- 20 `INSTANT_MAX_AMMO` (`maxammo`): see §3.3.4.
+- 21 `INSTANT_NICE` (`nice`): HP=armour=69 ("Nice!").
+- 22 `INSTANT_NO_ARMOR` (`noarmor`): see §3.3.4.
+- 23 `INSTANT_NOTHING` (`nothing`): no-op announcement.
+- 24 `INSTANT_NUKE_PARTY` (`nukeparty`): see §3.3.6.
+- 25 `INSTANT_PASS_IT_LEFT` (`passitleft`): see §3.3.4.
+- 26 `INSTANT_PET_CHUMTOAD` (`pet chumtoad`): spawns a `monster_chumtoad` —
   but only if the current mode allows `MUTATOR_CHUMXPLODE` (this gate is
   checked once at the top of the case; if it fails, the entire case is
   skipped).
-- 25 `INSTANT_PET_SNARK` (`pet snark`): spawns a friendly `monster_snark` in
+- 27 `INSTANT_PET_SNARK` (`pet snark`): spawns a friendly `monster_snark` in
   front of each player.
-- 26 `INSTANT_PIPE_VOLLEY` (`pipevolley`): see §3.3.5.
-- 27 `INSTANT_PROX_PARTY` (`proxparty`): see §3.3.6.
-- 28 `INSTANT_RANDOM_DAMAGE` (`random damage`):
+- 28 `INSTANT_PIPE_VOLLEY` (`pipevolley`): see §3.3.5.
+- 29 `INSTANT_PROX_PARTY` (`proxparty`): see §3.3.6.
+- 30 `INSTANT_RANDOM_DAMAGE` (`random damage`):
   `TakeDamage(RANDOM_FLOAT(10,20), DMG_SLASH)` (skips god-mode).
-- 29 `INSTANT_RANDOM_AMMO` (`randomammo`): see §3.3.4.
-- 30 `INSTANT_RANDOM_ITEM` (`randomitem`): see §3.3.4.
-- 31 `INSTANT_RANDOM_RUNE` (`randomrune`): see §3.3.4.
-- 32 `INSTANT_RANDOM_WEAPON` (`randomweapon`): see §3.3.4.
-- 33 `INSTANT_REMOVE_FUNC` (`remove func_*`): removes every entity of one
+- 31 `INSTANT_RANDOM_AMMO` (`randomammo`): see §3.3.4.
+- 32 `INSTANT_RANDOM_ITEM` (`randomitem`): see §3.3.4.
+- 33 `INSTANT_RANDOM_RUNE` (`randomrune`): see §3.3.4.
+- 34 `INSTANT_RANDOM_WEAPON` (`randomweapon`): see §3.3.4.
+- 35 `INSTANT_REMOVE_FUNC` (`remove func_*`): removes every entity of one
   random `func_*` class present on the map until the next map change (see
   §3.3.3).
-- 34 `INSTANT_ROBIN_HOOD` (`robinhood`): see §3.3.4.
-- 35 `INSTANT_ROULETTE` (`roulette`): see §3.3.4.
-- 36 `INSTANT_RUNE_BURST` (`runeburst`): see §3.3.4.
-- 37 `INSTANT_RUNE_SHUFFLE` (`runeshuffle`): see §3.3.4.
-- 38 `INSTANT_SIX_SEVEN` (`six seven`): HP=armour=67 ("Six, seeeeven!").
-- 39 `INSTANT_SWAP_HEALTH_ARMOR` (`swap health and armor`): swap HP ↔ armour
+- 36 `INSTANT_ROBIN_HOOD` (`robinhood`): see §3.3.4.
+- 37 `INSTANT_ROULETTE` (`roulette`): see §3.3.4.
+- 38 `INSTANT_RUNE_BURST` (`runeburst`): see §3.3.4.
+- 39 `INSTANT_RUNE_SHUFFLE` (`runeshuffle`): see §3.3.4.
+- 40 `INSTANT_SIX_SEVEN` (`six seven`): HP=armour=67 ("Six, seeeeven!").
+- 41 `INSTANT_SWAP_HEALTH_ARMOR` (`swap health and armor`): swap HP ↔ armour
   (skips god-mode players).
-- 40 `INSTANT_TRIPMINE` (`tripmine`): places a `monster_tripmine` if a valid
+- 42 `INSTANT_TRIPMINE` (`tripmine`): places a `monster_tripmine` if a valid
   surface is in front of the player.
-- 41 `INSTANT_UNARM` (`unarm`): see §3.3.4.
-- 42 `INSTANT_WRENCH_VOLLEY` (`wrenchvolley`): see §3.3.5.
+- 43 `INSTANT_UNARM` (`unarm`): see §3.3.4.
+- 44 `INSTANT_WRENCH_VOLLEY` (`wrenchvolley`): see §3.3.5.
 
 Every path finishes by broadcasting `CLIENT_SOUND_CHICKEN` (unless the case
 cleared `broadcastChicken`; `INSTANT_ACCEPT_ALL_COOKIES` and `INSTANT_BSOD`
@@ -678,7 +692,7 @@ instant roll (or the `INSTANT MUTATORS` vote winner), or with
 A server-only instant mutator that deletes one kind of map brush entity for
 the rest of the map. Like §3.3.1 it has no `MUTATOR_*` entry and is only
 reached through the random instant roll (or the `INSTANT MUTATORS` vote
-winner), or with `sv_addinstantmutator 33`.
+winner), or with `sv_addinstantmutator 35`.
 
 - **Keyed list.** `g_RemovableFuncClasses[]` in `gamerules.cpp` lists every
   `func_*` classname the server DLL links (34, alphabetical), taken from the
@@ -782,7 +796,7 @@ re-rolling.
 - 10 **`dualwield`** — weapon gate; an active single weapon in
   `g_DualWieldPairs[]` gets its dual version (if `CanRandomizeWeapon`
   allows), which is selected. The single is kept (`impulse 205` swaps).
-- 13 **`hotfingers`** — `butterfingers`, but each active weapon goes
+- 14 **`hotfingers`** — `butterfingers`, but each active weapon goes
   through `CBasePlayerWeapon::ThrowWeapon(TRUE)` (the impulse 216 weapon
   throw): a `monster_throwweapon` showing the weapon is launched forward and
   detonates after 2 s as `CGrenade::Vest(thrower, origin, plrDmgVest / 2)`,
@@ -793,7 +807,7 @@ re-rolling.
   explosive before `DropPlayerItem`, which would refuse them and duplicate the
   weapon. `ThrowWeapon`'s own guards still apply (fists/fingergun/vice,
   offhand cooldown, force grab).
-- 17 **`longjump`** — was the timed `longjump` mutator (`MUTATOR_LONGJUMP`,
+- 19 **`longjump`** — was the timed `longjump` mutator (`MUTATOR_LONGJUMP`,
   removed 2026-11-15). `InstantLongJump()` gives `item_longjump` through
   `GiveNamedItem` to every target that wears the suit and passes
   `CanHaveNamedItem`, unless they already own the module. The item's
@@ -810,12 +824,12 @@ re-rolling.
   Prop Hunt props, Shidden dealters, Chilldemic skeletons and the CtC carrier
   are refused by their mode's `CanHaveNamedItem` and get nothing, the same as
   under the old timed mutator. Allowed in single player (needs the suit).
-- 18 **`maxammo`** — for each target's active weapon (via `GetWeaponPtr`),
+- 20 **`maxammo`** — for each target's active weapon (via `GetWeaponPtr`),
   tops primary and secondary reserve ammo up to `iMaxAmmo1/2` with
   `GiveAmmo` (HUD pickup notice). Weapons without ammo are skipped, as are
   the nuke and, in Capture the Chumtoad, the chumtoad (extra chumtoads would
   add charms). Clips are not touched.
-- 20 **`noarmor`** — sets `armorvalue = 0` on every target (the HUD
+- 22 **`noarmor`** — sets `armorvalue = 0` on every target (the HUD
   battery updates through the normal `UpdateClientData` sync). Skips
   `FL_GODMODE` players and JvS Jesus (`IsArmoredMan`), whose 750 armor is
   part of the mode like his cloak rune. Chat: `[Mutators] No Armor!`.
@@ -824,7 +838,7 @@ re-rolling.
   already spawn with 0, the Busters buster loses the 100 the mode gives it
   on becoming buster (like any hit would), and the godmode mutator's
   players are skipped. Allowed in single player.
-- 23 **`passitleft`** — weapon gate; needs two targets. Targets form a
+- 25 **`passitleft`** — weapon gate; needs two targets. Targets form a
   ring in player-index order and each passes their active weapon to the
   next one. Every pass is decided before any inventory changes: the weapon
   must be able to holster, not be withheld, pass `CanRandomizeWeapon`, and
@@ -832,7 +846,7 @@ re-rolling.
   Then all givers `RemoveNamedItem` and all receivers `GiveNamedItem` +
   `SelectItem`. Reserve ammo stays with the giver; the receiver gets the
   default clip (or extra ammo if they already own that weapon).
-- 29 **`randomammo`** — one of `g_InstantAmmo[]` (one precached pickup per
+- 31 **`randomammo`** — one of `g_InstantAmmo[]` (one precached pickup per
   ammo type: `ammo_357`, `ammo_9mmAR`, `ammo_ARgrenades`, `ammo_buckshot`,
   `ammo_crossbow`, `ammo_gaussclip`, `ammo_rpgclip`) that `CanHaveNamedItem`
   accepts for at least one target, given to every target with
@@ -843,21 +857,21 @@ re-rolling.
   virus, CtC carrier, Prop Hunt props) get nothing. Snowball, `dualsonly`
   and Instagib refuse every ammo name, so it reports nothing allowed there.
   Chat: `[Mutators] Random Ammo: <name>!`.
-- 30 **`randomitem`** — one of `g_InstantItems[]` (`item_battery`,
+- 32 **`randomitem`** — one of `g_InstantItems[]` (`item_battery`,
   `item_healthkit`, `item_longjump`) that `CanHaveNamedItem` accepts for at
   least one target, given with `GiveNamedItem`. A player who cannot use it
   (full health or armor, already has long jump, `CanHaveItem` refusal) gets
   nothing. Snowball and `dualsonly` refuse every non-weapon name, so it
   reports nothing allowed there. Requires the `item_healthkit` precache in
   `W_Precache`.
-- 31 **`randomrune`** — nothing allowed when `mp_allowrunes <= 0` or no
+- 33 **`randomrune`** — nothing allowed when `mp_allowrunes <= 0` or no
   rune in `g_InstantRunes[]` passes `AllowRuneSpawn` (single player, Prop
   Hunt). Otherwise each target that does not already hold that rune gets
   `ClearRune` + `GiveRune` (silent replace). JvS Jesus (`IsArmoredMan`) is
   skipped.
-- 32 **`randomweapon`** — one weapon for every target (`GiveNamedItem` +
+- 34 **`randomweapon`** — one weapon for every target (`GiveNamedItem` +
   `SelectItem`). Chat: `[Mutators] Random Weapon: <pszDisplayName>!`.
-- 34 **`robinhood`** — weapon gate; needs two targets with different frags.
+- 36 **`robinhood`** — weapon gate; needs two targets with different frags.
   Highest and lowest `pev->frags` are picked (ties by reservoir sampling).
   The rich player's non-withheld, `CanRandomizeWeapon` weapons are given to
   the poor player, and the rich player is unarmed through `UnarmPlayer()`.
@@ -865,16 +879,16 @@ re-rolling.
   into the message. A Capture the Chumtoad carrier (`m_iHoldingChumtoad`) is
   never picked as rich or poor: `UnarmPlayer()` would skip them (duplicating
   their weapons) and `CanHaveNamedItem` refuses them everything.
-- 35 **`roulette`** — weapon gate; each target rolls their own candidate,
+- 37 **`roulette`** — weapon gate; each target rolls their own candidate,
   preferring weapons they do not own yet. The weapon title HUD on deploy
   shows what they got.
-- 36 **`runeburst`** — `DropRune` for every target holding a rune except
+- 38 **`runeburst`** — `DropRune` for every target holding a rune except
   JvS Jesus.
-- 37 **`runeshuffle`** — needs two rune holders (JvS Jesus excluded). Every
+- 39 **`runeshuffle`** — needs two rune holders (JvS Jesus excluded). Every
   holder is `ClearRune`d first (`GiveRune` refuses players still holding a
   rune), then each rune goes to the next holder in player-index order via
   `GiveRune`. No `AllowRuneSpawn` check: the runes already exist this round.
-- 41 **`unarm`** — weapon gate (since 3027a05; nothing allowed in GunGame,
+- 43 **`unarm`** — weapon gate (since 3027a05; nothing allowed in GunGame,
   Busters, Instagib, Loot and Snowball, where the loadout is the mode).
   Elsewhere `UnarmPlayer()` runs `RemoveAllItems(FALSE)` (keeps the suit,
   clears ammo) then gives `weapon_fists`. The Capture the Chumtoad carrier
@@ -897,9 +911,9 @@ throwSound, name)` in `gamerules.cpp`. Every eligible target throws a fan of
 
 | Index | Name | Projectile | Weapon checked | Chat |
 |---:|---|---|---|---|
-| 16 | `knifevolley` | `flying_knife` | `weapon_knife` | `[Mutators] Knife Volley!` |
-| 25 | `pipevolley` | `flying_crowbar` | `weapon_crowbar` | `[Mutators] Pipe Volley!` |
-| 41 | `wrenchvolley` | `flying_wrench` | `weapon_wrench` | `[Mutators] Wrench Volley!` |
+| 18 | `knifevolley` | `flying_knife` | `weapon_knife` | `[Mutators] Knife Volley!` |
+| 28 | `pipevolley` | `flying_crowbar` | `weapon_crowbar` | `[Mutators] Pipe Volley!` |
+| 44 | `wrenchvolley` | `flying_wrench` | `weapon_wrench` | `[Mutators] Wrench Volley!` |
 
 - **Launch.** Same as the weapon's own throw (`CKnife::Throw`,
   `CCrowbar::Throw`, `CWrench::Throw`): speed 1000 plus the thrower's
@@ -953,8 +967,8 @@ them, and has the 2.5 s arming time (`PROXMINE_ARM_TIME`) to get clear:
 | Index | Name | Mine | Detect radius | On trigger |
 |---:|---|---|---:|---|
 | 8 | `drugparty` | `SF_PROXMINE_DRUG` (green) | 160 | small blast + 1.5 s poison / confusion cloud (6 per 0.25 s, 150 u) |
-| 21 | `nukeparty` | `SF_PROXMINE_NUCLEAR` (blue) | 220 | nuke effects + kills every player and monster on the map that is not a teammate of the placer |
-| 26 | `proxparty` | normal (red) | 200 | tripmine blast (`plrDmgTripmine`, `RadiusDamage`) |
+| 24 | `nukeparty` | `SF_PROXMINE_NUCLEAR` (blue) | 220 | nuke effects + kills every player and monster on the map that is not a teammate of the placer |
+| 29 | `proxparty` | normal (red) | 200 | tripmine blast (`plrDmgTripmine`, `RadiusDamage`) |
 
 - **Drop.** A trace straight down from the player's origin (up to
   `MINEPARTY_DROP_RANGE`, 256 u, ignoring players and monsters) must hit a
@@ -1067,6 +1081,118 @@ Server-only instant, `InstantKaboom()` in `gamerules.cpp` (includes
   every breakable's `target`, which can start scripted sequences early, and
   the blasts can kill scripted NPCs (same class of risk as `Remove func_*`).
 
+### 3.3.8 `freezer` half frozen, half armed
+Server-only instant, `InstantFreezer()` in `gamerules.cpp` (index 12,
+`sv_addinstantmutator 12`). Every `IsInstantTarget()` player (bots included)
+is shuffled (Fisher-Yates over `RANDOM_LONG`) and split in two: the first
+half is frozen, the second half gets `weapon_freezegun`. With an odd count
+the extra player lands on a random side.
+
+- **Frozen half.** `Freeze(FREEZE_MAX_TIME, FALSE, FREEZE_ICE_COLOR,
+  FREEZE_SHELL_MAX)` (6 s, the shared freeze cap in `basemonster.h`), with
+  the freeze grenade's `freezing.wav` (only when not already frozen) and blue
+  screen fade. `Freeze()` itself never shatters, so nobody explodes; the
+  normal thaw (`FreezeThink` / `Thaw`, shell thinning each `FREEZE_TICK`)
+  runs from there. Only players that pass `CanIceFreeze(NULL)` are frozen:
+  alive, not god mode, not `EF_NODRAW`, not JvS Jesus (`IsArmoredMan`) and
+  `FPlayerCanTakeDamage(pl, NULL)` (spawn protection, CtC non-carriers and
+  KtS non-dribblers refuse).
+- **Armed half.** `GiveNamedItem("weapon_freezegun")` + `SelectItem` for
+  each player that passes `CanHaveNamedItem` (an owner gets the duplicate's
+  ammo instead).
+- **Shatter window.** Every freeze gun splash goes through `IceExplode`,
+  which stacks `FREEZE_HIT_TIME` (1.5 s) on the remaining freeze. While more
+  than 3 s are left the stack passes `FREEZE_SHATTER_TIME` (4.5 s) and the
+  first hit shatters the victim; once the ice has thinned below that, it
+  takes more hits, and a victim that thaws is free again.
+- **Nothing allowed.** The split is evaluated before anything happens; when
+  no one on the frozen side can be frozen or no one on the armed side may
+  hold the gun (fewer than two targets included), nothing is applied and
+  `#CI_Mut_NothingAllowedHere` (`Freezer`) is printed. Otherwise
+  `#CI_Mut_Freezer`.
+- **Mode filters** (all filter sites reviewed 2026-12-12). Gate 1 is the
+  weapon gate `InstantWeaponsAllowed()`: GunGame, Busters, Instagib, Loot
+  and Snowball refuse it (a free freeze gun bypasses progression, loadout
+  and weapon-count rules). Gate 2 refuses Prop Hunt (the ice glow shell
+  gives a prop away) and Shidden (it outlines the translucent dealters, and
+  freezing smelters is the dealters' own fart mechanic). Per player,
+  `CanIceFreeze` and `CanHaveNamedItem` apply: in CtC only the carrier can be
+  frozen and the carrier gets no gun, KtS refuses the freeze gun to everyone
+  (so it reports nothing allowed), Chilldemic and JvS follow their
+  `CanHaveNamedItem`. In team modes the split ignores teams: with friendly
+  fire off a gunner cannot shatter a frozen teammate (`IceExplode` checks
+  `FPlayerCanTakeDamage` with the gunner). FFA, Teamplay, Arena, LMS, Cold
+  Skull, Cold Spot, CtF and Horde have no extra gate. Single player has one
+  target, so it always reports nothing allowed. Round-based modes pause
+  mutators between rounds.
+
+### 3.3.9 `insurrection` grunts storm the spawn points
+Server-only instant, `InstantInsurrection()` in `gamerules.cpp` (index 16,
+`sv_addinstantmutator 16`). Human grunts (`monster_human_grunt`) appear on
+`info_player_deathmatch` spots and fight with the stock HL AI: they hate
+players and alien monsters, form squads, take cover, throw grenades and
+chase the last known position of their enemy.
+
+- **Count.** One grunt per `IsInstantTarget()` player, clamped to
+  `INSURRECTION_MIN_GRUNTS`..`INSURRECTION_MAX_GRUNTS` (3..6), never more
+  spots than the map has, and never more than `INSURRECTION_MAX_ALIVE` (12)
+  live insurrection grunts on the map (repeated rolls top up to the cap).
+- **Spots.** All deathmatch spots (up to 64) are shuffled and the clear
+  ones (no live player or monster within 64 units) come first, so occupied
+  spots are only used once the clear ones run out, the same preference a
+  spawning player has.
+- **Spawn.** `CREATE_NAMED_ENTITY` + `DispatchSpawn` so `pev->weapons` is
+  set before `CHGrunt::Spawn`: MP5 + hand grenades or shotgun + hand
+  grenades (50/50; the bits mirror `HGRUNT_*` in `hgrunt.cpp`). Each grunt
+  gets `SF_MONSTER_FADECORPSE` (corpses fade) and
+  `pev->message = INSURRECTION_TAG` (`gamerules.h`). A spawn refused by
+  `sv_disallowlist` or `IsAllowedToSpawn` is freed with `REMOVE_ENTITY`;
+  nothing else would free an edict created outside the map load.
+- **Telefrag.** After the grunt exists, every live bystander within 64 units
+  of its spot (players that are not observers or spectators, and
+  `FL_MONSTER` entities, except grunts from the same roll) is gibbed like a
+  player spawning on an occupied spot: players by
+  `Killed(grunt, world, GIB_ALWAYS)` (the death notice credits the grunt),
+  monsters by `Killed(grunt, GIB_ALWAYS)`. This is the Horde wave-spawn order
+  (create, then clear the spot).
+- **Hunt.** `MonsterInit` (inside `Spawn`) clears the enemy, so afterwards
+  the grunt gets the nearest target as `m_hEnemy` with its origin as
+  `m_vecEnemyLKP`, `bits_COND_NEW_ENEMY` and ideal state
+  `MONSTERSTATE_COMBAT`; `StartMonster` keeps that (no `target` /
+  `targetname`). Grunts without a node graph route by local moves only;
+  when the chase fails they fall back to the stock schedules and react to
+  sight and combat sounds.
+- **Precache.** `W_Precache` (`weapons.cpp`) precaches `monster_human_grunt`
+  on every map, next to `monster_human_assassin`, so the instant can fire
+  anywhere. This retired `giPrecacheGrunt` (impulse 76 "Grunt-o-matic"
+  used to ask for a restart before it could spawn one; it now spawns at
+  once).
+- **Cleanup.** `CHalfLifeMultiplay::RemoveAndFillItems` removes every
+  entity tagged `INSURRECTION_TAG`, so round-based modes (Arena, Chilldemic,
+  Horde, JvS, LMS, Loot, Prop Hunt, Shidden) do not carry grunts into the
+  next round. Elsewhere grunts stay until killed or the map changes.
+- **Cost.** Up to 12 monster edicts plus their dropped weapons
+  (`SF_NORESPAWN`), grenades and fading corpses.
+- **Chat / log.** `#CI_Mut_Insurrection`, or `#CI_Mut_NothingAllowedHere`
+  (`Insurrection`); log `Instant mutator "insurrection" spawned <n>
+  "monster_human_grunt"`.
+- **Mode filters** (all filter sites reviewed 2026-12-12). Refused when
+  `FAllowMonsters()` is false (`mp_allowmonsters 0`: `MonsterInit` would kill
+  them anyway), by the weapon gate `InstantWeaponsAllowed()` (GunGame,
+  Busters, Instagib, Loot, Snowball: dead grunts drop an MP5 or shotgun and
+  AR grenades, which breaks progression, loadout, the one-shot rule and
+  weapon-count rules), and in Prop Hunt and Shidden (grunts see props and
+  invisible dealters as players and would shoot them, giving them away).
+  Also refused with no live target or no `info_player_deathmatch` (most
+  single player maps, so it is effectively multiplayer only). Allowed in
+  FFA, Teamplay, Arena, LMS, Cold Skull, Cold Spot, CtF, Chilldemic, JvS,
+  CtC and KtS: a grunt kill is a world-style death (no player frag), CtC and
+  KtS damage rules still protect non-carriers and non-dribblers, and
+  `RemoveAndFillItems` clears them between rounds. In Horde they are not
+  tagged `horde`, so they do not count toward the wave, but Horde's own
+  grunt damage scaling and health doubling apply to them too, and a wave
+  spawn telefrags them like any non-horde monster.
+
 ### 3.4 `MutatorAllowed(const char *mutator)` filter chain
 - `CGameRules::MutatorAllowed` is pure-virtual (`= FALSE`) so every rules
   class must implement it.
@@ -1106,7 +1232,9 @@ Server-only instant, `InstantKaboom()` in `gamerules.cpp` (includes
   filter regression pass (§9 step 6).
 - Instant mutators reuse these filters as proxies: `InstantWeaponsAllowed()`
   is `MutatorAllowed("randomweapon")` and the pet chumtoad checks
-  `MutatorAllowed("chumxplode")` (§3.3, §3.3.4, §3.3.5).
+  `MutatorAllowed("chumxplode")` (§3.3, §3.3.4, §3.3.5). `freezer` and
+  `insurrection` add `IsPropHunt()` / `IsShidden()` gates of their own, and
+  `insurrection` also needs `FAllowMonsters()` (§3.3.8, §3.3.9).
 - The Chaos randomizer additionally applies `sv_chaosfilter` **on top of**
   `MutatorAllowed`, so servers can ban mutators without touching source.
 - Every new mutator, full or instant, gets a review against every row above
@@ -3419,6 +3547,11 @@ addressed by `MUTATOR_* - 1` and must remain 1:1.
 
 ## 9. Adding a new mutator (checklist)
 
+The procedure to follow is the `mutator` skill,
+[`.github/skills/mutator/SKILL.md`](../../.github/skills/mutator/SKILL.md).
+This section is the reference behind its full-mutator steps; update both
+when the procedure changes.
+
 1. **ID (shared).** Insert the new mutator in alphabetical order in
    `common/const.h` (matching `g_szMutators[]` token order) and renumber every
    following `MUTATOR_*` define so IDs remain contiguous. Apply the same
@@ -3494,7 +3627,7 @@ addressed by `MUTATOR_* - 1` and must remain 1:1.
      `weakenemies`, and the instants that
      existed before the volleys (everything except `knifevolley`,
      `pipevolley`, `wrenchvolley`, `drugparty`, `nukeparty`, `proxparty`,
-     `kaboom` and `noarmor`) predate
+     `kaboom`, `noarmor`, `longjump`, `freezer` and `insurrection`) predate
      this rule and have not all been reviewed this way (the owner plans a
      dedicated pass). Do not treat today's filters as complete coverage.
 7. **Effect wiring.**
@@ -3626,6 +3759,14 @@ addressed by `MUTATOR_* - 1` and must remain 1:1.
   runes must go through `CWorldRunes::GiveRune`, not `GiveNamedItem`
   (§3.3.4). Mode-owned runes (JvS Jesus) must be skipped by instants that
   replace or drop runes.
+- **Spawning monsters at runtime.** A monster an instant creates must be
+  precached in `W_Precache` (every map, every mode), and anything that
+  outlives the instant needs a tag and a removal in `RemoveAndFillItems`, or
+  round-based modes carry it into the next round (`insurrection`, §3.3.9).
+  Set spawn-time fields (`pev->weapons`, spawnflags) before
+  `DispatchSpawn`, free a refused edict with `REMOVE_ENTITY`, and set AI
+  state (`m_hEnemy`, ideal state) after it, because `MonsterInit` resets it.
+  Gate on `FAllowMonsters()`.
 - **Instant indices are alphabetical.** `instant_mutator_e` values follow
   the ASCII order of the instants' operator-facing names (§3.3), the same
   policy as `MUTATOR_*` IDs. A new instant is inserted at its alphabetical

@@ -96,7 +96,7 @@ Every mode inherits the virtual methods below. The default behavior lives in `CG
 ### Match flow helpers (`CHalfLifeMultiplay`)
 - `CheckClients`, `InsertClientsIntoArena`, `HasGameTimerExpired`, `CheckRounds`, `SetRoundLimits`.
 - `SuckToSpectator`, `SuckAllToSpectator` — force a player into the OBS pool (used between rounds, on disconnect, and when player count drops below the mode minimum).
-- `RemoveAndFillItems` — wipe + respawn world items for a fresh round. Iterates `pRemoveThese[]` (classname list in multiplay_gamerules.cpp:1063) and `UTIL_Remove`s each match. Special-case for `monster_tripmine` calls `KillBeam()` then defers removal. **When adding a new player-placed `monster_*` projectile, add its classname here** or it survives round restarts.
+- `RemoveAndFillItems` — wipe + respawn world items for a fresh round. Iterates `pRemoveThese[]` (classname list in multiplay_gamerules.cpp:1063) and `UTIL_Remove`s each match. Special-case for `monster_tripmine` calls `KillBeam()` then defers removal. **When adding a new player-placed `monster_*` projectile, add its classname here** or it survives round restarts. After the classname list it also removes every entity whose `pev->message` is `INSURRECTION_TAG` (grunts from the `insurrection` instant mutator, [mutator_system.md §3.3.9](mutator_system.md)).
 - `GoToIntermission` — score finalisation, scoreboard freeze, map cycle / vote.
 - `ChangeLevel` — applies the next map from `mapcycle.txt` / vote result.
 

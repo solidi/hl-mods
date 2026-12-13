@@ -6,6 +6,11 @@ of each reskin done with them. Read this before reskinning a map, and add
 in-game test feedback to the map's log (§9). frost_party (§8, §9) is the
 worked example; copy its file set for the next map.
 
+The procedure to follow is the `map-retexture` skill
+([`.github/skills/map-retexture/SKILL.md`](../../.github/skills/map-retexture/SKILL.md));
+§0 and §2 below are the reference behind it. Update both when the procedure
+changes.
+
 ## 0. Checklist (one line per operation)
 
 Every reskin produces the same set of files and goes through the same
@@ -119,9 +124,10 @@ steps. Details are in §2; `<m>` is the map name.
    light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
 7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
 8. **Detail textures:** write `detailed-textures/maps/<map>_detail.txt` for
-   the **reskinned** texture set, not the original's (procedure in
-   `detailed-textures/ai/detail_textures.md` — a skill: follow its "Procedure",
-   plus "After a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA. Named
+   the **reskinned** texture set, not the original's (procedure: the
+   `detail-textures` skill, `.github/skills/detail-textures/SKILL.md`, which
+   mirrors `detailed-textures/ai/detail_textures.md` "Procedure" and
+   "After a Cold Ice reskin"). Re-tinted twins reuse their HL original's detail TGA. Named
    detail TGAs are layout-specific: reuse one only on same-layout textures,
    otherwise use a tileable material (`dt_metal1`, `wall_generic`,
    `rockout`, ...). Map the `+a`/`-1…` frames too. Run `scan-gaps.ps1`

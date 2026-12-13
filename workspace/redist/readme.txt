@@ -73,27 +73,29 @@ v1.2 Features:
     - "drugparty" [8] - an armed drug proximity mine drops at everyone's feet, run!
     - "dryfire" [9] - everyone's clip is emptied, time to reload
     - "dualwield" [10] - the weapon in your hands gets its dual version
-    - "hotfingers" [13] - everyone throws the weapon in their hands as a live explosive
-    - "kaboom" [15] - every breakable on the map breaks and explodes at once
-    - "knifevolley" [16] - everyone throws a fan of five knives that vanish on impact
-    - "longjump" [17] - everyone gets a long jump module until they die (was a timed mutator)
-    - "maxammo" [18] - your current weapon's ammo is filled to the max
-    - "noarmor" [20] - everyone loses all their armor
-    - "nukeparty" [22] - an armed nuclear proximity mine drops at everyone's feet, run!
-    - "passitleft" [23] - everyone hands the weapon in their hands to the next player
-    - "pipevolley" [26] - everyone throws a fan of five crowbars that vanish on impact
-    - "proxparty" [27] - an armed proximity mine drops at everyone's feet, run!
-    - "randomammo" [29] - everyone gets the same random ammo pickup
-    - "randomitem" [30] - everyone gets the same random item (health kit, battery or long jump)
-    - "randomrune" [31] - everyone gets the same random rune, replacing the one they held
-    - "randomweapon" [32] - everyone gets the same random weapon
-    - "remove func_*" [33] - one random kind of map brush entity (doors, walls, buttons, lifts, ...) disappears until the next map
-    - "robinhood" [34] - the top fragger is disarmed and last place gets their guns
-    - "roulette" [35] - everyone gets a different random weapon
-    - "runeburst" [36] - everyone holding a rune drops it at once
-    - "runeshuffle" [37] - held runes rotate to the next rune holder
-    - "unarm" [41] - everyone is stripped down to their fists
-    - "wrenchvolley" [42] - everyone throws a fan of five wrenches that vanish on impact
+    - "freezer" [12] - half the players are frozen solid, the other half get a freeze gun to shatter them before they thaw
+    - "hotfingers" [14] - everyone throws the weapon in their hands as a live explosive
+    - "insurrection" [16] - human grunts storm the deathmatch spawn points, telefragging anyone on them, and hunt everyone
+    - "kaboom" [17] - every breakable on the map breaks and explodes at once
+    - "knifevolley" [18] - everyone throws a fan of five knives that vanish on impact
+    - "longjump" [19] - everyone gets a long jump module until they die (was a timed mutator)
+    - "maxammo" [20] - your current weapon's ammo is filled to the max
+    - "noarmor" [22] - everyone loses all their armor
+    - "nukeparty" [24] - an armed nuclear proximity mine drops at everyone's feet, run!
+    - "passitleft" [25] - everyone hands the weapon in their hands to the next player
+    - "pipevolley" [28] - everyone throws a fan of five crowbars that vanish on impact
+    - "proxparty" [29] - an armed proximity mine drops at everyone's feet, run!
+    - "randomammo" [31] - everyone gets the same random ammo pickup
+    - "randomitem" [32] - everyone gets the same random item (health kit, battery or long jump)
+    - "randomrune" [33] - everyone gets the same random rune, replacing the one they held
+    - "randomweapon" [34] - everyone gets the same random weapon
+    - "remove func_*" [35] - one random kind of map brush entity (doors, walls, buttons, lifts, ...) disappears until the next map
+    - "robinhood" [36] - the top fragger is disarmed and last place gets their guns
+    - "roulette" [37] - everyone gets a different random weapon
+    - "runeburst" [38] - everyone holding a rune drops it at once
+    - "runeshuffle" [39] - held runes rotate to the next rune holder
+    - "unarm" [43] - everyone is stripped down to their fists
+    - "wrenchvolley" [44] - everyone throws a fan of five wrenches that vanish on impact
 - Mutator Patches
     - Added console warning if an unkown mutator is applied
     - Added "sv_addinstantmutator [index]" to apply any instant mutator on demand; every index is listed in server_commands.txt

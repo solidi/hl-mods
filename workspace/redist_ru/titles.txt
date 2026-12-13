@@ -2171,6 +2171,11 @@ CI_Mut_ExtraAmmo
 [Mutators] Дополнительные патроны!
 }
 
+CI_Mut_Freezer
+{
+[Mutators] Морозилка! Половина из вас заморожена, у другой половины замораживатели!
+}
+
 CI_Mut_HotPotato
 {
 [Mutators] Горячая картошка!
@@ -2179,6 +2184,11 @@ CI_Mut_HotPotato
 CI_Mut_HumanAssassin
 {
 [Mutators] Человек-убийца!
+}
+
+CI_Mut_Insurrection
+{
+[Mutators] Восстание! Солдаты штурмуют точки возрождения!
 }
 
 CI_Mut_Nice
