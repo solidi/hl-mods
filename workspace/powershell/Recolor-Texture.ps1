@@ -10,28 +10,38 @@
   ("{"-prefixed) names so the transparent colour survives.
   -Measure prints the pixel-weighted mean hue / saturation / value of the pixels in -FromHue (no output
   file), e.g. to match a stock band colour such as tnnl_w5f's.
+  -DecalColor "r g b" recolours a decals.wad decal instead: decals are greyscale (shape and shading) and the
+  engine tints them with palette index 255, so only that entry is set (e.g. an orange stencil sign to white).
+  Give the copy a new {CIR_* name in wads\decals\ rather than changing a stock decal other maps may use.
   Name the output cir_* (at most 15 characters, "{" first for masked textures) and put it in the add-on's
   wads/<m>/ folder (workspace/ai/map_retexture.md section 5).
 .EXAMPLE
   pwsh .\powershell\Recolor-Texture.ps1 -In add-ons\rimewaste\wads\rimewaste\c1a3_w2a.bmp -Out add-ons\rimewaste\wads\rimewaste\cir_c1a3_w2a.bmp -FromHue 10..50 -ToHue 205
 .EXAMPLE
   pwsh .\powershell\Recolor-Texture.ps1 -In add-ons\rimewaste\wads\rimewaste\tnnl_w5f.bmp -FromHue 180..240 -Measure
+.EXAMPLE
+  pwsh .\powershell\Recolor-Texture.ps1 -In 'wads\decals\{C2A5G.bmp' -Out 'wads\decals\{CIR_C2A5G.bmp' -DecalColor '255 255 255'
 #>
 param(
   [Parameter(Mandatory)][string]$In,
   [string]$Out,
-  [Parameter(Mandatory)][string]$FromHue,
+  [string]$FromHue,
   [double]$ToHue = 210,
   [double]$MinSat = 0.15,
   [double]$SatScale = 1,
   [double]$SatFloor = 0,
   [double]$ValScale = 1,
+  [string]$DecalColor,
   [switch]$Measure
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Measure -and -not $Out) { throw 'give -Out (or -Measure)' }
-if ($FromHue -notmatch '^\s*(\d+(\.\d+)?)\s*\.\.\s*(\d+(\.\d+)?)\s*$') { throw "bad -FromHue '$FromHue' (use lo..hi in degrees)" }
-$lo = [double]$matches[1]; $hi = [double]$matches[3]
+if (-not $DecalColor -and -not $FromHue) { throw 'give -FromHue (or -DecalColor)' }
+$lo = 0; $hi = 0
+if ($FromHue) {
+  if ($FromHue -notmatch '^\s*(\d+(\.\d+)?)\s*\.\.\s*(\d+(\.\d+)?)\s*$') { throw "bad -FromHue '$FromHue' (use lo..hi in degrees)" }
+  $lo = [double]$matches[1]; $hi = [double]$matches[3]
+}
 function InRange([double]$h) { if ($lo -le $hi) { $h -ge $lo -and $h -le $hi } else { $h -ge $lo -or $h -le $hi } }
 function ToHsv([double]$r, [double]$g, [double]$b) {
   $mx = [Math]::Max($r, [Math]::Max($g, $b)); $mn = [Math]::Min($r, [Math]::Min($g, $b)); $d = $mx - $mn
@@ -57,6 +67,18 @@ if ([BitConverter]::ToInt16($bytes, 28) -ne 8) { throw "$In is not 8-bit paletti
 $nPal = [BitConverter]::ToInt32($bytes, 46); if ($nPal -eq 0) { $nPal = 256 }
 $palOff = 14 + $hdr
 $masked = [IO.Path]::GetFileName($In).StartsWith('{')
+
+if ($DecalColor) {
+  # decals.wad decals are greyscale shape + shading; the engine tints them with palette index 255
+  $c = @($DecalColor -split '[ ,]+' | Where-Object { $_ } | ForEach-Object { [byte]$_ })
+  if ($c.Count -ne 3) { throw "bad -DecalColor '$DecalColor' (use 'r g b')" }
+  $o = $palOff + 4 * 255
+  $old = "$($bytes[$o + 2]) $($bytes[$o + 1]) $($bytes[$o])"
+  $bytes[$o + 2] = $c[0]; $bytes[$o + 1] = $c[1]; $bytes[$o] = $c[2]
+  [IO.File]::WriteAllBytes($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Out), $bytes)
+  "$([IO.Path]::GetFileName($Out)): decal colour (palette 255) $old -> $($c -join ' ')"
+  return
+}
 
 if ($Measure) {
   $count = New-Object int[] 256; $stride = [int]([Math]::Ceiling($w / 4.0) * 4)

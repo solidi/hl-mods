@@ -403,6 +403,18 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   green `+abuttonlite` → `+acir_btnlite` cool white, red off frame copied
   as `+0cir_btnlite`). Names stay at most 15 characters including the
   `+0`/`+a`.
+- **Decals carry their colour in the palette, not the pixels.** `infodecal`
+  textures live in the shared `decals.wad` (source BMPs tracked in
+  `wads/decals/`, built by `Build-Wads.ps1`; decals are never embedded in
+  the BSP). Their pixels are a greyscale shape, and the engine tints them
+  with palette index 255: rimewaste's "PROCESSING AREA 3" stencil
+  `{C2A5G` is `255 127 0`. To recolour, copy the BMP to a new `{CIR_*` name
+  with `Recolor-Texture.ps1 -DecalColor 'r g b'`, rebuild `decals.wad`
+  (`Compile-Wad ... decals`), and retarget the map's `infodecal` `texture`
+  in `<m>_entities.csv`. Don't edit the stock decal: other maps (and
+  non-Cold-Ice maps on the same install) use it. `-Check` doesn't look at
+  decals, so list the map's `infodecal` textures with their tint during
+  inventory (§12 round 4 has the snippet's output).
 - **Small indicator lights count.** Tiny glowing squares (`+abuttonlite`
   on stairs and panels) are few pixels but hundreds of faces, and they set
   the colour of a corridor. Treat green/yellow ones as hot. They usually
@@ -486,7 +498,8 @@ yellow/orange, red, blue and white pixels).
   (wraps, e.g. `330..20` for red) with saturation above `-MinSat` get the new
   hue; pixels and layout are untouched and `{` mask index 255 is kept.
   `-Measure` prints a texture's mean hue/sat/value instead, to match a stock
-  twin's colour. Lessons from rimewaste:
+  twin's colour. `-DecalColor 'r g b'` sets only a decal's tint (palette
+  index 255, §5). Lessons from rimewaste:
   - A painted band's palette usually shares hues with neighbouring paint
     (`c1a3_w2a`: orange band and red pipe both sit at hue 0-20). Recolour
     the whole warm range and recolour the matching pipe texture too
@@ -537,7 +550,9 @@ yellow/orange, red, blue and white pixels).
   integer overload and rounds to 0 or 1 (write `1.0`); names starting with
   `{` need `-LiteralPath` in `Copy-Item`/`Get-ChildItem`; .NET file calls
   (`[IO.File]::WriteAllBytes`) resolve relative paths against the process
-  directory, not `$PWD`.
+  directory, not `$PWD`. Never pipe a build function into
+  `Select-Object -First n`: it stops the pipeline and ends the function
+  early (a `Compile-Wad` run never reached qlumpy).
 - Zone/colour plots: drawing the wall faces of chosen textures top-down in
   colour (with floors in grey) shows which area each paint colour marks;
   that is how rimewaste's three zones were found (§12).
@@ -1207,3 +1222,26 @@ green tarp), some bottoms `crate09`.
   layout, unanimous in 9 maps), `cir_crate15` → its own TGA.
 
 Rule added to §3.5 (half-height crates).
+
+#### Round 4 (2026-12-13): stencil sign
+
+Reported: the orange "PROCESSING AREA 3" lettering on the yard building
+should be white. It's not a brush texture but two `infodecal`s
+(`{C2A5G`, origins (1262,856,-24) and (1278,856,-24)). A decal's tint is
+its palette index 255 (`255 127 0`). Fixed:
+- `wads/decals/{CIR_C2A5G.bmp`: copy with palette 255 → `255 255 255`
+  (`Recolor-Texture.ps1 -DecalColor`), `decals.wad` rebuilt.
+- `rimewaste_entities.csv`: `infodecal` `texture` `{C2A5G` → `{CIR_C2A5G`.
+- The stock `{C2A5G` is unchanged (no other workspace map uses it, but
+  `decals.wad` is shared by every map).
+
+Tints of the other decals in the map (palette 255): `{RUST001-004`,
+`{DING10/11` brown `116 65 34`/`110 54 26`, `{PSTRIPE4` dark red
+`126 0 0`, `{MOSS001` olive, `{BLOOD6`/`{BLOODHAND2` dark red, the rest
+black. Left as they are, though still warm: `{YBLOOD1-6` yellow
+(`204 184 97` … `255 238 164`, 23 decals) and `{SPIT1/2` yellow-green
+(`204 228 40`, 8 decals).
+
+Lesson (§6 pitfalls): `Compile-Wad ... | select -first 1` silently skipped
+the WAD build. `Select-Object -First` stops the pipeline, which ends the
+function after its first output line.

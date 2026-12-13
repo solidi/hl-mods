@@ -94,7 +94,9 @@ Each step has a "done when" taken from the §0 checklist.
 4. **Entities** → `-SkyName cirdaymont1|cirnightmont1`,
    `ai/retexture/<m>_entities.csv` (warm `light`/`light_spot`/
    `light_environment` `_light` and `env_sprite`/`env_glow` `rendercolor` → white/cyan,
-   §3.6; a glow follows the texture it sits on), `ai/retexture/<m>_add.ent` with one `env_snow` and one
+   §3.6; a glow follows the texture it sits on; warm `infodecal`s
+   (stencil signs) get a `{CIR_*` copy in `decals.wad` with
+   `Recolor-Texture.ps1 -DecalColor`, §5), `ai/retexture/<m>_add.ent` with one `env_snow` and one
    `trigger_mp3audio` (`"message" "media/NN-name.mp3"`, `"spawnflags" "1"`;
    pick a little-used track from §7). Light textures emit what
    `maps/lights.rad` / `info_texlights` say; the script renames
