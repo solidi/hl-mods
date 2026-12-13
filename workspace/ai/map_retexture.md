@@ -4,7 +4,9 @@ How Valve-style HLDM maps get their winter Cold Ice reskin: the procedure, the
 evidence mined from 20 original → final map pairs, the tools, and the state
 of each reskin done with them. Read this before reskinning a map, and add
 in-game test feedback to the map's log (§9). frost_party (§8, §9) is the
-worked example; copy its file set for the next map.
+worked example; copy its file set for the next map. cryotamination (§11)
+and rimewaste (§12) show add-on recolours, and rimewaste shows
+colour-coded zones and stock colour twins.
 
 The procedure to follow is the `map-retexture` skill
 ([`.github/skills/map-retexture/SKILL.md`](../../.github/skills/map-retexture/SKILL.md));
@@ -26,7 +28,7 @@ steps. Details are in §2; `<m>` is the map name.
 | 6 | Single-face fixes (indoor snow, scales) | `ai/retexture/<m>_faces.csv` | `-Check`: no `INDOOR-SNOW` you didn't decide to keep |
 | 7 | Icicles (4-8 strips) | `ai/retexture/<m>_icicles.ent` + `.csv` | `-Check`: no `NO-ICICLES` |
 | 8 | Spawns to 24+ | `ai/retexture/<m>_spawns.ent` | `-Check`: no `SPAWNS` |
-| 9 | Rebuild + compile test | `add-ons/<m>/maps/<m>/<m>.map`, copy in `maps/<m>/` | hlcsg/hlbsp log: no missing textures |
+| 9 | Rebuild + compile test | `add-ons/<m>/maps/<m>/<m>.map`, copy in `maps/<m>/` | hlcsg/hlbsp log: no missing textures, no leak, no warnings the original lacks |
 | 10 | Detail textures | `detailed-textures/maps/<m>_detail.txt` | every TGA exists (exact case), `scan-gaps` 0 |
 | 11 | Overview | `add-ons/<m>/redist/overviews/<m>.bmp` + `.txt` | shows in the in-game overview/radar |
 | 12 | Description (optional) | `add-ons/<m>/maps/<m>/<m>.txt` | maintainer's call |
@@ -53,6 +55,12 @@ steps. Details are in §2; `<m>` is the map name.
   crossfire's yellow `{ladder3a`. (An earlier version of this guide named
   `{ladder3a` as the gray one; it isn't — check textures by their pixels,
   e.g. `-Check`'s `HOT` list or a contact sheet, not by their names.)
+- **Colour-coded zones stay distinct.** When a map marks its areas with
+  painted bands or panels (rimewaste: red north corridor, orange centre,
+  tan/yellow south), give each zone its own cool colour instead of one blue
+  everywhere, keeping the original's light/dark order. rimewaste used bright
+  sky blue (the lightest), slate/steel blue and muted indigo (the darkest).
+  Map one source colour to one target colour across the whole map.
 - Be a little conservative otherwise: keep neutral greys, trims, signage,
   tool textures and functional art (chargers, toggled lights) unless they
   are hot.
@@ -123,6 +131,9 @@ steps. Details are in §2; `<m>` is the map name.
    rule or `-FaceOverrides`; `HOT` → swap or accept; `LIGHT-TEXTURE` → pick a
    light texture with a `lights.rad`/texlights entry; `NO-ICICLES` → step 5.
 7. **Compile test** with hlcsg + hlbsp and the `Select-Wad-List` cfg (§6).
+   Compile the original too: its warnings are the baseline. A LEAK naming
+   an added entity means that entity sits outside the world (rimewaste's
+   first spawn pick on an outer roof).
 8. **Detail textures:** write `detailed-textures/maps/<map>_detail.txt` for
    the **reskinned** texture set, not the original's (procedure: the
    `detail-textures` skill, `.github/skills/detail-textures/SKILL.md`, which
@@ -303,6 +314,13 @@ perceptual-hash matching of WAD contents (similarity > 0.85):
 | datafloe | `cir_pan1/2/2b` ← `c2a4_pan1/2`, `cir_pan3` ← `c2a4x_pan3`, `cir_h2e*` ← `c2a4x_h2e*`, `cir_gen95c` ← `generic95c`, `cir_c4d2` ← `lab1_c4d2`, `cir_brd3d` ← `lab1_brd3d`, `cir_1x2b` ← `ca1x2b`, `cir_dedge` ← `c1a1dooredge`, `cir_gen72` ← `generic72`, `cir_map1/2` ← `lab1_map1/2`, `cir_pow` ← `c1a4_pow`, `cir_w1b` ← `c2a4e_w1`, `cir_w8a` ← `lab3_w8a` |
 | coldice | `cir_floor06` ← `tnnl_flr1b`, `cir_outdoor01` ← `c2a5_dr`, `cir_brick15` ← `crete3_flr05b`, `cir_wall06`/`cir_stone11` ← `c3a1_w5b`, `cir_wall12/13/14` ← `c2a4_h2e*/h2f`, `cir_crate31/32/34/35` ← `xcrate9*`, `cir_mount04` ← `out_rk3`, `cir_sign04/05` ← `sign18-25` |
 | spacepirate | `snowsphinc` ← Xen sphincter (used 379x in bounce2), `crete_flr_snow`, `gnd_snow`, `helpad_snow` |
+| halflife (stock colour twins) | `tnnl_w5e` ← `tnnl_w5e2`/`tnnl_w5e3`, `tnnl_w5f` ← `tnnl_w5f2`/`tnnl_w5f3` (slate-blue band ← yellow/orange band); `c3a2a_w1a/c/b/d/e/f` ← `c3a2a_w2a/b/c/d/e/f` (blue ← orange lower half); `-Nsilo2_p2` ← `-Nsilo2_p2b` (blue-grey ← rust); `c1a1_dr3` ← `c1a1_dr3b` (white ← yellow); `lab1_trim3` ← `lab1_trim4`; `{rail1c`/`{rail2` ← `{rail1b`/`{rail1`; `{ladder2` ← `{ladder1`/`{ladder3a`/`{ladder3b` |
+
+Before recolouring or picking a different texture, check the hot texture's
+own family in halflife.wad for a cool colour variant: Valve shipped many
+textures in several paint colours with identical layout, so a name-only
+(`fit=0`) swap is exact. List the family (`tnnl_w5*`, `c3a2a_w*`, ...) and
+look at it on a contact sheet.
 
 The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 `cir_labw*` in datafloe and glacialcore, `lab1_w8ceil1` → `cir_w8ceil1`,
@@ -327,7 +345,13 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   needs a texture no base WAD has (a recolour) can add a BMP there:
   1. Add it to the add-on's BMP folder (8-bit, palettised; a palette-only
      edit keeps the layout and the `{` mask colour 255). Name it `cir_*`,
-     at most 15 characters, and not already in any WAD.
+     at most 15 characters, and not already in any WAD, including the
+     other add-on WADs, because every add-on WAD is in the one `-NoWad`
+     list. Give a recolour of a texture another add-on also recoloured a
+     colour suffix (rimewaste's `cir_c1a4i_w1s`/`cir_c1a4i_w1v` next to
+     cryotamination's `cir_c1a4i_w1a`). Make it with
+     `powershell/Recolor-Texture.ps1` (§6). An identical copy under the same
+     name (rimewaste's `{cir_rustyrail` from cryotamination) is harmless.
   2. Copy it to `wads/<m>/` (or run `Copy-Addons.ps1`) and rebuild with
      `Compile-Wad`.
   3. Add `wads/<m>.wad` to the `-NoWad` list.
@@ -344,6 +368,12 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   texture is swapped and its key is left alone, the new texture falls back
   to `lights.rad` (in frost_party v1 `+0~generic86b` became 20000 instead of
   1526). `Retexture-Map.ps1` now renames the keys to the new names itself.
+- **Glowing liquids emit through `lights.rad` too** (`!TOXICGRN 20 220 75
+  125`). A swap to a liquid without an entry (`!waterblue`) goes dark. The
+  automatic rename only covers existing `info_texlights` keys, so add a
+  second `info_texlights` entity in `<m>_add.ent` (hlrad reads every one)
+  with the new name and a cool colour (rimewaste: `"!waterblue" "120 200
+  255 125"`).
 - **Lamp colour also lives in entities, not just textures.** Yellow halos
   come from `env_sprite` glows (`sprites/glow03.spr`, `rendercolor` such as
   `241 165 11`), and the cast light comes from `light`/`light_spot`
@@ -362,6 +392,12 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 - `null` is a ZHLT tool texture (zhlt.wad, not in the compile list); it is
   fine. Original maps can contain editor junk such as `-1.#IND` in texture
   axes; the tools read it as 0.
+- **Entity count:** reskins add entities (24+ spawns, icicle strips, snow,
+  music, texlights). The bot waypoint generator `BSP_tool` (`bsp-tools`
+  submodule, run by `Compile-WPT`) had a fixed `MAX_MAP_ENTITIES 1024`.
+  rimewaste reached 1031 and the build looped on "Could not wpt". The limit
+  is now 4096 (`BSP_tool/bspfile.h`), and `Compile-WPT` skips the `.wpt`
+  after 3 failed attempts instead of retrying forever. vhlt allows 16384.
 - `workspace/maps/<addon>/` is a gitignored unpacked copy. Edit
   `workspace/add-ons/<addon>/maps/<addon>/<addon>.map` (submodule) and copy
   it over.
@@ -416,6 +452,30 @@ yellow/orange, red, blue and white pixels).
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
   reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
+  Candidates must be reached by the `Reachable` flood fill from the items and
+  spawns. Before rimewaste the script only checked "near content", and a
+  pick on a roof next to a ledge with pickups lay outside the sealed world,
+  so hlbsp reported a LEAK naming that `info_player_deathmatch`. A leak that
+  names an added entity means a bad pick, not a map hole. (cryotamination's
+  picks are byte-identical with the filter.)
+- **`Recolor-Texture.ps1 -In <bmp> -Out <bmp> -FromHue lo..hi -ToHue h [-MinSat 0.15] [-SatScale 1] [-SatFloor 0] [-ValScale 1]`**
+  palette-only recolour of an add-on BMP (§5): entries in the hue range
+  (wraps, e.g. `330..20` for red) with saturation above `-MinSat` get the new
+  hue; pixels and layout are untouched and `{` mask index 255 is kept.
+  `-Measure` prints a texture's mean hue/sat/value instead, to match a stock
+  twin's colour. Lessons from rimewaste:
+  - A painted band's palette usually shares hues with neighbouring paint
+    (`c1a3_w2a`: orange band and red pipe both sit at hue 0-20). Recolour
+    the whole warm range and recolour the matching pipe texture too
+    (`c1a3_w1a` → `cir_c1a3_w1a`), rather than leaving half the entries.
+  - Low-saturation band entries turn grey and the band breaks up into
+    speckles: use `-MinSat 0.08 -SatFloor 0.3` so every band entry keeps
+    some colour (the concrete in these textures is blue-grey, so a low
+    `-MinSat` does not catch it).
+  - Settings used: slate to match `tnnl_w5f` (hue 196, sat ×0.6, floor 0.3,
+    value ×0.85); indigo (hue 252, sat ×0.75, floor 0.35, value ×1.15).
+  - Check the result on a before/after contact sheet next to the stock twin
+    it must sit beside.
 - **`New-Overview.ps1 -In <reskinned map> -OutDir add-ons\<m>\redist\overviews [-Step 32]`**
   (`Retexture/Overview.cs`) writes `<m>.bmp` + `<m>.txt` in about 5 s: the
   floors reachable from spawns/items (the `New-Spawns` flood fill, so roofs
@@ -443,11 +503,21 @@ yellow/orange, red, blue and white pixels).
   +16, offsets at +24, palette after the 4 mips + 2 bytes) and draw with
   System.Drawing. Under pwsh 7, `Add-Type` needs
   `-ReferencedAssemblies System.Drawing.Common,System.Drawing.Primitives`
-  (plain `System.Drawing` fails); Windows PowerShell 5.1 works as is.
+  (plain `System.Drawing` fails); Windows PowerShell 5.1 works as is (run
+  scripts with `powershell.exe -ExecutionPolicy Bypass -File`, the default
+  policy blocks `.ps1` files).
   Add-on source textures are plain BMPs (`add-ons/<m>/wads/<m>/`), which
   `[System.Drawing.Bitmap]::FromFile` opens directly. Python is not
   installed. Every pwsh tool call is a fresh process, so keep the C# source
   in a temp file and re-`Add-Type` it each time.
+- PowerShell pitfalls in these tools: `[Math]::Min(1, $double)` binds the
+  integer overload and rounds to 0 or 1 (write `1.0`); names starting with
+  `{` need `-LiteralPath` in `Copy-Item`/`Get-ChildItem`; .NET file calls
+  (`[IO.File]::WriteAllBytes`) resolve relative paths against the process
+  directory, not `$PWD`.
+- Zone/colour plots: drawing the wall faces of chosen textures top-down in
+  colour (with floors in grey) shows which area each paint colour marks;
+  that is how rimewaste's three zones were found (§12).
 - Finding a reported spot from a screenshot: match visible entities
   (weapons, items, `barrel3` brushes, ladders) by origin, then list faces
   nearby with the library (`[Retex.MapFile]::Load`, face `Center`,
@@ -466,7 +536,7 @@ yellow/orange, red, blue and white pixels).
   plays. `"health"` isn't read by the code; existing maps put a loose track
   number there.
 - Tracks (`redist/media/`) and the maps that use them: 01-snowflakes
-  (frostmill), 02-snowfall (training2, frozen_bunker), 03-frostfight
+  (frostmill, rimewaste), 02-snowfall (training2, frozen_bunker), 03-frostfight
   (bounce2, frozenwarehouse), 04-gifts (canyon), 05-jubilee (chillworks,
   frosty, ice_pit), 06-serenity (coldice, frost_party), 07-catching-santa
   (catacombs, comet, furrow, suspension), 08-lamenting (doublefrost, cryotamination),
@@ -487,7 +557,10 @@ Rules, as `New-Spawns.ps1` applies them (library: `Retex.SpawnSpace`):
   A 32×32×72 player hull must clear every solid brush, including `CLIP` and
   `NULL` brushes; triggers, `func_illusionary`, `func_water` and ladders
   don't count. It must also be clear 24 units to each side, so the player
-  isn't wedged.
+  isn't wedged. Original spawns can be reported `STUCK` by a 1-unit overlap
+  with a floor brush whose top is not on the grid (rimewaste: floor top
+  -319, spawn hull bottom -320). Raise them a few units with an
+  `-EntityEdits` row on `origin`.
 - **Safe:** at least 32 units from `trigger_hurt` (void kill zones, healing
   pools), `trigger_push` (jump pads), `trigger_teleport` and `func_water`.
   Not on a pad texture, and not on a tool-textured floor (a `CLIP` top is an
@@ -761,6 +834,11 @@ feedback log like §9 once work begins.
 Open: in-game review (§0 step 14) and the `.gbw` bot waypoints the manifest
 lists (`maps\cryotamination.gbw`; recorded in game like frost_party's).
 
+### rimewaste (v1 done 2026-12-13, see §12)
+
+Original: disposal, pinned as add-ons `dc20233`. Open: in-game review and
+the `maps\rimewaste.gbw` waypoints the manifest lists.
+
 ## 11. cryotamination reskin (v1, 2026-12-04)
 
 Source: contamination (HL25 Anniversary DM map), committed unchanged in
@@ -947,3 +1025,120 @@ Round 4 approved. Last spot: the dirt threshold under the east
 grate floor inside → `cir_snow01` (`cryotamination_faces.csv`). The other
 two maintenance doors (x -28, y ±428) have no dirt. Located by finding
 the sign faces and listing the visible non-snow floors within 200 units.
+
+## 12. rimewaste reskin (v1, 2026-12-13)
+
+Source: disposal (HL25 Anniversary DM map), committed unchanged in the
+add-ons submodule as `dc20233`. "Processing Area 3": a waste plant with a
+central open-air yard (`c3a1_w3b` ground, `c1a3floor02` walkways, dry
+`tnnl_swr*` trenches), four rust tanks, 23 `func_pendulum` machines, two
+toxic pools (west pit, east basin: stacked green `func_water` with
+`!toxicgrn`, 71 green `75 255 20` lights, 134 green glow sprites and green
+purge steam) and three colour-coded wall zones. Sky `night`. Every texture
+resolves from halflife.wad (plus 2 liquids.wad); the add-on's
+`disposal_dc.wad` BMPs are copies. Swaps:
+[`retexture/rimewaste_swaps.csv`](retexture/rimewaste_swaps.csv), 2198
+faces. Sky → `cirnightmont1`.
+
+**Zones** (found by plotting the painted textures top-down, §6), each in its
+own cool colour (§1):
+
+| Zone | Original paint | Now | How |
+|---|---|---|---|
+| South corridor | tan/orange lower half `c3a2a_w2a/b/c/d/e` | bright sky blue | stock twins `c3a2a_w1a/c/b/d/e` (§4) |
+| Centre + west (tnnl walls) and east hall (c1a3 walls) | orange/yellow band `tnnl_w5e2/e3/f2/f3`, `c1a3_w2a/w2d` (+ red pipe `c1a3_w1a`), yellow band `c1a4i_w1a` | slate/steel blue | stock `tnnl_w5e`/`tnnl_w5f`; recolours `cir_c1a3_w2a`, `cir_c1a3_w2d`, `cir_c1a3_w1a`, `cir_c1a4i_w1s` matched to `tnnl_w5f` |
+| North corridor | red band `c1a4i_w1b` | muted indigo | recolour `cir_c1a4i_w1v` |
+
+| Group | Swaps | Rationale |
+|---|---|---|
+| Rust tanks | `-0/-1silo2_p2b` → `-0/-1silo2_p2` (910 faces) | stock blue-grey twin, same layout |
+| Hot → blue | `tnnl_gad3` (pendulum machines, 275) and `trrm_pan6` → `cir_pipe01`; `-0out_w4`, `trrm_pan1` → `cir_wall19` (both 48x96 ribs); `c3a2b_reac5`, `trrm_pan5/3` → `cir_metal07`; `trrm_pan4` → `cir_pan1` (fit); `trrm_pan8` → `cir_metal11` (fit); `tnnl_w14g` → `bir_bordl9`; `tnnl_w12c2b` → `babtech_wall03` | frost_party/cryotamination precedents; same sizes where possible |
+| Hot → white/grey | `c1a1_dr3b` → `c1a1_dr3`, `lab1_trim4` → `lab1_trim3` | stock twins |
+| Beacons | `c1a3yellow` (2 `func_rotating`) → `cir_c1a3blue` | recoloured gradient; their `255 255 0` glows → `80 200 255` |
+| Crates, barrels | `crate20/23` → `cir_crate17` (fit); `nwbarrel` → `cir_barrel01`, `barreltop` → `cir_barrel02` (fit) | pale wood / precedent |
+| Ladders, rails | `{ladder3b` → `{ladder2`; `{rustyrail` → `{cir_rustyrail` (copy of cryotamination's) | gray (§1) |
+| Lights | `+0~generic86`, `+0~light4a` → `+0~light5a` | precedent |
+| Liquids | `!toxicgrn` → `!waterblue`, `!radio` → `!cir_water01` | toxic → coolant blue; `!waterblue` glow via a second `info_texlights` (§5) |
+| Twins (§4) | `c1a4_silo2b`, `ca1x2b`, `generic015n`, `c2a4x_h2e` | re-tinted |
+| Snow | `c3a1_w3b` → `cir_snow01`; `c1a3floor02`, `tnnl_swr1/2` → `cir_snow02` (all `floor-out`, `-OutFraction 0.25`) | yard ground, walkways and dry trenches under the sky; no `INDOOR-SNOW` |
+
+Entities ([`rimewaste_entities.csv`](retexture/rimewaste_entities.csv),
+generated from one colour map, brightness kept): green `75 255 20` lights →
+`0 170 255`, other green lights → cyan, warm/yellow lights and spots →
+white or `225 240 255`; glows `251 251 90` → `221 248 255`, `251 251 193` →
+`241 251 255`; green glow sprites → `0 170 255`, green steam → `170 220
+255`; pool `func_water` tints → blue; orange/yellow `env_beam` arcs →
+blue-white. The night sun (`135 146 239`) is already cool and was kept.
+One original spawn overlapped the floor by a unit and is raised 4 units.
+[`rimewaste_add.ent`](retexture/rimewaste_add.ent): `env_snow`,
+`trigger_mp3audio` `01-snowflakes` (only frostmill, another plant), the
+`!waterblue` texlight. 8 icicle strips (2080 units, 7 under roofs) and 12
+spawns (12 → 24) from `New-Icicles.ps1`/`New-Spawns.ps1` on the original.
+
+Kept on purpose: hazard/info signs (`c3a2sign05/24/42`, `sign3/11/37/58/65/68/79`,
+`c2a5w_sign`, `c2a5g_sign1`), the 1-face gadgets `tnnl_gad4`,
+`+0tnnl_gad1`, `freezer_bx7`; red/white `barrel4`, red pipes
+`c1a4_fuel3`/`-Nc1a4_fuel`, colour-coded pipes `generic029/030/031`; the
+small green indicator lights `+abuttonlite` (607 tiny faces) and the teal
+`21 251 163` glows; dark `!gwater4a` water; the rust-brown tank pads
+`generic039`; grass and vines; roofs (not snowed, out of reach). The
+pool `trigger_hurt` radiation damage is unchanged.
+
+Validated: `-Check -AddonWad rimewaste` leaves only the kept signs/gadgets
+and 9 `LIGHT-TEXTURE` findings that the original has too (those panels
+never emitted). hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp: no missing
+textures, no leak, the same 48 illegal-brush / 11 ambiguous-leaf warnings
+as the original. Detail file 325 entries, `scan-gaps` 0. Overview from
+`New-Overview.ps1` (ZOOM 1.61; the west pit has no walkable floor, so it
+drops out). Description `.txt` unchanged.
+
+Rebuild (run from `workspace/`):
+
+```powershell
+git -C add-ons show dc20233:rimewaste/maps/rimewaste/rimewaste.map > $env:TEMP\rw.map
+pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\rw.map -Out add-ons\rimewaste\maps\rimewaste\rimewaste.map `
+  -Swaps .\ai\retexture\rimewaste_swaps.csv -SkyName cirnightmont1 -AddonWad rimewaste -OutFraction 0.25 `
+  -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\rimewaste.wad' `
+  -EntityEdits .\ai\retexture\rimewaste_entities.csv `
+  -AddEntities .\ai\retexture\rimewaste_add.ent,.\ai\retexture\rimewaste_icicles.ent,.\ai\retexture\rimewaste_spawns.ent -Check
+Copy-Item add-ons\rimewaste\maps\rimewaste\rimewaste.map maps\rimewaste\ -Force
+pwsh .\powershell\New-Overview.ps1 -In add-ons\rimewaste\maps\rimewaste\rimewaste.map -OutDir add-ons\rimewaste\redist\overviews -AddonWad rimewaste
+```
+
+`wads\rimewaste.wad` must hold the recolours first: copy
+`add-ons\rimewaste\wads\rimewaste\*cir_*.bmp` to `wads\rimewaste\` and run
+`Compile-Wad` (or `Build-Wads.ps1`). Recolour commands (from `workspace/`,
+`$d = 'add-ons\rimewaste\wads\rimewaste'`):
+
+```powershell
+$r = '.\powershell\Recolor-Texture.ps1'
+pwsh $r -In "$d\c1a3_w2a.bmp"  -Out "$d\cir_c1a3_w2a.bmp"  -FromHue 335..50 -ToHue 196 -MinSat 0.08 -SatScale 0.6 -SatFloor 0.3 -ValScale 0.85
+pwsh $r -In "$d\c1a3_w2d.bmp"  -Out "$d\cir_c1a3_w2d.bmp"  -FromHue 335..50 -ToHue 196 -MinSat 0.08 -SatScale 0.6 -SatFloor 0.3 -ValScale 0.85
+pwsh $r -In "$d\c1a3_w1a.bmp"  -Out "$d\cir_c1a3_w1a.bmp"  -FromHue 335..50 -ToHue 196 -MinSat 0.08 -SatScale 0.6 -SatFloor 0.3 -ValScale 0.85
+pwsh $r -In "$d\c1a4i_w1a.bmp" -Out "$d\cir_c1a4i_w1s.bmp" -FromHue 15..60  -ToHue 196 -MinSat 0.08 -SatScale 0.6 -SatFloor 0.3 -ValScale 0.85
+pwsh $r -In "$d\c1a4i_w1b.bmp" -Out "$d\cir_c1a4i_w1v.bmp" -FromHue 330..20 -ToHue 252 -MinSat 0.08 -SatScale 0.75 -SatFloor 0.35 -ValScale 1.15
+pwsh $r -In "$d\c1a3yellow.bmp" -Out "$d\cir_c1a3blue.bmp" -FromHue 20..70 -ToHue 200
+```
+
+### Open questions (v1)
+
+- Zone colours: south sky blue, centre/east slate, north indigo. Is the
+  slate distinct enough from the sky blue in game (same hue, less
+  saturated and darker)? A teal (hue ~170) is the alternative for the
+  centre.
+- Toxic pools as blue coolant, radiation damage kept (as cryotamination).
+- `+abuttonlite` green indicators and the teal glows kept; recolour if they
+  read as "toxic".
+- Roofs (`-2silo2_cor2`, `c2a4e_w1b`, `crete3_flr04`) not snowed.
+- Icicle #28 hangs under a `+0~light2a` lamp underside; #66 is short (68).
+
+### Feedback log
+
+#### Round 1 (2026-12-13): build
+
+The full compile looped forever in `Compile-WPT`: `BSP_tool` stopped with
+"num_entities == MAX_MAP_ENTITIES" (1031 entities, limit 1024; the original
+has about 1008, and the reskin's spawns, icicles, snow, music and texlights
+pushed it over). Fixed in the tool, not the map: limit raised to 4096,
+`BSP_tool` rebuilt, and `Compile-WPT` bounded to 3 attempts (§5). rimewaste.wpt
+now generates on the first attempt.

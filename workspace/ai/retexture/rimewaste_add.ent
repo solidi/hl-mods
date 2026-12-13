@@ -1,0 +1,16 @@
+{
+"classname" "env_snow"
+"origin" "944 600 200"
+}
+{
+"classname" "trigger_mp3audio"
+"origin" "944 600 200"
+"health" "1"
+"message" "media/01-snowflakes.mp3"
+"spawnflags" "1"
+}
+{
+"classname" "info_texlights"
+"origin" "944 600 200"
+"!waterblue" "120 200 255 125"
+}

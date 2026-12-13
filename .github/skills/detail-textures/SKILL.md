@@ -45,7 +45,9 @@ the pointer in `hl-mods`.
    "Textures the `.map` does not list"). For add-ons the WAD BMP folder is
    the complete set. Drop tool textures (`null`, `clip`, `origin`,
    `aaatrigger`, `hint`, `skip`, `bevel`); keep `sky`. Cold Ice `cir_*`
-   textures mean the map was reskinned: use Procedure B.
+   textures mean the map was reskinned: use Procedure B (for a reskinned
+   map with no detail file yet, also take frame/tile variants of swapped-in
+   families from the base WADs, as for `rimewaste_detail.txt`).
 2. **Evidence.** Grep `maps/*_detail.txt` for existing mappings and
    `gfx/detail/` for an exact-name TGA (watch case, `+0`/`+a`, `-0`).
 3. **Decide per texture**, in this order:
@@ -73,7 +75,10 @@ the pointer in `hl-mods`.
    every frame/tile variant of its family no longer appear. Keep `sky`.
 2. Re-tinted twins inherit their Half-Life original's named detail
    (`cir_c1c` → `c1a4_c1c`, `cir_pan1` → `-0c2a4_pan1`, ...; twin list in
-   `workspace/ai/map_retexture.md` §4).
+   `workspace/ai/map_retexture.md` §4). So do halflife.wad's stock colour
+   twins (`tnnl_w5e` → `tnnl_w5e3`, `c1a1_dr3` → `c1a1_dr3b`) and add-on
+   palette recolours (`cir_c1a4i_w1v` → `c1a4i_w1b`), when the original has
+   a named TGA; otherwise use a material.
 3. A texture swapped in with `fit=1` keeps its own layout: map it by the new
    texture, not the one it replaced.
 4. New light textures need their WAD frames too (`+a~tnnl_lgt3`,
@@ -105,7 +110,9 @@ so always pass both):
 Then run the reference's "Validating a detail file" snippet with
 `$m = '<m>'`: it checks exact-case TGA existence (`-ccontains`, because
 `Test-Path` is case-insensitive on Windows but Linux is not), duplicate keys
-and add-on WAD coverage. Pass = only `entries: N` and `Total gaps: 0`. For
+and add-on WAD coverage. Pass = only `entries: N` and `Total gaps: 0` (after
+a reskin, `UNCOVERED` lines for swapped-out originals still in the add-on
+WAD are expected). For
 core maps, also compare the keys against the `.map` face list and the
 active frame/tile families of every referenced WAD (including
 `halflife.wad`).
