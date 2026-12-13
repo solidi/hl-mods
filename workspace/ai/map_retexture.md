@@ -61,6 +61,17 @@ steps. Details are in §2; `<m>` is the map name.
   everywhere, keeping the original's light/dark order. rimewaste used bright
   sky blue (the lightest), slate/steel blue and muted indigo (the darkest).
   Map one source colour to one target colour across the whole map.
+- **Desaturated warm reads yellow too.** `-Check`'s `HOT` counts only
+  saturated yellow/orange (saturation above about 0.3). Beige panels
+  (`c2a4_h2*`: hue 53, saturation 0.15, light) and pale yellow lamp art
+  (`+0~light2a`, `~light3f`: saturation 0.3) score 0, yet a corridor built
+  from them looks yellow in game. hlrad tints bounced light by the surface
+  colour, so the whole tunnel glows yellow (rimewaste round 5). During
+  inventory, plot or list the large wall/ceiling textures with a warm mean
+  hue (20-75°) even at low saturation, and check them on screenshots.
+- A coldice "twin" may fix only part of a texture: `cir_wall12` turns
+  `c2a4_h2e`'s red pipe blue but keeps the beige panels. Compare the whole
+  image, and recolour when the twin leaves the warm part.
 - Be a little conservative otherwise: keep neutral greys, trims, signage,
   tool textures and functional art (chargers, toggled lights) unless they
   are hot.
@@ -370,11 +381,31 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   5. Compile-test with that list and `-nowadtextures`.
 
   Otherwise the reskin must resolve entirely from the base WADs.
-- Light textures emit what `maps/lights.rad` says, not what they look like.
+- Light textures emit what `maps/lights.rad`, `info_texlights` or a
+  `light` + `_tex` entity (below) say, not what they look like.
   For example, `~LIGHT5F` (a yellow texture) is overridden to teal 90 190 140
   for Training 2, and `~LIGHT5A` is the "Cold Ice" 200 200 255 light.
   Swapping a light texture changes the lighting, so pick replacements that
-  have a rad entry (`-Check` reports `LIGHT-TEXTURE` otherwise).
+  have emission data (`-Check` reports `LIGHT-TEXTURE` otherwise). The
+  reverse matters too: a lamp with no rad entry starts emitting the rad
+  value when swapped to a listed texture (`~LIGHT3B` 5000, `+0~LIGHT1`
+  3000). To change only a lamp's colour, recolour it into the add-on WAD
+  (`~cir_light3f`) and carry its emission entry over to the new name.
+- **`light` entities with `"_tex"` are texture emitters (VHLT).** hlcsg
+  converts any `light*` entity that has a `_tex` key into a
+  `light_surface` (`ZHLT_ENTITY_LIGHTSURFACE`, `vhlt/common/bspfile.cpp`).
+  Every face with that texture then emits the entity's `_light`, and
+  `_texcolor` sets the colour of light the face bounces. The `origin`
+  doesn't matter (when several match, hlrad picks the nearest per face;
+  `_frange`/`_fdist` filter). HL25-era maps (disposal = rimewaste: 17 of
+  them in a sealed box at x≈3000) light their lamps this way instead of
+  through `lights.rad`. A swap that renames the texture leaves the emitter
+  matching nothing, and the lamps go dark (rimewaste round 6: tunnels
+  pitch black, 948 of 1309 direct lights lost). `Retexture-Map.ps1` now
+  renames `_tex` values with the swap and `-Check` reports stale ones
+  (`TEXLIGHTS light _tex ...`). Recolour the emitter's `_light` and
+  `_texcolor` with the texture. If two old textures swap to one new name,
+  give their emitters the same values.
 - **`info_texlights` overrides `lights.rad`** per texture name. If a light
   texture is swapped and its key is left alone, the new texture falls back
   to `lights.rad` (in frost_party v1 `+0~generic86b` became 20000 instead of
@@ -472,9 +503,10 @@ yellow/orange, red, blue and white pixels).
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
     be `*`): change entity values or rename keys.
   - `-AddEntities <file>`: appends raw entity blocks (snow, music).
-  - `info_texlights` keys of swapped light textures are renamed
-    automatically (`-NoTexlightsRename` to disable; explicit `-EntityEdits`
-    win).
+  - `info_texlights` keys and `light` `_tex` values (VHLT texture
+    emitters, §5) of swapped textures are renamed automatically
+    (`-NoTexlightsRename` to disable; explicit `-EntityEdits` win, e.g.
+    frost_party pins its `_tex ~LIGHT5F`).
   - Reports hit counts per rule and warns on rules/overrides/edits that
     matched nothing, unknown target textures (error) and duplicate WAD names.
   - `-Check` lints the output (or `-In` alone): `MISSING`/`DUPLICATE`
@@ -1122,8 +1154,9 @@ dark `!gwater4a` water; the rust-brown tank pads
 pool `trigger_hurt` radiation damage is unchanged.
 
 Validated: `-Check -AddonWad rimewaste` leaves only the kept signs/gadgets
-and 9 `LIGHT-TEXTURE` findings that the original has too (those panels
-never emitted). hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp: no missing
+and 4 `LIGHT-TEXTURE` findings the original has too (no emission data at
+all; before round 6 `-Check` also listed the `_tex`-lit lamps here by
+mistake). hlcsg (`-NoWad` list, `-nowadtextures`)/hlbsp: no missing
 textures, no leak, the same 48 illegal-brush / 11 ambiguous-leaf warnings
 as the original. Detail file 324 entries (after round 3), `scan-gaps` 0. Overview from
 `New-Overview.ps1` (ZOOM 1.61; the west pit has no walkable floor, so it
@@ -1245,3 +1278,81 @@ black. Left as they are, though still warm: `{YBLOOD1-6` yellow
 Lesson (§6 pitfalls): `Compile-Wad ... | select -first 1` silently skipped
 the WAD build. `Select-Object -First` stops the pipeline, which ends the
 function after its first output line.
+
+#### Round 5 (2026-12-13): yellow north tunnel
+
+Reported: a tunnel with a yellow stripe and yellow light and textures (the
+north corridor, y 1232-1850, around the tarp crates and red/white
+barrels). None of its textures were `HOT`: the yellow came from beige
+`c2a4_h2e`/`c2a4_h2e3`/`c2a4_h2c` panels (hue 53, saturation 0.15) with a
+red pipe band, the `c3a1b_w1a` yellow stripe and lit grates (saturation
+0.48 on a few pixels), and pale yellow lamp art `+0~light2a` (ceiling) and
+`~light3f` (floor strips), bounced around by hlrad. The point lights here
+were already `225 240 255`. (v1 of this round wrongly concluded the lamps
+never emitted: `-Check` didn't know about `light` + `_tex` emitters. See
+round 6.)
+
+Fixed with recolours in `rimewaste.wad` (every texture is used only in
+this corridor):
+- `c2a4_h2e`, `c2a4_h2e3` → `cir_c2a4_h2e`, `cir_c2a4_h2e3`: beige → cool
+  grey (hue 215, saturation ×0.7), red pipe → blue (hue 212), two passes.
+  The coldice twins `cir_wall12/13` were not used because they keep the
+  beige.
+- `c2a4_h2c` → `cir_c2a4_h2c`: beige → cool grey.
+- `c3a1b_w1a` → `cir_c3a1b_w1a`: stripe and lit grates → indigo (hue 252),
+  the north zone colour of `cir_c1a4i_w1v`.
+- `+0~light2a`/`+a~light2a`, `~light3f` → `+0~cir_light2a`/`+a~cir_light2a`,
+  `~cir_light3f`: cool white (hue 205, saturation ×0.25). Recoloured, not
+  swapped to the stock blue lamps `+0~light1`/`~light3b`, whose rad
+  entries would have replaced the map's own lamp values (§5).
+- Detail entries renamed (same layouts); overview regenerated. Compile:
+  no leak, no missing textures, warnings unchanged.
+
+Rules added to §1 (desaturated warm, partial twins) and §5 (lamp
+emission when swapping).
+
+Recolour commands (from `workspace/`, `$d`, `$r` as above):
+
+```powershell
+foreach ($t in 'c2a4_h2e','c2a4_h2e3') {
+  pwsh $r -In "$d\$t.bmp" -Out $env:TEMP\rc.bmp -FromHue 25..80 -ToHue 215 -MinSat 0.04 -SatScale 0.7 -ValScale 0.97
+  pwsh $r -In $env:TEMP\rc.bmp -Out "$d\cir_$t.bmp" -FromHue 320..24 -ToHue 212 -MinSat 0.15 -SatScale 0.8 -ValScale 1.1 }
+pwsh $r -In "$d\c2a4_h2c.bmp"  -Out "$d\cir_c2a4_h2c.bmp"  -FromHue 25..80 -ToHue 215 -MinSat 0.04 -SatScale 0.7 -ValScale 0.97
+pwsh $r -In "$d\c3a1b_w1a.bmp" -Out "$d\cir_c3a1b_w1a.bmp" -FromHue 25..80 -ToHue 252 -MinSat 0.08 -SatScale 0.75 -SatFloor 0.35 -ValScale 1.1
+foreach ($t in '+0~light2a','+a~light2a','~light3f') {
+  pwsh $r -In "$d\$t.bmp" -Out "$d\$($t -replace '~','~cir_').bmp" -FromHue 30..90 -ToHue 205 -MinSat 0.05 -SatScale 0.25 -ValScale 1.05 }
+```
+
+#### Round 6 (2026-12-13): dark tunnels, lost lamp light
+
+Reported: after round 5 the north tunnels were pitch dark, and the round 2
+stair lights had lost their glow. The cause was not `lights.rad`. disposal
+lights its lamp textures with 17 `light` entities carrying `"_tex"` (VHLT
+converts them to `light_surface`, §5), boxed at (3000..3016, 536..664,
+-280). The swaps renamed `+ABUTTONLITE`, `+0~LIGHT2A`, `~LIGHT3F`,
+`+0~GENERIC86`, `+0~LIGHT4A` and `!RADIO` on the faces but not in `_tex`,
+so those emitters lit nothing. An hlrad run counts 361 direct lights
+without the fix and 1309 with it. `-Check` listed the lamps as
+`LIGHT-TEXTURE ... will not emit`, which hid the problem (round 5
+trusted it).
+
+Fixed in the tool, not in `lights.rad` (map-local emitters keep the
+original author's values and touch no other map):
+- `Retexture-Map.ps1` renames `_tex` values with the swap (like
+  `info_texlights` keys) and warns when two emitters end up on one name.
+  `-Check` counts `_tex` emitters as emission data and reports stale ones.
+- `rimewaste_entities.csv`: the stair-light emitter (`+ACIR_BTNLITE`,
+  2460, the original intensity) → `225 240 255` (it had gone cyan with the
+  green → cyan row). The `~CIR_LIGHT3F` emitter → `225 240 255 984`, and
+  its `_texcolor 230 180 20` (yellow bounce) → `200 215 235`.
+  `+0~GENERIC86` (19680) and `+0~LIGHT4A` (11808) now both name
+  `+0~LIGHT5A`, so the 4A emitter gets the same `240 250 255 19680`.
+  `+0~CIR_LIGHT2A` keeps `240 250 255 2164.8`.
+- Remaining findings: 4 `LIGHT-TEXTURE` with no emission data at all
+  (as in the original), and 4 stale `_tex` emitters for textures the
+  original map never used (`+A~GENERIC86B`, `+0~C2A4_LGT1`, `+0LAB1_W7`,
+  `+A~ELEV1_PAN`).
+- frost_party had one such emitter (`_tex ~LIGHT5F`, swapped to `~light5a`
+  in v1). Its approved lighting comes from `info_texlights`, so
+  `frost_party_entities.csv` pins the `_tex` unchanged. frost_party and
+  cryotamination still rebuild byte-identical.

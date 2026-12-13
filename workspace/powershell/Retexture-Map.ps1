@@ -23,8 +23,9 @@
   -AddonWad <name>  also load wads\<name>.wad after the base WADs (an add-on's own textures, e.g. recoloured
                     cir_* versions built from add-ons\<m>\wads\<m>\*.bmp). Only add-on maps built with
                     Compile-Map -NoWad see it, and only when that list in Compile-Map.psm1 names the WAD.
-  info_texlights keys of swapped light textures are renamed to the new names automatically (values
-  kept) unless -EntityEdits already handled them or -NoTexlightsRename is given.
+  info_texlights keys of swapped light textures, and the "_tex" value of light entities (VHLT converts a
+  light* entity with "_tex" into a light_surface: that texture emits the entity's light), are renamed to
+  the new names automatically (values kept) unless -EntityEdits already handled them or -NoTexlightsRename is given.
   Always run against the untouched original map so the swap stays reproducible.
 
   Optional fix-up inputs (applied in the same pass, also against the original):
@@ -180,6 +181,10 @@ if ($Swaps) {
       if (-not $edited -and -not $NoTexlightsRename -and $cls -eq 'info_texlights' -and $renameTo.ContainsKey($key.ToLower())) {
         $nk = $renameTo[$key.ToLower()]; $script:texlightRenames.Add("$key -> $nk"); $key = $nk
       }
+      # VHLT turns a light* entity with "_tex" into a light_surface: that texture emits this light. Follow the swap.
+      if (-not $edited -and -not $NoTexlightsRename -and $cls -like 'light*' -and $key -eq '_tex' -and $renameTo.ContainsKey($val.ToLower())) {
+        $nv = $renameTo[$val.ToLower()].ToUpper(); $script:texlightRenames.Add("$cls _tex $val -> $nv"); $val = $nv
+      }
       $kv[$i] = "`"$key`" `"$val`""
     }
     foreach ($k in $kv) { [void]$script:sb.Append($k).Append("`r`n") }
@@ -207,7 +212,9 @@ if ($Swaps) {
   foreach ($k in $map.Keys) { if (-not $count.ContainsKey($k)) { Write-Warning "swap $k matched no faces" } }
   foreach ($k in $faceOv.Keys) { if ($faceHit.ContainsKey($k)) { "face override: $($faceOv[$k].texture) x$($faceHit[$k])" } else { Write-Warning "face override matched nothing: $k" } }
   foreach ($e in $entEd) { $id = "$($e.classname)|$($e.key)|$($e.match)"; if ($entHit.ContainsKey($id)) { "entity edit: $id x$($entHit[$id])" } else { Write-Warning "entity edit matched nothing: $id" } }
-  foreach ($r in $texlightRenames) { "info_texlights key renamed: $r" }
+  foreach ($r in $texlightRenames) { "texlight renamed: $r" }
+  $dupTex = $texlightRenames | Where-Object { $_ -match ' _tex .* -> (\S+)$' } | ForEach-Object { ($_ -split ' -> ')[-1] } | Group-Object | Where-Object Count -gt 1
+  foreach ($d in $dupTex) { Write-Warning "$($d.Count) light _tex entities now name $($d.Name); hlrad uses the nearest one per face - keep one (EntityEdits) if their light differs" }
   'total faces swapped: ' + ($count.Values | Measure-Object -Sum).Sum
 }
 
@@ -247,10 +254,13 @@ if ($Check) {
   $rad = @{}
   if (Test-Path $LightsRad) { foreach ($l in Get-Content $LightsRad) { if ($l -match '^\s*([^\s/]+)\s+\d') { $rad[$matches[1].ToLower()] = 1 } } }
   $tl = @{}; foreach ($e in $cm.Ents | Where-Object { $_.Class -eq 'info_texlights' }) { foreach ($kv in $e.KV) { if ($kv.Key -notin 'classname', 'origin') { $tl[$kv.Key.ToLower()] = $kv.Value } } }
+  # light* entities with "_tex" (VHLT light_surface): the named texture emits that entity's light
+  $texEnt = @{}; foreach ($e in $cm.Ents | Where-Object { $_.Class -like 'light*' -and $_.Get('_tex') }) { $texEnt[$e.Get('_tex').ToLower()] = $e.Get('_light') }
   foreach ($t in $used.Keys | Where-Object { $_ -match '^(\+[0-9a-j])?~' }) {
-    if (-not $rad.ContainsKey($t) -and -not $tl.ContainsKey($t)) { $issues.Add("LIGHT-TEXTURE $t ($($used[$t]) faces) has no lights.rad or info_texlights entry - it will not emit") }
+    if (-not $rad.ContainsKey($t) -and -not $tl.ContainsKey($t) -and -not $texEnt.ContainsKey($t)) { $issues.Add("LIGHT-TEXTURE $t ($($used[$t]) faces) has no lights.rad, info_texlights or light _tex entry - it will not emit") }
   }
   foreach ($k in $tl.Keys) { if (-not $used.ContainsKey($k)) { $issues.Add("TEXLIGHTS key $k is not used by any face (renamed by a swap?)") } }
+  foreach ($k in $texEnt.Keys) { if (-not $used.ContainsKey($k)) { $issues.Add("TEXLIGHTS light _tex $k is not used by any face (renamed by a swap?) - that light no longer emits") } }
   # 5. warm light / sprite colours
   function Test-Warm([string]$v) {
     $p = $v -split '\s+'; if ($p.Count -lt 3) { return $false }

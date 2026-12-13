@@ -90,7 +90,12 @@ Each step has a "done when" taken from the §0 checklist.
    - Xen maps: list every `c2a5mound*`/flesh brush on an indoor floor now.
 
    Done when: `-Check` shows no `MISSING` and no `HOT` you did not decide
-   to keep.
+   to keep, and screenshots or a warm-hue list show no large beige or
+   pale-yellow areas (`HOT` misses desaturated warm paint and lamp art,
+   which bounce light makes look yellow, §1). Lamps without a rad entry
+   are recoloured, not swapped to emitting stock lamps (§5). List every
+   `light` entity with `"_tex"`: those textures emit even without a rad
+   entry.
 4. **Entities** → `-SkyName cirdaymont1|cirnightmont1`,
    `ai/retexture/<m>_entities.csv` (warm `light`/`light_spot`/
    `light_environment` `_light` and `env_sprite`/`env_glow` `rendercolor` → white/cyan,
@@ -99,8 +104,10 @@ Each step has a "done when" taken from the §0 checklist.
    `Recolor-Texture.ps1 -DecalColor`, §5), `ai/retexture/<m>_add.ent` with one `env_snow` and one
    `trigger_mp3audio` (`"message" "media/NN-name.mp3"`, `"spawnflags" "1"`;
    pick a little-used track from §7). Light textures emit what
-   `maps/lights.rad` / `info_texlights` say; the script renames
-   `info_texlights` keys itself. A glowing liquid (`!toxicgrn`) swapped to
+   `maps/lights.rad`, `info_texlights` or a `light` entity with `"_tex"`
+   (VHLT texture emitter, §5) say; the script renames `info_texlights`
+   keys and `_tex` values itself. Recolour each emitter's `_light` and
+   `_texcolor` together with its texture. A glowing liquid (`!toxicgrn`) swapped to
    one without a rad entry needs a second `info_texlights` entity in
    `<m>_add.ent` (§5). Generate the colour rows from one colour map so
    every exact value (`"75 255 20 88.56"`, ...) is covered.

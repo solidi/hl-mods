@@ -8,3 +8,4 @@ info_texlights,~light5f,*,~light5a,,keep texlight value after ~light5f -> ~light
 info_texlights,+0~tnnl_lgt4,*,+0~tnnl_lgt3,,keep texlight value after tnnl_lgt4 -> tnnl_lgt3 swap
 info_texlights,+0~generic86,*,+0~generic86b,,keep texlight value after generic86 -> generic86b swap
 trigger_hurt,dmg,200,,2000,void kill trigger under the islands (maintainer hand edit 2026-12-01; kept reproducible here)
+light,_tex,~LIGHT5F,,,keep: the approved lighting comes from info_texlights ~light5a; renaming this _tex (automatic since 2026-12-13) would add a second emitter

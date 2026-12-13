@@ -7,8 +7,8 @@ light_spot,_light,255 255 168 315,,240 250 255 315,warm white -> cool white
 light_spot,_light,255 255 64 118.08,,255 255 255 118.08,yellow -> white
 light_spot,_light,255 255 64 127.2,,255 255 255 127.2,yellow -> white
 light,_light,128 255 128 39.2,,128 200 255 39.2,green light -> cyan
-light,_light,230 180 20 984,,255 255 255 984,amber -> white
-light,_light,230 240 120 11808,,240 250 255 11808,yellow -> cool white
+light,_light,230 180 20 984,,225 240 255 984,_tex ~LIGHT3F emitter (now ~CIR_LIGHT3F) -> cool white
+light,_light,230 240 120 11808,,240 250 255 19680,_tex +0~LIGHT4A emitter: both it and +0~GENERIC86 now name +0~LIGHT5A; same value so the nearest-entity pick does not matter
 light,_light,230 240 120 19680,,240 250 255 19680,yellow -> cool white
 light,_light,255 200 18 188.2,,255 255 255 188.2,amber -> white
 light,_light,255 255 0 37.64,,255 255 255 37.64,yellow -> white
@@ -23,7 +23,7 @@ light,_light,255 255 180 2164.8,,240 250 255 2164.8,warm white -> cool white
 light,_light,255 255 50 7872,,255 255 255 7872,yellow -> white
 light,_light,255 255 55 1968,,255 255 255 1968,yellow -> white
 light,_light,255 255 88 129.6,,255 255 255 129.6,yellow -> white
-light,_light,55 255 105 2460,,55 170 255 2460,green light -> cyan
+light,_light,55 255 105 2460,,225 240 255 2460,_tex +ABUTTONLITE emitter (now +ACIR_BTNLITE) -> cool white like the recoloured lights
 light,_light,55 255 105 492,,55 170 255 492,green light -> cyan
 light,_light,55 255 55 98.4,,55 170 255 98.4,green light -> cyan
 light,_light,75 255 20 15.75,,0 170 255 15.75,green toxic light -> cryo blue
@@ -46,3 +46,4 @@ env_beam,rendercolor,255 255 5,,205 255 255,yellow arcs -> white-cyan
 info_player_deathmatch,origin,272 464 -284,,272 464 -280,original spawn overlaps the floor brush (top z -319) by 1 unit; raise 4 so the hull is clear
 env_glow,rendercolor,21 251 163,,225 240 255,teal stair-light glows -> cool white (follows +acir_btnlite)
 infodecal,texture,{C2A5G,,{CIR_C2A5G,"PROCESSING AREA 3" stencil: orange decal tint -> white copy in decals.wad
+light,_texcolor,230 180 20,,200 215 235,_tex ~LIGHT3F bounce colour (texture reflectivity) yellow -> cool, matching ~cir_light3f
