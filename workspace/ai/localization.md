@@ -15,7 +15,9 @@ file must be **complete**, not a diff. The setup was confirmed in game on
 **Rule: localization is part of every text change.** If you add, rename,
 remove or reword a player-facing string in `redist/`, update its twin in
 `redist_ru/` in the same change. CI fails the release when they drift (see
-"Validation").
+"Validation"). The step-by-step procedure is the `localization` skill
+([`.github/skills/localization/SKILL.md`](../../.github/skills/localization/SKILL.md));
+this file is the reference behind it.
 
 ## 1. Layout and encodings
 
@@ -266,10 +268,12 @@ Keep CRLF line endings. Write UTF-8 files with `[Text.UTF8Encoding]::new($false)
 
 ```powershell
 cd workspace
+$root = $PWD.Path   # Test-Manifest changes the current directory
 Import-Module .\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
 Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking
-Test-Manifest "$PWD\manifest_ru" "$PWD\redist_ru"
-Test-Localization "$PWD\redist" "$PWD\redist_ru" ice_v1_2 "$PWD\src"
+Test-Manifest "$root\manifest_ru" "$root\redist_ru"
+Test-Localization "$root\redist" "$root\redist_ru" ice_v1_2 "$root\src"
+Set-Location $root
 ```
 
 The optional fourth argument (`srcDir`) also checks that every `"#CI_*"`
