@@ -15,6 +15,7 @@ v1.2 Features:
 - New Maps
     - "frosty_party" - a cool reskin of HL25's pool_party by Unknown
     - "cryotamination" - a cool reskin of HL25's contamination by Unknown
+    - "rimewaste" - a cool reskin of HL25's disposal by Unknown
 - New Mutators
     - "ammoregen" - all alive non-spectator players regenerate active weapon ammo
     - "autorun" - you can never stop running forward, only steer and strafe

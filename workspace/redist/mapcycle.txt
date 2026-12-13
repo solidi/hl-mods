@@ -24,6 +24,7 @@ glupshitto \size\small
 ice_pit \size\medium
 latenightxmas \size\medium
 overflow \size\medium
+rimewaste \size\large
 snow_camp \size\mega
 snowcross \size\medium
 snowtransit \size\medium

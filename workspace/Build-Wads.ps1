@@ -52,5 +52,6 @@ Compile-Wad $binDir "quadfrost" $wadsDir $redistDir
 # Defroster has no wad file.
 Compile-Wad $binDir "frost_party" $wadsDir $redistDir
 Compile-Wad $binDir "cryotamination" $wadsDir $redistDir
+Compile-Wad $binDir "rimewaste" $wadsDir $redistDir
 
 Set-Location -Path ${PSScriptRoot}

@@ -646,6 +646,7 @@ maps\overflow_detail.txt
 maps\quadfrost_detail.txt
 maps\frost_party_detail.txt
 maps\cryotamination_detail.txt
+maps\rimewaste_detail.txt
 maps\snow_camp_detail.txt
 maps\snowcross_detail.txt
 maps\snowtransit_detail.txt
@@ -762,6 +763,10 @@ maps\cryotamination.bsp
 maps\cryotamination.res
 maps\cryotamination.gbw
 maps\cryotamination.txt
+maps\rimewaste.bsp
+maps\rimewaste.res
+maps\rimewaste.gbw
+maps\rimewaste.txt
 maps\thechill.bsp
 maps\thechill.res
 maps\thechill.gbw
@@ -1085,6 +1090,8 @@ overviews\frost_party.bmp
 overviews\frost_party.txt
 overviews\cryotamination.bmp
 overviews\cryotamination.txt
+overviews\rimewaste.bmp
+overviews\rimewaste.txt
 overviews\furrow.bmp
 overviews\furrow.txt
 overviews\ice_pit.bmp
