@@ -57,3 +57,6 @@ c2a4_h2c,cir_c2a4_h2c,0,,,north tunnel (beige grille panel -> cool grey recolour
 c3a1b_w1a,cir_c3a1b_w1a,0,,,north tunnel (yellow stripe and lit grates -> indigo, the north zone colour)
 +0~light2a,+0~cir_light2a,0,,,light (yellow fluorescent -> cool white recolour; no rad entry before or after, so lighting structure unchanged)
 ~light3f,~cir_light3f,0,,,light (yellow floor tubes -> cool white recolour; no rad entry before or after)
+{vine1,{cir_vine1,0,,,vegetation (green hanging vines -> rimed: pale icy blue-white recolour in rimewaste.wad)
+{grass1,{cir_grass1,0,,,vegetation (straw/green grass tuft -> rimed recolour)
+{grass2,{cir_grass2,0,,,vegetation (green/brown grass tuft -> rimed recolour)

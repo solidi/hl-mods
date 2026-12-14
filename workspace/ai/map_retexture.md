@@ -61,6 +61,12 @@ steps. Details are in §2; `<m>` is the map name.
   everywhere, keeping the original's light/dark order. rimewaste used bright
   sky blue (the lightest), slate/steel blue and muted indigo (the darkest).
   Map one source colour to one target colour across the whole map.
+- **Vegetation is rimed** (maintainer, rimewaste round 7): green grass,
+  vines and leaves become frozen plants, not deleted and not left green.
+  No Cold Ice WAD has frozen grass or vines, so recolour them into the
+  add-on WAD with `Recolor-Texture.ps1 -FromHue 300..190 -ToHue 200
+  -MinSat 0.05 -SatScale 0.3 -ValScale 1.6` (keeps the `{` mask; settings
+  in §12 round 7). Whole trees can use the coldice `{cir_tree01-06`.
 - **Desaturated warm reads yellow too.** `-Check`'s `HOT` counts only
   saturated yellow/orange (saturation above about 0.3). Beige panels
   (`c2a4_h2*`: hue 53, saturation 0.15, light) and pale yellow lamp art
@@ -1131,6 +1137,7 @@ own cool colour (§1):
 | Liquids | `!toxicgrn` → `!waterblue`, `!radio` → `!cir_water01` | toxic → coolant blue; `!waterblue` glow via a second `info_texlights` (§5) |
 | Twins (§4) | `c1a4_silo2b`, `ca1x2b`, `generic015n`, `c2a4x_h2e` | re-tinted |
 | Snow | `c3a1_w3b` → `cir_snow01`; `c1a3floor02`, `tnnl_swr1/2` → `cir_snow02` (all `floor-out`, `-OutFraction 0.25`) | yard ground, walkways and dry trenches under the sky; no `INDOOR-SNOW` |
+| Vegetation (round 7) | `{vine1`, `{grass1`, `{grass2` → `{cir_vine1`, `{cir_grass1`, `{cir_grass2` | rimed recolours: green/straw → pale icy blue-white, dark stems kept |
 
 Entities ([`rimewaste_entities.csv`](retexture/rimewaste_entities.csv),
 generated from one colour map, brightness kept): green `75 255 20` lights →
@@ -1150,7 +1157,7 @@ Kept on purpose: hazard/info signs (`c3a2sign05/24/42`, `sign3/11/37/58/65/68/79
 `+0tnnl_gad1`, `freezer_bx7`; red/white `barrel4`, red pipes
 `c1a4_fuel3`/`-Nc1a4_fuel`, colour-coded pipes `generic029/030/031`;
 dark `!gwater4a` water; the rust-brown tank pads
-`generic039`; grass and vines; roofs (not snowed, out of reach). The
+`generic039`; roofs (not snowed, out of reach). The
 pool `trigger_hurt` radiation damage is unchanged.
 
 Validated: `-Check -AddonWad rimewaste` leaves only the kept signs/gadgets
@@ -1356,3 +1363,28 @@ original author's values and touch no other map):
   in v1). Its approved lighting comes from `info_texlights`, so
   `frost_party_entities.csv` pins the `_tex` unchanged. frost_party and
   cryotamination still rebuild byte-identical.
+
+#### Round 7 (2026-12-13): rimed vegetation
+
+Reported: green vines and grass tufts around the yard should be frozen,
+rimed plants, after the map's name. They are masked `func_illusionary`
+sprites-on-brushes: `{vine1` (24 faces, hanging vines), `{grass2` (96)
+and `{grass1` (9) (tufts). No Cold Ice WAD has frozen grass or vines
+(`{cir_tree*` are whole trees), so they are recolours in `rimewaste.wad`:
+- `{cir_vine1`, `{cir_grass1`, `{cir_grass2`: every coloured palette entry
+  (hue 300..190, wrapping through red so `{grass1`'s brown blades turn too,
+  but leaving out the blue mask hues) → hue 200, saturation ×0.3, value
+  ×1.6. Dark stems stay blue-grey, leaf and blade edges go near white, so
+  the plant keeps its depth and looks frosted rather than painted white
+  (a ×2.1 trial washed out). Palette index 255 (the `0 0 255` mask) is
+  untouched.
+- Detail entries renamed (same layouts: `{cir_grass2` keeps `{GRASS2`, the
+  others `rockout`). Compile: no leak, no missing textures, warnings
+  unchanged.
+
+Rule added to §1 (vegetation).
+
+```powershell
+foreach ($t in 'vine1','grass1','grass2') {
+  pwsh $r -In "$d\{$t.bmp" -Out "$d\{cir_$t.bmp" -FromHue 300..190 -ToHue 200 -MinSat 0.05 -SatScale 0.3 -ValScale 1.6 }
+```

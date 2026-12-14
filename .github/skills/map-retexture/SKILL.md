@@ -87,6 +87,8 @@ Each step has a "done when" taken from the §0 checklist.
    - crates → snowyard steel crates (`cir_crate11` striped sides with
      `fit=1`, `cir_crate15` lids); `fit=1` fits a whole crate image to
      each original tile, including half-height ones (§3.5),
+   - green vegetation (`{vine1`, `{grass1`, `{grass2`, ...) → rimed
+     recolours in the add-on WAD (§1),
    - Xen maps: list every `c2a5mound*`/flesh brush on an indoor floor now.
 
    Done when: `-Check` shows no `MISSING` and no `HOT` you did not decide
