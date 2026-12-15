@@ -63,8 +63,15 @@ if ($need -eq 0) { [IO.File]::WriteAllText($Out, ''); return }
 $content = @($m.Ents | Where-Object { $_.Origin -and $_.Class -match '^(weapon_|ammo_|item_|info_player_deathmatch|info_player_start)' } | ForEach-Object { , $_.Origin })
 $pickups = @($m.Ents | Where-Object { $_.Origin -and $_.Class -match '^(weapon_|ammo_|item_)' } | ForEach-Object { , $_.Origin })
 $bigFloors = @{}; foreach ($f in $m.Faces) { if ($f.Poly -and $f.N[2] -ge 0.7 -and $f.Area -ge $MinFloorArea) { $bigFloors[$f] = 1 } }
+# walkable from the items/spawns (steps <= 18 up, drops allowed): a roof next to a pickup is "near content"
+# but unreachable, and may even lie outside the sealed world (rimewaste: a spawn there made the map leak)
+$samples = $sp.FloorSamples($Step)
+$seeds = New-Object 'System.Collections.Generic.List[double[]]'; foreach ($c in $content) { $seeds.Add([double[]]$c) }
+$reach = $sp.Reachable($samples, $seeds, $Step)
 $cands = New-Object System.Collections.Generic.List[object]
-foreach ($s in $sp.FloorSamples($Step)) {
+for ($si = 0; $si -lt $samples.Count; $si++) {
+  if (-not $reach[$si]) { continue }
+  $s = $samples[$si]
   $o = [double[]]@($s[0], $s[1], ($s[2] + 40))
   $near = $false; foreach ($c in $content) { if ([Math]::Abs($c[2] - $o[2]) -le 96 -and (($c[0] - $o[0]) * ($c[0] - $o[0]) + ($c[1] - $o[1]) * ($c[1] - $o[1])) -le $NearContent * $NearContent) { $near = $true; break } }
   if (-not $near) { continue }

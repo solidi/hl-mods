@@ -24,6 +24,7 @@ all {
     $wadsDir\xeno.wad
     $wadsDir\quadfrost.wad
     $wadsDir\cryotamination.wad
+    $wadsDir\rimewaste.wad
 }
 "@
     }
@@ -78,16 +79,23 @@ function Compile-WPT {
     '$spawnpoint info_player_deathmatch' | Add-Content $binDir\BSP_tool.cfg
     "`$halflife_dir `"..\`"" | Add-Content $binDir\BSP_tool.cfg
 
+    # BSP_tool waits for ENTER after an error; the piped newline answers it so a failure can't hang the build.
+    # The .wpt is optional (bots fall back to their own waypointing), so give up after a few attempts.
+    $maxAttempts = 3
     $success = $false
-    while (!$success) {
-        Write-Output "`nWriting ${target}.wpt..."
-        $out = & .\BSP_tool -w200 $target | Out-String
-        $success = $?
+    for ($attempt = 1; $attempt -le $maxAttempts -and !$success; $attempt++) {
+        Write-Output "`nWriting ${target}.wpt (attempt $attempt of $maxAttempts)..."
+        Remove-Item "$binDir\$target.HPB_wpt" -Force -ErrorAction Ignore
+        $out = "`n" | & .\BSP_tool -w200 $target | Out-String
+        $success = $? -and (Test-Path "$binDir\$target.HPB_wpt")
         if (!$success) {
-            Write-Output "$out`n> Could not wpt ${target}, trying again."
+            Write-Output "$out`n> Could not wpt ${target}."
         }
     }
-    [void](Get-Item -Path "$target.HPB_wpt")
+    if (!$success) {
+        Write-Warning "Skipping ${target}.wpt after $maxAttempts failed attempts; the map compile continues without it."
+        return
+    }
     Move-Item $binDir\$target.HPB_wpt $redistDir\maps\$target.wpt -Force
     Write-Output "Done writing ${target}.wpt."
 }
