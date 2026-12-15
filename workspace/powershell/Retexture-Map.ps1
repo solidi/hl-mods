@@ -32,7 +32,9 @@
   -FaceOverrides CSV  plane,texture,align   one face, matched by its three-point plane string
                       "( x y z ) ( x y z ) ( x y z )"; align (optional) replaces "[ u ] [ v ] rot su sv".
   -EntityEdits CSV    classname,key,match,newkey,newvalue   match is the current value or *;
-                      empty newkey keeps the key, empty newvalue keeps the value (= key rename).
+                      empty newkey keeps the key, empty newvalue keeps the value (= key rename);
+                      newkey "!remove" deletes the whole matching entity (e.g. an infodecal baked by
+                      New-DecalOverlay.ps1).
   -AddEntities files  raw entity blocks appended to the end of the map (env_snow, trigger_mp3audio, the
                       icicles from New-Icicles.ps1...). Several files may be given.
 
@@ -174,8 +176,9 @@ if ($Swaps) {
       if ($Wad -and $cls -eq 'worldspawn' -and $key -eq 'wad') { $val = $Wad }
       foreach ($e in $entEd) {
         if ($e.classname -ne $cls -or $e.key -ne $key -or ($e.match -ne '*' -and $e.match -ne $val)) { continue }
-        if ($e.newkey) { $key = $e.newkey }; if ($e.newvalue) { $val = $e.newvalue }
         $id = "$($e.classname)|$($e.key)|$($e.match)"; $script:entHit[$id] = 1 + [int]$script:entHit[$id]; $edited = $true
+        if ($e.newkey -eq '!remove') { $script:dropEntity = $true; break }
+        if ($e.newkey) { $key = $e.newkey }; if ($e.newvalue) { $val = $e.newvalue }
         break
       }
       if (-not $edited -and -not $NoTexlightsRename -and $cls -eq 'info_texlights' -and $renameTo.ContainsKey($key.ToLower())) {
@@ -193,11 +196,16 @@ if ($Swaps) {
 
   $swappedLines = New-Object 'System.Collections.Generic.HashSet[int]'
   $sb = New-Object Text.StringBuilder; $depth = 0; $kv = New-Object 'Collections.Generic.List[string]'; $lineNo = -1
+  $dropEntity = $false; $entStart = 0; $dropped = 0
   foreach ($l in [IO.File]::ReadLines((Resolve-Path $In))) {
     $lineNo++
     $t = $l.Trim()
-    if ($t -eq '{') { if ($depth -eq 1) { Flush-Entity $kv }; $depth++; [void]$sb.Append($l).Append("`r`n"); continue }
-    if ($t -eq '}') { if ($depth -eq 1) { Flush-Entity $kv }; $depth--; [void]$sb.Append($l).Append("`r`n"); continue }
+    if ($t -eq '{') { if ($depth -eq 0) { $entStart = $sb.Length; $dropEntity = $false }; if ($depth -eq 1) { Flush-Entity $kv }; $depth++; [void]$sb.Append($l).Append("`r`n"); continue }
+    if ($t -eq '}') {
+      if ($depth -eq 1) { Flush-Entity $kv }; $depth--
+      if ($depth -eq 0 -and $dropEntity) { $sb.Length = $entStart; $dropEntity = $false; $dropped++; continue }   # -EntityEdits "!remove"
+      [void]$sb.Append($l).Append("`r`n"); continue
+    }
     if ($depth -eq 1 -and $t.StartsWith('"')) { $kv.Add($l); continue }
     [void]$sb.Append((Convert-Face $l $lineNo)).Append("`r`n")
   }
@@ -213,6 +221,7 @@ if ($Swaps) {
   foreach ($k in $faceOv.Keys) { if ($faceHit.ContainsKey($k)) { "face override: $($faceOv[$k].texture) x$($faceHit[$k])" } else { Write-Warning "face override matched nothing: $k" } }
   foreach ($e in $entEd) { $id = "$($e.classname)|$($e.key)|$($e.match)"; if ($entHit.ContainsKey($id)) { "entity edit: $id x$($entHit[$id])" } else { Write-Warning "entity edit matched nothing: $id" } }
   foreach ($r in $texlightRenames) { "texlight renamed: $r" }
+  if ($dropped) { "entities removed (!remove): $dropped" }
   $dupTex = $texlightRenames | Where-Object { $_ -match ' _tex .* -> (\S+)$' } | ForEach-Object { ($_ -split ' -> ')[-1] } | Group-Object | Where-Object Count -gt 1
   foreach ($d in $dupTex) { Write-Warning "$($d.Count) light _tex entities now name $($d.Name); hlrad uses the nearest one per face - keep one (EntityEdits) if their light differs" }
   'total faces swapped: ' + ($count.Values | Measure-Object -Sum).Sum

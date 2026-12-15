@@ -440,18 +440,26 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   green `+abuttonlite` → `+acir_btnlite` cool white, red off frame copied
   as `+0cir_btnlite`). Names stay at most 15 characters including the
   `+0`/`+a`.
-- **Decals carry their colour in the palette, not the pixels.** `infodecal`
-  textures live in the shared `decals.wad` (source BMPs tracked in
-  `wads/decals/`, built by `Build-Wads.ps1`; decals are never embedded in
-  the BSP). Their pixels are a greyscale shape, and the engine tints them
-  with palette index 255: rimewaste's "PROCESSING AREA 3" stencil
-  `{C2A5G` is `255 127 0`. To recolour, copy the BMP to a new `{CIR_*` name
-  with `Recolor-Texture.ps1 -DecalColor 'r g b'`, rebuild `decals.wad`
-  (`Compile-Wad ... decals`), and retarget the map's `infodecal` `texture`
-  in `<m>_entities.csv`. Don't edit the stock decal: other maps (and
-  non-Cold-Ice maps on the same install) use it. `-Check` doesn't look at
-  decals, so list the map's `infodecal` textures with their tint during
-  inventory (§12 round 4 has the snippet's output).
+- **Decals can't be baked, so never ship a custom decal.** `infodecal`
+  textures are looked up by name in `decals.wad` of the game folder at
+  load time. `-nowadtextures` embeds brush textures only, never decals.
+  Every map also ships to HLDM (`valve/`, the "Individual Maps Release"
+  in `maps.yml`), whose stock `decals.wad` has only Valve's decals, and the
+  map package can't carry its own (it would replace Valve's for every
+  map). A decal's pixels are its opacity (index 0 clear … 254 solid), and
+  palette index 255 is its tint: rimewaste's "PROCESSING AREA 3" stencil
+  `{C2A5G` is `255 127 0`. To change a decal's colour, **bake it**:
+  `powershell/New-DecalOverlay.ps1` turns the decal into a masked brush
+  texture (`{cir_*`, in the add-on WAD, embedded by `-NoWad`) and writes
+  one thin `func_illusionary` plate (rendermode 4) per face the engine
+  would paint. Those are solid faces within 4 units of the origin, using
+  the face's own texture axes, so corners and slanted faces match. Remove
+  the infodecals with an `-EntityEdits` row
+  `infodecal,texture,<name>,!remove,,` and append the `.ent`. Keep stock
+  decals as they are. `-Check` doesn't look at decals, so list the map's
+  `infodecal` textures with their tint during inventory (§12 round 4).
+  (`Recolor-Texture.ps1 -DecalColor` still exists, but a recoloured
+  `{CIR_*` decal only works inside Cold Ice.)
 - **Small indicator lights count.** Tiny glowing squares (`+abuttonlite`
   on stairs and panels) are few pixels but hundreds of faces, and they set
   the colour of a corridor. Treat green/yellow ones as hot. They usually
@@ -537,7 +545,12 @@ yellow/orange, red, blue and white pixels).
   hue; pixels and layout are untouched and `{` mask index 255 is kept.
   `-Measure` prints a texture's mean hue/sat/value instead, to match a stock
   twin's colour. `-DecalColor 'r g b'` sets only a decal's tint (palette
-  index 255, §5). Lessons from rimewaste:
+  index 255; Cold Ice only, see §5: bake decals with `New-DecalOverlay.ps1`
+  instead).
+- **`New-DecalOverlay.ps1 -In <orig> -Decal <name> -DecalBmp <bmp> -Texture '{cir_x' -TextureOut <bmp> -Out <m>_decals.ent [-Color 'r g b'] [-Threshold 96]`**
+  bakes an `infodecal` into a masked texture plus `func_illusionary`
+  plates on the faces it covers (§5). It prints the `!remove` row for
+  `<m>_entities.csv`. Lessons from rimewaste:
   - A painted band's palette usually shares hues with neighbouring paint
     (`c1a3_w2a`: orange band and red pipe both sit at hue 0-20). Recolour
     the whole warm range and recolour the matching pipe texture too
@@ -1177,7 +1190,7 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\rw.map -Out add-ons\rimewaste\
   -Swaps .\ai\retexture\rimewaste_swaps.csv -SkyName cirnightmont1 -AddonWad rimewaste -OutFraction 0.25 `
   -Wad '\workspace\wads\coldice.wad;\workspace\wads\halflife.wad;\workspace\wads\liquids.wad;\workspace\wads\decals.wad;\workspace\wads\glacialcore.wad;\workspace\wads\datafloe.wad;\workspace\wads\rimewaste.wad' `
   -EntityEdits .\ai\retexture\rimewaste_entities.csv `
-  -AddEntities .\ai\retexture\rimewaste_add.ent,.\ai\retexture\rimewaste_icicles.ent,.\ai\retexture\rimewaste_spawns.ent -Check
+  -AddEntities .\ai\retexture\rimewaste_add.ent,.\ai\retexture\rimewaste_icicles.ent,.\ai\retexture\rimewaste_spawns.ent,.\ai\retexture\rimewaste_decals.ent -Check
 Copy-Item add-ons\rimewaste\maps\rimewaste\rimewaste.map maps\rimewaste\ -Force
 pwsh .\powershell\New-Overview.ps1 -In add-ons\rimewaste\maps\rimewaste\rimewaste.map -OutDir add-ons\rimewaste\redist\overviews -AddonWad rimewaste
 ```
@@ -1268,7 +1281,8 @@ Rule added to §3.5 (half-height crates).
 Reported: the orange "PROCESSING AREA 3" lettering on the yard building
 should be white. It's not a brush texture but two `infodecal`s
 (`{C2A5G`, origins (1262,856,-24) and (1278,856,-24)). A decal's tint is
-its palette index 255 (`255 127 0`). Fixed:
+its palette index 255 (`255 127 0`). Fixed in v1 (superseded by round 8,
+which bakes the sign because the HLDM build has no `{CIR_C2A5G`):
 - `wads/decals/{CIR_C2A5G.bmp`: copy with palette 255 → `255 255 255`
   (`Recolor-Texture.ps1 -DecalColor`), `decals.wad` rebuilt.
 - `rimewaste_entities.csv`: `infodecal` `texture` `{C2A5G` → `{CIR_C2A5G`.
@@ -1387,4 +1401,39 @@ Rule added to §1 (vegetation).
 ```powershell
 foreach ($t in 'vine1','grass1','grass2') {
   pwsh $r -In "$d\{$t.bmp" -Out "$d\{cir_$t.bmp" -FromHue 300..190 -ToHue 200 -MinSat 0.05 -SatScale 0.3 -ValScale 1.6 }
+```
+
+#### Round 8 (2026-12-14): decal missing in HLDM
+
+Reported: the `-NoWad` CI build (`maps.yml`, packaged for HLDM in
+`valve/`) gives a missing decal `{CIR_C2A5G`. Decals are not BSP
+textures: the engine looks `infodecal` names up in the game folder's
+`decals.wad` at load, so `-nowadtextures` can't embed them. Cold Ice
+ships its own `decals.wad`; HLDM's stock one doesn't have the recoloured
+copy. Fixed by baking the sign (maintainer's choice over reverting to the
+orange stock decal):
+- `powershell/New-DecalOverlay.ps1` (new): `{C2A5G` (240x48; pixel =
+  opacity) → masked `{cir_procarea3` in `rimewaste.wad`, solid where
+  opacity ≥ 96, colour `235 240 245` (×0.8-1.0 shading), mask index 255.
+  It writes `rimewaste_decals.ent` with 3 `func_illusionary` plates
+  (rendermode 4, `NULL` on the back and sides, 0.5-1 unit off the wall):
+  one on the flat x = 1264 wall (texture s 144-240, "AREA 3") and two
+  on the diagonal wall's two faces (s 0-144, "PROCESSING"), each with the
+  wall face's own axes, so the text runs on round the corner as the
+  decal did.
+- `Retexture-Map.ps1` `-EntityEdits` gained `newkey` `!remove` (deletes the
+  matching entity). `rimewaste_entities.csv` removes both `{C2A5G`
+  infodecals.
+- `wads/decals/{CIR_C2A5G.bmp` deleted, `decals.wad` back to stock content.
+  The BSP's remaining infodecals are all stock Valve names; the overlay
+  texture is embedded in the BSP. Detail: `{cir_procarea3` →
+  `wall_generic`. Compile: no leak, no missing textures, warnings
+  unchanged.
+
+Rule replaced in §5 (decals can't be baked; never ship a custom decal).
+
+```powershell
+pwsh .\powershell\New-DecalOverlay.ps1 -In $env:TEMP\rw.map -Decal '{C2A5G' -DecalBmp 'wads\decals\{C2A5G.bmp' `
+  -Texture '{cir_procarea3' -TextureOut 'add-ons\rimewaste\wads\rimewaste\{cir_procarea3.bmp' -Color '235 240 245' `
+  -Out .\ai\retexture\rimewaste_decals.ent
 ```

@@ -45,5 +45,5 @@ env_beam,rendercolor,255 55 5,,55 105 255,red-orange arcs -> blue
 env_beam,rendercolor,255 255 5,,205 255 255,yellow arcs -> white-cyan
 info_player_deathmatch,origin,272 464 -284,,272 464 -280,original spawn overlaps the floor brush (top z -319) by 1 unit; raise 4 so the hull is clear
 env_glow,rendercolor,21 251 163,,225 240 255,teal stair-light glows -> cool white (follows +acir_btnlite)
-infodecal,texture,{C2A5G,,{CIR_C2A5G,"PROCESSING AREA 3" stencil: orange decal tint -> white copy in decals.wad
+infodecal,texture,{C2A5G,!remove,,"PROCESSING AREA 3" decals removed: baked as white {cir_procarea3 plates (rimewaste_decals.ent) so -nowad/HLDM builds need no custom decals.wad
 light,_texcolor,230 180 20,,200 215 235,_tex ~LIGHT3F bounce colour (texture reflectivity) yellow -> cool, matching ~cir_light3f
