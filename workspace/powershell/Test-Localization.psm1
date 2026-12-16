@@ -1,11 +1,10 @@
 
-# Checks that the Russian language overlay (redist_ru -> <gamedir>_russian) still
-# matches the English sources in redist. See ai/localization.md.
+# Checks that a language overlay (redist_<code> -> <gamedir>_<language>, see Languages.psm1)
+# still matches the English sources in redist. See ai/localization.md.
+
+Import-Module $PSScriptRoot\Languages.psm1 -Force -DisableNameChecking
 
 function Get-StrictEncoding($codePage) {
-    if ($codePage -eq 1251) {
-        [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
-    }
     return [Text.Encoding]::GetEncoding($codePage,
         [Text.EncoderFallback]::ExceptionFallback,
         [Text.DecoderFallback]::ExceptionFallback)
@@ -16,7 +15,7 @@ function Test-HasBom([byte[]]$bytes) {
            ($bytes.Length -ge 2 -and $bytes[0] -eq 0xFF -and $bytes[1] -eq 0xFE)
 }
 
-function Read-Utf8NoBom($path, $errors) {
+function Read-Utf8NoBom($path, $errors, $lang) {
     $bytes = [IO.File]::ReadAllBytes($path)
     if (Test-HasBom $bytes) {
         $errors.Add("${path}: must be UTF-8 without a BOM")
@@ -27,11 +26,12 @@ function Read-Utf8NoBom($path, $errors) {
         $errors.Add("${path}: is not valid UTF-8")
         return ""
     }
-    # VGUI1 converts these files to Windows-1251 (Utf8ToVgui) and its fonts only carry Cyrillic,
-    # so anything beyond ASCII and А-я shows as '?' in menus. Keep е for ё for consistency.
-    $bad = [regex]::Matches($text, '[^\x00-\x7F\u0410-\u044F]') | ForEach-Object { $_.Value } | Sort-Object -Unique
+    # VGUI1 converts these files to one byte per letter (Utf8ToVgui) and its bitmap fonts carry
+    # either Cyrillic (Windows-1251 cells) or the stock Latin-1 letters, so anything beyond ASCII
+    # and the language's letters shows as '?' in menus. Russian keeps е for ё for consistency.
+    $bad = [regex]::Matches($text, "[^\x00-\x7F$($lang.Letters)]") | ForEach-Object { $_.Value } | Sort-Object -Unique
     if ($bad) {
-        $errors.Add("${path}: characters VGUI1 cannot show: $($bad -join ' ') (use е for ё, ASCII quotes and hyphens)")
+        $errors.Add("${path}: characters VGUI1 cannot show: $($bad -join ' ') (allowed: ASCII and $($lang.Letters); use ASCII quotes and hyphens)")
     }
     return $text
 }
@@ -96,15 +96,20 @@ function Test-Localization {
         $redistDir,
         $redistRuDir,
         $gameFolder = "ice_v1_2",
-        $srcDir = $null
+        $srcDir = $null,
+        $language = 'russian'
     )
 
+    $lang = Get-LanguageOverlays $language
+    if (!$lang) {
+        Throw "Unknown language overlay '$language' (see Languages.psm1)."
+    }
     $errors = [System.Collections.Generic.List[string]]::new()
     $utf8 = Get-StrictEncoding 65001
 
     # GameUI resource: UTF-16 LE with BOM, same Ice_* token set as English.
     $enRes = "$redistDir\resource\${gameFolder}_english.txt"
-    $ruRes = "$redistRuDir\resource\${gameFolder}_russian.txt"
+    $ruRes = "$redistRuDir\resource\${gameFolder}_$($lang.Name).txt"
     $ruResBytes = [IO.File]::ReadAllBytes($ruRes)
     if (!($ruResBytes.Length -ge 2 -and $ruResBytes[0] -eq 0xFF -and $ruResBytes[1] -eq 0xFE)) {
         $errors.Add("${ruRes}: must be UTF-16 LE with a BOM")
@@ -112,8 +117,8 @@ function Test-Localization {
     $enTokens = Get-ResourceTokens ([IO.File]::ReadAllText($enRes, [Text.Encoding]::Unicode))
     $ruText = [IO.File]::ReadAllText($ruRes, [Text.Encoding]::Unicode)
     $ruTokens = Get-ResourceTokens $ruText
-    if ($ruText -notmatch '"Language"\s+"Russian"') {
-        $errors.Add("${ruRes}: missing `"Language`" `"Russian`"")
+    if ($ruText -notmatch "`"Language`"\s+`"$($lang.Display)`"") {
+        $errors.Add("${ruRes}: missing `"Language`" `"$($lang.Display)`"")
     }
     Compare-Object $enTokens $ruTokens | ForEach-Object {
         $side = if ($_.SideIndicator -eq '<=') { "missing from $ruRes" } else { "not in $enRes" }
@@ -123,7 +128,7 @@ function Test-Localization {
     # titles.txt: UTF-8 without BOM (the HL25 engine font decodes UTF-8), same entry names,
     # same %s count, lines under 500 bytes.
     $ruTitlesPath = "$redistRuDir\titles.txt"
-    $ruTitles = Get-TitleEntries (Read-Utf8NoBom $ruTitlesPath $errors)
+    $ruTitles = Get-TitleEntries (Read-Utf8NoBom $ruTitlesPath $errors $lang)
     $enTitles = Get-TitleEntries ([IO.File]::ReadAllText("$redistDir\titles.txt"))
     Compare-Object ([string[]]$enTitles.Keys) ([string[]]$ruTitles.Keys) | ForEach-Object {
         $side = if ($_.SideIndicator -eq '<=') { "missing from $ruTitlesPath" } else { "not in redist\titles.txt" }
@@ -144,13 +149,19 @@ function Test-Localization {
         # CI_* entries are TextMsg templates formatted into MSG_BUF_SIZE (256) on the client,
         # together with the [HH:MM] prefix and the parameters.
         if ($name.StartsWith('CI_')) {
-            foreach ($pair in @(@('English', $enTitles[$name]), @('Russian', $ruTitles[$name]))) {
+            foreach ($pair in @(@('English', $enTitles[$name]), @($lang.Display, $ruTitles[$name]))) {
                 $bytes = $utf8.GetByteCount(($pair[1] -join "`n"))
                 if ($bytes -gt 180) {
                     $errors.Add("titles entry ${name}: $($pair[0]) text is $bytes bytes; TextMsg templates must stay under 180")
                 }
             }
         }
+    }
+
+    # The client picks the VGUI1 bitmap font charset from this entry (vgui_SchemeManager.cpp).
+    $charset = if ($ruTitles.Contains('CI_VguiCharset')) { ($ruTitles['CI_VguiCharset'] -join '').Trim() } else { '' }
+    if ($charset -ne $lang.Charset) {
+        $errors.Add("titles entry CI_VguiCharset in ${ruTitlesPath} is '$charset', must be '$($lang.Charset)'")
     }
 
     # Every #CI_* token the game code sends or looks up must exist in titles.txt.
@@ -189,18 +200,18 @@ function Test-Localization {
     }
     foreach ($mode in $ruModes) {
         $path = "$redistRuDir\modes\$mode"
-        [void](Read-Utf8NoBom $path $errors)
+        [void](Read-Utf8NoBom $path $errors $lang)
         if ((Get-Item $path).Length -ge 1536) {
             $errors.Add("${path}: 1536+ bytes, the MOTD would be cut off")
         }
     }
 
-    [void](Read-Utf8NoBom "$redistRuDir\motd.txt" $errors)
+    [void](Read-Utf8NoBom "$redistRuDir\motd.txt" $errors $lang)
 
     # commandmenu.txt: UTF-8, same keys/commands as English, labels fit cText[32].
     $ruMenuPath = "$redistRuDir\commandmenu.txt"
     $enMenu = Get-CommandMenu ([IO.File]::ReadAllText("$redistDir\commandmenu.txt"))
-    $ruMenu = Get-CommandMenu (Read-Utf8NoBom $ruMenuPath $errors)
+    $ruMenu = Get-CommandMenu (Read-Utf8NoBom $ruMenuPath $errors $lang)
     if (($enMenu.Structure -join "`n") -ne ($ruMenu.Structure -join "`n")) {
         Compare-Object $enMenu.Structure $ruMenu.Structure | Select-Object -First 5 | ForEach-Object {
             $errors.Add("commandmenu structure differs ($($_.SideIndicator) English): $($_.InputObject)")
@@ -217,7 +228,7 @@ function Test-Localization {
 
     if ($errors.Count -gt 0) {
         $errors | ForEach-Object { Write-Host "localization: $_" }
-        Throw "Russian localization (redist_ru) is out of date: $($errors.Count) problem(s)."
+        Throw "$($lang.Display) localization ($(Split-Path $redistRuDir -Leaf)) is out of date: $($errors.Count) problem(s)."
     }
-    Write-Output "Russian localization matches English sources."
+    Write-Output "$($lang.Display) localization matches English sources."
 }

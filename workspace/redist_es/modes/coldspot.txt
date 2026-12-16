@@ -1,0 +1,3 @@
+Un punto helado del mapa permite a los jugadores resistir.
+
+Por cada segundo que se mantiene, el equipo gana un punto.

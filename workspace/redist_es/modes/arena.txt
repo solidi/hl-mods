@@ -1,0 +1,5 @@
+Se eligen al azar dos posibles vencedores para combatir.
+
+¡Sé el último en pie y gana la ronda!
+
+Si se acaba el tiempo, gana quien tenga más frags.

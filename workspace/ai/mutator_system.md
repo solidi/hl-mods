@@ -642,8 +642,8 @@ or on demand with `sv_addinstantmutator 4`.
   `CHudTextMessage::LookupString` (no 1024-byte buffer limit), carriage
   returns are stripped and the text is wrapped by VGUI; each paragraph is one
   line in `titles.txt` (keep lines under the engine's 512-character line
-  buffer) separated by blank lines. Mirror any change in the Russian
-  overlay `redist_ru/titles.txt` (UTF-8 without a BOM, see [localization.md](localization.md)).
+  buffer) separated by blank lines. Mirror any change in every language
+  overlay (`redist_ru`, `redist_de`, `redist_es` titles.txt; UTF-8 without a BOM, see [localization.md](localization.md)).
 
 ### 3.3.2 `bsod` blue screen of death
 A gag instant mutator that throws a fake system crash over the player's view.
@@ -686,7 +686,7 @@ instant roll (or the `INSTANT MUTATORS` vote winner), or with
 - **Localization (`redist/titles.txt`).** `BSOD_Title`, `BSOD_Button` and
   `BSOD_Body`. The body is read with `LookupString`, CRs are stripped, and
   each paragraph or register line is one line in `titles.txt`. Mirror any
-  change in `redist_ru/titles.txt` ([localization.md](localization.md)).
+  change in the `redist_ru`/`redist_de`/`redist_es` titles.txt ([localization.md](localization.md)).
 
 ### 3.3.3 `Remove func_*` map brush purge
 A server-only instant mutator that deletes one kind of map brush entity for
@@ -3668,8 +3668,8 @@ when the procedure changes.
   permanently associated with a mode). Also add/update the mutator entry in
   `workspace/redist/readme.txt` under the current version's New Mutators list
   with name + short description. If the mutator adds `titles.txt` entries,
-  `Ice_*` resource tokens or command-menu buttons, add their Russian twins
-  under `workspace/redist_ru/` in the same change
+  `Ice_*` resource tokens or command-menu buttons, add their twins in every
+  overlay (`workspace/redist_ru/`, `redist_de/`, `redist_es/`) in the same change
   ([localization.md](localization.md) §3).
 11. **Build.** Windows: `workspace/Build-Windows.ps1`. Linux:
    `workspace/build-linux.sh`. Both DLLs must rebuild (`ice.dll` and

@@ -1,0 +1,3575 @@
+//TITLES FOR HALF-LIFE
+// Position command $position x y 
+// x & y are from 0 to 1 to be screen resolution independent
+// -1 means center in each dimension
+// Effect command $effect <effect number>
+// effect 0 is fade in/fade out
+// effect 1 is flickery credits
+// effect 2 is write out (training room)
+// Text color r g b command $color
+// fadein time fadeout time / hold time
+// $fadein (message fade in time - per character in effect 2)
+// $fadeout (message fade out time)
+// $holdtime (stay on the screen for this long)
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 113 230
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+CR27
+{
+Black Mesa Forschungseinrichtung
+Black Mesa, New Mexico
+}
+
+
+//INTRO CREDITS
+// Test values -- JAY
+// Lower left
+$position 0.1 0.8
+$effect 1
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 1.5
+$fadeout 0.5
+$holdtime 1.2
+
+CR1
+{
+Surreal
+}
+
+CR2
+{
+Napoleon
+}
+
+CR3
+{
+AudioCraZ
+}
+
+CR4
+{
+Infinity
+}
+
+CR5
+{
+Coconutmonkey28
+}
+
+CR6
+{
+SSJ_MicroHack
+}
+
+CR7
+{
+HUDSON
+}
+
+CR8
+{
+Plug
+}
+
+CR9
+{
+Jope
+}
+
+CR10
+{
+Panic
+}
+
+CR11
+{
+Apocalypso
+}
+
+CR12
+{
+Devious
+}
+
+CR13
+{
+Cyrus258
+}
+
+CR14
+{
+Schrade
+}
+
+CR15
+{
+tommyd
+}
+
+CR16
+{
+ToonCop
+}
+
+CR17
+{
+DarkCloud14
+}
+
+CR18
+{
+Split Spine
+}
+
+CR19
+{
+Gitbgff
+}
+
+CR20
+{
+EnemyZero
+}
+
+CR21
+{
+Kurayamikage
+}
+
+CR22
+{
+The Quamosity
+}
+
+CR23
+{
+ssfcgasl'sgo!
+}
+
+CR24
+{
+TheSpacePirate
+}
+
+CR25
+{
+Radiation Hazard
+}
+
+CR26
+{
+Kralich/David
+}
+
+CR35
+{
+BlueNightHawk
+}
+
+CR36
+{
+Bacontsu
+}
+
+CR37
+{
+Strast
+}
+
+CR38
+{
+Und in Zukunft vielleicht du?
+}
+
+//END CREDITS
+$position -1 -1
+$effect 0
+// Final fade-in color
+$color 128 128 128
+// This is the highlight/flash color
+$color2 0 0 0
+$fadein 0.5
+$fadeout 0.5
+$holdtime 4
+
+VALVEIS
+{
+An Cold Ice Remastered arbeiteten:
+}
+
+END1
+{
+[Erstes Team] (1999-2002)
+Slimshady / Surreal
+Infinity
+rory
+Coconutmonkey28
+thebabel
+-TCR-CyberSpy
+Devious
+tommyd
+Schrade
+Jope
+Apocalypso
+Panic
+}
+
+END2
+{
+[Rebuild-Team] (2000-2001)
+AudioCraZ
+DarkCloud14
+CRash&bleED;
+aSsMoNkEy
+AxeL
+}
+
+END3
+{
+[Remastered-Team] (2021-2026)
+Surreal
+AudioCraZ
+Napoleon
+Bacontsu
+BlueNightHawk
+TheSpacePirate
+RadiationHazard
+Kralich/David
+ssfcgasl'sgo!
+Strast
+MitchellTheBoneLord
+}
+
+END4
+{
+[Danke an GoldSrc Saturdays]
+crazydog
+Gryfhorn
+Ferrick
+b1rd
+pigcop
+nellia
+twten
+}
+
+//INTRO TITLES
+// All centered for now
+$position -1 -1
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+
+CR28
+{
+SUBJEKT:
+Gordon Freeman
+Männlich, 27 Jahre
+}
+
+CR29
+{
+AUSBILDUNG:
+Dr. phil., MIT, Theoretische Physik
+}
+
+CR30
+{
+POSITION:
+Wissenschaftlicher Mitarbeiter
+}
+
+CR31
+{
+AUFGABE:
+Labor für anomale Materialien
+}
+
+CR32
+{
+SICHERHEITSSTUFE:
+Level 3
+}
+
+CR33
+{
+VERWALTUNGSPATE:
+Geheim
+}
+
+CR34
+{
+PRIORITÄT IM KATASTROPHENFALL:
+Nach Ermessen
+}
+
+$fadein 0.03
+$holdtime 9
+
+GAMEOVER
+{
+SUBJEKT:  FREEMAN
+
+STATUS:  BEWERTUNG BEENDET
+
+AUTOPSIE:
+Subjekt hat menschliche Ressourcen nicht
+effektiv zum Erreichen des Ziels genutzt.
+}
+
+$fadein 0.03
+$holdtime 9
+TRAITOR
+{
+SUBJEKT:  FREEMAN
+
+STATUS:  EINGESTELLT
+
+WARTET AUF AUFTRAG
+}
+
+
+$fadein 0.03
+$holdtime 9
+LOSER
+{
+SUBJEKT:  FREEMAN
+
+STATUS:  BEOBACHTUNG BEENDET
+
+AUTOPSIE:
+Subjekt lehnte das Stellenangebot ab.
+}
+
+//CHAPTER TITLES
+
+$fadein 0.01
+$position -1 0.4
+$holdtime 3.5
+T0A0TITLE
+{
+GEFAHRENKURS
+}
+
+$position -1 0.65
+C0A0TITLE
+{
+ANKUNFT IN BLACK MESA
+}
+
+OPENTITLE3
+{
+
+}
+
+OPENTITLE4
+{
+
+}
+
+C0A1TITLE
+{
+ANOMALE MATERIALIEN
+}
+
+C1A1TITLE
+{
+UNVORHERGESEHENE FOLGEN
+}
+
+C1A2TITLE
+{
+BÜROKOMPLEX
+}
+
+C1A3TITLE
+{
+"WIR HABEN FEINDE"
+}
+
+C1A4TITLE
+{
+SPRENGGRUBE
+}
+
+C2A1TITLE
+{
+STROM AN
+}
+
+C2A2TITLE
+{
+AUF SCHIENEN
+}
+
+C2A3TITLE
+{
+FESTNAHME
+}
+
+C2A4TITLE1
+{
+RÜCKSTANDSVERARBEITUNG
+}
+
+C2A4TITLE2
+{
+FRAGWÜRDIGE ETHIK
+}
+
+C2A5TITLE
+{
+OBERFLÄCHENSPANNUNG
+}
+
+C3A1TITLE
+{
+"VERGESST FREEMAN!"
+}
+
+C3A2TITLE
+{
+LAMBDA-KERN
+}
+
+C4A1TITLE
+{
+XEN
+}
+
+C4A1ATITLE
+{
+EINDRINGLING
+}
+
+C4A1BTITLE
+{
+
+}
+
+C4A1CTITLE
+{
+
+}
+
+C4A1ETITLE
+{
+
+}
+
+C4A1FTITLE
+{
+
+}
+
+C4A2TITLE
+{
+GONARCHS HÖHLE
+}
+
+C4A3TITLE
+{
+NIHILANTH
+}
+
+C5TITLE
+{
+ENDSPIEL
+}
+
+
+// In-Game messages
+$position -1 0.65
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 240 110 0
+// This is the time it takes to fade each character
+$fadein 0.01
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.25
+// How long to hold the message on the screen (after it scans out)
+$holdtime 2.0
+// How long it takes to fade out the message after holding
+$fadeout 0.5
+
+GAMESAVED
+{
+Gespeichert...
+}
+
+// Game title
+// This is a placeholder to hold the effects controls for the "Half-Life" title
+$position -1 -1
+// Only effect 0 is supported for game title
+$effect 0
+// This is the final color
+$color 180 180 180
+// Not used color2
+$color2 0 0 0
+// This is the time it takes to fade in the title
+$fadein 1.0
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.0
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+GAMETITLE
+{
+Half-Life
+}
+
+//HAZARD COURSE TEXT
+
+// Test values -- JAY
+$position -1 0.65
+// Scan-out text effect
+$effect 2
+// This is the final color
+$color 100 100 100
+// This is the highlight color
+$color2 0 200 50
+// This is the time it takes to fade each character
+$fadein 0.005
+// This is the amount of time the highlight lags behind the leading edge of the text
+$fxtime 0.5
+// How long to hold the message on the screen (after it scans out)
+$holdtime 3.5
+// How long it takes to fade out the message after holding
+$fadeout 1.5
+
+$position -1 0.3
+HZBUTTON1
+{
+DRÜCKE DIE BENUTZEN-TASTE, UM EINEN KNOPF ZU DRÜCKEN
+}
+
+$position -1 0.65
+HZBUTTON2
+{
+DRÜCKE DIE BENUTZEN-TASTE, UM EINEN KNOPF ZU DRÜCKEN
+}
+
+HZMOVE
+{
+VORWÄRTS GEHEN MIT DER VORWÄRTS-TASTE
+RÜCKWÄRTS GEHEN MIT DER RÜCKWÄRTS-TASTE
+NACH LINKS GEHEN MIT DER LINKS-TASTE
+NACH RECHTS GEHEN MIT DER RECHTS-TASTE
+}
+
+HZJUMP
+{
+DRÜCKE DIE VORWÄRTS-TASTE, UM ZU LAUFEN
+DRÜCKE DIE SPRUNG-TASTE, UM ZU SPRINGEN
+}
+
+HZDUCK
+{
+DRÜCKE DIE VORWÄRTS-TASTE, UM ZU LAUFEN
+DRÜCKE DIE DUCKEN-TASTE, UM DICH ZU DUCKEN
+DRÜCKE VORWÄRTS + DUCKEN GLEICHZEITIG,
+UM DICH LEISE ZU BEWEGEN
+}
+
+HZCOMBO
+{
+DRÜCKE DIE VORWÄRTS-TASTE, UM ZU LAUFEN
+DRÜCKE DIE SPRUNG-TASTE, UM ZU SPRINGEN
+DRÜCKE DIE DUCKEN-TASTE, UM DICH ZU DUCKEN
+DRÜCKE DIE SPRUNG-TASTE, UM ZU SPRINGEN
+}
+
+HZDUCKJUMP
+{
+DRÜCKE VORWÄRTS + SPRUNG GLEICHZEITIG,
+DANN DIE DUCKEN-TASTE
+}
+
+HZLADDER
+{
+DRÜCKE VORWÄRTS, UM LEITERN HOCHZUKLETTERN
+DRÜCKE RÜCKWÄRTS, UM LEITERN HINABZUKLETTERN
+}
+
+HZLJUMP
+{
+WÄHREND DU VORWÄRTS LÄUFST,
+HALTE DIE DUCKEN-TASTE GEDRÜCKT--
+DANN DRÜCKE SPRUNG
+}
+
+$position -1 0.3
+HZLMOD
+{
+STELL SICHER, DASS DU DAS WEITSPRUNGMODUL
+AM ANFANG DES HINDERNISSES AUFGENOMMEN HAST
+}
+
+$position -1 0.65
+HZMEDKIT
+{
+BENUTZE MEDI-KITS, INDEM DU DIE BENUTZEN-TASTE HÄLTST
+HALTE SIE GEDRÜCKT, BIS DEINE GESUNDHEIT
+BEI 100 IST ODER DAS KIT LEER IST
+}
+
+HZMOMENT
+{
+BETÄTIGE RÄDER UND DREHKNÖPFE,
+INDEM DU DIE BENUTZEN-TASTE HÄLTST
+HALTE SIE, BIS DIE BRÜCKE IN POSITION IST
+}
+
+HZPUSH
+{
+DRÜCKE VORWÄRTS, UM GEGEN DIE KISTE ZU LAUFEN
+HALTE VORWÄRTS, UM DIE KISTE ZU SCHIEBEN
+}
+
+HZPULL
+{
+DRÜCKE BENUTZEN + RÜCKWÄRTS GLEICHZEITIG,
+UM DIE KISTE ZU ZIEHEN
+}
+
+HZCROWBAR
+{
+GEH ZUM BRECHEISEN
+DRÜCKE ATTACK1, UM OBJEKTE ZU ZERSCHLAGEN
+}
+ 
+HZLITEON
+{
+DRÜCKE DIE TASCHENLAMPEN-TASTE,
+UM DIE TASCHENLAMPE EINZUSCHALTEN
+}
+
+HZLITEOFF
+{
+DRÜCKE DIE TASCHENLAMPEN-TASTE ERNEUT,
+UM DIE TASCHENLAMPE AUSZUSCHALTEN
+}
+
+HZWEAPON
+{
+GEH ZUR WAFFE, UM SIE AUFZUNEHMEN
+}
+
+HZFIREWEAP
+{
+DRÜCKE ATTACK1 FÜR DEN PRIMÄRANGRIFF
+DRÜCKE ATTACK2 FÜR DEN SEKUNDÄRANGRIFF
+DRÜCKE DIE NACHLADEN-TASTE ZUM NACHLADEN
+}
+
+HZARMOR
+{
+DRÜCKE UND HALTE DIE BENUTZEN-TASTE,
+BIS DIE ANZUGPANZERUNG GELADEN
+ODER DIE LADESTATION LEER IST
+}
+
+HZSWIM
+{
+DRÜCKE DIE VORWÄRTS-TASTE
+ZIELE BEIM SCHWIMMEN MIT DER MAUS
+SUCHE LUFT, WENN DU GESUNDHEIT VERLIERST
+WARTE AN DER LUFT, BIS DEINE GESUNDHEIT
+WIEDER DEN ALTEN WERT ERREICHT
+}
+
+HZDAMAGE
+{
+BESTIMMTE SCHADENSARTEN WERDEN
+AUF DEINEM HUD ANGEZEIGT.
+DIE SCHADENSRICHTUNG ZEIGEN ROTE
+BLITZE IN DER BILDSCHIRMMITTE
+}
+
+HZHAZARD
+{
+STRAHLUNGSGEFAHREN
+AKTIVIEREN EINEN GEIGERZÄHLER
+}
+
+HZSCIENTIST
+{
+GEH ZUM WISSENSCHAFTLER
+DRÜCKE BENUTZEN, UM GESUNDHEIT VON IHM ZU BEKOMMEN
+}
+
+HZBARNEY
+{
+GEH ZUM WACHMANN
+DRÜCKE DIE BENUTZEN-TASTE FÜR SEINE HILFE
+GEH ZUR TÜR, UND DER WACHMANN
+BETÄTIGT DIE KNÖPFE
+}
+
+HZTRAIN
+{
+DRÜCKE BENUTZEN, UM DEN ZUG ZU STEUERN
+DRÜCKE VORWÄRTS ZUM BESCHLEUNIGEN
+DRÜCKE RÜCKWÄRTS ZUM BREMSEN
+DRÜCKE ERNEUT BENUTZEN ZUM LOSLASSEN
+}
+
+HZDONE
+{
+GLÜCKWUNSCH!
+DU HAST DEN BLACK MESA
+GEFAHRENKURS ABGESCHLOSSEN.
+KOMM JEDERZEIT WIEDER.
+}
+
+Spec_Mode1
+{
+Feste Chase-Cam
+}
+
+Spec_Mode2
+{
+Freie Chase-Cam
+}
+
+Spec_Mode3
+{
+Freie Sicht
+}
+
+Spec_Mode4
+{
+Ego-Perspektive
+}
+
+Spec_Mode5
+{
+Freie Kartenübersicht
+}
+
+Spec_Mode6
+{
+Chase-Cam-Übersicht
+}
+
+Spec_NoTarget
+{
+Keine gültigen Ziele. Chase-Cam nicht möglich.
+}
+
+Spec_Help_Title
+{
+Zuschauermodus
+}
+
+Spec_Help_Text
+{
+Mit diesen Tasten wechselst du die Ansicht:
+
+ FIRE1 - Nächstem Spieler folgen
+ FIRE2 - Vorherigem Spieler folgen
+ JUMP - Ansichtsmodus wechseln
+ USE - Modus des Einblendfensters wechseln
+ 
+ DUCK  - Zuschauermenü öffnen
+  
+Im Kartenübersichtsmodus bewegst du dich mit:
+
+ MOVELEFT - nach links
+ MOVERIGHT - nach rechts
+ FORWARD - hineinzoomen
+ BACK - herauszoomen
+ MOUSE - um Karte/Ziel drehen
+}
+
+Spec_Slow_Motion
+{
+Zeitlupe
+}
+
+Spec_Replay
+{
+Wiederholung
+}
+
+Spec_Auto
+{
+Auto
+}
+
+// Multiplayer Scoreboard
+Spec_Map
+{
+Karte
+}
+
+Spectators
+{
+Zuschauer
+}
+
+Unassigned
+{
+Ohne Team
+}
+
+TEAMS
+{
+TEAMS
+}
+
+PLAYERS
+{
+SPIELER
+}
+
+CLASS
+{
+KLASSE
+}
+
+SCORE
+{
+PUNKTE
+}
+
+FRAGS
+{
+FRAGS
+}
+
+DEATHS
+{
+TODE
+}
+
+LATENCY
+{
+PING
+}
+
+VOICE
+{
+VOICE
+}
+
+// other menu text
+Menu_OK
+{
+OK
+}
+
+Menu_Cancel
+{
+ABBRUCH
+}
+
+Mic_Volume
+{
+Mikrofonpegel
+}
+
+Speaker_Volume
+{
+Lautsprecher
+}
+
+Voice_Properties
+{
+Spracheinstellungen
+}
+
+Map_Description_not_available
+{
+Kartenbeschreibung nicht verfügbar.
+}
+
+Player
+{
+Spieler
+}
+
+Player_plural
+{
+Spieler
+}
+
+Muted
+{
+Du hast %s stummgeschaltet.
+}
+
+Unmuted
+{
+Du hörst %s wieder.
+}
+
+No_longer_hear_that_player
+{
+Du hörst diesen Spieler nicht mehr sprechen.
+}
+
+OBS_NONE
+{
+Kameraoptionen
+}
+
+OBS_CHASE_LOCKED
+{
+Feste Chase-Cam
+}
+
+OBS_CHASE_FREE
+{
+Freie Chase-Cam
+}
+
+OBS_ROAMING
+{
+Freiflug
+}
+
+OBS_IN_EYE
+{
+Ego-Perspektive
+}
+
+OBS_MAP_FREE
+{
+Freie Übersicht
+}
+
+OBS_MAP_CHASE
+{
+Chase-Cam-Übersicht
+}
+
+SPECT_OPTIONS
+{
+Optionen
+}
+
+CAM_OPTIONS
+{
+Kameraoptionen
+}
+
+Spec_Duck
+{
+DUCK drücken für Zuschauermenü
+}
+
+Valve_Close
+{
+Schließen
+}
+
+Valve_Help
+{
+Hilfe
+}
+
+Valve_Settings
+{
+Optionen
+}
+
+Valve_Chat_Messages
+{
+Chatnachrichten
+}
+
+Valve_Show_Status
+{
+Status zeigen
+}
+
+Valve_View_Cone
+{
+Sichtkegel
+}
+
+Valve_Player_Names
+{
+Spielernamen
+}
+
+Valve_PIP
+{
+Bild-im-Bild
+}
+
+Valve_Auto_Director
+{
+Auto-Regie
+}
+
+Valve_Show_Score
+{
+Punkte zeigen
+}
+
+Title_VoteGameplay
+{
+MODUSWAHL
+}
+
+Title_VoteMap
+{
+KARTENWAHL
+}
+
+Title_VoteMutator
+{
+MUTATORWAHL
+}
+
+ffa
+{
+ALLE GEGEN ALLE
+}
+
+teamplay
+{
+TEAMSPIEL
+}
+
+arena
+{
+1 GEGEN 1
+}
+
+chilldemic
+{
+CHILLDEMIC
+}
+
+ctc
+{
+FANG DIE CHUMTOAD
+}
+
+gungame
+{
+GUNGAME
+}
+
+jvs
+{
+JESUS VS. SANTA
+}
+
+lms
+{
+BATTLE ROYALE
+}
+
+snowball
+{
+SCHNEEBALLSCHLACHT
+}
+
+random
+{
+ZUFALL
+}
+
+You_Dead
+{
+DU BIST TOT
+}
+
+Next_Round
+{
+Warte auf die nächste Runde.
+}
+
+coldskull
+{
+COLD SKULLS
+}
+
+ctf
+{
+CTF
+}
+
+shidden
+{
+SHIDDEN
+}
+
+horde
+{
+HORDE
+}
+
+instagib
+{
+INSTAGIB
+}
+
+prophunt
+{
+PROPHUNT
+}
+
+busters
+{
+BUSTERS
+}
+
+coldspot
+{
+COLDSPOT
+}
+
+level
+{
+STUFE
+}
+
+skulls
+{
+SCHÄDEL
+}
+
+You_Spec
+{
+DU SCHAUST ZU
+}
+
+Spec_Menu
+{
+Optionsmenü [ +COMMANDMENU ]
+}
+
+Choose_Option
+{
+Wähle eine Option im Menü.
+}
+
+Select_Mode
+{
+MODUS WÄHLEN
+}
+
+loot
+{
+LOOT
+}
+
+kts
+{
+SCHNEEBALL-KICK
+}
+
+// "Accept All Cookies" instant mutator wall. Keep each agreement paragraph on one line under 500 characters.
+Cookies_Title
+{
+DATENSCHUTZ IST UNS WICHTIG
+}
+
+Cookies_Accept
+{
+Alle Cookies erlauben
+}
+
+Cookies_Reject
+{
+Alle Cookies ablehnen
+}
+
+Cookies_Agreement
+{
+COLD ICE REMASTERED COOKIE-RICHTLINIE UND ENDNUTZER-FRAG-VEREINBARUNG
+Zuletzt aktualisiert: kurz bevor du gefraggt wurdest.
+
+Indem du weiter auf diesem Server ("die Arena") spielst, stimmst du ("der Respawnbare") der Speicherung von Cookies, Krümeln und diversem Gebäck auf deinem Gerät, deiner Tastatur und in den Ritzen zwischen deinen Tasten zu. Dieser Hinweis erscheint absichtlich im ungünstigsten Moment und in voller Übereinstimmung mit Branchenstandards.
+
+1. WAS SIND COOKIES?
+Cookies sind kleine Textdateien auf deinem Computer, die sich deine Vorlieben merken: deine Lieblingswaffe, deine meistgehasste Karte und wie oft du absichtlich in die Lava gesprungen bist. Manche Cookies haben Schokostückchen. Die meisten nicht.
+
+2. UNBEDINGT ERFORDERLICHE COOKIES
+Diese Cookies halten das Spiel am Laufen. Sie merken sich, dass du lebst, was gerade ein vorübergehender Zustand ist. Sie lassen sich nicht abschalten, aber du darfst es gern versuchen.
+
+3. LEISTUNGS-COOKIES
+Wir sammeln anonyme Statistiken darüber, wie oft du mit der Railgun danebenschießt, wie lange du diese Vereinbarung liest und wie viele Gegner gerade auf dich zielen. Die Antwort auf die letzte Frage: alle.
+
+4. TARGETING-COOKIES
+Targeting-Cookies zeigen dir relevante Werbung und helfen den anderen Spielern, dich ins Visier zu nehmen. Solange dieses Fenster offen ist, bleibst du ein gültiges Ziel. Wir empfehlen dir, trotzdem weiterzuscrollen.
+
+5. FUNKTIONALE COOKIES
+Diese Cookies merken sich dein Fadenkreuz, deine Empfindlichkeit und deinen Groll. Sie werden zu Forschungszwecken mit den Wissenschaftlern von Black Mesa und zur Unterhaltung mit den Snarks geteilt.
+
+6. COOKIES VON DRITTANBIETERN
+Zu unseren Partnern gehören unter anderem die Kantine von Black Mesa, ein Headcrab namens Lamarr, das Fremdenverkehrsamt von Xen und ein Mann im blauen Anzug, der uns seinen Namen nicht verrät. Jeder Partner hat eine eigene Datenschutzrichtlinie, die keiner von ihnen gelesen hat.
+
+7. DATENSPEICHERUNG
+Deine Daten werden bis zum Wärmetod des Universums oder bis zum nächsten Kartenwechsel gespeichert, je nachdem, was zuerst eintritt. Schneebälle werden aufbewahrt, bis sie schmelzen.
+
+8. DEINE RECHTE
+Du hast das Recht, deine Daten einzusehen, zu berichtigen oder zu löschen. Fülle dazu Formular 27B/6 in dreifacher Ausfertigung aus und faxe es an das Labor für anomale Materialien. Rechne mit einer Antwort innerhalb von sieben bis zehn Resonanzkaskaden-Werktagen.
+
+9. ÄNDERUNGEN DIESER RICHTLINIE
+Wir können diese Richtlinie jederzeit ohne Ankündigung ändern, auch mitten in einem Feuergefecht. Wenn du den Server nach einer Änderung weiter nutzt, akzeptierst du diese Änderung, die vorherige und alle, die uns später noch einfallen.
+
+10. EINWILLIGUNG
+Mit "Alle Cookies erlauben" willigst du in alles ober-, unter- und neben diesem Text ein. Mit "Alle Cookies ablehnen" wirst du sofort vom Server entfernt, denn ohne Cookies wissen wir nicht mehr, wer du bist. Wähle weise. Jemand schießt gerade auf dich.
+}
+
+// "bsod" instant mutator crash screen. Keep each paragraph on one line under 500 characters.
+BSOD_Title
+{
+COLD ICE OS
+}
+
+BSOD_Button
+{
+Erfolgreich gescheitert
+}
+
+BSOD_Body
+{
+Ein schwerer Ausnahmefehler 0E ist bei 0028:C0FFEE11 in VXD FRAGMGR(01) + 00001999 aufgetreten. Das laufende Match wurde beendet, um Schaden an deiner K/D-Rate zu verhindern.
+
+FRAG_LIMIT_NOT_LESS_OR_EQUAL
+
+*** STOP: 0x0000001E (0xC0000005, 0xBFF9DFFF, 0x00000000, 0x0000DEAD)
+*** HEADCRAB.SYS - Adresse BFF9DFFF, Basis bei BFF90000, DateStamp 1998c01d
+
+EAX=00C0FFEE  EBX=0000DEAD  ECX=00000067  EDX=BADF00D5
+ESI=00000069  EDI=00000000  EBP=0064FEC4  ESP=0064FE84
+
+*  Drücke eine beliebige Taste, um fortzufahren. Spaß, nimm den Button.
+*  Drücke STRG+ALT+ENTF, um alle ungespeicherten Frags auf allen Karten zu verlieren.
+
+Beginne Abbild des physischen Speichers...
+Schreibe Snarks auf Festplatte... 100
+Abbild des physischen Speichers abgeschlossen.
+
+Wende dich an deinen Systemadministrator oder einen Wissenschaftler im Laborkittel, um weitere Hilfe zu erhalten.
+}
+
+
+// Server messages sent as "#CI_*" tokens through TextMsg (UTIL_ClientPrintAll / ClientPrint).
+// %s are parameters filled by the client, in order. Keep each entry under 100 bytes:
+// the client formats into a 128-byte buffer (MSG_BUF_SIZE in cl_dll/text_message.cpp).
+// CI_Mode_* are the scoreboard mode names (GetGameName in cl_dll/util.cpp).
+
+CI_Victors
+{
+Mehrere Sieger!
+}
+
+CI_Victor
+{
+%s ist der Sieger!
+}
+
+CI_TimeVictor
+{
+Zeit abgelaufen: %s ist der Sieger!
+}
+
+CI_NoWinner
+{
+Die Runde ist vorbei!
+Niemand hat gewonnen!
+}
+
+CI_NoWinnerRound
+{
+Kein Sieger in dieser Runde!
+}
+
+CI_EveryoneKilled
+{
+Alle wurden getötet!
+}
+
+CI_DrawTime
+{
+Zeit abgelaufen: Das Match endet unentschieden!
+}
+
+CI_BattleBegins
+{
+Der Kampf beginnt in %s
+}
+
+CI_PlayersEntered
+{
+%s %s Spieler haben die Arena betreten!
+}
+
+CI_RoundWinners
+{
+%s Die Runde endet mit Siegern!
+}
+
+CI_RoundNoWinners
+{
+%s Die Runde endet ohne Sieger!
+}
+
+CI_NoWinnersRound
+{
+%s Keine Sieger in dieser Runde!
+}
+
+CI_DestroyHorde
+{
+Vernichte die Horde!
+Nicht deinen Teamkollegen!
+}
+
+CI_DestroyJesus
+{
+Vernichte Jesus!
+Nicht deinen Teamkollegen!
+}
+
+CI_DestroyProps
+{
+Vernichte die Props!
+Nicht deinen Teamkollegen!
+}
+
+CI_DestroyShidden
+{
+Vernichte die Shidden!
+Nicht deinen Teamkollegen!
+}
+
+CI_WaveBegins
+{
+Welle %s beginnt!
+}
+
+CI_HordeBegun
+{
+Die Horde ist da!
+}
+
+CI_HuntersFree
+{
+Die Jäger sind frei!
+}
+
+CI_GreenZone
+{
+Du nimmst Schaden - finde die grüne Zone!
+}
+
+CI_SafeAppeared
+{
+[Royale] Die sichere Zone ist erschienen!
+}
+
+CI_SafeShrunk
+{
+[Royale] Die sichere Zone ist geschrumpft!
+}
+
+CI_BothEliminated
+{
+Beide Teams ausgelöscht - Unentschieden!
+}
+
+CI_RedWins
+{
+Team Rot gewinnt!
+}
+
+CI_BlueWins
+{
+Team Blau gewinnt!
+}
+
+CI_TimeRedWins
+{
+Zeit abgelaufen: Team Rot gewinnt!
+}
+
+CI_TimeBlueWins
+{
+Zeit abgelaufen: Team Blau gewinnt!
+}
+
+CI_Standing
+{
+%s
+steht noch!
+}
+
+CI_NoneStanding
+{
+Kein Spieler steht mehr!
+}
+
+CI_RoyaleBegun
+{
+Battle Royale hat begonnen!
+}
+
+CI_Eliminated
+{
+[Royale] %s ist aus der Runde ausgeschieden!
+}
+
+CI_SecondWarning
+{
+[Game] Noch %s Sekunden...
+}
+
+CI_WonRoundOf
+{
+[Game] %s hat Runde %s von %s gewonnen!
+}
+
+CI_WonRound
+{
+[Game] %s hat die Runde gewonnen!
+}
+
+CI_Joined
+{
+[Game] %s ist dem Spiel beigetreten
+}
+
+CI_Welcome
+{
+[System] Willkommen bei Cold Ice Remastered v1.2. Befehle: "help" in der Konsole eingeben.
+}
+
+CI_WelcomeVersion
+{
+[System] Willkommen bei Cold Ice Remastered v1.2 (%s). Befehle: "help" in der Konsole eingeben.
+}
+
+CI_Headshot
+{
+Nur Headshots zählen als Frag!
+}
+
+CI_FirstBlood
+{
+%s holt sich das erste Blut!
+}
+
+CI_PlayNextRound
+{
+Du spielst in der nächsten Runde
+}
+
+CI_RemainSpectator
+{
+Du bleibst im Zuschauermodus
+Menü mit +commandmenu öffnen
+}
+
+CI_SwitchedSpectator
+{
+[Game] %s ist jetzt Zuschauer
+}
+
+CI_Team_Red
+{
+Rot
+}
+
+CI_Team_Blue
+{
+Blau
+}
+
+CI_FlagReturned
+{
+Flagge von Team %s zur Basis zurückgebracht!
+}
+
+CI_FlagReturnedBy
+{
+Flagge von Team %s zurückgebracht von %s!
+}
+
+CI_HaveFlag
+{
+Du hast die Flagge von Team %s!
+}
+
+CI_CantReturnFlag
+{
+Zurückbringen geht nicht, während du eine Flagge trägst!
+}
+
+CI_YouScored
+{
+Du hast gepunktet!
+}
+
+CI_ScoredFor
+{
+%s punktet für Team %s!
+}
+
+CI_CantScoreFlag
+{
+Punkten unmöglich, solange die Flagge fehlt!
+}
+
+CI_SpotCenter
+{
+Zum Punkten in die Mitte des Cold Spots!
+}
+
+CI_SpotContested
+{
+Spot umkämpft. Halte ihn allein, um zu punkten!
+}
+
+CI_SpotMoved
+{
+[ColdSpot] Der Cold Spot hat sich bewegt!
+}
+
+CI_ToadSpawned
+{
+[CtC] Eine Chumtoad ist erschienen!
+}
+
+CI_ToadSlipped
+{
+Die Chumtoad ist entwischt!
+}
+
+CI_ToadPoint
+{
+Du hast einen Punkt erzielt!
+}
+
+CI_LeveledUp
+{
+Du bist aufgestiegen!
+}
+
+CI_GunGameWon
+{
+%s hat GunGame gewonnen!
+}
+
+CI_LootExposed
+{
+Loot entdeckt!
+Finde ihn!
+}
+
+CI_LootEntered
+{
+[Loot] %s Spieler sind da! Findet und zerschlagt Kisten!
+}
+
+CI_CratesDropped
+{
+[Loot] Kisten wurden abgeworfen! Eine enthält den Loot!
+}
+
+CI_Mode_Ffa
+{
+Alle gegen alle
+}
+
+CI_Mode_Teamplay
+{
+Team-Deathmatch
+}
+
+CI_Mode_Arena
+{
+1 gegen 1
+}
+
+CI_Mode_Lms
+{
+Battle Royale
+}
+
+CI_Mode_Busters
+{
+Busters
+}
+
+CI_Mode_Chilldemic
+{
+Chilldemic
+}
+
+CI_Mode_Coldskull
+{
+Coldskull
+}
+
+CI_Mode_Coldspot
+{
+Coldspot
+}
+
+CI_Mode_Ctc
+{
+Capture the Chumtoad
+}
+
+CI_Mode_Ctf
+{
+Capture the Flag
+}
+
+CI_Mode_Gungame
+{
+Gun Game
+}
+
+CI_Mode_Horde
+{
+Horde
+}
+
+CI_Mode_Instagib
+{
+Instagib
+}
+
+CI_Mode_Jvs
+{
+Santas vs. Jesus
+}
+
+CI_Mode_Kts
+{
+Schneeball-Kick
+}
+
+CI_Mode_Loot
+{
+Loot
+}
+
+CI_Mode_Prophunt
+{
+Prop Hunt
+}
+
+CI_Mode_Shidden
+{
+Stealth Hidden
+}
+
+CI_Mode_Snowball
+{
+Schneeballschlacht
+}
+
+// Server messages, batch 2 (from powershell/Find-HardcodedStrings.ps1): votes, instant mutators, mode events.
+
+CI_NoVictorsStartingAnother
+{
+Keine Sieger, neue Runde startet.
+}
+
+CI_PrepareForArenaBattle
+{
+Mach dich bereit für den Arenakampf
+
+%s...
+}
+
+CI_CannotPortalSky
+{
+Kein Portal in den Himmel!
+}
+
+CI_Bust_HasKilledTheBuster
+{
+[Busters] %s hat den Buster getötet!
+}
+
+CI_Bust_Died
+{
+[Busters] %s ist gestorben!
+}
+
+CI_LongLiveTheNew
+{
+Lang lebe der neue Buster!
+}
+
+CI_Bust_IsBusting
+{
+[Busters] %s ist jetzt der Buster!
+}
+
+CI_DoledTheMostFrags
+{
+%s hat die meisten Frags verteilt!
+}
+
+CI_PrepareForChilldemic
+{
+Mach dich bereit für Chilldemic
+
+%s...
+}
+
+CI_Demic_IsPatientZero
+{
+[Demic] %s ist Patient Null!
+}
+
+CI_Demic_HasBeenInfectedSurvivors
+{
+[Demic] %s wurde infiziert! Noch %s Überlebende!
+}
+
+CI_Demic_SurvivorsDefeated
+{
+[Demic] Die Überlebenden wurden besiegt!
+}
+
+CI_Vote_SinglePersonGetsThe
+{
+[VOTE] Eine einzelne Person bekommt die Abstimmung.
+}
+
+CI_Vote_WeNeedVoteS
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "vote" eingeben.
+}
+
+CI_Vote_VoteSuccess
+{
+[VOTE] Abstimmung erfolgreich!
+}
+
+CI_Vote_Voted
+{
+[VOTE] %s hat abgestimmt (%s / %s)
+}
+
+CI_Vote_RtvIsOnlyAvailable
+{
+[VOTE] RTV gibt es nur während eines Matches. Nutze die Abstimmungen am Spielende.
+}
+
+CI_Vote_AnotherRtvIsIn
+{
+[VOTE] Ein anderes RTV läuft bereits (%s). Warte %s Sekunde(n), bevor du ein neues startest.
+}
+
+CI_Vote_AnotherRtvIsIn2
+{
+[VOTE] Ein anderes RTV läuft bereits (%s offen). Warte %s Sekunde(n), bevor du ein neues startest.
+}
+
+CI_Vote_RtvCooldownIsActive
+{
+[VOTE] RTV-Abklingzeit läuft nach %s. Warte %s Sekunde(n), bevor du ein neues startest.
+}
+
+CI_Vote_WeNeedVoteS2
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "mutators" eingeben.
+}
+
+CI_Vote_MutatorVoteSuccess
+{
+[VOTE] Mutator-Abstimmung erfolgreich!
+}
+
+CI_Vote_WeNeedVoteS3
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "gamemodes" eingeben.
+}
+
+CI_Vote_GamemodesVoteSuccess
+{
+[VOTE] Spielmodus-Abstimmung erfolgreich!
+}
+
+CI_Vote_WeNeedVoteS4
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "maps" eingeben.
+}
+
+CI_Vote_MapsVoteSuccess
+{
+[VOTE] Karten-Abstimmung erfolgreich!
+}
+
+CI_Vote_YouVotedForWaiting
+{
+[VOTE] Du hast für "%s" gestimmt. Warte auf die anderen Stimmen.
+}
+
+CI_Vote_NoGameOptionsVote
+{
+[VOTE] Gerade läuft keine Spieloptionen-Abstimmung.
+}
+
+CI_Vote_YouVotedOn
+{
+[VOTE] Du hast "%s" für %s gestimmt.
+}
+
+CI_Vote_NoServerOptionsVote
+{
+[VOTE] Gerade läuft keine Serveroptionen-Abstimmung.
+}
+
+CI_Vote_NoBotOptionsVote
+{
+[VOTE] Gerade läuft keine Botoptionen-Abstimmung.
+}
+
+CI_Vote_WeNeedVoteS5
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "gameoptions" eingeben.
+}
+
+CI_Vote_GameOptionsVoteSuccess
+{
+[VOTE] Spieloptionen-Abstimmung erfolgreich!
+}
+
+CI_Vote_WeNeedVoteS6
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "serveroptions" eingeben.
+}
+
+CI_Vote_ServerOptionsVoteSuccess
+{
+[VOTE] Serveroptionen-Abstimmung erfolgreich!
+}
+
+CI_Vote_BotOptionsCanOnly
+{
+[VOTE] Über Botoptionen kann nur während eines Matches abgestimmt werden.
+}
+
+CI_Vote_WeNeedVoteS7
+{
+[VOTE] Wir brauchen %s Stimme(n) in %s Sekunden. Alle anderen: "botoptions" eingeben.
+}
+
+CI_Vote_BotOptionsVoteSuccess
+{
+[VOTE] Botoptionen-Abstimmung erfolgreich!
+}
+
+CI_DiscardedRune
+{
+Rune abgelegt
+}
+
+CI_CannotSpectateMidRound
+{
+Zuschauen mitten in der Runde nicht möglich.
+Du kannst nach dieser Runde wählen.
+}
+
+CI_AllDecoysAreDeployed
+{
+Alle Köder sind platziert.
+}
+
+CI_Ctc_HasCapturedTheChumtoad
+{
+[CtC] %s hat die Chumtoad gefangen!
+}
+
+CI_Ctc_HasDroppedTheChumtoad
+{
+[CtC] %s hat die Chumtoad fallen lassen!
+}
+
+CI_Ctc_HasScoredAPoint
+{
+[CtC] %s hat einen Punkt erzielt!
+}
+
+CI_DontShootFistsKicks
+{
+Nicht schießen!!!
+(nur Fäuste / Tritte / Rutschen!)
+}
+
+CI_Mut_RemoveFuncNothingLeft
+{
+[Mutators] Remove func_*: nichts mehr zu entfernen!
+}
+
+CI_Mut_UnarmedNothingAllowedHere
+{
+[Mutators] Unbewaffnet: hier nichts erlaubt!
+}
+
+CI_Mut_Unarmed
+{
+[Mutators] Unbewaffnet!
+}
+
+CI_Mut_RandomWeaponNothingAllowed
+{
+[Mutators] Zufallswaffe: hier nichts erlaubt!
+}
+
+CI_Mut_RandomWeapon
+{
+[Mutators] Zufallswaffe: %s!
+}
+
+CI_Mut_AllGunsNothingAllowed
+{
+[Mutators] Alle Waffen: hier nichts erlaubt!
+}
+
+CI_Mut_AllGuns
+{
+[Mutators] Alle Waffen!
+}
+
+CI_Mut_RandomItemNothingAllowed
+{
+[Mutators] Zufallsitem: hier nichts erlaubt!
+}
+
+CI_Mut_RandomItem
+{
+[Mutators] Zufallsitem: %s!
+}
+
+CI_Mut_LongJumpNothingAllowed
+{
+[Mutators] Weitsprung: hier nichts erlaubt!
+}
+
+CI_Mut_LongJump
+{
+[Mutators] Weitsprung!
+}
+
+CI_Mut_RandomRuneNothingAllowed
+{
+[Mutators] Zufallsrune: hier nichts erlaubt!
+}
+
+CI_Mut_RandomRune
+{
+[Mutators] Zufallsrune: %s!
+}
+
+CI_Mut_ButterfingersNothingAllowedHere
+{
+[Mutators] Butterfinger: hier nichts erlaubt!
+}
+
+CI_Mut_Butterfingers
+{
+[Mutators] Butterfinger!
+}
+
+CI_Mut_DualWieldNothingAllowed
+{
+[Mutators] Beidhändig: hier nichts erlaubt!
+}
+
+CI_Mut_DualWield
+{
+[Mutators] Beidhändig!
+}
+
+CI_Mut_WeaponRouletteNothingAllowed
+{
+[Mutators] Waffenroulette: hier nichts erlaubt!
+}
+
+CI_Mut_WeaponRoulette
+{
+[Mutators] Waffenroulette!
+}
+
+CI_Mut_RuneBurstNobodyHad
+{
+[Mutators] Runenregen: niemand hatte eine Rune!
+}
+
+CI_Mut_RuneBurst
+{
+[Mutators] Runenregen!
+}
+
+CI_Mut_RobinHoodNothingAllowed
+{
+[Mutators] Robin Hood: hier nichts erlaubt!
+}
+
+CI_Mut_RobinHoodNobodyTo
+{
+[Mutators] Robin Hood: niemand zum Ausrauben!
+}
+
+CI_Mut_RobinHoodWasRobbed
+{
+[Mutators] Robin Hood: %s wurde ausgeraubt, %s hat die Beute!
+}
+
+CI_Mut_RandomAmmoNothingAllowed
+{
+[Mutators] Zufallsmunition: hier nichts erlaubt!
+}
+
+CI_Mut_RandomAmmo
+{
+[Mutators] Zufallsmunition: %s!
+}
+
+CI_Mut_HotfingersNothingAllowedHere
+{
+[Mutators] Heiße Finger: hier nichts erlaubt!
+}
+
+CI_Mut_Hotfingers
+{
+[Mutators] Heiße Finger!
+}
+
+CI_Mut_MaxAmmo
+{
+[Mutators] Volle Munition!
+}
+
+CI_Mut_DryFire
+{
+[Mutators] Leergeschossen!
+}
+
+CI_Mut_NoArmor
+{
+[Mutators] Keine Panzerung!
+}
+
+CI_Mut_PassItLeftNothing
+{
+[Mutators] Gib's nach links: hier nichts erlaubt!
+}
+
+CI_Mut_PassItLeftNobody
+{
+[Mutators] Gib's nach links: niemand zum Weitergeben!
+}
+
+CI_Mut_PassItLeft
+{
+[Mutators] Gib's nach links!
+}
+
+CI_Mut_RuneShuffleNobodyTo
+{
+[Mutators] Runenmix: niemand zum Mischen!
+}
+
+CI_Mut_RuneShuffle
+{
+[Mutators] Runenmix!
+}
+
+CI_Mut_NothingAllowedHere
+{
+[Mutators] %s: hier nichts erlaubt!
+}
+
+CI_Mut_Run
+{
+[Mutators] %s! Lauf!
+}
+
+CI_Mut_KaboomNothingLeftTo
+{
+[Mutators] Kaboom: nichts mehr zum Sprengen!
+}
+
+CI_Mut_Kaboom
+{
+[Mutators] Kaboom!
+}
+
+CI_Mut_1Health
+{
+[Mutators] +1 Gesundheit!
+}
+
+CI_Mut_100Armor
+{
+[Mutators] +100 Panzerung!
+}
+
+CI_Mut_100Health
+{
+[Mutators] +100 Gesundheit!
+}
+
+CI_Mut_1Health2
+{
+[Mutators] 1 Gesundheit!
+}
+
+CI_Mut_AcceptAllCookies
+{
+[Mutators] Alle Cookies erlauben!
+}
+
+CI_Mut_BlueScreenOfDeath
+{
+[Mutators] Bluescreen des Todes!
+}
+
+CI_Mut_ExtraAmmo
+{
+[Mutators] Extramunition!
+}
+
+CI_Mut_Freezer
+{
+[Mutators] Gefrierschrank! Die Hälfte von euch ist eingefroren, die andere hat Freeze-Guns!
+}
+
+CI_Mut_HotPotato
+{
+[Mutators] Heiße Kartoffel!
+}
+
+CI_Mut_HumanAssassin
+{
+[Mutators] Menschlicher Assassine!
+}
+
+CI_Mut_Insurrection
+{
+[Mutators] Aufstand! Grunts stürmen die Spawnpunkte!
+}
+
+CI_Mut_Nice
+{
+[Mutators] Nice!
+}
+
+CI_Mut_NothingSelected
+{
+[Mutators] Nichts ausgewählt!
+}
+
+CI_Mut_PetChumtoad
+{
+[Mutators] Haustier-Chumtoad!
+}
+
+CI_Mut_PetSnark
+{
+[Mutators] Haustier-Snark!
+}
+
+CI_Mut_RandomDamage
+{
+[Mutators] Zufallsschaden!
+}
+
+CI_Mut_SixSeeeeven
+{
+[Mutators] Six, seeeeven!
+}
+
+CI_Mut_SwapHealthAndArmor
+{
+[Mutators] Gesundheit und Panzerung getauscht!
+}
+
+CI_Mut_Tripmine
+{
+[Mutators] Laserminen!
+}
+
+CI_LauncherMode
+{
+Werfermodus: %s
+}
+
+CI_CannotGrappleSky
+{
+Enterhaken am Himmel geht nicht!
+}
+
+CI_Gg_YourLevelWasLost
+{
+[GunGame] Du hast deine Stufe durch Selbstmord verloren!
+}
+
+CI_Gg_YourLevelWasStolen
+{
+[GunGame] %s hat dir deine Stufe gestohlen!
+}
+
+CI_Gg_YourLevelWasIncreased
+{
+[GunGame] Du bist durch Diebstahl aufgestiegen!
+}
+
+CI_Gg_YouIncreasedYourLevel
+{
+[GunGame] Du bist auf Stufe %s aufgestiegen (erhalten: %s)!
+}
+
+CI_Gg_YouNeedFragsTo
+{
+[GunGame] Du brauchst %s Frags für Stufe %s!
+}
+
+CI_Gg_YouNeedFragsTo2
+{
+[GunGame] Du brauchst %s Frags für Stufe %s.
+}
+
+CI_Gg_YouHaveReachedThe
+{
+[GunGame] Du hast die letzte Waffe erreicht.
+}
+
+CI_DispatchedTheMostEnemies
+{
+%s hat die meisten Gegner erledigt!
+}
+
+CI_TiedWithFrags
+{
+%s gleichauf mit %s Frags!
+}
+
+CI_Horde_WinnersTiedWithFrags
+{
+[Horde] Sieger: %s (gleichauf mit %s Frags)
+}
+
+CI_PlayersJoiningWaveBegins
+{
+Spieler treten bei. Welle %s beginnt gleich.
+}
+
+CI_PrepareForHorde
+{
+Mach dich bereit für Horde
+
+%s...
+}
+
+CI_Horde_HasBeenDefeatedSurvivors
+{
+[Horde] %s wurde besiegt! Noch %s Überlebende!
+}
+
+CI_Horde_SurvivorsDefeatedByHorde
+{
+[Horde] Die Überlebenden wurden von der Horde besiegt!
+}
+
+CI_PrepareForJesusVs
+{
+Mach dich bereit für Jesus vs. Santa
+
+%s...
+}
+
+CI_Jvs_HasBeenEliminatedSantas
+{
+[JvS] %s wurde ausgeschaltet! Noch %s Santas!
+}
+
+CI_Jvs_JesusHasBeenDefeated
+{
+[JvS] Jesus wurde von %s besiegt!
+}
+
+CI_Jvs_JesusHasBeenDefeated2
+{
+[JvS] Jesus wurde besiegt!
+}
+
+CI_ScrumBallPoppedLoose
+{
+Gedränge! Der Ball ist frei
+}
+
+CI_BallResetToMid
+{
+Ball zurück zur Feldmitte!
+}
+
+CI_PrepareForBattleRoyale
+{
+Mach dich bereit für Battle Royale
+
+%s...
+}
+
+CI_Loot_HasTheLoot
+{
+[Loot] %s hat den Loot!
+}
+
+CI_Loot_DroppedTheLoot
+{
+[Loot] %s hat den Loot fallen lassen!
+}
+
+CI_ScoredForTeam
+{
+%s punktet für Team %s!
+}
+
+CI_Loot_DeliveredTheLootTeam
+{
+[Loot] %s hat den Loot abgeliefert! Team %s gewinnt!
+}
+
+CI_TeamWins
+{
+Team %s gewinnt!
+}
+
+CI_Loot_TeamWinsByHold
+{
+[Loot] Team %s gewinnt nach Haltezeit (%ss)!
+}
+
+CI_TheLootHasChosen
+{
+Der Loot hat einen Träger gewählt!
+}
+
+CI_Loot_NeedAtLeast4
+{
+[Loot] Zum Start sind mindestens 4 Spieler nötig.
+}
+
+CI_PrepareForLoot
+{
+Mach dich bereit für Loot
+
+%s...
+}
+
+CI_Vote_NotEnoughVotesReceived
+{
+[VOTE] Nicht genug Stimmen für den Spielmodus.
+}
+
+CI_Vote_RandomizingGameplayMode
+{
+[VOTE] Spielmodus wird ausgelost...
+}
+
+CI_Vote_IsTheNextGameplay
+{
+[VOTE] %s ist der nächste Spielmodus mit %s Stimmen!
+}
+
+CI_Vote_NoGameOptionsTo
+{
+[VOTE] Keine Spieloptionen zur Abstimmung für diesen Modus.
+}
+
+CI_Vote_NoServerOptionsTo
+{
+[VOTE] Keine Serveroptionen zur Abstimmung.
+}
+
+CI_Vote_ClearWinsWithVotes
+{
+[VOTE] CLEAR gewinnt mit %s Stimmen. Keine Mutatoren auf der nächsten Karte.
+}
+
+CI_Vote_NotEnoughVotesReceived2
+{
+[VOTE] Nicht genug Stimmen für Mutatoren.
+}
+
+CI_Vote_RandomizingMutatorMode1
+{
+[VOTE] Mutator Nr. 1 wird ausgelost...
+}
+
+CI_Vote_RandomizingMutatorMode2
+{
+[VOTE] Mutator Nr. 2 wird ausgelost...
+}
+
+CI_Vote_RandomizingMutatorMode3
+{
+[VOTE] Mutator Nr. 3 wird ausgelost...
+}
+
+CI_Vote_AndAreTheNext
+{
+[VOTE] "%s", "%s" und "%s" sind die nächsten Mutatoren!
+}
+
+CI_Vote_AndAreTheNext2
+{
+[VOTE] "%s" und "%s" sind die nächsten Mutatoren!
+}
+
+CI_Vote_IsTheNextMutator
+{
+[VOTE] "%s" ist der nächste Mutator mit %s Stimmen!
+}
+
+CI_Vote_InstantMutatorsEnabledFor
+{
+[VOTE] INSTANT-MUTATOREN für die nächste Karte aktiviert.
+}
+
+CI_Vote_NoMutatorSelectedFor
+{
+[VOTE] Kein Mutator für die nächste Karte gewählt.
+}
+
+CI_Vote_NotEnoughVotesReceived3
+{
+[VOTE] Nicht genug Stimmen für die nächste Karte. mapcycle.txt wird verwendet.
+}
+
+CI_Vote_RandomizingMap
+{
+[VOTE] Karte wird ausgelost...
+}
+
+CI_Vote_IsTheNextMap
+{
+[VOTE] %s ist die nächste Karte mit %s Stimmen!
+}
+
+CI_Vote_AllVotesAreIn
+{
+[VOTE] Alle Stimmen sind da. Die Abstimmung endet früher.
+}
+
+CI_Vote_ClearWinsWithVotes2
+{
+[VOTE] CLEAR gewinnt mit %s Stimmen. Keine Mutatoren, bitte!
+}
+
+CI_Vote_AndAreTheNew
+{
+[VOTE] "%s", "%s" und "%s" sind die neuen Mutatoren!
+}
+
+CI_Vote_AndAreTheNew2
+{
+[VOTE] "%s" und "%s" sind die neuen Mutatoren!
+}
+
+CI_Vote_IsTheNewMutator
+{
+[VOTE] "%s" ist der neue Mutator!
+}
+
+CI_Vote_NoMutatorSelected
+{
+[VOTE] Kein Mutator gewählt.
+}
+
+CI_Vote_InstantMutatorsEnabled
+{
+[VOTE] INSTANT-MUTATOREN aktiviert.
+}
+
+CI_Vote_NotEnoughVotesReceived4
+{
+[VOTE] Nicht genug Stimmen für das Spielmodus-RTV.
+}
+
+CI_Vote_RtvSuccessGameplayMode
+{
+[VOTE] RTV erfolgreich! Spielmodus wechselt zu %s. Spiel endet, Pause folgt...
+}
+
+CI_Vote_NotEnoughVotesReceived5
+{
+[VOTE] Nicht genug Stimmen für das Karten-RTV.
+}
+
+CI_Vote_RtvSuccessMapChanging
+{
+[VOTE] RTV erfolgreich! Karte wechselt zu %s. Spiel endet, Pause folgt...
+}
+
+CI_Vote_NoMapsAvailableTo
+{
+[VOTE] Keine Karten zur Abstimmung verfügbar.
+}
+
+CI_Game_RecordIsFor
+{
+[Game] Bilanz von %s: %s Siege in %s Runden [%s%%]
+}
+
+CI_Vote_NoVotesOnLeaving
+{
+[VOTE] Keine Stimmen für %s, Cvar bleibt.
+}
+
+CI_Vote_InternalErrorApplyingValue
+{
+[VOTE] Interner Fehler bei %s, Wert abgelehnt.
+}
+
+CI_Vote_CvarGoneSkipped
+{
+[VOTE] %s: Cvar existiert nicht mehr, übersprungen.
+}
+
+CI_Vote_NoGameOptionsAvailable
+{
+[VOTE] Keine Spieloptionen für den aktuellen Modus verfügbar.
+}
+
+CI_Vote_NoServerOptionsAvailable
+{
+[VOTE] Keine Serveroptionen verfügbar.
+}
+
+CI_Vote_NoBotOptionsAvailable
+{
+[VOTE] Keine Botoptionen verfügbar.
+}
+
+CI_NukeDoesNothingOn
+{
+Nuke bewirkt auf diesem Server nichts!
+}
+
+CI_CantMorphExitArea
+{
+Verwandeln nicht möglich!
+Verlass den Bereich. Versuch ein anderes Item.
+}
+
+CI_Loot_SwappedWeapon
+{
+[Loot] Waffe getauscht
+}
+
+CI_Stomped
+{
+%s %s hat %s zertrampelt!
+}
+
+CI_CantHolsterWhileCarrying
+{
+Wegstecken geht nicht, während du die Chumtoad trägst!
+}
+
+CI_ForcegrabDisabledInThis
+{
+Forcegrab ist in diesem Spielmodus deaktiviert.
+}
+
+CI_YourWeaponHasBeen
+{
+Deine Waffe wurde dir abgenommen!
+}
+
+CI_NoCheatersWhenSv
+{
+Keine Cheater, solange sv_cheats AUS ist!
+}
+
+CI_DecoysAreDeployed
+{
+%s Köder sind platziert.
+}
+
+CI_1PointForDecoy
+{
++1 Punkt für Köderberührung. (Noch %s Köder)
+}
+
+CI_MorphedStayNearThe
+{
+Verwandelt!  Bleib nah am Item, damit es versteckt bleibt.
+}
+
+CI_ScoredTheMostPoints
+{
+%s hat die meisten Punkte erzielt!
+}
+
+CI_Ph_IsTheLastProp
+{
+[PropHunt] %s ist das letzte Prop!
+}
+
+CI_YouAreFrozenHunt
+{
+Du bist eingefroren... Jagd in %s Sekunden
+}
+
+CI_PrepareForPropHunt
+{
+Mach dich bereit für Prop Hunt
+
+%s...
+}
+
+CI_DecoyDestroyed1Point
+{
+Köder zerstört! -1 Punkt :(
+}
+
+CI_PrepareForShidden
+{
+Mach dich bereit für Shidden
+
+%s...
+}
+
+CI_UseYourKnife
+{
+Nimm dein Messer!
+}
+
+CI_FartedOnYoureFrozen
+{
+Angefurzt! Du bist eingefroren!
+}
+
+CI_Shid_HasBeenDealtedSmelters
+{
+[Shidden] %s wurde erledigt! Noch %s Smelters!
+}
+
+CI_Shid_SmeltersDefeated
+{
+[Shidden] Die Smelters wurden besiegt!
+}
+
+CI_Shid_HasBeenSmeltedDealters
+{
+[Shidden] %s wurde geschmolzen! Noch %s Dealters!
+}
+
+CI_Shid_DealtersDefeated
+{
+[Shidden] Die Dealters wurden besiegt!
+}
+
+CI_ThrowIsDisabledIn
+{
+Werfen ist in diesem Spielmodus deaktiviert.
+}
+
+CI_Game_YouPickedUpA
+{
+[Game] Du hast eine Zweitwaffe aufgenommen. Wechsel zwischen beidhändig und einhändig mit "impulse 205".
+}
+
+CI_BusterDead
+{
+Der Buster ist tot!!
+}
+
+CI_BustersOneDead
+{
+Ein Buster ist tot!!
+}
+
+CI_Ctc_ToadTeleported
+{
+[CtC] Die Chumtoad hat sich teleportiert!
+}
+
+CI_Ctc_ToadsTeleported
+{
+[CtC] Die Chumtoads haben sich teleportiert!
+}
+
+CI_Horde_Teleported1
+{
+[Horde] %s Monster teleportiert
+}
+
+CI_Horde_Teleported
+{
+[Horde] %s Monster teleportiert
+}
+
+CI_SpotScored1
+{
+Team %s erzielt %s Punkt!
+}
+
+CI_SpotScored
+{
+Team %s erzielt %s Punkte!
+}
+
+CI_DangerKeyIs
+{
+%s ist die Gefahrentaste!
+}
+
+CI_DangerKey
+{
+Gefahrentaste: %s
+}
+
+CI_Mut_RemoveFuncRemoved
+{
+[Mutators] Remove func_*: %s wurde entfernt!
+}
+
+CI_DropYourWeapon
+{
+Lass zuerst deine Waffe fallen!
+}
+
+CI_DropAWeapon
+{
+Lass zuerst eine Waffe fallen!
+}
+
+CI_Vote_Result
+{
+[VOTE] %s: %s
+}
+
+CI_Vote_ResultTie
+{
+[VOTE] %s: %s (Stichentscheid)
+}
+
+// Client HUD and VGUI text (Phase 3). Looked up with CHudTextMessage::LookupLine/LookupText; the code keeps the English fallback.
+// CI_Tip_* are the pro tips (protip.cpp resolves "#CI_Tip_*").
+
+CI_Sb_Player
+{
+Spieler
+}
+
+CI_Sb_Teams
+{
+Teams
+}
+
+CI_Sb_Lives
+{
+Leben
+}
+
+CI_Sb_Points
+{
+Punkte
+}
+
+CI_Sb_Frags
+{
+Frags
+}
+
+CI_Sb_Deaths
+{
+Tode
+}
+
+CI_Sb_Level
+{
+Stufe
+}
+
+CI_Sb_Skulls
+{
+Schädel
+}
+
+CI_Sb_Score
+{
+Score
+}
+
+CI_Sb_Assists
+{
+Assists
+}
+
+CI_Sb_Ping
+{
+Ping
+}
+
+CI_Sb_PktLoss
+{
+Verlust
+}
+
+CI_Sb_NoAwards
+{
+Keine Preise
+}
+
+CI_Award_1
+{
+Lemming-Preis
+}
+
+CI_Award_2
+{
+Wo ist die Muni?
+}
+
+CI_Award_3
+{
+Wo ist die Panzerung?
+}
+
+CI_Award_4
+{
+AC-10-Preis
+}
+
+CI_Award_5
+{
+Scharfschützenpreis
+}
+
+CI_Award_6
+{
+Größter Profi
+}
+
+CI_Award_7
+{
+Tödlichster
+}
+
+CI_Award_8
+{
+Meist harmlos
+}
+
+CI_Award_9
+{
+Größter Feigling
+}
+
+CI_Award_10
+{
+Hektischster
+}
+
+CI_Award_11
+{
+Ehrenhaftester
+}
+
+CI_Award_12
+{
+Unehrenhaftester
+}
+
+CI_Award_13
+{
+Kürzestes Leben
+}
+
+CI_Award_14
+{
+Längstes Leben
+}
+
+CI_Award_15
+{
+Doppelkill
+}
+
+CI_Award_16
+{
+Dreifachkill
+}
+
+CI_Award_17
+{
+Vierfachkill (D'oh!)
+}
+
+CI_Sb_AssistsCaps
+{
+ASSISTS
+}
+
+CI_UnknownServer
+{
+Unbekannter Servername
+}
+
+CI_Spree_Double
+{
+Doppelkill!
+}
+
+CI_Spree_Multi
+{
+Multikill!
+}
+
+CI_Spree_Ultra
+{
+Ultrakill!
+}
+
+CI_Spree_Monster
+{
+MONSTERKILL!
+}
+
+CI_Spree_Ludicrous
+{
+IRRSINNS-KILL!!
+}
+
+CI_Spree_Holy
+{
+HOLY SHIT!!!
+}
+
+CI_Spree_Wtf
+{
+WTF!!!!
+}
+
+CI_Ammo_Reload
+{
+NACHLADEN
+}
+
+CI_Ammo_Low
+{
+WENIG MUNI
+}
+
+CI_Ammo_None
+{
+KEINE MUNI
+}
+
+CI_Hud_FastWeapons
+{
+Schnelle Waffen
+}
+
+CI_Hud_SlowWeapons
+{
+Langsame Waffen
+}
+
+CI_Hud_Farts
+{
+Fürze!
+}
+
+CI_Hud_NoReload
+{
+Kein Reload
+}
+
+CI_Hud_Ricochet
+{
+Abpraller
+}
+
+CI_Spec_Commands
+{
+Ziel wechseln [ +ATTACK ]
+Modus wechseln [ +JUMP ]
+Einblendung [ +USE ]
+}
+
+CI_Spec_AutoJoin
+{
+Auto-Join
+}
+
+CI_Spec_JoinBlue
+{
+Zu Blau
+}
+
+CI_Spec_JoinRed
+{
+Zu Rot
+}
+
+CI_Spec_SurpriseMe
+{
+Überrasch mich
+}
+
+CI_Spec_Spectate
+{
+Zuschauen
+}
+
+CI_Sv_Connect
+{
+Verbinden
+}
+
+CI_Sv_Refresh
+{
+Neu laden
+}
+
+CI_Sv_Stop
+{
+Stopp
+}
+
+CI_Sv_Test
+{
+Test
+}
+
+CI_Sv_Sort
+{
+Sortieren
+}
+
+CI_Sv_Close
+{
+Zurück
+}
+
+CI_Sv_Waiting
+{
+Warte auf Antwort der Server...
+}
+
+CI_Sv_PressRefresh
+{
+Drücke 'Neu laden', um Server zu suchen...
+}
+
+CI_Vote_WaitBot
+{
+Warte auf Botoptionen-Liste...
+}
+
+CI_Vote_WaitGame
+{
+Warte auf Spieloptionen-Liste...
+}
+
+CI_Vote_WaitServer
+{
+Warte auf Serveroptionen-Liste...
+}
+
+CI_Vote_NoModeDesc
+{
+Keine Beschreibung des Spielmodus verfügbar.
+}
+
+CI_Tip_ASHPOD_TIP
+{
+Mit RELOAD löschst du Portale
+}
+
+CI_Tip_CANNON_TIP
+{
+Mit RELOAD feuerst du eine Nahbereichs-Schockwelle
+}
+
+CI_Tip_CHAINGUN_TIP
+{
+Halte RELOAD zum Vorrotieren für bessere Präzision
+}
+
+CI_Tip_CHAINSAW_TIP
+{
+Halte den Sekundärangriff, um Wände hochzuklettern
+}
+
+CI_Tip_CHUMTOAD_TIP
+{
+Mit RELOAD sprengst du deine geworfenen Chumtoads
+}
+
+CI_Tip_DROP_TIP
+{
+Explosivwaffe fallen lassen: O drücken oder "impulse 216" binden
+}
+
+CI_Tip_DUAL_FLAMETHROWER_TIP
+{
+Mit RELOAD wirfst du Napalmlachen
+}
+
+CI_Tip_DUAL_TIP
+{
+Einhändig/beidhändig: N drücken oder "impulse 205" binden
+}
+
+CI_Tip_EGON_TIP
+{
+Halte RELOAD für eine Novabombe
+}
+
+CI_Tip_FEIGN_TIP
+{
+Tot stellen: 7 drücken oder "feign" binden
+}
+
+CI_Tip_FIST_TIP
+{
+Mit RELOAD machst du einen Hurricane-Kick
+}
+
+CI_Tip_FLAMETHROWER_TIP
+{
+Mit dem Sekundärangriff wirfst du Feuerbälle
+}
+
+CI_Tip_FORCEGRAB_TIP
+{
+Forcegrab: G drücken oder "impulse 215" binden
+}
+
+CI_Tip_FREEZE_TIP
+{
+Mit RELOAD wirfst du eine Frostgranate
+}
+
+CI_Tip_GAUSS_TIP
+{
+Halte RELOAD für einen entwaffnenden EMP-Stoß
+}
+
+CI_Tip_GRENADE_TIP
+{
+Granate nebenbei werfen: Q drücken oder "impulse 209" binden
+}
+
+CI_Tip_HGUN_TIP
+{
+Halte RELOAD, damit Hornissen schneller nachwachsen
+}
+
+CI_Tip_IRONSIGHTS_TIP
+{
+Kimme und Korn: I drücken oder "+ironsight" binden
+}
+
+CI_Tip_JUMP_TIP
+{
+Drücke dreimal SPRUNG für einen Dreifachsprung
+}
+
+CI_Tip_KICK_TIP
+{
+Tritte schlagen Gegnern die Waffe aus der Hand
+}
+
+CI_Tip_KNIFE_TIP
+{
+Mit RELOAD wirfst du das Messer auf Distanz
+}
+
+CI_Tip_LASER_TIP
+{
+Mit ATTACK2 sprengst du Eisplasma
+}
+
+CI_Tip_NUKE_TIP
+{
+Mit RELOAD legst du eine nukleare Annäherungsmine
+}
+
+CI_Tip_PROP_TIP
+{
+Du bist ein Prop. ATTACK - Modelle / RELOAD - Köder / Q - Granate
+}
+
+CI_Tip_PROX_TIP
+{
+Mit RELOAD legst du Annäherungsminen
+}
+
+CI_Tip_RAIL_TIP
+{
+Halte RELOAD für einen explosiven Nova-Railangriff
+}
+
+CI_Tip_ROCKETCROWBAR_TIP
+{
+Mit RELOAD sprengst du deine betrunkenen Raketen
+}
+
+CI_Tip_RPG_TIP
+{
+Mit RELOAD schaltest du den Laser ein/aus
+}
+
+CI_Tip_RUNE_TIP
+{
+Rune fallen lassen: J drücken oder "drop_rune" binden
+}
+
+CI_Tip_SILENCER_TIP
+{
+Mit dem Sekundärangriff setzt du einen Schalldämpfer auf
+}
+
+CI_Tip_SNARK_TIP
+{
+Mit dem Sekundärangriff wirfst du alle Snarks
+}
+
+CI_Tip_SNOWBALL_TIP
+{
+Mit RELOAD formst du einen neuen Schneeball
+}
+
+CI_Tip_THROW_TIP
+{
+Mit dem Sekundärangriff wirfst du das Brecheisen
+}
+
+CI_Tip_VEST_TIP
+{
+RELOAD aktiviert den Annäherungsmodus; ATTACK2 bricht ab
+}
+
+CI_Tip_WRENCH_TIP
+{
+Verspotte deinen Gegner: 8 drücken oder "taunt" binden
+}
+
+CI_Tip_ZAPGUN_TIP
+{
+Mit RELOAD feuerst du einen Betäubungslaser
+}
+
+CI_TextTip_01
+{
+Genug von blauen Skins? "cl_weaponmodel 0" in der Konsole schaltet auf realistische Skins um.
+}
+
+CI_TextTip_02
+{
+Für ein High-Five mit dem Fuß binde "impulse 206" an eine Taste zum Treten.
+}
+
+CI_TextTip_03
+{
+Wusstest du, dass man den Humor abschalten kann? Mit "cl_announcehumor 0" ist Ruhe.
+}
+
+CI_TextTip_04
+{
+Diese Tipps schaltest du mit "cl_showtips 0" ab.
+}
+
+CI_TextTip_05
+{
+Updates zu dieser Mod gibt es auf http://moddb.com/mods/cold-ice-remastered
+}
+
+CI_TextTip_06
+{
+Diese Mod hat einen Enterhaken. Wenn der Server es erlaubt, binde "+hook" zum Einsetzen.
+}
+
+CI_TextTip_07
+{
+Cold Ice Remastered enthält Werke der Community. Alle Credits stehen in readme.txt.
+}
+
+CI_TextTip_08
+{
+Zwischen Einzel- und Doppelwaffen wechselst du, falls verfügbar, mit "impulse 205".
+}
+
+CI_TextTip_09
+{
+Experimentelle Modellschatten aktivierst du mit "r_shadows 1".
+}
+
+CI_TextTip_10
+{
+Für ein High-Five mit der Hand binde "impulse 207" an eine Taste zum Schlagen.
+}
+
+CI_TextTip_11
+{
+Tippe beim Vorwärtsschauen dreimal "+forward" für einen Rutsch-Kick.
+}
+
+CI_TextTip_12
+{
+Wusstest du, dass du scharfe Granaten aufheben kannst? Schau eine an und tippe "+use".
+}
+
+CI_TextTip_13
+{
+Wusstest du, dass du scharfe Granaten wegkicken kannst? Lauf hin und tritt zu!
+}
+
+CI_TextTip_14
+{
+Mit "cl_righthand 0" hältst du Waffen in der linken Hand.
+}
+
+CI_TextTip_15
+{
+Eine Rune lässt du mit "drop_rune" in der Konsole fallen, oder du bindest es an eine Taste.
+}
+
+CI_TextTip_16
+{
+Lebensanzeigen/Schadenszahlen anderer Spieler schaltest du mit "cl_lifemeters 0" in der Konsole ab.
+}
+
+CI_TextTip_17
+{
+Schnelle Frag-Ansagen reduzierst du mit "cl_achievements 1" in der Konsole.
+}
+
+CI_TextTip_18
+{
+Waffen- und Runenmeldungen schaltest du mit "cl_minfo 0" in der Konsole ab.
+}
+
+CI_TextTip_19
+{
+Wirf eine Granate, falls du eine hast: binde "impulse 209" an eine Taste.
+}
+
+CI_TextTip_20
+{
+Tastatur-Flips und Rutschen schaltest du mit "cl_kacro 0" ab.
+}
+
+CI_TextTip_21
+{
+Das Bildkippen bei Flips schaltest du mit "cl_antivomit 0" in der Konsole ab.
+}
+
+CI_TextTip_22
+{
+Binde "impulse 210" an eine Taste für einen Flip nach rechts.
+}
+
+CI_TextTip_23
+{
+Tippe dreimal "+back" für einen Rückwärtssalto.
+}
+
+CI_TextTip_24
+{
+Tippe "+jump" an einer Wand, um sie hochzuklettern.
+}
+
+CI_TextTip_25
+{
+Wettereffekte schaltest du mit "cl_weather 0" in der Konsole ab.
+}
+
+CI_TextTip_26
+{
+Mit "cl_wallclimbindicator 0" schaltest du den Hinweis oben ab.
+}
+
+CI_TextTip_27
+{
+Komm in unseren Cold Ice Discord: discord.com/invite/Hu2Q6pcJn3
+}
+
+CI_TextTip_28
+{
+Mit "feign" in der Konsole stellst du dich tot, oder du bindest es an eine Taste.
+}
+
+CI_TextTip_29
+{
+Eigene Sprachausgaben werden unterstützt. Probier cl_voiceoverpath "hev".
+}
+
+CI_TextTip_30
+{
+Mit "cl_weaponmodel 0" und "cl_sleevemodel 1" gibt es realistische Skins mit blauen Ärmeln.
+}
+
+CI_TextTip_31
+{
+Tippe zweimal "+jump" für einen Doppelsprung.
+}
+
+CI_TextTip_32
+{
+Tippe im Laufen dreimal "+jump" für einen Vorwärtssalto.
+}
+
+CI_TextTip_33
+{
+Binde "impulse 211" an eine Taste für einen Flip nach links.
+}
+
+CI_TextTip_34
+{
+Tippe "Semikolon (;)" für ein Menü mit nützlichen Client-Befehlen.
+}
+
+CI_TextTip_35
+{
+Binde "impulse 212" an eine Taste für einen Rückwärtssalto.
+}
+
+CI_TextTip_36
+{
+Binde "impulse 213" an eine Taste für einen Vorwärtssalto.
+}
+
+CI_TextTip_37
+{
+Binde "feign", um umzukippen, zumindest für eine Minute.
+}
+
+CI_TextTip_38
+{
+Gib "vote" im Chat ein, um eine Abstimmung zu beantragen.
+}
+
+CI_TextTip_39
+{
+Binde "taunt", damit die Konkurrenz weiß, was du fühlst.
+}
+
+CI_TextTip_40
+{
+Gib "mutators" im Chat ein, um ein RTV zu beantragen.
+}
+
+CI_TextTip_41
+{
+Mit "cl_thirdcamera 0" schaltest du die Third-Person-Sicht in Spielmodi ab.
+}
+
+CI_TextTip_42
+{
+Gib "gameoptions" im Chat ein, um ein Optionen-RTV zu beantragen.
+}
+
+CI_TextTip_43
+{
+Gib "serveroptions" im Chat ein, um ein Optionen-RTV zu beantragen.
+}
+
+CI_TextTip_44
+{
+Gib "botoptions" im Chat ein, um ein Botoptionen-RTV zu beantragen.
+}
+
+CI_TextTip_45
+{
+Gib "gamemodes" im Chat ein, um ein Spielmodus-RTV zu beantragen.
+}
+
+CI_TextTip_46
+{
+Gib "maps" im Chat ein, um ein Karten-RTV zu beantragen.
+}
+
+CI_TextTip_47
+{
+Steck die Waffe weg, um Monster zu beruhigen, und tritt oder schlag trotzdem: MOUSE3 oder "impulse 219" binden.
+}
+
+CI_Hud_Respawn
+{
+Respawn in %s ...
+}
+
+CI_VoteHdr
+{
+%s | Deine Stimme: %s | Restzeit: %s
+}
+
+CI_VoteHdr_For
+{
+%s für %s | Deine Stimme: %s | Restzeit: %s
+}
+
+CI_Vote_None
+{
+Keine
+}
+
+CI_VoteHdr_Bot
+{
+Botoptionen für %s | Einträge: %s | Restzeit: %s
+}
+
+CI_VoteHdr_Game
+{
+Spieloptionen für %s | Einträge: %s | Restzeit: %s
+}
+
+CI_VoteHdr_Server
+{
+Serveroptionen für %s | Einträge: %s | Restzeit: %s
+}
+
+// VGUI1 bitmap font charset (vgui_SchemeManager.cpp, Utf8ToVgui in cl_dll/text_message.cpp):
+// cyrillic draws Windows-1251 Cyrillic over cells C0-FF, latin keeps the stock Latin-1 letters.
+// Not translated: each language overlay sets its own value (powershell/Languages.psm1).
+CI_VguiCharset
+{
+latin
+}

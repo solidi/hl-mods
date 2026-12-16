@@ -3568,3 +3568,11 @@ CI_VoteHdr_Server
 {
 Опции сервера: %s | Пунктов: %s | Осталось: %s
 }
+
+// VGUI1 bitmap font charset (vgui_SchemeManager.cpp, Utf8ToVgui in cl_dll/text_message.cpp):
+// cyrillic draws Windows-1251 Cyrillic over cells C0-FF, latin keeps the stock Latin-1 letters.
+// Not translated: each language overlay sets its own value (powershell/Languages.psm1).
+CI_VguiCharset
+{
+cyrillic
+}

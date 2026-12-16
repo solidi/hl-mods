@@ -9,19 +9,28 @@ function copyDistributionFiles {
         $icehddir,
         $iceSpDir,
         $detailedTextures,
-        $redistRuDir,
-        $iceRuDir
+        $hldir,
+        $gameFolder
     )
+
+    # Language overlays: redist_<code> -> <hl>\<gameFolder>_<language> (Languages.psm1)
+    $overlays = @()
+    if ($hldir -and $gameFolder) {
+        Import-Module $PSScriptRoot\Languages.psm1 -Force -DisableNameChecking
+        $overlays = @(Get-LanguageOverlays | Where-Object { Test-Path "$rootDir\redist_$($_.Code)" } | ForEach-Object {
+            [pscustomobject]@{ Source = "$rootDir\redist_$($_.Code)"; Target = "$hldir\${gameFolder}_$($_.Name)" }
+        })
+    }
 
     Write-Output "Copying distribution files..."
 
     Remove-Item $iceDir\\* -Recurse -Force -ErrorAction Ignore
     Remove-Item $icehddir\\* -Recurse -Force -ErrorAction Ignore
     Remove-Item $iceSPDir\\* -Recurse -Force -ErrorAction Ignore
-    if ($iceRuDir) {
-        Remove-Item $iceRuDir\\* -Recurse -Force -ErrorAction Ignore
-        if (!(Test-Path $iceRuDir)) {
-            New-Item -ItemType directory -Path $iceRuDir
+    foreach ($overlay in $overlays) {
+        Remove-Item "$($overlay.Target)\*" -Recurse -Force -ErrorAction Ignore
+        if (!(Test-Path $overlay.Target)) {
+            New-Item -ItemType directory -Path $overlay.Target
         }
     }
     if (!(Test-Path $iceDir)) {
@@ -41,8 +50,8 @@ function copyDistributionFiles {
     Copy-Item $redistdir\\* $iceDir -Recurse -Force
     Copy-Item $redisthddir\\* $icehddir -Recurse -Force
     Copy-Item $redistSpDir\\* $iceSpDir -Recurse -Force
-    if ($iceRuDir) {
-        Copy-Item $redistRuDir\\* $iceRuDir -Recurse -Force
+    foreach ($overlay in $overlays) {
+        Copy-Item "$($overlay.Source)\*" $overlay.Target -Recurse -Force
     }
 
     if ($detailedTextures -eq $true) {

@@ -128,10 +128,10 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    **Mode filters** line in the mutator's own reference section, dated, even
    when the answer is "allowed everywhere".
 2. **Localization** (the `localization` skill has the full procedure).
-   Every new `#CI_*` token goes in both
-   `redist/titles.txt` and `redist_ru/titles.txt` with the same `%s` count and
-   order (UTF-8 without BOM; Russian uses only ASCII and Cyrillic А-я, no ё,
-   «», —; at most 180 bytes). Numbers are sent with `UTIL_dtos1..4`. Client
+   Every new `#CI_*` token goes in `redist/titles.txt` and in every overlay
+   (`redist_ru/`, `redist_de/`, `redist_es/titles.txt`) with the same `%s`
+   count and order (UTF-8 without BOM; only ASCII plus the overlay's letters,
+   no «», —; at most 180 bytes). Numbers are sent with `UTIL_dtos1..4`. Client
    text follows `workspace/ai/localization.md` §2.3.
 3. **Context docs** (`workspace/ai/mutator_system.md`):
    - a new "## 0. Recent delta (<date>)" entry at the top (rename the previous
@@ -151,8 +151,8 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
      client code or `const.h` changed; bot: `grave-bot-src\dlls\grave_bot.sln`
      when its `const.h` changed. `Build-Windows.ps1` builds all three.
    - Localization (from `workspace/`; see the `localization` skill):
-     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; Test-Localization "$root\redist" "$root\redist_ru" ice_v1_2 "$root\src"`
-     must print "Russian localization matches English sources."
+     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; foreach ($l in 'ru:russian','de:german','es:spanish') { $c, $n = $l -split ':'; Test-Localization "$root\redist" "$root\redist_$c" ice_v1_2 "$root\src" $n }`
+     must print "<Language> localization matches English sources." for each.
    - Recheck that every renumbered list agrees: the enum or `const.h`,
      `server_commands.txt`, `settings.scr`, `readme.txt`, the reference.
 5. **Hand-off.** Report what changed, the old -> new numbers, the mode

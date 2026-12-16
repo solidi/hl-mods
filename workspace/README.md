@@ -56,4 +56,4 @@ Docker support is available in `docker/`. However its building time is very slow
 
 ## Localization
 
-`redist_ru/` is the Russian language overlay, shipped as `ice_v1_2_russian` (listed in `manifest_ru`). Any change to player-facing text in `redist/` must update its twin there. `powershell/Test-Localization.psm1` verifies this during `Build-Release.ps1` and in CI. See [ai/localization.md](ai/localization.md).
+`redist_ru/`, `redist_de/` and `redist_es/` are the Russian, German and Spanish language overlays, shipped as `ice_v1_2_russian`, `ice_v1_2_german` and `ice_v1_2_spanish` (listed in `manifest_ru`, `manifest_de`, `manifest_es`; the list is `powershell/Languages.psm1`). Any change to player-facing text in `redist/` must update its twin in each. `powershell/Test-Localization.psm1` verifies this during `Build-Release.ps1` and in CI. See [ai/localization.md](ai/localization.md).

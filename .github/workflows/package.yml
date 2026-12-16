@@ -573,16 +573,20 @@ jobs:
         token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
         submodules: recursive
 
-    # redist_ru must track redist: same manifest, resource tokens, titles entries, mode briefings and command menu.
+    # Every language overlay (redist_ru, redist_de, redist_es; powershell/Languages.psm1) must track redist:
+    # same manifest, resource tokens, titles entries, mode briefings and command menu.
     # Every #CI_* token sent by the game code (src submodule) must have a titles.txt entry.
-    - name: Verify Russian localization
+    - name: Verify localizations
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
         Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
         Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Localization.psm1 -Force -DisableNameChecking
+        Import-Module .\${{env.FOLDER_NAME}}\powershell\Languages.psm1 -Force -DisableNameChecking
         $root = (Resolve-Path .\${{env.FOLDER_NAME}}).Path
-        Test-Manifest "$root\manifest_ru" "$root\redist_ru"
-        Test-Localization "$root\redist" "$root\redist_ru" "${{env.GAME_FOLDER}}" "$root\src"
+        foreach ($lang in Get-LanguageOverlays) {
+          Test-Manifest "$root\manifest_$($lang.Code)" "$root\redist_$($lang.Code)"
+          Test-Localization "$root\redist" "$root\redist_$($lang.Code)" "${{env.GAME_FOLDER}}" "$root\src" $lang.Name
+        }
 
     # Non-blocking report of server prints that are still raw English (see ai/localization.md §2.2).
     - name: Report hard-coded server strings

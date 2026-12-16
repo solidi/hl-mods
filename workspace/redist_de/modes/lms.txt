@@ -1,0 +1,7 @@
+Starte mit einer festen Zahl an Leben und kämpfe.
+
+Bleib in der schrumpfenden grünen Zone, sonst nimmst du Schaden.
+
+Bleib als Letzter der Runde stehen und hol dir den Rundensieg!
+
+Läuft die Zeit ab, gewinnt, wer die meisten Leben hat.

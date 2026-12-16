@@ -1,0 +1,7 @@
+Empieza con un número fijo de vidas y lucha.
+
+Quédate en la zona verde que se encoge o recibirás daño.
+
+¡Sé el último en pie en la ronda y gánala!
+
+Si se acaba el tiempo, gana quien tenga más vidas.

@@ -1,0 +1,7 @@
+Los jugadores de cada equipo aparecen juntos.
+
+Se crean cajas, y una de ellas guarda el botín.
+
+Lucha y encuentra el botín.
+
+Luego llévalo a la meta y gana.
