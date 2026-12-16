@@ -158,6 +158,30 @@ function Test-Localization {
         }
     }
 
+    # Engine parser (tmessage.cpp in ReHLDS): MAX_MESSAGES 1000 entries is a fatal Sys_Error, and
+    # entry names share a NAME_HEAP_SIZE 16384-byte heap; overflowing it drops the whole file.
+    # HL25 may differ, so keep a margin under both.
+    foreach ($pair in @(@('redist\titles.txt', $enTitles), @($ruTitlesPath, $ruTitles))) {
+        $count = $pair[1].Count
+        $nameBytes = 0
+        foreach ($key in $pair[1].Keys) { $nameBytes += $utf8.GetByteCount($key) + 1 }
+        if ($count -ge 950) {
+            $errors.Add("$($pair[0]): $count entries; the engine stops at 1000 (keep under 950)")
+        }
+        if ($nameBytes -ge 15000) {
+            $errors.Add("$($pair[0]): entry names take $nameBytes bytes; the engine name heap is 16384 (keep under 15000)")
+        }
+    }
+
+    # Vote-mutator subtitles: one line in a fixed-width button, drawn one byte per letter.
+    foreach ($name in $ruTitles.Keys) {
+        if (!$name.StartsWith('CI_MD_')) { continue }
+        $text = ($ruTitles[$name] -join ' ').Trim()
+        if ($ruTitles[$name].Count -ne 1 -or $text.Length -gt 55) {
+            $errors.Add("titles entry ${name}: must be one line of 55 letters or fewer (vote-mutator button)")
+        }
+    }
+
     # The client picks the VGUI1 bitmap font charset from this entry (vgui_SchemeManager.cpp).
     $charset = if ($ruTitles.Contains('CI_VguiCharset')) { ($ruTitles['CI_VguiCharset'] -join '').Trim() } else { '' }
     if ($charset -ne $lang.Charset) {
@@ -172,6 +196,18 @@ function Test-Localization {
         foreach ($token in $used) {
             if (!$enTitles.Contains($token)) {
                 $errors.Add("source uses #$token but redist\titles.txt has no entry for it")
+            }
+        }
+
+        # CI_MD_<name> is built at runtime from sMutators[] (vgui_VoteMutatorWindow.cpp), so the token
+        # scan above cannot see it. Rows whose description is just the name are hidden from the panel.
+        $viewport = Get-Content "$srcDir\cl_dll\vgui_TeamFortressViewport.cpp" -Raw
+        $table = [regex]::Match($viewport, '(?s)MutatorInfo\s+sMutators\[\]\s*=\s*\{(.*?)\n\};').Groups[1].Value
+        foreach ($m in [regex]::Matches($table, '\{\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*\}')) {
+            $mutator = $m.Groups[1].Value
+            if ($m.Groups[2].Value -eq $mutator) { continue }
+            if (!$enTitles.Contains("CI_MD_$mutator")) {
+                $errors.Add("sMutators[] has '$mutator' but redist\titles.txt has no CI_MD_$mutator entry")
             }
         }
 

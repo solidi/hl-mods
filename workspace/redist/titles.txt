@@ -3566,6 +3566,659 @@ CI_VoteHdr_Server
 Server Options for %s | Items: %s | Time Left: %s
 }
 
+// Vote-mutator panel subtitles (vgui_VoteMutatorWindow.cpp looks up CI_MD_<name>, fallback sMutators[] in
+// vgui_TeamFortressViewport.cpp). Keyed by mutator name; keep each about as long as English (fixed-width button).
+
+CI_MD_CHAOS
+{
+cycle all on a timer
+}
+
+CI_MD_999
+{
+no one dies, really
+}
+
+CI_MD_amidead
+{
+tilt to the left
+}
+
+CI_MD_ammoregen
+{
+everyone slowly regenerates active weapon ammo
+}
+
+CI_MD_astronaut
+{
+lightweight
+}
+
+CI_MD_autoaim
+{
+its like cheating
+}
+
+CI_MD_autorun
+{
+you can never stop running forward
+}
+
+CI_MD_backwards
+{
+forward is back, left is right
+}
+
+CI_MD_barrels
+{
+gravity gun of fun
+}
+
+CI_MD_berserker
+{
+fists and chainsaws
+}
+
+CI_MD_bigfoot
+{
+step over anything
+}
+
+CI_MD_bighead
+{
+like Goldeneye
+}
+
+CI_MD_blur
+{
+everything smears when it moves
+}
+
+CI_MD_busters
+{
+i ain't afraid of no ghosts
+}
+
+CI_MD_cantaim
+{
+007 enemies cannot aim
+}
+
+CI_MD_chumxplode
+{
+that's a lot of chum
+}
+
+CI_MD_closeup
+{
+everything is bigger up close
+}
+
+CI_MD_coolflesh
+{
+like popsicles for everyone
+}
+
+CI_MD_cowboy
+{
+yeehaw
+}
+
+CI_MD_crate
+{
+boxed into nostalgia
+}
+
+CI_MD_credits
+{
+watch the credits roll
+}
+
+CI_MD_dealter
+{
+what's that smell?
+}
+
+CI_MD_discomode
+{
+007 disco mode, psychedelic flashing colors
+}
+
+CI_MD_dontshoot
+{
+no trigger fingers
+}
+
+CI_MD_drunk
+{
+your view keeps swaying and spinning
+}
+
+CI_MD_ducked
+{
+everyone is stuck crouching
+}
+
+CI_MD_expcrowbar
+{
+crowbar swings detonate
+}
+
+CI_MD_exploder
+{
+everyone is a walking time bomb
+}
+
+CI_MD_fadetoblack
+{
+lower health darkens vision and boosts your damage
+}
+
+CI_MD_fastanimation
+{
+007 monsters move and attack at double speed
+}
+
+CI_MD_fastweapons
+{
+pew pew pew
+}
+
+CI_MD_firebullets
+{
+lead on fire
+}
+
+CI_MD_firestarter
+{
+everything's on fire
+}
+
+CI_MD_floorislava
+{
+the ground scorches your boots
+}
+
+CI_MD_fly
+{
+fly like noclip, but walls still block
+}
+
+CI_MD_fog
+{
+see nothing, shoot nothing
+}
+
+CI_MD_fragswap
+{
+frag scores swap between attacker and victim
+}
+
+CI_MD_godmode
+{
+invincibility
+}
+
+CI_MD_goldeneye
+{
+classic 007 health and armor bars when hurt
+}
+
+CI_MD_goldenguns
+{
+like Goldeneye
+}
+
+CI_MD_grenades
+{
+more grenades, more fun
+}
+
+CI_MD_halflife
+{
+back to the roots
+}
+
+CI_MD_headshot
+{
+only headshots can kill
+}
+
+CI_MD_heavy
+{
+double gravity, low jumps, hard landings
+}
+
+CI_MD_hitstun
+{
+every hit freezes its victim for a moment
+}
+
+CI_MD_ice
+{
+slippery as ever
+}
+
+CI_MD_infiniteammo
+{
+no need to reload
+}
+
+CI_MD_instagib
+{
+one hit kills, no weapons
+}
+
+CI_MD_inverse
+{
+colorblind friendly
+}
+
+CI_MD_invisible
+{
+see nothing, shoot nothing
+}
+
+CI_MD_jack
+{
+in the box
+}
+
+CI_MD_jeepathon
+{
+drive all the jeeps
+}
+
+CI_MD_jope
+{
+it's an inside thing
+}
+
+CI_MD_lightsout
+{
+see nothing, shoot nothing
+}
+
+CI_MD_linemode
+{
+007 line mode, black lines on white
+}
+
+CI_MD_loopback
+{
+wormhole to your victims
+}
+
+CI_MD_marshmellow
+{
+soft and squishy
+}
+
+CI_MD_maxpack
+{
+more ammo, more fun
+}
+
+CI_MD_mcclane
+{
+yippee-ki-yay
+}
+
+CI_MD_megarun
+{
+faster than fast
+}
+
+CI_MD_minime
+{
+small but mighty
+}
+
+CI_MD_mirror
+{
+why does the map look weird?
+}
+
+CI_MD_myfavtexture
+{
+every wall wears the same texture
+}
+
+CI_MD_napkinstory
+{
+it's a napkin story
+}
+
+CI_MD_negativepi
+{
+pi is now -1
+}
+
+CI_MD_nelliaschoice
+{
+one random non-movement bind becomes lethal
+}
+
+CI_MD_nobackgrounds
+{
+007 level geometry vanishes, objects stay
+}
+
+CI_MD_noclip
+{
+walk through walls
+}
+
+CI_MD_noduck
+{
+no one can crouch
+}
+
+CI_MD_nohud
+{
+hide all hud elements except its own status icon
+}
+
+CI_MD_nojump
+{
+no one can jump
+}
+
+CI_MD_nomouse
+{
+alive players lose mouse input
+}
+
+CI_MD_noradar
+{
+cannot see the radar
+}
+
+CI_MD_noreload
+{
+no need to reload
+}
+
+CI_MD_notify
+{
+where is my phone?
+}
+
+CI_MD_notthebees
+{
+stings like a bee
+}
+
+CI_MD_oldtime
+{
+aka boomer tv mode
+}
+
+CI_MD_pacifist
+{
+frags reward the victim
+}
+
+CI_MD_paintball
+{
+paint on the walls
+}
+
+CI_MD_paper
+{
+everything's made of paper
+}
+
+CI_MD_pinball
+{
+walls bounce you back
+}
+
+CI_MD_piratehat
+{
+arrrr matey
+}
+
+CI_MD_planted
+{
+you cannot move while firing
+}
+
+CI_MD_plumber
+{
+it's a me, plumber!
+}
+
+CI_MD_pogo
+{
+every landing jumps again
+}
+
+CI_MD_portal
+{
+it's a portal gun!
+}
+
+CI_MD_predator
+{
+thermal vision, like a 1987 hunter
+}
+
+CI_MD_pumpkin
+{
+pumpkinheads!
+}
+
+CI_MD_pushy
+{
+push everyone around
+}
+
+CI_MD_railguns
+{
+shoot rails
+}
+
+CI_MD_randomweapon
+{
+surprise me
+}
+
+CI_MD_rats
+{
+more rats, more fun
+}
+
+CI_MD_regen
+{
+everyone slowly regenerates health and armor
+}
+
+CI_MD_revive
+{
+first lethal frag revives once per spawn
+}
+
+CI_MD_ricochet
+{
+bounce shots
+}
+
+CI_MD_rocketbees
+{
+explosive bees
+}
+
+CI_MD_rocketcrowbar
+{
+rocket and crowbar combo
+}
+
+CI_MD_rocketenemies
+{
+007 every enemy fires rockets
+}
+
+CI_MD_rocketjump
+{
+minimal self rocket damage for high jumps
+}
+
+CI_MD_rockets
+{
+more rockets, more fun
+}
+
+CI_MD_sanic
+{
+wtf is going on
+}
+
+CI_MD_santahat
+{
+festive headgear
+}
+
+CI_MD_sildenafil
+{
+boost your blue game
+}
+
+CI_MD_skyhook
+{
+the sky's the hard limit
+}
+
+CI_MD_sleepy
+{
+fading blackout pulses
+}
+
+CI_MD_slide
+{
+continuous selaco slide
+}
+
+CI_MD_slowbullets
+{
+take it slow
+}
+
+CI_MD_slowweapons
+{
+weapons take their time
+}
+
+CI_MD_snarkbar
+{
+thrown crowbar impacts release five snarks
+}
+
+CI_MD_snowballs
+{
+it's snowball fight time
+}
+
+CI_MD_stahp
+{
+make it stop
+}
+
+CI_MD_stomponhead
+{
+land on heads for instant gibs
+}
+
+CI_MD_superjump
+{
+higher than ever
+}
+
+CI_MD_thirdperson
+{
+see yourself die
+}
+
+CI_MD_three
+{
+three mutators at once
+}
+
+CI_MD_tinnitus
+{
+ringing in your ears
+}
+
+CI_MD_toilet
+{
+why are there toilets?
+}
+
+CI_MD_triplebang
+{
+every trigger pulls three shots
+}
+
+CI_MD_turrets
+{
+they shoot everyone
+}
+
+CI_MD_upsidedown
+{
+why is everything upside down?
+}
+
+CI_MD_vampire
+{
+deal damage to drain health
+}
+
+CI_MD_vested
+{
+explosive fun for everyone
+}
+
+CI_MD_victor
+{
+fragged drops fly only to the fragger
+}
+
+CI_MD_virtualboy
+{
+red and black, like a 1995 headset
+}
+
+CI_MD_volatile
+{
+things get crazy
+}
+
+CI_MD_vvvvvv
+{
+jump flips your gravity
+}
+
+CI_MD_waterhurt
+{
+touch water and explode
+}
+
+CI_MD_weakenemies
+{
+every enemy dies in one hit
+}
+
+CI_MD_xray
+{
+007 see-through walls, floors and ceilings
+}
+
+CI_MD_RANDOM
+{
+don't make me think
+}
+
 // VGUI1 bitmap font charset (vgui_SchemeManager.cpp, Utf8ToVgui in cl_dll/text_message.cpp):
 // cyrillic draws Windows-1251 Cyrillic over cells C0-FF, latin keeps the stock Latin-1 letters.
 // Not translated: each language overlay sets its own value (powershell/Languages.psm1).

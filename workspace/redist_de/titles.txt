@@ -3566,6 +3566,659 @@ CI_VoteHdr_Server
 Serveroptionen für %s | Einträge: %s | Restzeit: %s
 }
 
+// Vote-mutator panel subtitles (vgui_VoteMutatorWindow.cpp looks up CI_MD_<name>, fallback sMutators[] in
+// vgui_TeamFortressViewport.cpp). Keyed by mutator name; keep each about as long as English (fixed-width button).
+
+CI_MD_CHAOS
+{
+alle der Reihe nach per Timer
+}
+
+CI_MD_999
+{
+niemand stirbt, wirklich
+}
+
+CI_MD_amidead
+{
+Schlagseite nach links
+}
+
+CI_MD_ammoregen
+{
+Munition der aktiven Waffe füllt sich langsam auf
+}
+
+CI_MD_astronaut
+{
+federleicht
+}
+
+CI_MD_autoaim
+{
+fast wie Cheaten
+}
+
+CI_MD_autorun
+{
+du hörst nie auf, vorwärts zu rennen
+}
+
+CI_MD_backwards
+{
+vorne ist hinten, links ist rechts
+}
+
+CI_MD_barrels
+{
+Gravity Gun voller Spaß
+}
+
+CI_MD_berserker
+{
+Fäuste und Kettensägen
+}
+
+CI_MD_bigfoot
+{
+steig über alles drüber
+}
+
+CI_MD_bighead
+{
+wie in Goldeneye
+}
+
+CI_MD_blur
+{
+alles verschmiert bei Bewegung
+}
+
+CI_MD_busters
+{
+ich hab keine Angst vor Geistern
+}
+
+CI_MD_cantaim
+{
+007 Gegner können nicht zielen
+}
+
+CI_MD_chumxplode
+{
+das sind viele Chumtoads
+}
+
+CI_MD_closeup
+{
+aus der Nähe ist alles größer
+}
+
+CI_MD_coolflesh
+{
+Eis am Stiel für alle
+}
+
+CI_MD_cowboy
+{
+yeehaw
+}
+
+CI_MD_crate
+{
+in Nostalgie verpackt
+}
+
+CI_MD_credits
+{
+sieh dir den Abspann an
+}
+
+CI_MD_dealter
+{
+was riecht hier so?
+}
+
+CI_MD_discomode
+{
+007 Disco-Modus, psychedelische Farben
+}
+
+CI_MD_dontshoot
+{
+Finger weg vom Abzug
+}
+
+CI_MD_drunk
+{
+deine Sicht schwankt und dreht sich
+}
+
+CI_MD_ducked
+{
+alle stecken in der Hocke fest
+}
+
+CI_MD_expcrowbar
+{
+Brechstangenhiebe explodieren
+}
+
+CI_MD_exploder
+{
+jeder ist eine wandelnde Zeitbombe
+}
+
+CI_MD_fadetoblack
+{
+wenig Leben verdunkelt die Sicht, mehr Schaden
+}
+
+CI_MD_fastanimation
+{
+007 Monster bewegen sich doppelt so schnell
+}
+
+CI_MD_fastweapons
+{
+pew pew pew
+}
+
+CI_MD_firebullets
+{
+brennendes Blei
+}
+
+CI_MD_firestarter
+{
+alles steht in Flammen
+}
+
+CI_MD_floorislava
+{
+der Boden versengt deine Stiefel
+}
+
+CI_MD_fly
+{
+fliegen wie Noclip, aber Wände blocken
+}
+
+CI_MD_fog
+{
+nichts sehen, nichts treffen
+}
+
+CI_MD_fragswap
+{
+Frags wechseln zwischen Täter und Opfer
+}
+
+CI_MD_godmode
+{
+Unverwundbarkeit
+}
+
+CI_MD_goldeneye
+{
+klassische 007-Leisten für Leben und Rüstung
+}
+
+CI_MD_goldenguns
+{
+wie in Goldeneye
+}
+
+CI_MD_grenades
+{
+mehr Granaten, mehr Spaß
+}
+
+CI_MD_halflife
+{
+zurück zu den Wurzeln
+}
+
+CI_MD_headshot
+{
+nur Headshots töten
+}
+
+CI_MD_heavy
+{
+doppelte Schwerkraft, kurze Sprünge, harte Landung
+}
+
+CI_MD_hitstun
+{
+jeder Treffer friert das Opfer kurz ein
+}
+
+CI_MD_ice
+{
+rutschig wie eh und je
+}
+
+CI_MD_infiniteammo
+{
+Nachladen unnötig
+}
+
+CI_MD_instagib
+{
+ein Treffer tötet, keine Waffen
+}
+
+CI_MD_inverse
+{
+farbenblindfreundlich
+}
+
+CI_MD_invisible
+{
+nichts sehen, nichts treffen
+}
+
+CI_MD_jack
+{
+Springteufel aus der Kiste
+}
+
+CI_MD_jeepathon
+{
+fahr alle Jeeps
+}
+
+CI_MD_jope
+{
+ein Insider
+}
+
+CI_MD_lightsout
+{
+nichts sehen, nichts treffen
+}
+
+CI_MD_linemode
+{
+007 Linienmodus, schwarz auf weiß
+}
+
+CI_MD_loopback
+{
+Wurmloch zu deinen Opfern
+}
+
+CI_MD_marshmellow
+{
+weich und knautschig
+}
+
+CI_MD_maxpack
+{
+mehr Munition, mehr Spaß
+}
+
+CI_MD_mcclane
+{
+yippie-ya-yeah
+}
+
+CI_MD_megarun
+{
+schneller als schnell
+}
+
+CI_MD_minime
+{
+klein, aber oho
+}
+
+CI_MD_mirror
+{
+warum sieht die Map komisch aus?
+}
+
+CI_MD_myfavtexture
+{
+jede Wand trägt dieselbe Textur
+}
+
+CI_MD_napkinstory
+{
+eine Servietten-Story
+}
+
+CI_MD_negativepi
+{
+Pi ist jetzt -1
+}
+
+CI_MD_nelliaschoice
+{
+eine zufällige Taste (außer Bewegung) tötet
+}
+
+CI_MD_nobackgrounds
+{
+007 Levelgeometrie verschwindet, Objekte bleiben
+}
+
+CI_MD_noclip
+{
+durch Wände gehen
+}
+
+CI_MD_noduck
+{
+niemand kann sich ducken
+}
+
+CI_MD_nohud
+{
+versteckt das HUD bis auf das eigene Symbol
+}
+
+CI_MD_nojump
+{
+niemand kann springen
+}
+
+CI_MD_nomouse
+{
+lebende Spieler verlieren die Maus
+}
+
+CI_MD_noradar
+{
+Radar unsichtbar
+}
+
+CI_MD_noreload
+{
+Nachladen unnötig
+}
+
+CI_MD_notify
+{
+wo ist mein Handy?
+}
+
+CI_MD_notthebees
+{
+sticht wie eine Biene
+}
+
+CI_MD_oldtime
+{
+alias Opa-TV-Modus
+}
+
+CI_MD_pacifist
+{
+Frags belohnen das Opfer
+}
+
+CI_MD_paintball
+{
+Farbe an den Wänden
+}
+
+CI_MD_paper
+{
+alles ist aus Papier
+}
+
+CI_MD_pinball
+{
+Wände werfen dich zurück
+}
+
+CI_MD_piratehat
+{
+arrrr, Landratte
+}
+
+CI_MD_planted
+{
+beim Schießen kannst du dich nicht bewegen
+}
+
+CI_MD_plumber
+{
+it's a me, Klempner!
+}
+
+CI_MD_pogo
+{
+jede Landung springt erneut
+}
+
+CI_MD_portal
+{
+es ist eine Portal Gun!
+}
+
+CI_MD_predator
+{
+Wärmesicht wie ein Jäger von 1987
+}
+
+CI_MD_pumpkin
+{
+Kürbisköpfe!
+}
+
+CI_MD_pushy
+{
+schubs alle herum
+}
+
+CI_MD_railguns
+{
+schieß Rails
+}
+
+CI_MD_randomweapon
+{
+überrasch mich
+}
+
+CI_MD_rats
+{
+mehr Ratten, mehr Spaß
+}
+
+CI_MD_regen
+{
+Leben und Rüstung regenerieren langsam
+}
+
+CI_MD_revive
+{
+erster tödlicher Frag belebt einmal pro Spawn
+}
+
+CI_MD_ricochet
+{
+Schüsse prallen ab
+}
+
+CI_MD_rocketbees
+{
+explosive Bienen
+}
+
+CI_MD_rocketcrowbar
+{
+Rakete plus Brechstange
+}
+
+CI_MD_rocketenemies
+{
+007 jeder Gegner feuert Raketen
+}
+
+CI_MD_rocketjump
+{
+kaum Eigenschaden für hohe Raketensprünge
+}
+
+CI_MD_rockets
+{
+mehr Raketen, mehr Spaß
+}
+
+CI_MD_sanic
+{
+was zum Geier ist hier los
+}
+
+CI_MD_santahat
+{
+festliche Kopfbedeckung
+}
+
+CI_MD_sildenafil
+{
+steigere dein blaues Spiel
+}
+
+CI_MD_skyhook
+{
+der Himmel ist die harte Grenze
+}
+
+CI_MD_sleepy
+{
+pulsierende Blackouts
+}
+
+CI_MD_slide
+{
+Dauer-Slide wie in Selaco
+}
+
+CI_MD_slowbullets
+{
+immer mit der Ruhe
+}
+
+CI_MD_slowweapons
+{
+Waffen lassen sich Zeit
+}
+
+CI_MD_snarkbar
+{
+geworfene Brechstange setzt fünf Snarks frei
+}
+
+CI_MD_snowballs
+{
+Zeit für eine Schneeballschlacht
+}
+
+CI_MD_stahp
+{
+hör auf damit
+}
+
+CI_MD_stomponhead
+{
+auf Köpfen landen für Sofort-Gibs
+}
+
+CI_MD_superjump
+{
+höher als je zuvor
+}
+
+CI_MD_thirdperson
+{
+sieh dich selbst sterben
+}
+
+CI_MD_three
+{
+drei Mutatoren auf einmal
+}
+
+CI_MD_tinnitus
+{
+Klingeln in den Ohren
+}
+
+CI_MD_toilet
+{
+warum gibt es hier Toiletten?
+}
+
+CI_MD_triplebang
+{
+jeder Abzug feuert drei Schüsse
+}
+
+CI_MD_turrets
+{
+sie schießen auf alle
+}
+
+CI_MD_upsidedown
+{
+warum steht alles kopf?
+}
+
+CI_MD_vampire
+{
+Schaden saugt Leben ab
+}
+
+CI_MD_vested
+{
+explosiver Spaß für alle
+}
+
+CI_MD_victor
+{
+Drops fliegen nur zum Killer
+}
+
+CI_MD_virtualboy
+{
+rot und schwarz wie ein Headset von 1995
+}
+
+CI_MD_volatile
+{
+es wird verrückt
+}
+
+CI_MD_vvvvvv
+{
+Springen dreht die Schwerkraft um
+}
+
+CI_MD_waterhurt
+{
+berühr Wasser und explodier
+}
+
+CI_MD_weakenemies
+{
+jeder Gegner stirbt mit einem Treffer
+}
+
+CI_MD_xray
+{
+007 durch Wände, Böden und Decken sehen
+}
+
+CI_MD_RANDOM
+{
+lass mich nicht nachdenken
+}
+
 // VGUI1 bitmap font charset (vgui_SchemeManager.cpp, Utf8ToVgui in cl_dll/text_message.cpp):
 // cyrillic draws Windows-1251 Cyrillic over cells C0-FF, latin keeps the stock Latin-1 letters.
 // Not translated: each language overlay sets its own value (powershell/Languages.psm1).

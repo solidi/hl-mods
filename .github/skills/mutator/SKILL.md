@@ -87,7 +87,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    - `src/common/const.h` and `grave-bot-src/common/const.h` (the bot copy is a
      separate project; drift is silent),
    - `g_szMutators[]` (`src/dlls/gamerules.cpp`) and `sMutators[]`
-     (`src/cl_dll/vgui_TeamFortressViewport.cpp`, `{ "name", "description" }`),
+     (`src/cl_dll/vgui_TeamFortressViewport.cpp`, `{ "name", "description" }`;
+     the description is the English fallback for the `CI_MD_<name>` titles
+     entry that every titles.txt needs, see the Localization step),
    - `MAX_MUTATORS` (`src/dlls/gamerules.h`) and `MAX_MUTATORS_CL`
      (`src/common/const.h`) if the last mutator changed,
    - `redist/settings.scr` `sv_addmutator` LIST values.
@@ -128,6 +130,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    **Mode filters** line in the mutator's own reference section, dated, even
    when the answer is "allowed everywhere".
 2. **Localization** (the `localization` skill has the full procedure).
+   A new full mutator also needs `CI_MD_<name>` (its vote-panel subtitle, one
+   line of 55 letters or fewer, about as long as English) in all four
+   titles.txt files; a renamed one renames the entry.
    Every new `#CI_*` token goes in `redist/titles.txt` and in every overlay
    (`redist_ru/`, `redist_de/`, `redist_es/titles.txt`) with the same `%s`
    count and order (UTF-8 without BOM; only ASCII plus the overlay's letters,

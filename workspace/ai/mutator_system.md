@@ -258,7 +258,8 @@ below).
 - [workspace/src/cl_dll/vgui_TeamFortressViewport.h](workspace/src/cl_dll/vgui_TeamFortressViewport.h#L77-L88) /
   [.cpp](workspace/src/cl_dll/vgui_TeamFortressViewport.cpp#L233-L322) — display
   strings via `MutatorInfo sMutators[]` (name + description, keyed to
-  `MUTATOR_* - 1`).
+  `MUTATOR_* - 1`). The vote panel shows the `CI_MD_<name>` titles entry and
+  falls back to the description.
 - [workspace/src/cl_dll/vgui_VoteMutatorWindow.cpp](workspace/src/cl_dll/vgui_VoteMutatorWindow.cpp) —
   intermission/RTV vote panel and synthetic `INSTANT MUTATORS` and `CLEAR`
   buttons (`s_MutatorSpecialSlots[]`; vote IDs `MUTATOR_VOTE_INSTANT` /
@@ -3566,7 +3567,9 @@ when the procedure changes.
 3. **Client display table.** Insert `{ "name", "short description" }` at the
    same alphabetical/index position in
    `cl_dll/vgui_TeamFortressViewport.cpp::sMutators[]`. Do
-   not reorder existing entries.
+   not reorder existing entries. The description is the English fallback:
+   add `CI_MD_<name>` with the same text to `redist/titles.txt` and translate
+   it in every overlay (see [localization.md](localization.md) §2.3).
 4. **Settings + command docs.** Update `workspace/redist/settings.scr` mutator
   list to insert the same mutator at the matching alphabetical position, and
   renumber every following numeric value.

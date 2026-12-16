@@ -106,8 +106,9 @@ Deliberately **not** translated yet:
   vote-row titles from `gameoptions.txt`/`serveroptions.txt`/`botoptions.txt`.
 - `WRITE_STRING` payloads of other messages (e.g. `gmsgObjective` lines such as
   `"%s is the victor!"`), which the client draws without a titles lookup.
-- Client text left in English: `sMutators[]` descriptions (skipped by
-  decision), weapon names in the scoreboard award line, the server browser's
+- Client text left in English: mutator names on the vote-mutator buttons
+  (they are the vote identifiers; their descriptions are `CI_MD_*`, §2.3),
+  weapon names in the scoreboard award line, the server browser's
   `LAN` button, placeholders (`0`, `00:00`, `/`, `x`, `Extra Info`, the
   `? ` vote titles before the first update), and the unused
   `vgui_ControlConfigPanel` (never created; it does not include `hud.h`).
@@ -246,7 +247,22 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
   chat tips: the `s_szTextTips` token/fallback table in `CHud::ShowTextTips`,
   `hud_redraw.cpp`; a new tip gets the next number in both titles files), `CI_Spec_*`, `CI_Sv_*` (server
   browser), `CI_Vote_Wait*`, `CI_VoteHdr*` (vote window titles), `CI_Vote_None`,
-  `CI_Vote_NoModeDesc` and `CI_UnknownServer`.
+  `CI_Vote_NoModeDesc`, `CI_UnknownServer`, and `CI_MD_<name>` (2026-12-16:
+  vote-mutator button subtitles, looked up with `VguiLine` in
+  `vgui_VoteMutatorWindow.cpp` with the `sMutators[]` description as fallback).
+  `CI_MD_*` is keyed by mutator name, not ID, because IDs are renumbered; the
+  five rows whose description equals the name (`slowmo`, `speedup`,
+  `topsyturvy`, `itemsexplode`, `explosiveai`) have no button and no entry.
+  Each is one line of 55 letters or fewer; keep translations about as long as
+  English (fixed-width button). `Test-Localization` with `srcDir` fails when a
+  visible `sMutators[]` row has no English `CI_MD_<name>`.
+- **titles.txt capacity** (engine parser, `tmessage.cpp` in ReHLDS): at most
+  1000 entries (`MAX_MESSAGES`, a fatal `Sys_Error` at startup) and 16384
+  bytes of entry names including terminators (`NAME_HEAP_SIZE`; overflow
+  silently drops the whole file). On 2026-12-16 every titles.txt had 773
+  entries and 12244 name bytes. `Test-Localization` fails at 950 entries or
+  15000 name bytes (HL25 may differ from ReHLDS, so keep the margin). Prefer
+  short token names.
 - Russian, German and Spanish usually run longer than English. Fixed-width spots
   (scoreboard columns, server browser buttons, command menu) use short words, so
   check them in game.
@@ -352,5 +368,5 @@ Every step loops over `Get-LanguageOverlays` (`powershell/Languages.psm1`):
 1. **Objective HUD lines:** `gmsgObjective` and other `WRITE_STRING`
    payloads still carry English. They need a client-side titles lookup (send
    `#CI_*` plus parameters and resolve them in the message handler).
-2. **Optional:** `#Mut_<name>` descriptions for `sMutators[]`,
-   `settings.scr`/`user.scr` labels, and translated `readme.txt` files.
+2. **Optional:** `settings.scr`/`user.scr` labels and translated `readme.txt`
+   files.
