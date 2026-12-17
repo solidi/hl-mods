@@ -60,6 +60,7 @@ Use the §3 table:
 | new mode (`modes/<mode>.txt` + mode-name title) | `modes/<mode>.txt` + title, and the file in its `workspace/manifest_<xx>` |
 | `commandmenu.txt` button/command | same key/command/submenu at the same place, translated label ≤ 31 bytes |
 | `motd.txt` | its `motd.txt` |
+| objective line (`gmsgObjective`) | key in `redist/objectives.txt` under its mode, translated entry in its `objectives.txt` (same `%s` count and order, 48 letters max) |
 | `client_commands.txt` / `server_commands.txt` line | the same line at the same place; text before the first ` - ` verbatim, description translated (instant names before the colon stay English) |
 | any new overlay file or folder | list it in each `workspace/manifest_<xx>` |
 | game folder version bump | rename every `resource/ice_vX_<language>.txt`, update each `manifest_<xx>` |
@@ -87,6 +88,20 @@ Known quirks are mirrored on purpose (§2): fix English first, then mirror.
    (from `workspace/`, in-process with `&`). Messages built in a buffer first
    need a manual search.
 5. Server and client DLLs ship together: an older client shows the raw token.
+
+## Procedure B2: objective HUD lines (§2.4)
+
+1. In a `gmsgObjective` message, never send English: `WRITE_STRING( "#O_<Key>" )`
+   or `WRITE_STRING( UTIL_ObjStr( "#O_<Key>", p1, ... ) )` (up to four string
+   parameters; numbers via `UTIL_dtos1..4`). Reuse an existing key when the
+   English text is the same (`O_RoundOf`, `O_WaitingForOtherPlayers`).
+2. A word that changes with the situation (team colour, which side won) picks
+   a whole-sentence key with a ternary; never pass it as a parameter.
+3. Add `O_<Key> "text"` to `redist/objectives.txt` under the mode's `//`
+   group and the translation to every overlay's `objectives.txt`; at most 48
+   letters, only `%s` / `%%`, no double quotes.
+4. `UTIL_ObjStr` rotates four buffers: copy a result you keep across a loop
+   that calls it again.
 
 ## Procedure C: client text (§1.1, §2.3)
 

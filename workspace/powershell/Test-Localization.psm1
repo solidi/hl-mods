@@ -67,6 +67,31 @@ function Get-TitleEntries($text) {
     return $entries
 }
 
+# objectives.txt: `Key "text"` lines (cl_dll/objective.cpp). Returns @{ Entries; Bad }.
+function Get-ObjectiveEntries($text) {
+    $entries = [ordered]@{}
+    $bad = [System.Collections.Generic.List[string]]::new()
+    foreach ($raw in $text -split "`r?`n") {
+        $line = $raw.Trim()
+        if (!$line -or $line.StartsWith('//')) { continue }
+        $m = [regex]::Match($line, '^(O_[A-Za-z0-9_]+)\s+"([^"]*)"$')
+        if (!$m.Success) { $bad.Add($line); continue }
+        $entries[$m.Groups[1].Value] = $m.Groups[2].Value
+    }
+    return @{ Entries = $entries; Bad = $bad }
+}
+
+# Problems shared by the English and translated objectives.txt.
+function Test-ObjectiveText($path, $key, $text, $errors) {
+    $letters = ($text -replace '%s', '').Length
+    if ($letters -gt 48) {
+        $errors.Add("${path}: $key is $letters letters; objective lines are drawn next to the radar (48 max)")
+    }
+    if ([regex]::Replace($text, '%[s%]', '').Contains('%')) {
+        $errors.Add("${path}: $key may only use %s and %%")
+    }
+}
+
 # Structure of a console help file (client_commands.txt, server_commands.txt): per line, the
 # indentation plus what must stay verbatim. On '- "cmd [args]" - text' lines that is everything
 # before the first ' - ' (commands, arguments, mode/mutator names, indices); other bullets and
@@ -265,6 +290,44 @@ function Test-Localization {
     }
 
     [void](Read-Utf8NoBom "$redistRuDir\motd.txt" $errors $lang)
+
+    # objectives.txt: objective HUD lines, keyed "#O_*" by the server (UTIL_ObjStr).
+    $enObjPath = "$redistDir\objectives.txt"
+    $enObj = Get-ObjectiveEntries ([IO.File]::ReadAllText($enObjPath))
+    foreach ($b in $enObj.Bad) { $errors.Add("${enObjPath}: malformed line '$b'") }
+    foreach ($k in $enObj.Entries.Keys) { Test-ObjectiveText $enObjPath $k $enObj.Entries[$k] $errors }
+    $trObjPath = "$redistRuDir\objectives.txt"
+    if (!(Test-Path $trObjPath)) {
+        $errors.Add("${trObjPath}: missing (translate $enObjPath)")
+    } else {
+        $trObj = Get-ObjectiveEntries (Read-Utf8NoBom $trObjPath $errors $lang)
+        foreach ($b in $trObj.Bad) { $errors.Add("${trObjPath}: malformed line '$b'") }
+        Compare-Object ([string[]]$enObj.Entries.Keys) ([string[]]$trObj.Entries.Keys) | ForEach-Object {
+            $side = if ($_.SideIndicator -eq '<=') { "missing from $trObjPath" } else { "not in $enObjPath" }
+            $errors.Add("objective $($_.InputObject) $side")
+        }
+        foreach ($k in $trObj.Entries.Keys) {
+            Test-ObjectiveText $trObjPath $k $trObj.Entries[$k] $errors
+            if ($enObj.Entries.Contains($k)) {
+                $enArgs = ([regex]::Matches($enObj.Entries[$k], '%s')).Count
+                $trArgs = ([regex]::Matches($trObj.Entries[$k], '%s')).Count
+                if ($enArgs -ne $trArgs) {
+                    $errors.Add("objective ${k}: $($lang.Display) has $trArgs %s, English has $enArgs")
+                }
+            }
+        }
+    }
+    if ($srcDir) {
+        $objUsed = Get-ChildItem "$srcDir\dlls" -Recurse -Include *.cpp, *.h |
+            Select-String -Pattern '"#(O_[A-Za-z0-9_]+)"' -AllMatches |
+            ForEach-Object { $_.Matches } | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+        foreach ($k in $objUsed) {
+            if (!$enObj.Entries.Contains($k)) { $errors.Add("source uses #$k but $enObjPath has no entry for it") }
+        }
+        foreach ($k in $enObj.Entries.Keys) {
+            if ($objUsed -notcontains $k) { $errors.Add("$enObjPath has $k, but no code sends it (remove it from every objectives.txt)") }
+        }
+    }
 
     # Console help files ("help" / "help_server" point players to them): complete translations,
     # same lines and verbatim commands as English.

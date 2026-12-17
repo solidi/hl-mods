@@ -40,6 +40,7 @@ this file is the reference behind it.
 | `modes/*.txt` (all 20) | `modes/*.txt` | UTF-8, no BOM, CRLF | Vote-gameplay panel (`vgui_VoteGameplayWindow.cpp`) and the mode MOTD (`world.cpp` sets `motdfile`) |
 | `commandmenu.txt` | `commandmenu.txt` | UTF-8, no BOM, CRLF | VGUI1 command menu (`CreateCommandMenu`) |
 | `motd.txt` | `motd.txt` | UTF-8, no BOM, CRLF | MOTD |
+| `objectives.txt` | `objectives.txt` | UTF-8, no BOM, CRLF | Objective HUD lines, top left (`cl_dll/objective.cpp`, engine font, UTF-8); §2.4 |
 | `client_commands.txt`, `server_commands.txt` | same | UTF-8, no BOM, CRLF | Read in a text editor; the console `help` / `help_server` commands point players to them (`client.cpp`) |
 
 This table is **the overlay file set**: every overlay must contain all of it,
@@ -122,8 +123,10 @@ Deliberately **not** translated yet:
 - Names passed as parameters stay English: mutator, weapon, item, rune and
   ammo names, gameplay-mode names in vote results, Loot team model names, and
   vote-row titles from `gameoptions.txt`/`serveroptions.txt`/`botoptions.txt`.
-- `WRITE_STRING` payloads of other messages (e.g. `gmsgObjective` lines such as
-  `"%s is the victor!"`), which the client draws without a titles lookup.
+- `WRITE_STRING` payloads of messages other than `gmsgObjective` (§2.4), e.g.
+  `gmsgBanner` (`"You Are On Team %s"`), which the client draws without a lookup.
+- The arena spectator line `"%s (%.0f/%.0f) vs. %s (%.0f/%.0f)"` (names and
+  numbers only) and the `send` debug command's objective test.
 - Client text left in English: mutator names on the vote-mutator buttons
   (they are the vote identifiers; their descriptions are `CI_MD_*`, §2.3),
   weapon names in the scoreboard award line, the server browser's
@@ -284,6 +287,42 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
   (scoreboard columns, server browser buttons, command menu) use short words, so
   check them in game.
 
+### 2.4 Objective HUD lines (`gmsgObjective`, 2026-12-17)
+
+The three objective lines (goal, info, wins/round) in the top-left corner come
+from `objectives.txt`, not titles.txt: titles.txt was near the engine's entry
+and name-heap limits (§2.3), and the client DLL parses this file itself, with
+no limits.
+
+- **Server.** Each `WRITE_STRING` in a `gmsgObjective` message sends a key:
+  `WRITE_STRING( "#O_ArenaFinished" )`, or with up to four string parameters
+  `WRITE_STRING( UTIL_ObjStr( "#O_RoundOf", UTIL_dtos1( round ), UTIL_dtos2( limit ) ) )`.
+  `UTIL_ObjStr` (`dlls/util.cpp`) joins the key and parameters with
+  `OBJ_PARAM_SEP` (`'\x01'`) into one of four rotating 192-byte buffers, so a
+  few results can be held at once (a title and a detail line). Copy a result
+  that has to survive a loop calling `UTIL_ObjStr` (coldspot `szObjective`).
+  Numbers go through `UTIL_dtos1..4`; one `UTIL_VarArgs` per call at most.
+- **Words that inflect** (team colours, "Survivors"/"Skeletons" winners) are
+  whole-sentence keys chosen with a ternary, not parameters:
+  `(team == TEAM_RED) ? "#O_YouReOnRedTeam" : "#O_YouReOnBlueTeam"`. German
+  and Russian inflect them differently per sentence.
+- **Client** (`CHudObjective::ResolveText`, `cl_dll/objective.cpp`). Loads
+  `objectives.txt` once through the engine filesystem, so the language overlay
+  wins. A string that starts with `#` is a key: `objectives.txt` first, then
+  titles.txt, else the key name is shown. Parameters that start with `#` are
+  looked up the same way; other parameters (names, numbers) are inserted as
+  sent. The template is filled by hand (`%s` in order, `%%`), so a bad
+  translation cannot crash a printf. Plain strings (maps, old servers) are
+  shown unchanged. Output is cut at 191 bytes without splitting a UTF-8 letter.
+- **File format.** One `O_<Key> "text"` per line, `//` comments, grouped by
+  game mode. Only `%s` and `%%`; no double quotes. At most 48 letters per text
+  (not counting `%s`): the lines sit next to the radar.
+- **Checks** (`Test-Localization`): every overlay has the same keys and `%s`
+  counts, the letter rules (§1), the 48-letter cap, every `"#O_*"` in
+  `src/dlls` has an English entry, and every English entry is still sent by
+  some code (remove dead keys from every `objectives.txt`).
+- Server and client DLLs ship together: an old client shows `#O_...` keys.
+
 ## 3. When you change English text, also do this
 
 | Change in `redist/` | Required change in **each** overlay (`redist_ru/`, `redist_de/`, `redist_es/`) |
@@ -293,6 +332,7 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 | New game mode (`modes/<mode>.txt` + mode-name entry in `titles.txt`) | `modes/<mode>.txt` (UTF-8) + `titles.txt` entry, and add the file to every `workspace/manifest_<xx>` |
 | New/moved/removed `commandmenu.txt` button or command | Same key/command/submenu at the same place; translated label of 31 bytes or fewer |
 | `motd.txt` wording | `motd.txt` |
+| New or changed objective line (`gmsgObjective` in `src/dlls`) | Send `"#O_<Key>"` / `UTIL_ObjStr`, add the key to `redist/objectives.txt` (under its mode) and the translated entry to every overlay's `objectives.txt`, same `%s` count and order; remove a key nobody sends from all of them |
 | `client_commands.txt` / `server_commands.txt` line (new cvar, command, mode, mutator or instant index; renumbering) | The same line at the same place: the part before the first ` - ` (command, arguments, quoted names, indices) verbatim, the description translated. Instant-mutator names before the colon stay English |
 | A new file added to the overlay | List it (and any new folder) in its `workspace/manifest_<xx>` |
 | Game folder version bump (`ice_v1_2` -> next) | Rename every `resource/ice_vX_<language>.txt` and update each `manifest_<xx>` |
@@ -383,8 +423,8 @@ Every step loops over `Get-LanguageOverlays` (`powershell/Languages.psm1`):
 
 ## 7. Roadmap (not done)
 
-1. **Objective HUD lines:** `gmsgObjective` and other `WRITE_STRING`
-   payloads still carry English. They need a client-side titles lookup (send
-   `#CI_*` plus parameters and resolve them in the message handler).
+1. **Other HUD payloads:** `gmsgBanner` and other `WRITE_STRING` messages
+   still carry English. The `objectives.txt` pattern (§2.4) fits them: a
+   client-side table, keys plus parameters.
 2. **Optional:** `settings.scr`/`user.scr` labels and translated `readme.txt`
    files.
