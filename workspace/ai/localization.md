@@ -40,6 +40,13 @@ this file is the reference behind it.
 | `modes/*.txt` (all 20) | `modes/*.txt` | UTF-8, no BOM, CRLF | Vote-gameplay panel (`vgui_VoteGameplayWindow.cpp`) and the mode MOTD (`world.cpp` sets `motdfile`) |
 | `commandmenu.txt` | `commandmenu.txt` | UTF-8, no BOM, CRLF | VGUI1 command menu (`CreateCommandMenu`) |
 | `motd.txt` | `motd.txt` | UTF-8, no BOM, CRLF | MOTD |
+| `client_commands.txt`, `server_commands.txt` | same | UTF-8, no BOM, CRLF | Read in a text editor; the console `help` / `help_server` commands point players to them (`client.cpp`) |
+
+This table is **the overlay file set**: every overlay must contain all of it,
+and `Test-Localization` fails when a file is missing, so a new language or a
+new overlay file is caught by CI. A new player-facing file in `redist/` joins
+the set by adding a row here, a check in `Test-Localization.psm1`, a
+translated copy in every overlay and a line in every `manifest_<xx>`.
 
 Every byte-encoded overlay file is UTF-8 without a BOM. `titles.txt` started
 out as CP1251 and was switched to UTF-8 on 2026-12-08 after in-game tests (§1.1).
@@ -95,6 +102,17 @@ them and keeps the opening ¿ and ¡ (maintainer decisions, 2026-12-15).
 German and Spanish (2026-12-15) translate the same set as Russian, with the
 same things kept in English.
 
+`client_commands.txt` and `server_commands.txt` (2026-12-17) are translated in
+every overlay. Each is a line-for-line copy of English: on `- "cmd [args]" -
+text` lines everything before the first ` - ` stays verbatim (on a quoted line without ` - `, such as the `"allguns" (n)` note, only the quoted name and index) (commands,
+arguments, mode and mutator names, instant indices) and only the description
+is translated; instant-mutator names before the colon, console commands and
+cvar values inside the prose, entity names and product names stay English.
+Quoted UI text uses the overlay's own titles/GameUI wording (e.g.
+`BSOD_Button`). `Test-Localization` compares that structure line by line.
+The console `help` replies themselves stay English (`HUD_PRINTCONSOLE`); the
+translated files live in the `<gamedir>_<language>` folder.
+
 Deliberately **not** translated yet:
 - Server prints kept in English on purpose: the JOPE easter eggs
   (`[GSS] ALL HAIL KING JOPE!`, `You've been JOPED!`, `The JOPE is over
@@ -112,8 +130,7 @@ Deliberately **not** translated yet:
   `LAN` button, placeholders (`0`, `00:00`, `/`, `x`, `Extra Info`, the
   `? ` vote titles before the first update), and the unused
   `vgui_ControlConfigPanel` (never created; it does not include `hud.h`).
-- `settings.scr` / `user.scr` labels, `readme.txt`, `server_commands.txt`,
-  `client_commands.txt`, map `maps/*.txt` credits, `sound/sentences.txt`,
+- `settings.scr` / `user.scr` labels, `readme.txt`, map `maps/*.txt` credits, `sound/sentences.txt`,
   bot chat, sprites and HUD graphics.
 - `gameoptions.txt` / `serveroptions.txt` / `botoptions.txt` (server-defined
   vote rows; the server's copy wins).
@@ -276,6 +293,7 @@ ProTip( KNIFE_TIP, "#CI_Tip_KNIFE_TIP" );   // protip.cpp resolves the token and
 | New game mode (`modes/<mode>.txt` + mode-name entry in `titles.txt`) | `modes/<mode>.txt` (UTF-8) + `titles.txt` entry, and add the file to every `workspace/manifest_<xx>` |
 | New/moved/removed `commandmenu.txt` button or command | Same key/command/submenu at the same place; translated label of 31 bytes or fewer |
 | `motd.txt` wording | `motd.txt` |
+| `client_commands.txt` / `server_commands.txt` line (new cvar, command, mode, mutator or instant index; renumbering) | The same line at the same place: the part before the first ` - ` (command, arguments, quoted names, indices) verbatim, the description translated. Instant-mutator names before the colon stay English |
 | A new file added to the overlay | List it (and any new folder) in its `workspace/manifest_<xx>` |
 | Game folder version bump (`ice_v1_2` -> next) | Rename every `resource/ice_vX_<language>.txt` and update each `manifest_<xx>` |
 

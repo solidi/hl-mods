@@ -3,7 +3,7 @@ name: localization
 description: >-
   Keep Cold Ice Remastered's translations in step with English: add or change
   player-facing text (titles.txt, GameUI resource, mode briefings, command
-  menu, MOTD), turn server prints and client labels into #CI_* tokens, and
+  menu, MOTD, console help files), turn server prints and client labels into #CI_* tokens, and
   validate the language overlays (Russian, German, Spanish). Also the checklist
   for adding another language.
 ---
@@ -35,7 +35,8 @@ and history live in
 - Encodings (§1, never change one without an in-game test):
   - `resource/ice_v1_2_<language>.txt`: **UTF-16 LE with BOM**, CRLF. Round-trip
     it with the PowerShell snippet in §4; `view`/`edit` assume UTF-8.
-  - `titles.txt`, `modes/*.txt`, `commandmenu.txt`, `motd.txt`: **UTF-8
+  - `titles.txt`, `modes/*.txt`, `commandmenu.txt`, `motd.txt`,
+    `client_commands.txt`, `server_commands.txt`: **UTF-8
     without BOM**, CRLF, ASCII quotes and hyphens instead of `«»` / `„“` / `—`.
     Non-ASCII letters per overlay (what VGUI1 can draw): Russian only А-я
     (`е` for `ё`); German Ä Ö Ü ä ö ü ß; Spanish Á É Í Ó Ú Ü Ñ á é í ó ú ü ñ ¿ ¡.
@@ -59,6 +60,7 @@ Use the §3 table:
 | new mode (`modes/<mode>.txt` + mode-name title) | `modes/<mode>.txt` + title, and the file in its `workspace/manifest_<xx>` |
 | `commandmenu.txt` button/command | same key/command/submenu at the same place, translated label ≤ 31 bytes |
 | `motd.txt` | its `motd.txt` |
+| `client_commands.txt` / `server_commands.txt` line | the same line at the same place; text before the first ` - ` verbatim, description translated (instant names before the colon stay English) |
 | any new overlay file or folder | list it in each `workspace/manifest_<xx>` |
 | game folder version bump | rename every `resource/ice_vX_<language>.txt`, update each `manifest_<xx>` |
 
@@ -124,11 +126,26 @@ Russian, German and Spanish ship today; the tooling loops over
 2. A row in `Languages.psm1` (code, Steam name, display name, charset,
    allowed letters) and in the overlay list of `start-ubuntu.sh`. Build,
    CI, packaging and `copyDistributionFiles` pick it up from the module.
-3. `workspace/redist_<xx>/` with complete copies of the overlay files
-   (resource file `ice_v1_2_<lang>.txt` with `"Language" "<Lang>"`, titles.txt
-   with `CI_VguiCharset`) and a `workspace/manifest_<xx>`.
+3. `workspace/redist_<xx>/` with a complete translated copy of **every file
+   in the overlay file set** (the reference §1 table; copy the file list of
+   an existing `manifest_<xx>`): resource file `ice_v1_2_<lang>.txt` with
+   `"Language" "<Lang>"`, `titles.txt` with `CI_VguiCharset`, all
+   `modes/*.txt`, `commandmenu.txt`, `motd.txt`, `client_commands.txt` and
+   `server_commands.txt`; plus `workspace/manifest_<xx>`. Large files can be
+   translated in parallel by sub-agents, one per file or per language, each
+   told the structure rules of its file. `Test-Localization` fails on any
+   missing file.
 4. Update the reference (overlay table at the top, §5, §6.1), then follow
    Procedures A-C for its text.
+
+## Procedure E: a new player-facing file in `redist/`
+
+When English gains a file players read (another help file, a briefing, a
+readme meant for players), it joins the overlay file set in the same change:
+a translated copy in **every** overlay, a line in every `manifest_<xx>`, a row
+in the reference §1 table, and a check in `Test-Localization.psm1` (presence,
+encoding and letters through `Read-Utf8NoBom`, and a structure comparison
+with English like `Get-HelpStructure`), so later languages cannot miss it.
 
 ## Validate (from `workspace/`)
 
@@ -155,7 +172,7 @@ Options > Cold Ice extras, `+commandmenu`, vote panels, scoreboard, the touched
 messages; repeat in English to confirm no regression.
 ## Done when
 
-- [ ] Every English change has its twin in every overlay (or a flagged placeholder).
+- [ ] Every English change has its twin in every overlay (or a flagged placeholder), including `client_commands.txt` / `server_commands.txt` lines.
 - [ ] Encodings, letters and limits respected; each `manifest_<xx>` lists new files.
 - [ ] Code sends `#CI_*` tokens / uses the lookup helpers (VGUI1 via `Vgui*`).
 - [ ] `Test-Manifest` and `Test-Localization` pass; changed DLLs build.

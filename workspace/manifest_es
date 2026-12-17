@@ -24,3 +24,5 @@ modes\teamplay.txt
 commandmenu.txt
 motd.txt
 titles.txt
+client_commands.txt
+server_commands.txt

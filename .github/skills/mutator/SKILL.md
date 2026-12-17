@@ -77,6 +77,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    - `redist/settings.scr`: the `sv_addinstantmutator` LIST.
    - `redist/readme.txt`: every `[index]` in the current version's
      "New Instant Mutators" list, plus the new entry.
+   - The `server_commands.txt` copies in `redist_ru/`, `redist_de/` and
+     `redist_es/`: the same renumbering and the new line, description
+     translated, name before the colon in English.
 5. Continue with Procedure C.
 
 ## Procedure B: full mutator
@@ -110,8 +113,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    `if (strstr(mutator, g_szMutators[MUTATOR_X - 1]) || atoi(mutator) == MUTATOR_X) return FALSE;`
    before the chain to the base, with a one-line reason.
 6. **Operator lists.** `redist/server_commands.txt` (`sv_addmutator`
-   bullets, alphabetical), `redist/readme.txt` (current version's
-   "New Mutators").
+   bullets, alphabetical) and the same line, description translated, in the
+   `redist_ru/`, `redist_de/` and `redist_es/` copies; `redist/readme.txt`
+   (current version's "New Mutators").
 7. **Bot.** If grave_bot checks a renumbered ID, note "rebuild the bot DLL".
 8. Continue with Procedure C.
 
@@ -170,5 +174,5 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
 - [ ] Code builds; IDs or indices are contiguous and in ASCII order everywhere.
 - [ ] Mode filters reviewed and recorded with a date.
 - [ ] `#CI_*` tokens in both titles files; Test-Localization passes.
-- [ ] `server_commands.txt`, `settings.scr`, `readme.txt` updated and renumbered.
+- [ ] `server_commands.txt` (English and every overlay copy), `settings.scr`, `readme.txt` updated and renumbered.
 - [ ] `mutator_system.md` delta, own section, lists and ranges updated.

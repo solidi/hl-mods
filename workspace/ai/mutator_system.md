@@ -227,7 +227,8 @@ below).
 - [workspace/redist/server_commands.txt](workspace/redist/server_commands.txt)
   — admin-facing mutator list and descriptions under `sv_addmutator`; keep
   entries alphabetically ordered. Every instant mutator is listed in index
-  order with its index under `sv_addinstantmutator`.
+  order with its index under `sv_addinstantmutator`. Translated copies live
+  in `redist_ru/`, `redist_de/` and `redist_es/` and change with it.
 - [workspace/src/dlls/multiplay_gamerules.cpp](workspace/src/dlls/multiplay_gamerules.cpp#L307-L1483) —
   `RandomizeMutator`, `VoteForMutator`, `CheckMutatorRTV`, mutator-vote arm of
   intermission voting state machine, `GoToIntermission()` pause call,
@@ -514,7 +515,9 @@ To add one (the step-by-step procedure is the `mutator` skill,
    LIST in `workspace/redist/settings.scr` (both in index order), the
    `"allguns" (n)` note under `sv_instantmutators` in `server_commands.txt`,
    every `[index]` in the `workspace/redist/readme.txt` New Instant Mutators
-   list (and add the new one there with its index), the index list below,
+   list (and add the new one there with its index), the same lines of the
+   `server_commands.txt` copies in `redist_ru/`, `redist_de/` and `redist_es/`
+   (description translated, see [localization.md](localization.md) §3), the index list below,
    the numbers in §3.3.1-§3.3.5 and §5.3, and the cookie wall / BSOD
    entries in `vgui_system.md`.
 5. Update the `0..<n>` range in the §2 cvar table.
@@ -3575,7 +3578,9 @@ when the procedure changes.
   renumber every following numeric value.
   Also update `workspace/redist/server_commands.txt` under `sv_addmutator`
   with the same mutator name and a brief description, kept in alphabetical
-  order with the surrounding mutators.
+  order with the surrounding mutators, and add the same line with a
+  translated description to the `server_commands.txt` copies in every
+  language overlay (`redist_ru/`, `redist_de/`, `redist_es/`).
 5. **Max sentinels.** Ensure sentinel macros point to the final mutator after
    renumbering (`MAX_MUTATORS` in `gamerules.h` and `MAX_MUTATORS_CL` in
    `common/const.h`).
@@ -3776,7 +3781,7 @@ when the procedure changes.
   place, with its `case` at the same position in the `AddInstantMutator`
   switch, and every later value shifts by one; never append it at the end to
   keep the old numbers. Renumber every list in the same change:
-  `server_commands.txt` (list + the `allguns` note), `settings.scr`,
+  `server_commands.txt` (list + the `allguns` note, English and every overlay copy), `settings.scr`,
   `readme.txt`, this doc (§3.3 list, §3.3.1-§3.3.5, §5.3) and
   `vgui_system.md`. Operator configs that use `sv_addinstantmutator <n>` must
   be rechecked after an update.

@@ -67,6 +67,28 @@ function Get-TitleEntries($text) {
     return $entries
 }
 
+# Structure of a console help file (client_commands.txt, server_commands.txt): per line, the
+# indentation plus what must stay verbatim. On '- "cmd [args]" - text' lines that is everything
+# before the first ' - ' (commands, arguments, mode/mutator names, indices); other bullets and
+# headers are prose, so only their shape counts.
+function Get-HelpStructure($text) {
+    return ($text -split "`r?`n" | ForEach-Object {
+        $indent = [regex]::Match($_, '^\s*').Value
+        $line = $_.Trim()
+        if ($line.StartsWith('- "')) {
+            $cut = $line.IndexOf(' - ', 3)
+            # A note like '- "allguns" (5) only rolls ...' keeps just the name and index.
+            $indent + $(if ($cut -ge 0) { $line.Substring(0, $cut) } else { [regex]::Match($line, '^- "[^"]*"(\s*\(\d+\))?').Value })
+        } elseif ($line.StartsWith('- ')) {
+            "$indent- *"
+        } elseif ($line) {
+            "$indent*"
+        } else {
+            ''
+        }
+    })
+}
+
 # Parses commandmenu.txt the way CreateCommandMenu does: key, label, then "{" or a command.
 function Get-CommandMenu($text) {
     $noComments = ($text -split "`r?`n" | ForEach-Object { $_ -replace '//.*$', '' }) -join "`n"
@@ -243,6 +265,29 @@ function Test-Localization {
     }
 
     [void](Read-Utf8NoBom "$redistRuDir\motd.txt" $errors $lang)
+
+    # Console help files ("help" / "help_server" point players to them): complete translations,
+    # same lines and verbatim commands as English.
+    foreach ($help in 'client_commands.txt', 'server_commands.txt') {
+        $helpPath = "$redistRuDir\$help"
+        if (!(Test-Path $helpPath)) {
+            $errors.Add("${helpPath}: missing (translate $redistDir\$help)")
+            continue
+        }
+        $enHelp = Get-HelpStructure ([IO.File]::ReadAllText("$redistDir\$help"))
+        $trHelp = Get-HelpStructure (Read-Utf8NoBom $helpPath $errors $lang)
+        if ($enHelp.Count -ne $trHelp.Count) {
+            $errors.Add("${helpPath}: $($trHelp.Count) lines, English has $($enHelp.Count)")
+        }
+        $max = [Math]::Min($enHelp.Count, $trHelp.Count)
+        $shown = 0
+        for ($i = 0; $i -lt $max -and $shown -lt 5; $i++) {
+            if ($enHelp[$i] -cne $trHelp[$i]) {
+                $errors.Add("${helpPath} line $($i + 1): expected '$($enHelp[$i])', found '$($trHelp[$i])'")
+                $shown++
+            }
+        }
+    }
 
     # commandmenu.txt: UTF-8, same keys/commands as English, labels fit cText[32].
     $ruMenuPath = "$redistRuDir\commandmenu.txt"

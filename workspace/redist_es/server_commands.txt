@@ -1,0 +1,299 @@
+Comandos de servidor:
+
+- "help_server" - Muestra opciones de servidor específicas de Cold Ice Remastered
+- "help_server_more" - Muestra más opciones de servidor de Cold Ice Remastered
+- "addbot" - Añade un bot
+- "bot_aim_difficulty [0-2]" - precisión de puntería de los bots, donde 0 es perfecta y 2 es descuidada
+- "bot_reaction_time [seconds]" - multiplicador global del retraso de reacción de los bots (0 lo desactiva)
+- "bot_reaction_time_max [seconds]" - límite superior del margen de retraso de reacción de los bots
+- "bot_reaction_time_min [seconds]" - límite inferior del margen de retraso de reacción de los bots
+- "bot_si_defend [team] [percent]" - porcentaje de defensa por equipo en un jugador (1 = MCL, 2 = AFD)
+- "bot_speed [skill] [speed]" - sustituye la velocidad de movimiento de un nivel de habilidad de bot (1-5)
+- "botdontshoot [0|1]" - Activa o desactiva que los bots ataquen a otros
+- "botfinditem [0|1]" - Activa o desactiva la lógica de búsqueda de objetos de los bots
+- "botmaxspeed [units]" - Fija la velocidad de movimiento de los bots
+- "botpause [0|1]" - Los bots se quedan quietos
+- "botskill [1-5]" - nivel de habilidad predeterminado de los bots nuevos
+- "kickall" - expulsa a todos los bots del servidor
+- "mp_allowrunes [0|1|2+]" - Permite runas de poder en el servidor; los valores > 1 permiten runas repetidas (sin límite de runas únicas)
+- "mp_allowvoiceovers [0|1]" - Permite locuciones públicas
+- "mp_busterscount [1-3]" - Número máximo de busters durante la partida
+- "mp_coldspotspawn" - nombre de la entidad donde aparecerá la zona
+- "mp_coldspottime" - tiempo en segundos tras el que la zona se mueve
+- "mp_ctcsecondsforpoint" - segundos que hay que tener el chumtoad para ganar un punto
+- "mp_ctctoadcount [1-5]" - Número máximo de chumtoads en Atrapa al Chumtoad
+- "mp_ctfdistance" - distancia mínima en unidades entre las banderas
+- "mp_ctfspawn1" - nombre de la entidad donde aparecerá la base azul en el mapa
+- "mp_ctfspawn2" - nombre de la entidad donde aparecerá la base roja en el mapa
+- "mp_dualsonly [0|1]" - Sustituye todas las armas por armas dobles
+- "mp_floatingweapons [0|1]" - Armas flotantes en el mundo al estilo Quake
+- "mp_gamemode" - selecciona el modo de juego
+    - "arena" - arena 1 contra 1: se eligen dos posibles vencedores que luchan hasta un límite de frags
+    - "busters" - un jugador lleva el egon y caza fantasmas
+    - "chilldemic" - sé el superviviente del virus
+    - "coldskull" - ¡sé el primero en reunir todas las calaveras!
+    - "coldspot" - quédate en una zona rotatoria para ganar puntos.
+    - "ctc" - atrapa al chumtoad, ¡y no lo sueltes para ganar puntos!
+    - "ctf" - captura la bandera, ¡agárrala y llévala a tu base!
+    - "ffa" - deathmatch clásico todos contra todos
+    - "gungame" - ¡consigue armas concretas con tus frags y sube de nivel!
+    - "horde" - lucha contra NPC y sobrevive a las oleadas.
+    - "instagib" - agarra un zapper y ponte manos a la obra.
+    - "jvs" - Jesus vs Santa: el único deber de Jesús es acabar con todos los Santas
+    - "kts" - fútbol por equipos con una bola de nieve gigante
+    - "lms" - battle royale, protege tus vidas en una zona segura que se encoge
+    - "loot" - por equipos con botín escondido, llévalo a la meta
+    - "prophunt" - aparece como un objeto y escóndete de los cazadores
+    - "shidden" - algunos están ocultos, armados con pedos mortales.
+    - "snowball" - Arena de bolas de nieve: ¡lucha con bolas de nieve y cuerpo a cuerpo, y cambia bolas de nieve por granadas en la otra mano!
+    - "teamplay" - frags por equipos
+- "mp_ggfrags" - Número de frags para mejorar cada arma
+- "mp_ggstartlevel" - Fija el nivel inicial predeterminado de Gun Game
+- "mp_ggsteallevel [0|1]" - Activa el robo de nivel si te hacen un frag de un puñetazo
+- "mp_ggsuicide [0|1]" - Si está activado, pierdes un nivel al hacerte un frag a ti mismo
+- "mp_grabsky [0|1]" - Permite al jugador engancharse al cielo o abrir portales en él
+- "mp_grapplinghook [0|1]" - Permite el gancho en el servidor
+- "mp_grapplinghookdeploytime 1.0" - Tiempo (en segundos) hasta que se puede volver a lanzar el gancho
+- "mp_holsterweapons [0|1]" - Enfundar las armas para un juego más realista
+- "mp_hunterselfcost" - daño que recibe el cazador al disparar su arma
+- "mp_iceblood [0|1]" - Activa la sangre azul
+- "mp_icesprites [0|1]" - Cambia entre ciertos sprites de entorno de hielo o reales
+- "mp_interactiveitems" - Lista separada por punto y coma de objetos "interactivos" (se pueden patear y recoger)
+    - Ejemplo: mp_interactiveitems "grenade;monster_satchel;monster_chumtoad;monster_snark;monster_barrel;gib;kts_snowball"
+- "mp_ktsspawn1" - nombre de la entidad donde aparecerá la portería azul en KTS
+- "mp_ktsspawn2" - nombre de la entidad donde aparecerá la portería roja en KTS
+- "mp_meleedrop [0|1]" - permite que las patadas o los puñetazos hagan soltar las armas
+- "mp_moreblood [0-5]" - Multiplica la sangre de 0 a 5 veces
+- "mp_nukemode [0|1|2]" - 2: la nuke mata a todos, 1: daño en un radio, 0: solo suelta burbujas
+- "mp_prophealth" - Fija la salud inicial del objeto
+- "mp_prophunttime [time]" - fija el tiempo que los cazadores permanecen congelados
+- "mp_randomgamemodes [0|1]" - elige un modo de juego aleatorio al cambiar de mapa
+- "mp_randomweapon [0|1]" - Para aparecer con un arma aleatoria
+- "mp_roundfraglimit" - Fija el máximo de frags por ronda en la arena 1 contra 1
+- "mp_roundlimit" - Fija el número máximo de rondas antes de cambiar de mapa
+- "mp_roundtimelimit" - Fija la duración máxima de una ronda
+- "mp_roundwaittime" - Fija los segundos entre rondas
+- "mp_royaledamage [0|1]" - Activa el daño fuera de la zona segura
+- "mp_royaleteam [0|1]" - Activa el juego por equipos en battle royale
+- "mp_rtvcooldown [sec]" - fija la espera entre votaciones RTV exitosas
+- "mp_rtvtime [sec]" - fija la duración de las votaciones en tiempo real
+- "mp_spawnitems" - Hace aparecer objetos o no
+- "mp_spawnprotectiontime" - tiempo en segundos durante el que un jugador está protegido del daño
+- "mp_spawnweaponlist "weapon_9mmhandgun"" - Lista separada por punto y coma de las armas con las que aparece el jugador
+- "mp_spawnweapons" - Hace aparecer armas o no
+- "mp_startwithall [0|1]" - Empieza con todas las armas
+- "mp_startwithlives" - Fija las vidas iniciales en último hombre en pie
+- "mp_voting [time]" - activa o desactiva la votación de fin de mapa con temporizador
+- "sv_acrobatics [0|1]" - permite o impide escalar paredes, deslizarse y hacer volteretas
+- "sv_addinstantmutator [index]" - Aplica al momento un mutator instantáneo, elegido por su índice de la lista de abajo
+    - Ejemplo: sv_addinstantmutator 6 muestra a todos la pantalla azul de la muerte
+    - Se aplica en el siguiente tic de mutators (en menos de un segundo); entre rondas de los modos por rondas espera a la siguiente ronda
+    - Funciona tanto si "sv_instantmutators" está activado como desactivado, y no reinicia el temporizador de mutators instantáneos
+    - Cada mutator instantáneo respeta las reglas del modo de juego, así que algunos avisan "¡aquí no se permite nada!" en los modos que los bloquean
+    - Los índices fuera de la lista muestran un aviso en la consola del servidor
+    - Los índices siguen el orden alfabético de los nombres de abajo, así que un mutator instantáneo nuevo desplaza todos los índices posteriores; revisa las configuraciones que usen índices tras una actualización
+    - "0" - +1 health: todos ganan 1 de salud
+    - "1" - +100 armor: todos ganan 100 de armadura, hasta el máximo
+    - "2" - +100 health: todos ganan 100 de salud, hasta la salud máxima
+    - "3" - 1 health: la salud de todos baja a 1
+    - "4" - accept all cookies: un muro de consentimiento de cookies interrumpe la partida; acepta para seguir jugando, recházalo y te desconectan
+    - "5" - allguns: recibes todas las armas que permite el juego (solo en un jugador; se rechaza en servidores multijugador)
+    - "6" - bsod: una pantalla azul de la muerte ocupa la pantalla hasta que pulses "Error con éxito"
+    - "7" - butterfingers: todos sueltan el arma que tienen en las manos
+    - "8" - drugparty: una mina de proximidad de droga armada cae a los pies de todos; huye antes de que se arme en 2,5 segundos
+    - "9" - dryfire: se vacía el cargador de todos, toca recargar
+    - "10" - dualwield: el arma que tienes en las manos pasa a su versión doble
+    - "11" - extra ammo: todos reciben munición extra para su arma actual
+    - "12" - freezer: la mitad de los jugadores, elegidos al azar, quedan congelados durante 6 segundos enteros y la otra mitad recibe un arma congeladora para hacerlos añicos antes de que se descongelen
+    - "13" - hot potato: cae una granada activa delante de todos
+    - "14" - hotfingers: todos lanzan el arma que tienen en las manos como un explosivo activo
+    - "15" - human assassin: aparece una asesina humana delante de todos
+    - "16" - insurrection: un escuadrón de soldados humanos asalta los puntos de aparición de deathmatch, hace telefrag a quien esté encima y caza a jugadores y monstruos (requiere mp_allowmonsters 1)
+    - "17" - kaboom: todo lo rompible del mapa (cajas, cristales, conductos...) se rompe y explota a la vez
+    - "18" - knifevolley: todos lanzan un abanico de cinco cuchillos que desaparecen al impactar
+    - "19" - longjump: todos los que llevan traje reciben un módulo de salto largo hasta que mueren (aparece el icono de salto largo en el HUD)
+    - "20" - maxammo: la munición de tu arma actual se llena al máximo
+    - "21" - nice: todos quedan con 69 de salud y 69 de armadura
+    - "22" - noarmor: todos pierden toda su armadura (los jugadores en modo dios y Jesús en Jesus vs Santa conservan la suya)
+    - "23" - nothing: no pasa nada
+    - "24" - nukeparty: una mina de proximidad nuclear armada cae a los pies de todos; huye antes de que se arme en 2,5 segundos (no en los modos que rechazan la nuke)
+    - "25" - passitleft: todos pasan el arma que tienen en las manos al siguiente jugador
+    - "26" - pet chumtoad: se lanza un chumtoad delante de todos (no en los modos que bloquean "chumxplode")
+    - "27" - pet snark: se lanza un snark delante de todos
+    - "28" - pipevolley: todos lanzan un abanico de cinco palancas que desaparecen al impactar
+    - "29" - proxparty: una mina de proximidad armada cae a los pies de todos; huye antes de que se arme en 2,5 segundos
+    - "30" - random damage: todos reciben de 10 a 20 de daño
+    - "31" - randomammo: todos reciben la misma munición aleatoria
+    - "32" - randomitem: todos reciben el mismo objeto aleatorio (botiquín, batería o salto largo)
+    - "33" - randomrune: todos reciben la misma runa aleatoria, que sustituye a la que llevaban
+    - "34" - randomweapon: todos reciben la misma arma aleatoria
+    - "35" - remove func_*: un tipo aleatorio de entidad de brush del mapa (puertas, paredes, botones, ascensores...) desaparece hasta el siguiente mapa
+    - "36" - robinhood: se desarma al que más frags tiene y el último recibe sus armas
+    - "37" - roulette: cada uno recibe un arma aleatoria distinta
+    - "38" - runeburst: todos los que llevan una runa la sueltan a la vez
+    - "39" - runeshuffle: las runas pasan al siguiente jugador que lleva runa
+    - "40" - six seven: todos quedan con 67 de salud y 67 de armadura
+    - "41" - swap health and armor: la salud y la armadura se intercambian
+    - "42" - tripmine: se coloca una mina láser en el suelo delante de todos
+    - "43" - unarm: todos se quedan solo con los puños
+    - "44" - wrenchvolley: todos lanzan un abanico de cinco llaves inglesas que desaparecen al impactar
+- "sv_addmutator" - Añade mutators a la partida.
+    - Indica la duración en segundos dentro de las comillas, tras el nombre del mutator
+        - Ejemplo: sv_addmutator "megarun" fija la duración al valor de sv_mutatortime (en segundos)
+        - Ejemplo: sv_addmutator "megarun 120" para 120 segundos
+        - Ejemplo: sv_addmutator "megarun 0" para una duración permanente hasta el cambio de mapa o hasta que se elimine
+    - "999" - empieza con 999 de salud y batería.
+    - "amidead" - inclina la vista ochenta grados
+    - "ammoregen" - todos los jugadores vivos que no son espectadores regeneran munición del arma activa
+    - "astronaut" - se reduce la gravedad
+    - "autoaim" - todas las armas tienen un autoapuntado extremo.
+    - "autorun" - nunca puedes dejar de correr hacia delante; solo puedes girar y moverte de lado (no afecta a los bots)
+    - "backwards" - las teclas de movimiento se invierten: adelante va hacia atrás e izquierda se mueve a la derecha (no afecta a los bots)
+    - "barrels" - empiezas con la pistola de gravedad y aparecen barriles explosivos en llamas para lanzárselos a otros
+    - "berserker" - vuélvete loco con motosierras y puños.
+    - "bigfoot" - el tamaño de paso es enorme
+    - "bighead" - las cabezas de los jugadores son enormes
+    - "blur" - desenfoque de movimiento; cada fotograma se funde con el siguiente, así que todo lo que se mueve deja una estela que se desvanece (solo visual, del lado del cliente)
+    - "busters" - todos aparecen con el egon
+    - "cantaim" - como el truco de GoldenEye 007, los monstruos enemigos no saben apuntar: balas, cohetes, rayos, escupitajos y avispones se desvían, y garras, mordiscos y saltos de headcrab fallan (solo en un jugador y Horde)
+    - "chaos" - ¡elige tres mutators al azar cada 30 segundos!
+    - "chumxplode" - aparece un chumtoad asesino justo después de una explosión
+    - "closeup" - la mira de hierro queda fija
+    - "coolflesh" - los restos duran más; recógelos para comerlos y recuperar lo que da un botiquín
+    - "cowboy" - ¡sombreros de vaquero con cañones dobles!
+    - "crate" - guerras de cajas en los años 2020.
+    - "credits" - muestra a todos los colaboradores en un bucle infinito.
+    - "dealter" - lidiar con pedos, por supuesto
+    - "discomode" - modo disco del GameShark de GoldenEye 007; cada polígono se pinta de un color liso brillante o arcoíris que parpadea y cambia muchas veces por segundo (solo visual, del lado del cliente; destellos rápidos)
+    - "dontshoot" - disparar cualquier arma hace explotar al jugador.
+    - "drunk" - tu vista no para de balancearse y girar
+    - "ducked" - todos están obligados a ir agachados
+    - "expcrowbar" - todos reciben una palanca cuyos golpes detonan al contacto
+    - "exploder" - los jugadores vivos detonan al azar con un temporizador aleatorio y la explosión daña a todos los que están cerca
+    - "explosiveai" - la IA explota cuando no encuentra su siguiente tarea
+    - "fadetoblack" - los jugadores vivos activos ven la pantalla más oscura a medida que baja su salud, mientras que los atacantes con poca salud causan hasta el triple de daño
+    - "fastanimation" - como el truco de GoldenEye 007, los monstruos se animan, caminan, giran y atacan al doble de velocidad (solo en un jugador y Horde)
+    - "fastweapons" - todas las armas son más rápidas.
+    - "firebullets" - todos los trazadores queman
+    - "firestarter" - empiezas con un lanzallamas
+    - "floorislava" - el suelo te abrasa las botas
+    - "fly" - vuela como con noclip, pero las paredes, los suelos y los jugadores te bloquean; mira para dirigirte, saltar sube, agacharse baja, sin daño por caída (no afecta a los bots)
+    - "fog" - una niebla densa invade la partida
+    - "fragswap" - en los frags entre jugadores, la víctima se queda con el total de frags del atacante más el frag ganado y el atacante se queda con los frags que tenía la víctima antes de morir
+    - "godmode" - todos son invencibles
+    - "goldeneye" - se quitan los números de salud y armadura; al recibir daño aparecen brevemente barras curvas de salud (roja/naranja) y armadura (azul) al estilo de GoldenEye 007
+    - "goldenguns" - las armas matan de un disparo
+    - "grenades" - probabilidad aleatoria de lanzar una granada al atacar
+    - "halflife" - oculta los elementos del HUD de Cold Ice para un aspecto de Half-Life puro
+    - "headshot" - solo un headshot como golpe final puede matar a otro jugador; los demás golpes mortales lo dejan con 1 de salud y no dan frag
+    - "heavy" - los jugadores tienen el doble de gravedad: saltos bajos y aterrizajes duros
+    - "hitstun" - como en GoldenEye 007, un jugador o monstruo herido no puede moverse ni atacar durante un momento
+    - "ice" - todo el suelo está cubierto de hielo
+    - "infiniteammo" - todas las armas tienen munición infinita
+    - "instagib" - aparece con un zapgun que mata de un solo golpe
+    - "inverse" - los colores se invierten
+    - "invisible" - ¡todos son parcialmente invisibles!
+    - "itemsexplode" - las armas y los objetos reaccionan a las explosiones
+    - "jack" - no lo hacemos hasta que lo pides.
+    - "jeepathon" - todos son un jeep.
+    - "jope" - ¡todo es una jope!
+    - "lightsout" - se apagan todas las luces, pero tu linterna tiene batería ilimitada
+    - "linemode" - modo de líneas de GoldenEye 007; el mundo se vuelve blanco y solo los bordes de los modelos y de la geometría se trazan en negro (solo visual, del lado del cliente)
+    - "loopback" - te teletransporta al lugar de tu último frag
+    - "marshmellow" - vuelve a ti, 1999.
+    - "maxpack" - suelta todas las armas y la munición en juego (¡solo multijugador!)
+    - "mcclane" - invierte arriba y abajo en el modelo de vista del arma
+    - "megarun" - corre más rápido de lo normal
+    - "minime" - los jugadores miden la mitad
+    - "mirror" - espejito, espejito
+    - "myfavtexture" - todas las superficies del mundo y de los brushes muestran la misma textura (solo visual, del lado del cliente)
+    - "napkinstory" - la leyenda resumida en dos palabras
+    - "negativepi" - pi ahora vale -1
+    - "nelliaschoice" - una tecla aleatoria que no es de movimiento se vuelve mortal; pulsarla hace detonar al jugador activo
+    - "nobackgrounds" - código sin fondos del GameShark de GoldenEye 007; las paredes, los suelos, los techos y el cielo dejan de dibujarse pero siguen bloqueando y colisionando, mientras que los jugadores, monstruos, objetos, puertas y cristales se siguen dibujando sobre un fondo azul liso (el color de la niebla si hay niebla) (solo visual, del lado del cliente)
+    - "noclip" - atraviesa las paredes
+    - "noduck" - nadie puede agacharse
+    - "nohud" - oculta todo el HUD y la mira excepto el icono de estado de nohud
+    - "nojump" - nadie puede saltar; las volteretas, la escalada de paredes y la patada huracán también se desactivan
+    - "nomouse" - desactiva el movimiento y los botones del ratón para los jugadores vivos activos
+    - "noradar" - oculta del HUD el radar, la brújula y los indicadores del mundo
+    - "noreload" - nadie puede recargar
+    - "notify" - interrumpe a los jugadores con molestas notificaciones de chat
+    - "notthebees" - salen avispones del jugador o monstruo que muere
+    - "oldtime" - la partida se queda sin color
+    - "pacifist" - los frags entre jugadores dan +1 frag a la víctima, sin sumarle una muerte y sin frag para el asesino
+    - "paintball" - las armas y las explosiones dejan manchas de pintura
+    - "paper" - los jugadores son planos
+    - "pinball" - correr con fuerza contra una pared te hace rebotar en vez de deslizarte por ella
+    - "piratehat" - arrr, grumete.
+    - "planted" - no puedes moverte ni saltar mientras mantienes pulsado un botón de disparo
+    - "plumber" - aparece con llaves de tubo dobles
+    - "pogo" - cada aterrizaje vuelve a saltar
+    - "portal" - ahora piensas con portales
+    - "predator" - visión térmica de Predator; la vista se convierte en bandas de calor en falso color, con paredes frías azules, jugadores y monstruos vivos brillando en rojo y amarillo, cadáveres enfriándose, cohetes ardiendo y objetos tibios (solo visual, del lado del cliente)
+    - "pumpkin" - en Halloween, él aparece.
+    - "pushy" - todos los ataques de arma te empujan hacia atrás como un disparo de gauss
+    - "railguns" - todos aparecen con railguns dobles
+    - "randomweapon" - aparece con un arma elegida al azar
+    - "rats" - hace aparecer muchas ratas explosivas en el mapa
+    - "regen" - todos los jugadores vivos que no son espectadores regeneran primero salud y luego armadura
+    - "revive" - el primer frag mortal entre jugadores de cada vida revive al instante a la víctima en el sitio con el equipo inicial predeterminado; el asesino no gana frag y la víctima no suma muerte
+    - "ricochet" - el mejor mod de la historia
+    - "rocketbees" - los avispones son explosivos
+    - "rocketcrowbar" - aparece con una palanca cohete y todos los cohetes vuelan como borrachos
+    - "rocketenemies" - como el truco de GoldenEye 007, los monstruos enemigos disparan cohetes en vez de balas, y el resto de enemigos también disparan cohetes a un jugador que puedan ver (solo en un jugador y Horde)
+    - "rocketjump" - tus propios cohetes te lanzan muy alto con un daño mínimo para ti
+    - "rockets" - ¡probabilidad aleatoria de lanzar cohetes al atacar!
+    - "sanic" - un santa malvado y sanic con gorro de santa se alían contra ti
+    - "santahat" - todos llevan un gorro de santa y dicen jojojo al azar
+    - "sildenafil" - la pantalla se vuelve azul
+    - "skyhook" - si un jugador toca una textura de cielo, revienta en pedazos
+    - "sleepy" - los jugadores humanos activos sufren fundidos a negro periódicos, como si cabecearan de sueño
+    - "slide" - todos hacen sin parar bucles de deslizamiento al estilo Selaco
+    - "slowbullets" - las balas viajan despacio hacia el objetivo
+    - "slowmo" - ¡todo va a la mitad de velocidad! (¡solo un jugador!)
+    - "slowweapons" - todas las armas son más lentas.
+    - "snarkbar" - si tu palanca lanzada golpea algo, suelta cinco snarks a tu nombre en el punto de impacto
+    - "snowballs" - probabilidad aleatoria de lanzar bolas de nieve al atacar
+    - "speedup" - ¡todo va un 50% más rápido! (¡solo un jugador!)
+    - "stahp" - ¡algunos sonidos se sustituyen por stahp!
+    - "stomponhead" - aterriza sobre cabezas para reventarlas al instante
+    - "superjump" - salta el triple de alto, sin daño por caída.
+    - "thirdperson" - una experiencia extracorporal
+    - "three" - tres mutators aleatorios a la vez
+    - "tinnitus" - baja el volumen de los efectos y añade un zumbido
+    - "toilet" - el juego se va por el retrete, no hemos hecho daño a nadie.
+    - "topsyturvy" - todo se pone patas arriba (¡solo un jugador!)
+    - "triplebang" - cada disparo lanza tres tiros
+    - "turrets" - aparecen torretas al azar que disparan balas y cohetes a todos
+    - "unchaos" - para desactivar el modo caos
+    - "upsidedown" - invierte la vista de arriba abajo
+    - "vampire" - causa daño para absorber salud de jugadores y monstruos
+    - "vested" - todos empiezan con chaleco
+    - "victor" - la caja de armas que suelta el jugador muerto vuela solo hacia quien le hizo el frag durante un máximo de 10 segundos
+    - "virtualboy" - pantalla de Nintendo Virtual Boy; la vista se convierte en una imagen LED roja y negra de baja resolución con bordes de alambre rojo brillante, y el HUD también se vuelve rojo (solo visual, del lado del cliente)
+    - "volatile" - los jugadores explotan al recibir un frag
+    - "vvvvvv" - saltar invierte tu gravedad; camina boca abajo por el techo y vuelve a saltar para caer al suelo
+    - "waterhurt" - si un jugador toca el agua, revienta en pedazos
+    - "weakenemies" - los monstruos enemigos, las torretas y los helicópteros mueren de un solo golpe (solo en un jugador y Horde)
+    - "xray" - geometría transparente del GameShark de GoldenEye 007; las paredes, suelos y techos cercanos se vuelven semitransparentes y dejan ver las salas y los jugadores que hay detrás (solo visual, del lado del cliente)
+- "sv_bots_hook [0|1]" - los bots usan el gancho en combate
+- "sv_botaccuracy [0-2]" - precisión de puntería de los bots, donde 0 es letal, 1 es la predeterminada y 2 es descuidada (igual que "bot_aim_difficulty", se puede votar mediante botoptions.txt)
+- "sv_botsmelee [0|1]" - activa o desactiva el combate cuerpo a cuerpo de los bots
+- "sv_botsvote [0|1]" - los bots participan en todos los menús de votación (RTV y fin de partida); si está activado, cada bot vota unos segundos después de que se abra el menú
+- "sv_breakabletime" - segundos antes de que reaparezca una entidad rompible
+- "sv_chaosfilter" - lista de mutators que se ignoran en el modo caos
+- "sv_defaultbots [0-31|-1]" - número de bots añadidos al servidor, -1 para el modo manual
+- "sv_disallowlist" - lista de entidades que no aparecerán
+- "sv_infiniteammo [0|1|2]" - Munición infinita al estilo CS 1.6
+    - "1" - el cargador del arma es infinito
+    - "2" - el arma tiene munición infinita para recargar
+- "sv_instantmutators [0|1]" - Activa o desactiva los mutators instantáneos
+    - Consulta "sv_addinstantmutator" para ver la lista de mutators instantáneos y sus índices
+    - "allguns" (5) solo sale en un jugador; los servidores multijugador nunca lo reciben
+- "sv_jumpheight 45" - Ajusta la altura de salto del jugador
+- "sv_mutatorcount [3 (0-7)]" - cuántos mutators rotan en el modo caos
+- "sv_mutatorlist" - lista separada por punto y coma de mutators que se añaden en secuencia
+- "sv_mutatortime [30 (10-120)]" - cuánto dura un mutator en segundos (aprox.)
+- "sv_slowbullets [0|1]" - todas las balas van más despacio
+- "sv_weather [0|1]" - permite o impide los efectos meteorológicos en el servidor

@@ -1,0 +1,299 @@
+Server-Befehle:
+
+- "help_server" - Zeigt bestimmte Server-Optionen von Cold Ice Remastered an
+- "help_server_more" - Zeigt weitere Server-Optionen von Cold Ice Remastered an
+- "addbot" - Einen Bot hinzufügen
+- "bot_aim_difficulty [0-2]" - Zielgenauigkeit der Bots, 0 ist perfekt und 2 ist schlampig
+- "bot_reaction_time [seconds]" - globaler Multiplikator für die Reaktionsverzögerung der Bots (0 schaltet sie ab)
+- "bot_reaction_time_max [seconds]" - Obergrenze des Fensters für die Reaktionsverzögerung der Bots
+- "bot_reaction_time_min [seconds]" - Untergrenze des Fensters für die Reaktionsverzögerung der Bots
+- "bot_si_defend [team] [percent]" - Verteidigungsanteil pro Team im Einzelspieler (1 = MCL, 2 = AFD)
+- "bot_speed [skill] [speed]" - überschreibt die Laufgeschwindigkeit einer Bot-Stufe (1-5)
+- "botdontshoot [0|1]" - Angriffe der Bots auf andere ein- oder ausschalten
+- "botfinditem [0|1]" - Gegenstandssuche der Bots ein- oder ausschalten
+- "botmaxspeed [units]" - Laufgeschwindigkeit der Bots festlegen
+- "botpause [0|1]" - Bots bleiben auf der Stelle stehen
+- "botskill [1-5]" - Standard-Stufe für neue Bots
+- "kickall" - alle Bots vom Server werfen
+- "mp_allowrunes [0|1|2+]" - Powerup-Runen auf dem Server erlauben; Werte > 1 erlauben doppelte Runentypen (ohne Begrenzung auf einzigartige Runen)
+- "mp_allowvoiceovers [0|1]" - Öffentliche Sprachausgaben erlauben
+- "mp_busterscount [1-3]" - Maximale Anzahl an Busters während des Spiels
+- "mp_coldspotspawn" - Name der Entität, an der der Spot erscheint
+- "mp_coldspottime" - Zeit in Sekunden, nach der sich der Spot bewegt
+- "mp_ctcsecondsforpoint" - Sekunden, die du die Chumtoad für einen Punkt halten musst
+- "mp_ctctoadcount [1-5]" - Maximale Anzahl an Chumtoads bei Capture the Chumtoad
+- "mp_ctfdistance" - Mindestabstand zwischen den Flaggen in Einheiten
+- "mp_ctfspawn1" - Name der Entität, an der die blaue Basis auf der Karte erscheint
+- "mp_ctfspawn2" - Name der Entität, an der die rote Basis auf der Karte erscheint
+- "mp_dualsonly [0|1]" - Alle Waffen durch Doppelwaffen ersetzen
+- "mp_floatingweapons [0|1]" - Schwebende Waffen in der Welt wie in Quake
+- "mp_gamemode" - Spielmodus auswählen
+    - "arena" - 1-gegen-1-Arena, zwei mögliche Sieger werden ausgewählt und kämpfen bis zum Fraglimit
+    - "busters" - ein Spieler hat den Egon und jagt Geister
+    - "chilldemic" - überlebe das Virus
+    - "coldskull" - sammle als Erster alle Schädel!
+    - "coldspot" - bleib in einer wandernden Zone, um Punkte zu erzielen.
+    - "ctc" - Capture the Chumtoad, halte sie fest, um Punkte zu bekommen!
+    - "ctf" - Capture the Flag, schnapp dir die Flagge und bring sie zur Basis!
+    - "ffa" - klassisches Jeder-gegen-jeden-Deathmatch
+    - "gungame" - erhalte für Frags bestimmte Waffen und steige auf!
+    - "horde" - kämpfe gegen NPCs, überlebe die Wellen.
+    - "instagib" - schnapp dir einen Zapper und leg los.
+    - "jvs" - Jesus vs Santa - Jesus hat die alleinige Pflicht, alle Santas zu erledigen
+    - "kts" - Team-Fußball mit einem großen Schneeball
+    - "lms" - Battle Royale, schütze deine Leben in einer schrumpfenden sicheren Zone
+    - "loot" - Teamspiel mit verstecktem Loot, bring ihn ins Ziel
+    - "prophunt" - spawne als Gegenstand und versteck dich vor den Jägern
+    - "shidden" - einige sind unsichtbar und mit tödlichen Fürzen ausgerüstet.
+    - "snowball" - Schneeball-Arena - kämpfe mit Schneebällen und Nahkampf und tausche Schneebälle gegen Granaten für die Zweithand!
+    - "teamplay" - Frags im Team
+- "mp_ggfrags" - Anzahl der Frags für das nächste Waffen-Upgrade
+- "mp_ggstartlevel" - Legt die Startstufe von Gun Game fest
+- "mp_ggsteallevel [0|1]" - Stufenklau aktivieren, wenn man mit einem Schlag gefraggt wird
+- "mp_ggsuicide [0|1]" - Bei Selbst-Frag eine Stufe verlieren, wenn aktiviert
+- "mp_grabsky [0|1]" - Erlaubt Enterhaken und Portale am Himmel
+- "mp_grapplinghook [0|1]" - Enterhaken auf dem Server erlauben
+- "mp_grapplinghookdeploytime 1.0" - Zeit (Sekunden), bis der nächste Enterhaken ausgeworfen werden kann
+- "mp_holsterweapons [0|1]" - Waffen wegstecken für realistischeres Gameplay
+- "mp_hunterselfcost" - Schaden, den der Jäger beim Abfeuern seiner Waffe selbst erleidet
+- "mp_iceblood [0|1]" - Blaues Blut aktivieren
+- "mp_icesprites [0|1]" - Zwischen ausgewählten Eis- und echten Umgebungs-Sprites wechseln
+- "mp_interactiveitems" - Eine durch Semikolons getrennte Liste von Gegenständen, die "interaktiv" sind (kickbar, aufhebbar)
+    - Beispiel: mp_interactiveitems "grenade;monster_satchel;monster_chumtoad;monster_snark;monster_barrel;gib;kts_snowball"
+- "mp_ktsspawn1" - Name der Entität, an der das blaue Tor in KTS erscheint
+- "mp_ktsspawn2" - Name der Entität, an der das rote Tor in KTS erscheint
+- "mp_meleedrop [0|1]" - Tritte und Schläge können Waffen aus der Hand schlagen
+- "mp_moreblood [0-5]" - Blutmenge um das 0- bis 5-Fache erhöhen
+- "mp_nukemode [0|1|2]" - 2 - Atombombe tötet alle, 1 - Flächenschaden, 0 - furzt nichts als Blasen
+- "mp_prophealth" - Legt die Startgesundheit der Props fest
+- "mp_prophunttime [time]" - legt fest, wie lange die Jäger eingefroren sind
+- "mp_randomgamemodes [0|1]" - wählt bei Kartenwechsel einen zufälligen Spielmodus
+- "mp_randomweapon [0|1]" - Mit einer zufälligen Waffe spawnen
+- "mp_roundfraglimit" - Legt die maximalen Frags pro Runde in einer 1-gegen-1-Arena fest
+- "mp_roundlimit" - Legt die maximale Anzahl an Runden vor einem Kartenwechsel fest
+- "mp_roundtimelimit" - Legt die maximale Dauer einer Runde fest
+- "mp_roundwaittime" - Legt die Sekunden zwischen den Runden fest
+- "mp_royaledamage [0|1]" - Schaden außerhalb der sicheren Zone aktivieren
+- "mp_royaleteam [0|1]" - Legt die Team-Option für Battle Royale fest
+- "mp_rtvcooldown [sec]" - legt die Wartezeit zwischen erfolgreichen RTV-Abstimmungen fest
+- "mp_rtvtime [sec]" - legt die Dauer der Echtzeit-Abstimmung fest
+- "mp_spawnitems" - Gegenstände spawnen oder nicht
+- "mp_spawnprotectiontime" - Zeit in Sekunden, in der ein Spieler vor Schaden geschützt ist
+- "mp_spawnweaponlist "weapon_9mmhandgun"" - Eine durch Semikolons getrennte Liste der Startwaffen des Spielers
+- "mp_spawnweapons" - Waffen spawnen oder nicht
+- "mp_startwithall [0|1]" - Mit allen Waffen starten
+- "mp_startwithlives" - Legt die Startleben bei Last Man Standing fest
+- "mp_voting [time]" - Abstimmung am Kartenende mit Timer ein- oder ausschalten
+- "sv_acrobatics [0|1]" - Wandklettern, Slides und Flips erlauben oder verbieten
+- "sv_addinstantmutator [index]" - Einen Sofort-Mutator sofort anwenden, ausgewählt über seinen Index unten
+    - Beispiel: sv_addinstantmutator 6 zeigt allen den Bluescreen
+    - Wird beim nächsten Mutator-Tick angewendet (innerhalb einer Sekunde); zwischen den Runden rundenbasierter Modi wartet er auf die nächste Runde
+    - Funktioniert unabhängig davon, ob "sv_instantmutators" an oder aus ist, und setzt den Timer für Sofort-Mutators nicht zurück
+    - Jeder Sofort-Mutator behält die Regeln seines Spielmodus, daher melden manche "hier nichts erlaubt!" in Modi, die sie sperren
+    - Indizes außerhalb der Liste geben eine Warnung in der Serverkonsole aus
+    - Die Indizes folgen der alphabetischen Reihenfolge der Namen unten, ein neuer Sofort-Mutator verschiebt also jeden Index danach; prüfe nach einem Update Configs, die Indizes verwenden
+    - "0" - +1 health: alle erhalten 1 Gesundheit
+    - "1" - +100 armor: alle erhalten 100 Rüstung, bis zum Maximum
+    - "2" - +100 health: alle erhalten 100 Gesundheit, bis zur maximalen Gesundheit
+    - "3" - 1 health: alle fallen auf 1 Gesundheit
+    - "4" - accept all cookies: eine Cookie-Zustimmungswand unterbricht das Spiel; akzeptiere, um weiterzuspielen, lehne ab, um getrennt zu werden
+    - "5" - allguns: du bekommst jede Waffe, die das Spiel erlaubt (nur Einzelspieler; wird auf Mehrspieler-Servern abgelehnt)
+    - "6" - bsod: ein Bluescreen übernimmt den Bildschirm, bis du auf "Erfolgreich gescheitert" klickst
+    - "7" - butterfingers: alle lassen die Waffe in ihren Händen fallen
+    - "8" - drugparty: eine scharfe Drogen-Annäherungsmine fällt allen vor die Füße; lauf weg, bevor sie nach 2,5 Sekunden scharf ist
+    - "9" - dryfire: das Magazin aller wird geleert, Zeit zum Nachladen
+    - "10" - dualwield: die Waffe in deinen Händen wird zur Doppelversion
+    - "11" - extra ammo: alle bekommen zusätzliche Munition für ihre aktuelle Waffe
+    - "12" - freezer: die Hälfte der Spieler wird zufällig ausgewählt und volle 6 Sekunden lang eingefroren, die andere Hälfte bekommt eine Frostkanone, um sie zu zerschmettern, bevor sie auftauen
+    - "13" - hot potato: vor allen fällt eine scharfe Granate zu Boden
+    - "14" - hotfingers: alle werfen die Waffe in ihren Händen als scharfen Sprengsatz
+    - "15" - human assassin: vor allen erscheint eine Attentäterin
+    - "16" - insurrection: ein Trupp Soldaten stürmt die Deathmatch-Spawnpunkte, telefraggt alle, die darauf stehen, und jagt Spieler und Monster (benötigt mp_allowmonsters 1)
+    - "17" - kaboom: alles Zerstörbare auf der Karte (Kisten, Glas, Lüftungen, ...) zerbricht und explodiert gleichzeitig
+    - "18" - knifevolley: alle werfen einen Fächer aus fünf Messern, die beim Aufprall verschwinden
+    - "19" - longjump: alle mit Anzug bekommen ein Weitsprungmodul, bis sie sterben (das Weitsprung-Symbol erscheint im HUD)
+    - "20" - maxammo: die Munition deiner aktuellen Waffe wird bis zum Maximum aufgefüllt
+    - "21" - nice: alle werden auf 69 Gesundheit und 69 Rüstung gesetzt
+    - "22" - noarmor: alle verlieren ihre gesamte Rüstung (Spieler im Gott-Modus und Jesus in Jesus vs Santa behalten ihre)
+    - "23" - nothing: nichts passiert
+    - "24" - nukeparty: eine scharfe Atom-Annäherungsmine fällt allen vor die Füße; lauf weg, bevor sie nach 2,5 Sekunden scharf ist (nicht in Modi, die die Atombombe ablehnen)
+    - "25" - passitleft: alle geben die Waffe in ihren Händen an den nächsten Spieler weiter
+    - "26" - pet chumtoad: vor allen wird eine Chumtoad hingeworfen (nicht in Modi, die "chumxplode" sperren)
+    - "27" - pet snark: vor allen wird ein Snark hingeworfen
+    - "28" - pipevolley: alle werfen einen Fächer aus fünf Brecheisen, die beim Aufprall verschwinden
+    - "29" - proxparty: eine scharfe Annäherungsmine fällt allen vor die Füße; lauf weg, bevor sie nach 2,5 Sekunden scharf ist
+    - "30" - random damage: alle erleiden 10 bis 20 Schaden
+    - "31" - randomammo: alle bekommen dieselbe zufällige Munition
+    - "32" - randomitem: alle bekommen denselben zufälligen Gegenstand (Medikit, Batterie oder Weitsprungmodul)
+    - "33" - randomrune: alle bekommen dieselbe zufällige Rune, die ihre bisherige ersetzt
+    - "34" - randomweapon: alle bekommen dieselbe zufällige Waffe
+    - "35" - remove func_*: eine zufällige Art von Brush-Entität der Karte (Türen, Wände, Knöpfe, Aufzüge, ...) verschwindet bis zur nächsten Karte
+    - "36" - robinhood: der beste Fragger wird entwaffnet und der Letzte bekommt seine Waffen
+    - "37" - roulette: alle bekommen eine andere zufällige Waffe
+    - "38" - runeburst: alle, die eine Rune tragen, lassen sie gleichzeitig fallen
+    - "39" - runeshuffle: getragene Runen wandern zum nächsten Runenträger weiter
+    - "40" - six seven: alle werden auf 67 Gesundheit und 67 Rüstung gesetzt
+    - "41" - swap health and armor: Gesundheit und Rüstung tauschen die Plätze
+    - "42" - tripmine: vor allen wird eine Stolperdrahtmine auf dem Boden platziert
+    - "43" - unarm: alle werden bis auf die Fäuste entwaffnet
+    - "44" - wrenchvolley: alle werfen einen Fächer aus fünf Rohrzangen, die beim Aufprall verschwinden
+- "sv_addmutator" - Mutators zum Spiel hinzufügen.
+    - Gib die Dauer in Sekunden innerhalb der Anführungszeichen nach dem Mutator-Namen an
+        - Beispiel: sv_addmutator "megarun" setzt die Dauer auf den Wert von sv_mutatortime (in Sekunden)
+        - Beispiel: sv_addmutator "megarun 120" für 120 Sekunden
+        - Beispiel: sv_addmutator "megarun 0" für eine dauerhafte Wirkung bis zum Kartenwechsel oder bis er entfernt wird
+    - "999" - starte mit 999 Gesundheit und Batterie.
+    - "amidead" - neigt die Ansicht um achtzig Grad
+    - "ammoregen" - alle lebenden Spieler, die nicht zuschauen, regenerieren Munition der aktiven Waffe
+    - "astronaut" - die Schwerkraft wird verringert
+    - "autoaim" - alle Waffen haben extreme Zielhilfe.
+    - "autorun" - du kannst nie aufhören, vorwärts zu rennen; du kannst nur lenken und seitwärts laufen (Bots sind nicht betroffen)
+    - "backwards" - Bewegungstasten sind vertauscht, vorwärts läuft rückwärts und links läuft nach rechts (Bots sind nicht betroffen)
+    - "barrels" - starte mit der Gravity Gun, brennende Sprengfässer erscheinen, um sie auf andere zu werfen
+    - "berserker" - dreh durch mit Kettensägen und Fäusten.
+    - "bigfoot" - die Schrittweite ist irre groß
+    - "bighead" - die Köpfe der Spieler sind riesig
+    - "blur" - Bewegungsunschärfe; jedes Bild verschmiert ins nächste, sodass alles, was sich bewegt, eine verblassende Spur hinterlässt (nur clientseitiger Effekt)
+    - "busters" - alle spawnen mit dem Egon
+    - "cantaim" - wie der Cheat aus GoldenEye 007 können feindliche Monster nicht zielen: Kugeln, Raketen, Strahlen, Spucke und Hornissen fliegen daneben, und Klauen, Bisse und Headcrab-Sprünge gehen ins Leere (nur Einzelspieler und Horde)
+    - "chaos" - wählt alle 30 Sekunden zufällig drei Mutators!
+    - "chumxplode" - direkt nach einer Explosion erscheint eine Killer-Chumtoad
+    - "closeup" - Kimme und Korn sind fest eingerastet
+    - "coolflesh" - Gibs bleiben länger liegen, heb Gibs auf und iss sie, um so viel zu heilen wie mit einem Medikit
+    - "cowboy" - Cowboyhüte mit doppelten Kanonen!
+    - "crate" - Kistenkrieg in den 2020ern.
+    - "credits" - zeigt alle Mitwirkenden in einer Endlosschleife.
+    - "dealter" - natürlich geht es um Fürze
+    - "discomode" - Disco-Modus aus dem GoldenEye 007 GameShark; jedes Polygon wird in einer grellen Volltonfarbe oder in Regenbogenfarben bemalt, die mehrmals pro Sekunde blinken und wechseln (nur clientseitiger Effekt; schnelles Blinken)
+    - "dontshoot" - wer eine Waffe abfeuert, explodiert.
+    - "drunk" - deine Sicht schwankt und dreht sich ständig
+    - "ducked" - alle müssen geduckt bleiben
+    - "expcrowbar" - alle bekommen ein Brecheisen, dessen Hiebe bei Kontakt explodieren
+    - "exploder" - lebende Spieler explodieren nach einem zufälligen Timer, die Explosion verletzt alle in der Nähe
+    - "explosiveai" - die KI explodiert, wenn sie ihre nächste Aufgabe nicht findet
+    - "fadetoblack" - aktive lebende Spieler sehen bei sinkender Gesundheit ein stärkeres Abdunkeln, während Angreifer mit wenig Gesundheit bis zu 3-fachen Schaden verursachen
+    - "fastanimation" - wie der Cheat aus GoldenEye 007 bewegen, laufen, drehen und greifen Monster mit doppelter Geschwindigkeit an (nur Einzelspieler und Horde)
+    - "fastweapons" - alle Waffen sind schneller.
+    - "firebullets" - alle Leuchtspuren sind heiß
+    - "firestarter" - starte mit einem Flammenwerfer
+    - "floorislava" - der Boden versengt deine Stiefel
+    - "fly" - fliege wie mit Noclip, aber Wände, Böden und Spieler blockieren dich weiterhin; lenke mit dem Blick, Springen steigt, Ducken sinkt, kein Fallschaden (Bots sind nicht betroffen)
+    - "fog" - dichter Nebel zieht auf
+    - "fragswap" - bei Frags zwischen Spielern erhält das Opfer die Frags des Angreifers plus den Frag-Gewinn, während der Angreifer die Frags des Opfers vor dem Kill erhält
+    - "godmode" - alle sind unverwundbar
+    - "goldeneye" - Zahlen für Gesundheit und Rüstung werden entfernt; gebogene Balken im Stil von GoldenEye 007 für Gesundheit (rot/orange) und Rüstung (blau) erscheinen kurz bei Treffern
+    - "goldenguns" - Waffen fraggen mit einem Schuss
+    - "grenades" - beim Angriff wird mit einer gewissen Chance eine Granate geworfen
+    - "halflife" - blendet die HUD-Elemente von Cold Ice aus für einen schlichten Half-Life-Look
+    - "headshot" - nur ein Kopfschuss als finaler Treffer kann einen anderen Spieler töten; andere tödliche Treffer lassen ihn mit 1 Gesundheit zurück und geben keinen Frag
+    - "heavy" - Spieler haben doppelte Schwerkraft: niedrige Sprünge und harte Landungen
+    - "hitstun" - wie in GoldenEye 007 kann sich ein verletzter Spieler oder ein verletztes Monster einen Moment lang nicht bewegen oder angreifen
+    - "ice" - der gesamte Boden ist mit Eis bedeckt
+    - "infiniteammo" - alle Waffen haben unendlich Munition
+    - "instagib" - spawne mit einer Zapgun, die mit einem Treffer tötet
+    - "inverse" - Farben sind invertiert
+    - "invisible" - alle sind teilweise unsichtbar!
+    - "itemsexplode" - Waffen und Gegenstände reagieren auf Explosionen
+    - "jack" - wir machen es erst, wenn du es bestellst.
+    - "jeepathon" - alle sind ein Jeep.
+    - "jope" - alles ist ein Jope!
+    - "lightsout" - alle Lichter sind aus, aber deine Taschenlampe hat unbegrenzte Batterie
+    - "linemode" - Linienmodus aus GoldenEye 007; die Welt wird weiß ausgewaschen und nur Kanten von Modellen und Geometrie werden schwarz nachgezeichnet (nur clientseitiger Effekt)
+    - "loopback" - teleportiert dich an den Ort deines letzten Frags
+    - "marshmellow" - zurück ins Jahr 1999.
+    - "maxpack" - lässt alle Waffen und Munition im Spiel fallen (nur Mehrspieler!)
+    - "mcclane" - kehrt das Waffen-Viewmodel oben und unten um
+    - "megarun" - schneller rennen als normal
+    - "minime" - Spieler sind halb so groß
+    - "mirror" - Spieglein, Spieglein an der Wand
+    - "myfavtexture" - jede Welt- und Brush-Oberfläche zeigt dieselbe Textur (nur clientseitiger Effekt)
+    - "napkinstory" - die Legende, reduziert auf zwei Worte
+    - "negativepi" - Pi ist jetzt -1
+    - "nelliaschoice" - eine zufällige Nicht-Bewegungstaste wird tödlich; wer sie drückt, explodiert
+    - "nobackgrounds" - No-Background-Code aus dem GoldenEye 007 GameShark; Wände, Böden, Decken und der Himmel werden nicht mehr gezeichnet, blockieren und kollidieren aber weiterhin, während Spieler, Monster, Gegenstände, Türen und Glas vor einem flachen blauen Hintergrund gezeichnet werden (bei Nebel in der Nebelfarbe) (nur clientseitiger Effekt)
+    - "noclip" - fliege durch Wände
+    - "noduck" - niemand kann sich ducken
+    - "nohud" - blendet alle HUD- und Fadenkreuz-Elemente aus, außer dem nohud-Statussymbol
+    - "nojump" - niemand kann springen; Flips, Wandklettern und der Hurricane-Kick sind ebenfalls aus
+    - "nomouse" - Mausbewegung und Maustasten für aktive lebende Spieler abschalten
+    - "noradar" - blendet Radar, Kompass und Weltmarkierungen im HUD aus
+    - "noreload" - niemand kann nachladen
+    - "notify" - nervt Spieler mit lästigen Chat-Benachrichtigungen
+    - "notthebees" - aus getöteten Spielern oder Monstern schlüpfen Hornissen
+    - "oldtime" - das Spiel wird entsättigt
+    - "pacifist" - Frags zwischen Spielern geben dem Opfer +1 Frag, keinen Tod und dem Killer keinen Frag
+    - "paintball" - Waffen und Explosionen hinterlassen Farbflecken
+    - "paper" - Spieler sind flach
+    - "pinball" - wer mit Schwung gegen eine Wand rennt, prallt zurück, statt an ihr entlangzurutschen
+    - "piratehat" - arrr, Matrose.
+    - "planted" - du kannst dich nicht bewegen oder springen, solange du eine Feuertaste hältst
+    - "plumber" - spawne mit doppelten Rohrzangen
+    - "pogo" - jede Landung springt erneut
+    - "portal" - jetzt denkst du mit Portalen
+    - "predator" - Wärmebild des Predators; die Ansicht wird zu gestreiften Falschfarben, kalte blaue Wände, lebende Spieler und Monster glühen rot und gelb, abkühlende Leichen, brennende Raketen und lauwarme Gegenstände (nur clientseitiger Effekt)
+    - "pumpkin" - an Halloween erscheint er.
+    - "pushy" - alle Waffenangriffe stoßen dich zurück wie ein Gauss-Angriff
+    - "railguns" - alle spawnen mit doppelten Railguns
+    - "randomweapon" - spawne mit einer zufällig ausgewählten Waffe
+    - "rats" - spawnt zahlreiche explosive Ratten auf der Karte
+    - "regen" - alle lebenden Spieler, die nicht zuschauen, regenerieren zuerst Gesundheit, dann Rüstung
+    - "revive" - der erste tödliche Frag zwischen Spielern pro Spawn belebt das Opfer sofort an Ort und Stelle mit der Standard-Startausrüstung wieder; der Killer erhält keinen Frag und das Opfer keinen Tod
+    - "ricochet" - der beste Mod, der je gemacht wurde
+    - "rocketbees" - Hornissen sind explosiv
+    - "rocketcrowbar" - spawne mit einem Raketen-Brecheisen, alle Raketen fliegen betrunken
+    - "rocketenemies" - wie der Cheat aus GoldenEye 007 feuern feindliche Monster Raketen statt Kugeln, und jeder andere Gegner feuert ebenfalls Raketen auf einen Spieler, den er sieht (nur Einzelspieler und Horde)
+    - "rocketjump" - eigene Raketen schleudern dich hoch bei minimalem Eigenschaden
+    - "rockets" - beim Angriff wird mit einer gewissen Chance eine Rakete abgefeuert!
+    - "sanic" - der böse Santa und Sanic mit Weihnachtsmütze verbünden sich gegen dich
+    - "santahat" - alle tragen eine Weihnachtsmütze und sagen zufällig hohoho
+    - "sildenafil" - der Bildschirm wird blau
+    - "skyhook" - wer eine Himmelstextur berührt, wird zerfetzt
+    - "sleepy" - aktive menschliche Spieler bekommen regelmäßig schwarze Abblendungen, als würden sie einnicken
+    - "slide" - alle führen ständig Slide-Schleifen wie in Selaco aus
+    - "slowbullets" - Kugeln fliegen langsam zum Ziel
+    - "slowmo" - alles ist um die Hälfte verlangsamt! (nur Einzelspieler!)
+    - "slowweapons" - alle Waffen sind langsamer.
+    - "snarkbar" - wenn dein geworfenes Brecheisen etwas trifft, erscheinen am Aufprallort fünf Snarks, die dir zugerechnet werden
+    - "snowballs" - beim Angriff wird mit einer gewissen Chance ein Schneeball geworfen
+    - "speedup" - alles ist um die Hälfte beschleunigt! (nur Einzelspieler!)
+    - "stahp" - einige Sounds werden durch stahp ersetzt!
+    - "stomponhead" - lande auf Köpfen, um sofort zu zerfetzen
+    - "superjump" - springe dreimal so hoch, kein Fallschaden.
+    - "thirdperson" - eine außerkörperliche Erfahrung
+    - "three" - drei zufällige Mutators gleichzeitig
+    - "tinnitus" - senkt die Effektlautstärke und fügt ein Summen hinzu
+    - "toilet" - das Spiel ist im Klo, wir haben niemandem wehgetan.
+    - "topsyturvy" - alles steht auf dem Kopf (nur Einzelspieler!)
+    - "triplebang" - jeder Abzug feuert drei Schüsse
+    - "turrets" - Geschütztürme erscheinen zufällig und feuern Kugeln und Raketen auf alle
+    - "unchaos" - schaltet den Chaos-Modus ab
+    - "upsidedown" - kehrt die Ansicht oben und unten um
+    - "vampire" - verursache Schaden, um Spielern und Monstern Gesundheit zu entziehen
+    - "vested" - alle starten mit einer Weste
+    - "victor" - die fallengelassene Waffenkiste eines gefraggten Spielers gleitet bis zu 10 Sekunden lang nur zum Fragger
+    - "virtualboy" - Anzeige des Nintendo Virtual Boy; die Ansicht wird zu einem niedrig aufgelösten rot-schwarzen LED-Bild mit hellroten Drahtgitterkanten, und auch das HUD wird rot (nur clientseitiger Effekt)
+    - "volatile" - Spieler explodieren, wenn sie gefraggt werden
+    - "vvvvvv" - Springen kehrt deine Schwerkraft um, lauf kopfüber an der Decke und spring erneut, um zurück auf den Boden zu fallen
+    - "waterhurt" - wer Wasser berührt, wird zerfetzt
+    - "weakenemies" - feindliche Monster, Geschütztürme und Kampfhubschrauber sterben durch jeden einzelnen Treffer (nur Einzelspieler und Horde)
+    - "xray" - Durchsicht-Geometrie aus dem GoldenEye 007 GameShark; nahe Wände, Böden und Decken werden halbtransparent und zeigen die Räume und Spieler dahinter (nur clientseitiger Effekt)
+- "sv_bots_hook [0|1]" - Bots nutzen den Enterhaken im Kampf
+- "sv_botaccuracy [0-2]" - Zielgenauigkeit der Bots, 0 ist tödlich, 1 ist Standard und 2 ist schlampig (wie "bot_aim_difficulty", über botoptions.txt abstimmbar)
+- "sv_botsmelee [0|1]" - Nahkampf der Bots ein- oder ausschalten
+- "sv_botsvote [0|1]" - Bots nehmen an jedem Abstimmungsmenü teil (RTV und Spielende); wenn aktiv, stimmt jeder Bot einige Sekunden nach dem Öffnen des Menüs ab
+- "sv_breakabletime" - Sekunden, bevor eine zerstörbare Entität neu erscheint
+- "sv_chaosfilter" - eine Liste von Mutators, die im Chaos-Modus ignoriert werden
+- "sv_defaultbots [0-31|-1]" - Anzahl der Bots auf dem Server, -1 für den manuellen Modus
+- "sv_disallowlist" - eine Liste von Entitäten, die nicht spawnen
+- "sv_infiniteammo [0|1|2]" - Unendlich Munition wie in CS 1.6
+    - "1" - macht das Magazin der Waffe unendlich
+    - "2" - gibt der Waffe unendlich Munition zum Nachladen
+- "sv_instantmutators [0|1]" - Sofort-Mutators ein- oder ausschalten
+    - Siehe "sv_addinstantmutator" für die Liste der Sofort-Mutators und ihre Indizes
+    - "allguns" (5) kommt nur im Einzelspieler vor; Mehrspieler-Server bekommen ihn nie
+- "sv_jumpheight 45" - Sprunghöhe des Spielers anpassen
+- "sv_mutatorcount [3 (0-7)]" - wie viele Mutators im Chaos-Modus rotiert werden
+- "sv_mutatorlist" - durch Semikolons getrennte Liste von Mutators, die nacheinander hinzugefügt werden
+- "sv_mutatortime [30 (10-120)]" - wie lange ein Mutator in Sekunden dauert (ungefähr)
+- "sv_slowbullets [0|1]" - alle Kugeln werden verlangsamt
+- "sv_weather [0|1]" - Wettereffekte auf dem Server erlauben oder verbieten
