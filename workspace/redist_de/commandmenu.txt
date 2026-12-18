@@ -1,0 +1,362 @@
+// Command Menu definition
+// 
+// Basic Format:
+//		"<Bound Key>" "<Button Text>" "<Command sent to server>"
+//
+// Or you can check for a specific class:
+//		<Class> "<BoundKey>" "<Button Text>" "<Command sent to server>"
+// Where <Class> is one of: SCOUT, SNIPER, SOLDIER, DEMOMAN, MEDIC, HWGUY, PYRO, SPY, ENGINEER
+// 
+// Or you can check for a specific map:
+//		MAP <MapName> "<BoundKey>" "<Button Text>" "<Command sent to server>"
+// Where <MapName> is the name of the map, without the ".bsp".
+//
+// Or you can check for a specific team:
+//		TEAM1 "<BoundKey>" "<Button Text>" "<Command sent to server>"
+//		TEAM2 "<BoundKey>" "<Button Text>" "<Command sent to server>"
+// TEAM3, TEAM4 work as well
+//
+// Buttons can also open up submenus, as follows:
+// {
+// 	"Some More Options",
+//	{
+//		...
+//	}
+// }
+//
+// Class can be any of the following:
+//		SCOUT, SNIPER, SOLDER, DEMOMAN, MEDIC, HWGUY, PYRO, SPY, ENGINEER
+//	Buttons prepended with a class name will only be seen if the player
+//	is that class. 
+//
+// Buttons preceded with "CUSTOM" are handled in special ways. They can only be moved
+// around or deleted.
+//
+//
+// Limitations:
+//		Maximum of 40 menus.
+//		Maximum of 100 buttons per menu.
+
+//--------------------------------------------------------
+// Everything below here is editable
+
+"0" "Teams"
+{
+    "0" "Zuschauermenü" "menu"
+    "1" "Auto-Join" "auto_join"
+    "2" "Zu Team Blau" "join_blue"
+    "3" "Zu Team Rot" "join_red"
+    "4" "Zuschauen" "spectate"
+}
+"1" "Wahl"
+{
+    "0" "Spielende-Wahl" "say vote"
+    "1" "RTV Spielmodus" "say gamemodes"
+    "2" "RTV Karte" "say maps"
+    "3" "RTV Mutatoren" "say mutators"
+    "4" "RTV Spieloptionen" "say gameoptions"
+    "5" "RTV Serveroptionen" "say serveroptions"
+    "6" "RTV Botoptionen" "say botoptions"
+}
+"2" "Waffen"
+{
+    "0" "Modelle"
+    {
+        "0" "Original" "cl_weaponmodel 0"
+        "1" "Invertiert" "cl_weaponmodel 1"
+        "2" "Vereist" "cl_weaponmodel 2"
+        "3" "Sonderedition" "cl_weaponmodel 3"
+        "4" "Silber" "cl_weaponmodel 4"
+        "5" "Gold" "cl_weaponmodel 5"
+    }
+    "1" "HEV-Ärmel"
+    {
+        "0" "Orange" "cl_sleevemodel 0"
+        "1" "Blau" "cl_sleevemodel 1"
+        "2" "Rot" "cl_sleevemodel 2"
+        "3" "Gelb" "cl_sleevemodel 3"
+        "4" "Grün" "cl_sleevemodel 4"
+    }
+    "2" "Effekte"
+    {
+        "0" "Waffenrauch"
+        {
+            "0" "An" "cl_gunsmoke 1"
+            "1" "Aus" "cl_gunsmoke 0"
+        }
+        "1" "Kugelrauch"
+        {
+            "0" "An" "cl_bulletsmoke 1"
+            "1" "Aus" "cl_bulletsmoke 0"
+        }
+    }
+    "3" "Sprecher"
+    {
+        "0" "Original" "cl_announcehumor 1;cl_voiceoverpath \'\'"
+        "1" "HEV" "cl_announcehumor 1;cl_voiceoverpath hev"
+        "2" "Aus" "cl_announcehumor 0"
+    }
+    "4" "Fadenkreuz-Muni"
+    {
+        "0" "An" "cl_crosshairammo 1"
+        "1" "Aus" "cl_crosshairammo 0"
+    }
+    "4" "Waffenmodell"
+    {
+        "0" "Armposition"
+        {
+            "0" "Rechte Hand" "cl_righthand 1"
+            "1" "Linke Hand" "cl_righthand 0"
+            "2" "Messer links" "cl_righthand -1"
+        }
+        "1" "Waffenpendeln"
+        {
+            "0" "An" "cl_weaponsway 1"
+            "1" "Aus" "cl_weaponsway 0"
+        }
+        "2" "Waffenspielerei"
+        {
+            "0" "An" "cl_weaponfidget 1"
+            "1" "Aus" "cl_weaponfidget 0"
+        }
+        "3" "Waffe einziehen"
+        {
+            "0" "An" "cl_weaponretract 1"
+            "1" "Aus" "cl_weaponretract 0"
+        }
+        "4" "Wippen"
+        {
+            "0" "An" "cl_bobtilt 1"
+            "1" "Aus" "cl_bobtilt 0"
+        }
+        "5" "Neigung"
+        {
+            "0" "An" "cl_viewroll 1"
+            "1" "Aus" "cl_viewroll 0"
+        }
+    }
+}
+"3" "Kampf"
+{
+    "0" "Waffe ablegen" "drop"
+    "1" "Rune ablegen" "drop_rune"
+    "2" "Waffe werfen" "impulse 216"
+    "3" "Force Grab" "impulse 215"
+    "4" "Manöver"
+    {
+        "0" "Tritt" "impulse 206"
+        "1" "Schlag" "impulse 207"
+        "2" "Hurricane-Kick" "impulse 214"
+        "3" "Rutsch" "impulse 208"
+        "4" "Granate werfen" "impulse 209"
+        "5" "Frontflip" "impulse 213"
+        "6" "Backflip" "impulse 212"
+        "7" "Rolle rechts" "impulse 210"
+        "8" "Rolle links" "impulse 211"
+        "9" "Doppelwaffe tauschen" "impulse 205"
+    }
+    "5" "Aktionen"
+    {
+        "0" "Spotten" "taunt"
+        "1" "Tot stellen" "feign"
+        "2" "Waffe wegstecken" "impulse 219"
+    }
+    "6" "Auto-Optionen"
+    {
+        "0" "Auto-Nahkampf"
+        {
+            "1" "An" "cl_am 1"
+            "2" "Aus" "cl_am 0"
+        }
+        "1" "Auto-Waffenwurf"
+        {
+            "1" "An" "cl_awt 1"
+            "2" "Aus" "cl_awt 0"
+        }
+        "2" "Auto-Spotten"
+        {
+            "1" "An" "cl_at 1"
+            "2" "Aus" "cl_at 0"
+        }
+        "3" "Auto-Waffenwechsel"
+        {
+            "1" "An" "cl_aws 1"
+            "2" "Aus" "cl_aws 0"
+        }
+        "4" "Tastatur-Akrobatik"
+        {
+            "1" "An" "cl_kacro 1"
+            "2" "Aus" "cl_kacro 0"
+        }
+        "5" "Anti-Übelkeit"
+        {
+            "1" "An" "cl_antivomit 1"
+            "2" "Aus" "cl_antivomit 0"
+        }
+    }
+}
+"4" "HUD"
+{
+    "0" "Spielinfo"
+    {
+        "0" "Ziele"
+        {
+            "0" "An" "cl_objectives 1"
+            "1" "Aus" "cl_objectives 0"
+        }
+        "1" "Serien"
+        {
+            "0" "Bildschirmtext" "cl_achievements 1"
+            "1" "Kleiner Zeitbalken" "cl_achievements 2"
+            "2" "Kreise mittig" "cl_achievements 3"
+            "3" "Aus" "cl_achievements 0"
+        }
+        "2" "Radar"
+        {
+            "0" "Radar + Anzeigen" "cl_radar 2"
+            "1" "Radar" "cl_radar 1"
+            "2" "Aus" "cl_radar 0"
+        }
+        "3" "Kompass"
+        {
+            "0" "An" "cl_compass 1"
+            "1" "Aus" "cl_compass 0"
+        }
+        "4" "Tipps zeigen"
+        {
+            "0" "An" "cl_showtips 1"
+            "1" "Aus" "cl_showtips 0"
+        }
+        "5" "Runen- und Waffeninfo"
+        {
+            "0" "An" "cl_minfo 1"
+            "1" "Aus" "cl_minfo 0"
+        }
+    }
+    "1" "Ranglisten"
+    {
+        "0" "Alte Punktetafel"
+        {
+            "0" "An" "cl_oldscoreboard 1"
+            "1" "Aus" "cl_oldscoreboard 0"
+        }
+        "1" "Alte MOTD"
+        {
+            "0" "An" "cl_oldmotd 1"
+            "1" "Aus" "cl_oldmotd 0"
+        }
+        "2" "Platz zeigen"
+        {
+            "0" "An" "cl_showposition 1"
+            "1" "Aus" "cl_showposition 0"
+        }
+    }
+    "2" "Respawnbalken"
+    {
+        "0" "An" "cl_respawnbar 1"
+        "1" "Aus" "cl_respawnbar 0"
+    }
+    "3" "Blitz beim Aufheben"
+    {
+        "0" "An" "cl_flashonpickup 1"
+        "1" "Aus" "cl_flashonpickup 0"
+    }
+    "4" "Schwankeffekt"
+    {
+        "0" "An" "cl_glasshud 1"
+        "1" "Aus" "cl_glasshud 0"
+    }
+    "5" "Wandkletter-Anzeige"
+    {
+        "0" "An" "cl_wallclimbindicator 1"
+        "1" "Aus" "cl_wallclimbindicator 0"
+    }
+}
+"5" "Umgebung"
+{
+    "0" "Lebensanzeigen"
+    {
+        "0" "Balken" "cl_lifemeters 1"
+        "1" "Balken + Schaden" "cl_lifemeters 2"
+        "2" "Balken + Restleben" "cl_lifemeters 3"
+        "3" "Aus" "cl_lifemeters 0"
+    }
+    "1" "Third-Person-Kamera"
+    {
+        "0" "An" "cl_thirdcamera 1"
+        "1" "Aus" "cl_thirdcamera 0"
+    }
+    "2" "Wetter"
+    {
+        "0" "An" "cl_weather 3"
+        "1" "Aus" "cl_weather 0"
+    }
+    "3" "Mutator-Bildeffekte"
+    {
+        "0" "An" "cl_screeneffects 1"
+        "1" "Aus" "cl_screeneffects 0"
+    }
+    "4" "Nebel"
+    {
+        "0" "An" "fog_on"
+        "1" "Aus" "fog_off"
+    }
+    "5" "Waffenleuchten"
+    {
+        "0" "An" "cl_weaponglow 1"
+        "1" "Aus" "cl_weaponglow 0"
+    }
+}
+"6" "Sound"
+{
+    "0" "Musik"
+    {
+        "0" "An" "cl_music 1"
+        "1" "Aus" "cl_music 0"
+    }
+    "1" "Punkt-Sound"
+    {
+        "0" "An" "cl_playpoint 1"
+        "1" "Aus" "cl_playpoint 0"
+    }
+}
+"7" "Tastatur" "keyboard"
+"8" "Experimentell"
+{
+    "0" "HUD biegen"
+    {
+        "0" "An" "cl_hudbend 0.05"
+        "1" "Aus" "cl_hudbend 0"
+    }
+    "1" "HUD-Größe"
+    {
+        "0" "Groß" "cl_hudscale 0.5"
+        "1" "Größer" "cl_hudscale 1"
+        "2" "Aus" "cl_hudscale 0"
+    }
+    "2" "Partikelsystem"
+    {
+        "0" "An" "cl_particlesystem 1"
+        "1" "Aus" "cl_particlesystem 0"
+    }
+    "3" "Schatten"
+    {
+        "0" "An" "r_shadows 1"
+        "1" "Aus" "r_shadows 0"
+    }
+    "4" "Leuchtmodelle"
+    {
+        "0" "An" "cl_glowmodels 1"
+        "1" "Aus" "cl_glowmodels 0"
+    }
+    "5" "Eigene Tempents"
+    {
+        "0" "An" "cl_customtempents 1"
+        "1" "Aus" "cl_customtempents 0"
+    }
+    "6" "Portalspiegel"
+    {
+        "0" "An" "cl_portalmirror 1"
+        "1" "Aus" "cl_portalmirror 0"
+    }
+}

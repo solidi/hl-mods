@@ -31,6 +31,7 @@ Import-Module $PSScriptRoot\powershell\Git-Utils.psm1 -Force -DisableNameCheckin
 Import-Module $PSScriptRoot\powershell\Compile-Font.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Test-Localization.psm1 -Force -DisableNameChecking
+Import-Module $PSScriptRoot\powershell\Languages.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\PAK-File.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Package-Release.psm1 -Force -DisableNameChecking
 
@@ -38,7 +39,6 @@ $rootDir = ${PSScriptRoot}.Trimend('\')
 $redistDir = "${rootDir}\redist"
 $redisthddir = "${rootDir}\redist_hd"
 $redistSpDir = "${rootDir}\redist_sp"
-$redistRuDir = "${rootDir}\redist_ru"
 $binDir = $Config['binDir'] ?? "${rootDir}\bin"
 $gameFolder = $Config['gameFolder'] ?? "ice_v1_2"
 
@@ -88,8 +88,10 @@ if ($verifyfiles) {
     Test-Manifest "${RootDir}\manifest" $redistDir
     Test-Manifest "${RootDir}\manifest_hd" $redisthddir
     Test-Manifest "${RootDir}\manifest_sp" $redistSPDir
-    Test-Manifest "${RootDir}\manifest_ru" $redistRuDir
-    Test-Localization $redistDir $redistRuDir $gameFolder "${rootDir}\src"
+    foreach ($lang in Get-LanguageOverlays) {
+        Test-Manifest "${RootDir}\manifest_$($lang.Code)" "${rootDir}\redist_$($lang.Code)"
+        Test-Localization $redistDir "${rootDir}\redist_$($lang.Code)" $gameFolder "${rootDir}\src" $lang.Name
+    }
 }
 
 try {
@@ -102,6 +104,6 @@ try {
     }
 }
 
-Package-Release $rootDir $redistDir $redistHdDir $redistSpDir $gameFolder $redistRuDir
+Package-Release $rootDir $redistDir $redistHdDir $redistSpDir $gameFolder
 
 Set-Location -Path ${PSScriptRoot}

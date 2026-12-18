@@ -77,6 +77,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    - `redist/settings.scr`: the `sv_addinstantmutator` LIST.
    - `redist/readme.txt`: every `[index]` in the current version's
      "New Instant Mutators" list, plus the new entry.
+   - The `server_commands.txt` copies in `redist_ru/`, `redist_de/` and
+     `redist_es/`: the same renumbering and the new line, description
+     translated, name before the colon in English.
 5. Continue with Procedure C.
 
 ## Procedure B: full mutator
@@ -87,7 +90,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    - `src/common/const.h` and `grave-bot-src/common/const.h` (the bot copy is a
      separate project; drift is silent),
    - `g_szMutators[]` (`src/dlls/gamerules.cpp`) and `sMutators[]`
-     (`src/cl_dll/vgui_TeamFortressViewport.cpp`, `{ "name", "description" }`),
+     (`src/cl_dll/vgui_TeamFortressViewport.cpp`, `{ "name", "description" }`;
+     the description is the English fallback for the `CI_MD_<name>` titles
+     entry that every titles.txt needs, see the Localization step),
    - `MAX_MUTATORS` (`src/dlls/gamerules.h`) and `MAX_MUTATORS_CL`
      (`src/common/const.h`) if the last mutator changed,
    - `redist/settings.scr` `sv_addmutator` LIST values.
@@ -108,8 +113,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    `if (strstr(mutator, g_szMutators[MUTATOR_X - 1]) || atoi(mutator) == MUTATOR_X) return FALSE;`
    before the chain to the base, with a one-line reason.
 6. **Operator lists.** `redist/server_commands.txt` (`sv_addmutator`
-   bullets, alphabetical), `redist/readme.txt` (current version's
-   "New Mutators").
+   bullets, alphabetical) and the same line, description translated, in the
+   `redist_ru/`, `redist_de/` and `redist_es/` copies; `redist/readme.txt`
+   (current version's "New Mutators").
 7. **Bot.** If grave_bot checks a renumbered ID, note "rebuild the bot DLL".
 8. Continue with Procedure C.
 
@@ -128,10 +134,13 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
    **Mode filters** line in the mutator's own reference section, dated, even
    when the answer is "allowed everywhere".
 2. **Localization** (the `localization` skill has the full procedure).
-   Every new `#CI_*` token goes in both
-   `redist/titles.txt` and `redist_ru/titles.txt` with the same `%s` count and
-   order (UTF-8 without BOM; Russian uses only ASCII and Cyrillic А-я, no ё,
-   «», —; at most 180 bytes). Numbers are sent with `UTIL_dtos1..4`. Client
+   A new full mutator also needs `CI_MD_<name>` (its vote-panel subtitle, one
+   line of 55 letters or fewer, about as long as English) in all four
+   titles.txt files; a renamed one renames the entry.
+   Every new `#CI_*` token goes in `redist/titles.txt` and in every overlay
+   (`redist_ru/`, `redist_de/`, `redist_es/titles.txt`) with the same `%s`
+   count and order (UTF-8 without BOM; only ASCII plus the overlay's letters,
+   no «», —; at most 180 bytes). Numbers are sent with `UTIL_dtos1..4`. Client
    text follows `workspace/ai/localization.md` §2.3.
 3. **Context docs** (`workspace/ai/mutator_system.md`):
    - a new "## 0. Recent delta (<date>)" entry at the top (rename the previous
@@ -151,8 +160,8 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
      client code or `const.h` changed; bot: `grave-bot-src\dlls\grave_bot.sln`
      when its `const.h` changed. `Build-Windows.ps1` builds all three.
    - Localization (from `workspace/`; see the `localization` skill):
-     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; Test-Localization "$root\redist" "$root\redist_ru" ice_v1_2 "$root\src"`
-     must print "Russian localization matches English sources."
+     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; foreach ($l in 'ru:russian','de:german','es:spanish') { $c, $n = $l -split ':'; Test-Localization "$root\redist" "$root\redist_$c" ice_v1_2 "$root\src" $n }`
+     must print "<Language> localization matches English sources." for each.
    - Recheck that every renumbered list agrees: the enum or `const.h`,
      `server_commands.txt`, `settings.scr`, `readme.txt`, the reference.
 5. **Hand-off.** Report what changed, the old -> new numbers, the mode
@@ -165,5 +174,5 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
 - [ ] Code builds; IDs or indices are contiguous and in ASCII order everywhere.
 - [ ] Mode filters reviewed and recorded with a date.
 - [ ] `#CI_*` tokens in both titles files; Test-Localization passes.
-- [ ] `server_commands.txt`, `settings.scr`, `readme.txt` updated and renumbered.
+- [ ] `server_commands.txt` (English and every overlay copy), `settings.scr`, `readme.txt` updated and renumbered.
 - [ ] `mutator_system.md` delta, own section, lists and ranges updated.

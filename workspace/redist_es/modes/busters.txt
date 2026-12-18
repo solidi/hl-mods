@@ -1,0 +1,9 @@
+El modo de juego que te hace sentir bien.
+
+El jugador con menos frags recibe el egon.
+
+Revienta a los esqueletos.
+
+Si el buster muere, cualquiera puede tomar el egon.
+
+Si pasa el tiempo sin un nuevo dueño, todo vuelve a empezar.

@@ -1,0 +1,5 @@
+Recoge las calaveras heladas.
+
+Si te fragean, pierdes la mitad de las calaveras.
+
+Gana el primero que llegue al límite de calaveras.

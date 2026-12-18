@@ -1,0 +1,7 @@
+Manche Spieler sind Props, andere Jäger.
+
+Versteck dich als Prop auf der Karte, dann kommen die Jäger.
+
+Props verwandeln sich mit +use in Items in der Nähe.
+
+Überlebe die Zeit oder jage die Props.

@@ -1,0 +1,7 @@
+Teams von Spielern spawnen zusammen.
+
+Kisten erscheinen, und in einer liegt der Loot in einer Box.
+
+Kämpfe und finde den Loot.
+
+Bring ihn dann zum Ziel und gewinne.

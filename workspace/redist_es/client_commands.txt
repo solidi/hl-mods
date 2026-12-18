@@ -1,0 +1,103 @@
+Comandos de cliente:
+
+- Cambia entre los modelos originales y los HD con la opción "Activar modelos originales" del panel "Contenido"
+    - O usa "+_sethdmodels" en los parámetros de inicio del juego
+- "+commandmenu" - Menú con todas las opciones de cliente
+- "+hook" - Lanza el gancho
+- "+ironsight" - Usa la mira de hierro
+- "botoptions" - escríbelo en el chat para iniciar una votación de opciones de bots (solo durante la partida)
+- "botoptions_resend" - vuelve a pedir el manifiesto actual de opciones de bots
+- "botoptions_status" - muestra el estado del analizador de opciones de bots
+- "cl_achievements [0|1|2|3]" - muestra logros por frags rápidos
+    - "0" - desactivado
+    - "1" - voz / texto en pantalla
+    - "2" - voz / texto en pantalla / barra temporizada pequeña
+    - "3" - voz / texto en pantalla / círculos grandes centrados
+- "cl_am [0|1]" - patada o puñetazo automático si un enemigo está cerca
+- "cl_announcehumor [0|1]" - Reproduce anuncios/humor en las armas
+- "cl_antivomit [0|1]" - desactiva o activa el giro de la vista al hacer volteretas
+- "cl_at [0|1]" - burla automática al hacer un frag cuando sea seguro
+- "cl_aws [0|1]" - cambia de arma automáticamente al recogerla
+- "cl_awt [0|1]" - lanza el arma automáticamente al quedarse sin munición
+- "cl_bobtilt [0|1]" - Inclinación de balanceo clásica
+- "cl_bulletsmoke [0|1]" - activa o desactiva el humo de las balas y los efectos de destello
+- "cl_compass [0|1]" - activa o desactiva la brújula en la parte superior central del HUD
+- "cl_crosshairammo [0|1]" - muestra el estado de la munición en la mira, con un aviso parpadeante "RELOAD", "LOW AMMO" o "NO AMMO" abajo a la izquierda de la mira (abajo a la derecha con "cl_righthand 0")
+- "cl_customtempents [0|1]" - permite o impide más entidades temporales
+- "cl_flashonpickup [0|1]" - Destello en el HUD al recoger un arma o un objeto
+- "cl_glasshud [0|1]" - activa o desactiva el rebote/balanceo de los elementos del HUD
+- "cl_glowmodels [0|1]" - Muestra modelos brillantes si están disponibles
+- "cl_gunsmoke [0|1]" - activa o desactiva los efectos de humo al disparar
+- "cl_hudbend" - factor experimental de curvatura de los elementos del HUD
+- "cl_hudscale" - factor experimental de escala de los elementos del HUD
+- "cl_weaponmodel [0-5]" - cambia las variantes de skin del modelo de arma
+    - "0" - skin real
+    - "1" - skin original invertida
+    - "2" - skin de hielo azul 1.75
+    - "3" - skin de la edición Cold Ice Remastered
+    - "4" - skin plateada
+    - "5" - skin dorada
+- "cl_sleevemodel [0-4]" - cambia el color de las mangas HEV en los modelos de vista
+    - "0" - mangas naranjas
+    - "1" - mangas azules
+    - "2" - mangas rojas
+    - "3" - mangas amarillas
+    - "4" - mangas verdes
+- "cl_kacro [0|1]" - activa/desactiva pulsar una tecla tres veces para deslizarte y hacer volteretas
+- "cl_lifemeters [0|1|2|3]" - muestra u oculta las barras de vida y los números de daño sobre la cabeza del jugador
+- "cl_minfo [0|1]" - muestra mensajes al recoger armas y runas
+- "cl_music [0|1]" - Reproduce la banda sonora definida por el mapa
+- "cl_objectives [0|1]" - muestra los objetivos en el HUD
+- "cl_oldmotd [0|1]" - MOTD clásico (mensaje del día)
+- "cl_oldscoreboard [0|1]" - Marcador clásico
+- "cl_particlesystem [0|1]" - activa o desactiva efectos especiales como el lanzallamas
+- "cl_playpoint [0|1]" - Suena un ding al causar daño y un dong al hacer un frag
+- "cl_portalmirror [0|1]" - activa/desactiva el espejo experimental de los portales
+- "cl_radar [0|1|2]" - activa o desactiva el radar de jugadores y los indicadores del mundo
+- "cl_respawnbar [0|1]" - muestra u oculta la barra del temporizador de reaparición en el HUD
+- "cl_righthand [0|1|-1]" - Modelos para diestros/zurdos, o cuchillo a la izquierda
+- "cl_screeneffects [0|1]" - activa/desactiva los efectos de pantalla de ciertos mutators
+- "cl_showposition [0|1]" - muestra u oculta tu posición en la clasificación en el HUD
+- "cl_showtips [0|1]" - Muestra consejos de texto aleatorios durante la partida
+- "cl_thirdcamera [0|1]" - Permite la cámara en tercera persona en los modos de juego
+- "cl_viewroll [0|1]" - Giro de vista clásico
+- "cl_voiceoverpath [string]" - ruta de la carpeta de locuciones personalizadas
+- "cl_wallclimbindicator [0|1]" - indica cuándo puedes escalar paredes
+- "cl_weaponfidget [0|1]" - Jugueteo con el arma
+- "cl_weaponglow [0|1]" - brillo, luz y destello del color de tu HUD en las armas tiradas por el mundo para verlas mejor
+- "cl_weaponretract [0|1]" - Retraer el arma
+- "cl_weaponsway [0|1]" - Balanceo del arma
+- "cl_weather [0|1]" - permite o impide los efectos meteorológicos en el cliente
+- "drop_rune" - Suelta la runa
+- "feign" - Finge tu muerte
+- "fog_off" - desactiva las entidades env_fog del mapa
+- "fog_on" - activa las entidades env_fog del mapa
+- "gamemodes" - escríbelo en el chat para iniciar una votación de modo de juego
+- "gameoptions" - escríbelo en el chat para iniciar una votación de opciones de juego
+- "gameoptions_resend" - vuelve a pedir el manifiesto actual de opciones de juego
+- "gameoptions_status" - muestra el estado del analizador de opciones de juego
+- "help" - Muestra opciones de cliente específicas de Cold Ice Remastered
+- "help_more" - Muestra más opciones de cliente de Cold Ice Remastered
+- "impulse 205" - Cambia entre arma simple y doble, si está disponible
+- "impulse 206" - Patada
+- "impulse 207" - Puñetazo
+- "impulse 208" - Deslizamiento
+- "impulse 209" - Granada
+- "impulse 210" - Rodar a la derecha
+- "impulse 211" - Rodar a la izquierda
+- "impulse 212" - Voltereta hacia atrás
+- "impulse 213" - Voltereta hacia delante
+- "impulse 214" - Patada huracán
+- "impulse 215" - Agarre de fuerza
+- "impulse 216" - Lanzar arma explosiva
+- "impulse 219" - Enfundar / desenfundar el arma (MOUSE3); la patada, el puñetazo y la granada siguen funcionando, y los monstruos te dejan en paz hasta que hieras a uno
+- "keyboard" - muestra las teclas predeterminadas en el HUD
+- "maps" - escríbelo en el chat para iniciar un RTV de mapas
+- "menu" - abre el menú de selección de equipo mientras eres espectador
+- "mutators" - escríbelo en el chat para iniciar un RTV de mutators
+- "serveroptions" - escríbelo en el chat para iniciar una votación de opciones del servidor
+- "serveroptions_resend" - vuelve a pedir el manifiesto actual de opciones del servidor
+- "serveroptions_status" - muestra el estado del analizador de opciones del servidor
+- "snowman" - Modo dios (con sv_cheats 1)
+- "taunt" - haz una burla
+- "vote" - escríbelo en el chat para iniciar una votación

@@ -1,0 +1,3 @@
+Ein Cold Spot auf der Karte lässt Spieler die Stellung halten.
+
+Für jede gehaltene Sekunde bekommt das Team einen Punkt.

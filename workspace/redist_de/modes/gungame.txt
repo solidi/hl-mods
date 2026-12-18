@@ -1,0 +1,5 @@
+Alle Spieler starten mit derselben Waffe.
+
+Für jeden Frag gibt es eine neue Waffe.
+
+Wer zuerst mit jeder Waffe einen Frag holt, gewinnt das Match.

@@ -1,0 +1,103 @@
+Client-Befehle:
+
+- Wechsle zwischen Original- und HD-Modellen mit der Option "Originalmodelle aktivieren" im Bereich "Inhalt"
+    - Oder nutze "+_sethdmodels" in den Startparametern des Spiels
+- "+commandmenu" - Menü mit allen Client-Optionen
+- "+hook" - Enterhaken auswerfen
+- "+ironsight" - Über Kimme und Korn zielen
+- "botoptions" - im Chat eingeben, um eine Abstimmung über Bot-Optionen zu starten (nur während des Matches)
+- "botoptions_resend" - aktuelles Bot-Optionen-Manifest erneut anfordern
+- "botoptions_status" - Status des Bot-Optionen-Parsers ausgeben
+- "cl_achievements [0|1|2|3]" - zeigt Erfolge für schnelle Frags an
+    - "0" - aus
+    - "1" - Sprachausgabe / Bildschirmtext
+    - "2" - Sprachausgabe / Bildschirmtext / kleiner Zeitbalken
+    - "3" - Sprachausgabe / Bildschirmtext / große zentrierte Kreise
+- "cl_am [0|1]" - Gegner in der Nähe automatisch treten oder schlagen
+- "cl_announcehumor [0|1]" - Ansagen/Humor bei Waffen abspielen
+- "cl_antivomit [0|1]" - Rollen des Blickwinkels bei Flips abschalten oder einschalten
+- "cl_at [0|1]" - nach einem Frag automatisch spotten, wenn es sicher ist
+- "cl_aws [0|1]" - beim Aufheben automatisch zur Waffe wechseln
+- "cl_awt [0|1]" - leere Waffe automatisch wegwerfen
+- "cl_bobtilt [0|1]" - Altes Waffenneigen beim Laufen
+- "cl_bulletsmoke [0|1]" - Rauch- und Funkeneffekte von Kugeln ein- oder ausschalten
+- "cl_compass [0|1]" - Kompass oben in der Mitte des HUD ein- oder ausschalten
+- "cl_crosshairammo [0|1]" - Munitionsstatus im Fadenkreuz anzeigen, mit schnell blinkender Warnung "RELOAD", "LOW AMMO" oder "NO AMMO" links unter dem Fadenkreuz (rechts unten mit "cl_righthand 0")
+- "cl_customtempents [0|1]" - mehr temporäre Entitäten erlauben oder verbieten
+- "cl_flashonpickup [0|1]" - HUD aufblitzen lassen, wenn du eine Waffe oder einen Gegenstand aufhebst
+- "cl_glasshud [0|1]" - Wippen/Schwanken der HUD-Elemente ein- oder ausschalten
+- "cl_glowmodels [0|1]" - Leuchtmodelle anzeigen, falls vorhanden
+- "cl_gunsmoke [0|1]" - Mündungsrauch beim Schießen ein- oder ausschalten
+- "cl_hudbend" - experimenteller Krümmungsfaktor der HUD-Elemente
+- "cl_hudscale" - experimenteller Skalierungsfaktor der HUD-Elemente
+- "cl_weaponmodel [0-5]" - ändert die Skin-Variante der Waffenmodelle
+    - "0" - realistischer Skin
+    - "1" - originaler invertierter Skin
+    - "2" - blauer Eis-Skin aus 1.75
+    - "3" - Skin der Cold Ice Remastered Edition
+    - "4" - silberner Skin
+    - "5" - goldener Skin
+- "cl_sleevemodel [0-4]" - ändert die Farbe der HEV-Ärmel an den Waffenmodellen
+    - "0" - orange Ärmel
+    - "1" - blaue Ärmel
+    - "2" - rote Ärmel
+    - "3" - gelbe Ärmel
+    - "4" - grüne Ärmel
+- "cl_kacro [0|1]" - dreifachen Tastendruck für Slides und Flips ein-/ausschalten
+- "cl_lifemeters [0|1|2|3]" - Lebensanzeigen und Schadenszahlen über den Köpfen der Spieler ein- oder ausblenden
+- "cl_minfo [0|1]" - Meldungen beim Aufheben von Waffen und Runen anzeigen
+- "cl_music [0|1]" - von der Karte festgelegten Soundtrack abspielen
+- "cl_objectives [0|1]" - Zielanzeige im HUD einblenden
+- "cl_oldmotd [0|1]" - Alte MOTD (Nachricht des Tages)
+- "cl_oldscoreboard [0|1]" - Alte Punktetabelle
+- "cl_particlesystem [0|1]" - Spezialeffekte wie den Flammenwerfer ein- oder ausschalten
+- "cl_playpoint [0|1]" - "Ding" bei verursachtem Schaden, "Dong" bei einem Frag abspielen
+- "cl_portalmirror [0|1]" - experimentellen Spiegel für Portale ein-/ausschalten
+- "cl_radar [0|1|2]" - Spielerradar und Weltmarkierungen ein- oder ausschalten
+- "cl_respawnbar [0|1]" - Respawn-Zeitbalken im HUD ein- oder ausblenden
+- "cl_righthand [0|1|-1]" - Rechts-/Linkshänder-Modelle oder Messer links
+- "cl_screeneffects [0|1]" - Bildschirmeffekte bestimmter Mutators ein-/ausschalten
+- "cl_showposition [0|1]" - Platzierung in der Rangliste im HUD ein- oder ausblenden
+- "cl_showtips [0|1]" - Zufällige Tipps während des Spiels anzeigen
+- "cl_thirdcamera [0|1]" - Third-Person-Kamera in Spielmodi erlauben
+- "cl_viewroll [0|1]" - Altes Seitenneigen der Ansicht
+- "cl_voiceoverpath [string]" - Ordnerpfad zu eigenen Sprachausgaben
+- "cl_wallclimbindicator [0|1]" - zeigt an, wann Wandklettern möglich ist
+- "cl_weaponfidget [0|1]" - Waffen-Spielereien im Leerlauf
+- "cl_weaponglow [0|1]" - Leuchten, Licht und Strahlenkranz in deiner HUD-Farbe an herumliegenden Waffen, damit du sie leichter findest
+- "cl_weaponretract [0|1]" - Waffe an Wänden zurückziehen
+- "cl_weaponsway [0|1]" - Waffenschwanken
+- "cl_weather [0|1]" - Wettereffekte auf dem Client erlauben oder verbieten
+- "drop_rune" - Rune fallen lassen
+- "feign" - Tod vortäuschen
+- "fog_off" - env_fog-Entitäten auf der Karte ausschalten
+- "fog_on" - env_fog-Entitäten auf der Karte einschalten
+- "gamemodes" - im Chat eingeben, um eine Abstimmung über den Spielmodus zu starten
+- "gameoptions" - im Chat eingeben, um eine Abstimmung über Spieloptionen zu starten
+- "gameoptions_resend" - aktuelles Spieloptionen-Manifest erneut anfordern
+- "gameoptions_status" - Status des Spieloptionen-Parsers ausgeben
+- "help" - Zeigt bestimmte Client-Optionen von Cold Ice Remastered an
+- "help_more" - Zeigt weitere Client-Optionen von Cold Ice Remastered an
+- "impulse 205" - Zwischen einfacher und doppelter Waffe wechseln, falls verfügbar
+- "impulse 206" - Tritt
+- "impulse 207" - Schlag
+- "impulse 208" - Slide
+- "impulse 209" - Granate
+- "impulse 210" - Rolle rechts
+- "impulse 211" - Rolle links
+- "impulse 212" - Rückwärtssalto
+- "impulse 213" - Vorwärtssalto
+- "impulse 214" - Hurricane-Kick
+- "impulse 215" - Machtgriff
+- "impulse 216" - Explosive Waffe werfen
+- "impulse 219" - Waffe wegstecken / ziehen (MOUSE3); Tritt, Schlag und Granate funktionieren weiter, Monster lassen dich in Ruhe, bis du eines verletzt
+- "keyboard" - Standard-Tastenbelegung im HUD anzeigen
+- "maps" - im Chat eingeben, um eine RTV-Abstimmung über Karten zu starten
+- "menu" - Teamauswahl-Menü im Zuschauermodus öffnen
+- "mutators" - im Chat eingeben, um eine RTV-Abstimmung über Mutators zu starten
+- "serveroptions" - im Chat eingeben, um eine Abstimmung über Serveroptionen zu starten
+- "serveroptions_resend" - aktuelles Serveroptionen-Manifest erneut anfordern
+- "serveroptions_status" - Status des Serveroptionen-Parsers ausgeben
+- "snowman" - Gott-Modus (bei sv_cheats 1)
+- "taunt" - Spott ausführen
+- "vote" - im Chat eingeben, um eine Abstimmung zu starten

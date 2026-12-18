@@ -227,7 +227,8 @@ below).
 - [workspace/redist/server_commands.txt](workspace/redist/server_commands.txt)
   — admin-facing mutator list and descriptions under `sv_addmutator`; keep
   entries alphabetically ordered. Every instant mutator is listed in index
-  order with its index under `sv_addinstantmutator`.
+  order with its index under `sv_addinstantmutator`. Translated copies live
+  in `redist_ru/`, `redist_de/` and `redist_es/` and change with it.
 - [workspace/src/dlls/multiplay_gamerules.cpp](workspace/src/dlls/multiplay_gamerules.cpp#L307-L1483) —
   `RandomizeMutator`, `VoteForMutator`, `CheckMutatorRTV`, mutator-vote arm of
   intermission voting state machine, `GoToIntermission()` pause call,
@@ -258,7 +259,8 @@ below).
 - [workspace/src/cl_dll/vgui_TeamFortressViewport.h](workspace/src/cl_dll/vgui_TeamFortressViewport.h#L77-L88) /
   [.cpp](workspace/src/cl_dll/vgui_TeamFortressViewport.cpp#L233-L322) — display
   strings via `MutatorInfo sMutators[]` (name + description, keyed to
-  `MUTATOR_* - 1`).
+  `MUTATOR_* - 1`). The vote panel shows the `CI_MD_<name>` titles entry and
+  falls back to the description.
 - [workspace/src/cl_dll/vgui_VoteMutatorWindow.cpp](workspace/src/cl_dll/vgui_VoteMutatorWindow.cpp) —
   intermission/RTV vote panel and synthetic `INSTANT MUTATORS` and `CLEAR`
   buttons (`s_MutatorSpecialSlots[]`; vote IDs `MUTATOR_VOTE_INSTANT` /
@@ -513,7 +515,9 @@ To add one (the step-by-step procedure is the `mutator` skill,
    LIST in `workspace/redist/settings.scr` (both in index order), the
    `"allguns" (n)` note under `sv_instantmutators` in `server_commands.txt`,
    every `[index]` in the `workspace/redist/readme.txt` New Instant Mutators
-   list (and add the new one there with its index), the index list below,
+   list (and add the new one there with its index), the same lines of the
+   `server_commands.txt` copies in `redist_ru/`, `redist_de/` and `redist_es/`
+   (description translated, see [localization.md](localization.md) §3), the index list below,
    the numbers in §3.3.1-§3.3.5 and §5.3, and the cookie wall / BSOD
    entries in `vgui_system.md`.
 5. Update the `0..<n>` range in the §2 cvar table.
@@ -642,8 +646,8 @@ or on demand with `sv_addinstantmutator 4`.
   `CHudTextMessage::LookupString` (no 1024-byte buffer limit), carriage
   returns are stripped and the text is wrapped by VGUI; each paragraph is one
   line in `titles.txt` (keep lines under the engine's 512-character line
-  buffer) separated by blank lines. Mirror any change in the Russian
-  overlay `redist_ru/titles.txt` (UTF-8 without a BOM, see [localization.md](localization.md)).
+  buffer) separated by blank lines. Mirror any change in every language
+  overlay (`redist_ru`, `redist_de`, `redist_es` titles.txt; UTF-8 without a BOM, see [localization.md](localization.md)).
 
 ### 3.3.2 `bsod` blue screen of death
 A gag instant mutator that throws a fake system crash over the player's view.
@@ -686,7 +690,7 @@ instant roll (or the `INSTANT MUTATORS` vote winner), or with
 - **Localization (`redist/titles.txt`).** `BSOD_Title`, `BSOD_Button` and
   `BSOD_Body`. The body is read with `LookupString`, CRs are stripped, and
   each paragraph or register line is one line in `titles.txt`. Mirror any
-  change in `redist_ru/titles.txt` ([localization.md](localization.md)).
+  change in the `redist_ru`/`redist_de`/`redist_es` titles.txt ([localization.md](localization.md)).
 
 ### 3.3.3 `Remove func_*` map brush purge
 A server-only instant mutator that deletes one kind of map brush entity for
@@ -3566,13 +3570,17 @@ when the procedure changes.
 3. **Client display table.** Insert `{ "name", "short description" }` at the
    same alphabetical/index position in
    `cl_dll/vgui_TeamFortressViewport.cpp::sMutators[]`. Do
-   not reorder existing entries.
+   not reorder existing entries. The description is the English fallback:
+   add `CI_MD_<name>` with the same text to `redist/titles.txt` and translate
+   it in every overlay (see [localization.md](localization.md) §2.3).
 4. **Settings + command docs.** Update `workspace/redist/settings.scr` mutator
   list to insert the same mutator at the matching alphabetical position, and
   renumber every following numeric value.
   Also update `workspace/redist/server_commands.txt` under `sv_addmutator`
   with the same mutator name and a brief description, kept in alphabetical
-  order with the surrounding mutators.
+  order with the surrounding mutators, and add the same line with a
+  translated description to the `server_commands.txt` copies in every
+  language overlay (`redist_ru/`, `redist_de/`, `redist_es/`).
 5. **Max sentinels.** Ensure sentinel macros point to the final mutator after
    renumbering (`MAX_MUTATORS` in `gamerules.h` and `MAX_MUTATORS_CL` in
    `common/const.h`).
@@ -3668,8 +3676,8 @@ when the procedure changes.
   permanently associated with a mode). Also add/update the mutator entry in
   `workspace/redist/readme.txt` under the current version's New Mutators list
   with name + short description. If the mutator adds `titles.txt` entries,
-  `Ice_*` resource tokens or command-menu buttons, add their Russian twins
-  under `workspace/redist_ru/` in the same change
+  `Ice_*` resource tokens or command-menu buttons, add their twins in every
+  overlay (`workspace/redist_ru/`, `redist_de/`, `redist_es/`) in the same change
   ([localization.md](localization.md) §3).
 11. **Build.** Windows: `workspace/Build-Windows.ps1`. Linux:
    `workspace/build-linux.sh`. Both DLLs must rebuild (`ice.dll` and
@@ -3773,7 +3781,7 @@ when the procedure changes.
   place, with its `case` at the same position in the `AddInstantMutator`
   switch, and every later value shifts by one; never append it at the end to
   keep the old numbers. Renumber every list in the same change:
-  `server_commands.txt` (list + the `allguns` note), `settings.scr`,
+  `server_commands.txt` (list + the `allguns` note, English and every overlay copy), `settings.scr`,
   `readme.txt`, this doc (§3.3 list, §3.3.1-§3.3.5, §5.3) and
   `vgui_system.md`. Operator configs that use `sv_addinstantmutator <n>` must
   be rechecked after an update.

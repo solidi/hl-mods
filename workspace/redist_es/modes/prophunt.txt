@@ -1,0 +1,7 @@
+Unos son props y otros, cazadores.
+
+Escóndete en el mapa como prop, y luego llegan los cazadores.
+
+Los props pueden transformarse en objetos cercanos pulsando +use.
+
+Sobrevive hasta el final o caza a los props.

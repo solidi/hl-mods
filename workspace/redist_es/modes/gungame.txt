@@ -1,0 +1,5 @@
+Todos los jugadores empiezan con la misma arma.
+
+Recibe un arma nueva cada vez que fragees a un enemigo.
+
+Gana la partida el primero en conseguir un frag con cada arma.

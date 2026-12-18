@@ -11,7 +11,8 @@ This mod features works from the community. Without their dedication and hard wo
 
 v1.2 Features:
 
-- Provide support for native Russian speakers
+- Provide support for Russian, German, and Spanish speakers
+    - Localization supported in multiplayer only
 - New Maps
     - "frosty_party" - a cool reskin of HL25's pool_party by Unknown
     - "cryotamination" - a cool reskin of HL25's contamination by Unknown

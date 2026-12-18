@@ -55,11 +55,14 @@ function doCopy() {
     rm -rf  ${installFolder}/${icefolder}/
     rm -rf  ${installFolder}/${icefolder}_hd/
     rm -rf  ${installFolder}/${icefolder}_sp/
-    rm -rf  ${installFolder}/${icefolder}_russian/
     cp -a redist/. ${installFolder}/${icefolder}/
     cp -a redist_hd/. ${installFolder}/${icefolder}_hd/
     cp -a redist_sp/. ${installFolder}/${icefolder}_sp/
-    cp -a redist_ru/. ${installFolder}/${icefolder}_russian/
+    # Language overlays (powershell/Languages.psm1): redist_<code> -> <icefolder>_<language>
+    for overlay in ru:russian de:german es:spanish; do
+        rm -rf  ${installFolder}/${icefolder}_${overlay#*:}/
+        cp -a redist_${overlay%%:*}/. ${installFolder}/${icefolder}_${overlay#*:}/
+    done
 
     echo 'gravebot.so hashes (source and installed):'
     sha256sum libs/dlls/gravebot.so

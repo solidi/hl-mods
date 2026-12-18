@@ -26,8 +26,7 @@ function Package-Release {
         $redistDir,
         $redistHdDir,
         $redistSpDir,
-        $gameFolder,
-        $redistRuDir
+        $gameFolder
     )
 
     Install-Module 7Zip4PowerShell -MinimumVersion 2.2.0 -Scope AllUsers -Force -Verbose
@@ -70,11 +69,15 @@ function Package-Release {
         Copy-Item $env:TEMP\release\$gameFolder\readme.txt $env:TEMP\release\${gameFolder}_sp
         Copy-Item $env:TEMP\release\$gameFolder\config.cfg $env:TEMP\release\${gameFolder}_sp
         # ---
-        # Russian language overlay, mounted by the engine when Steam runs in Russian
-        if ($redistRuDir) {
-            Copy-Item -Recurse -Force $redistRuDir $env:TEMP\release
-            Rename-Item $env:TEMP\release\redist_ru $env:TEMP\release\${gameFolder}_russian
-            "`r`nPackage version: $(Git-Hash 1)`r`n" | Add-Content $env:TEMP\release\${gameFolder}_russian\motd.txt
+        # Language overlays (Languages.psm1), mounted by the engine when Steam runs in that language
+        Import-Module $PSScriptRoot\Languages.psm1 -Force -DisableNameChecking
+        foreach ($lang in Get-LanguageOverlays) {
+            $overlayDir = "$rootDir\redist_$($lang.Code)"
+            if (!(Test-Path $overlayDir)) { continue }
+            $target = "$env:TEMP\release\${gameFolder}_$($lang.Name)"
+            Copy-Item -Recurse -Force $overlayDir $target
+            # Plain UTF-8 (no BOM), like the rest of the overlay
+            [IO.File]::AppendAllText("$target\motd.txt", "`r`nPackage version: $(Git-Hash 1)`r`n", [Text.UTF8Encoding]::new($false))
         }
         Remove-Item $zipFile -Force -ErrorAction Ignore
         Compress-7Zip -Path $env:TEMP\release -ArchiveFileName $zipFile

@@ -83,7 +83,6 @@ $rootDir = ${PSScriptRoot}.Trimend('\')
 $redistDir = "${rootDir}\redist"
 $redisthddir = "${rootDir}\redist_hd"
 $redistSpDir = "${rootDir}\redist_sp"
-$redistRuDir = "${rootDir}\redist_ru"
 $gameFolder = $Config['gameFolder'] ?? "ice_v1_2"
 $hldir = $Config['hlDir'] ?? "C:\Program Files (x86)\Steam\steamapps\common\half-life"
 $hlexe = $Config['hlExe'] ?? "hl.exe"
@@ -91,10 +90,9 @@ $gameParameters = $Config['gameParameters'] ?? "-console -dev -condebug -gl -win
 $iceDir = "${hldir}\${gameFolder}"
 $icehddir = "${hldir}\${gameFolder}_hd"
 $iceSPDir = "${hldir}\${gameFolder}_sp"
-$iceRuDir = "${hldir}\${gameFolder}_russian"
 
 if ($copyDistro) {
-    copyDistributionFiles $rootDir $redistDir $redisthddir $redistSpDir $iceDir $icehddir $iceSPDir $detailedTextures $redistRuDir $iceRuDir
+    copyDistributionFiles $rootDir $redistDir $redisthddir $redistSpDir $iceDir $icehddir $iceSPDir $detailedTextures $hldir $gameFolder
 }
 
 New-Item $iceDir\game.cfg -Force
