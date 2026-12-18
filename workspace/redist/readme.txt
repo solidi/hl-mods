@@ -150,6 +150,7 @@ v1.2 Features:
 - HUD Improvements
     - Moved rune, cam icons to bottom of HUD, colorize these icons
     - Halo-style ammo warnings, a fast blinking "RELOAD", "LOW AMMO" or "NO AMMO" appears at the lower left of the crosshair (lower right when left handed with "cl_righthand 0"); shown with "cl_crosshairammo 1"
+    - "cl_hudscale" is now a plain size multiplier (1 matches the normal HUD, 2 doubles it, 0.75 or 1.25 work too); the ammo crosshair, bottom status icons, compass, weapon menu and kill feed now keep their place when scaled
 - Localization
     - Initial Russian translation (ice_vx_russian): options menu, HUD and scoreboard text, game mode descriptions, command menu and MOTD. Some server messages are still in English.
 

@@ -29,7 +29,7 @@ Client-Befehle:
 - "cl_glowmodels [0|1]" - Leuchtmodelle anzeigen, falls vorhanden
 - "cl_gunsmoke [0|1]" - Mündungsrauch beim Schießen ein- oder ausschalten
 - "cl_hudbend" - experimenteller Krümmungsfaktor der HUD-Elemente
-- "cl_hudscale" - experimenteller Skalierungsfaktor der HUD-Elemente
+- "cl_hudscale" - experimenteller Größenfaktor des HUD (0 aus, 1 normale Größe, 2 doppelt so groß)
 - "cl_weaponmodel [0-5]" - ändert die Skin-Variante der Waffenmodelle
     - "0" - realistischer Skin
     - "1" - originaler invertierter Skin

@@ -330,8 +330,8 @@
     }
     "1" "HUD Scale"
     {
-        "0" "Big" "cl_hudscale 0.5"
-        "1" "Bigger" "cl_hudscale 1"
+        "0" "Big" "cl_hudscale 1.5"
+        "1" "Bigger" "cl_hudscale 2"
         "2" "Off" "cl_hudscale 0"
     }
     "2" "Particle System"
