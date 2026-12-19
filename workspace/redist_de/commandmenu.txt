@@ -330,8 +330,8 @@
     }
     "1" "HUD-Größe"
     {
-        "0" "Groß" "cl_hudscale 0.5"
-        "1" "Größer" "cl_hudscale 1"
+        "0" "Groß" "cl_hudscale 1.5"
+        "1" "Größer" "cl_hudscale 2"
         "2" "Aus" "cl_hudscale 0"
     }
     "2" "Partikelsystem"

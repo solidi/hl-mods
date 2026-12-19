@@ -285,7 +285,9 @@ DESCRIPTION INFO_OPTIONS
 		{
 			LIST
 			"Off" "0"
+			"0.75x" "0.75"
 			"1x" "1"
+			"1.25x" "1.25"
 			"1.5x" "1.5"
 			"2x" "2"
 		}

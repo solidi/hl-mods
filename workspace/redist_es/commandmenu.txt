@@ -330,8 +330,8 @@
     }
     "1" "Escala HUD"
     {
-        "0" "Grande" "cl_hudscale 0.5"
-        "1" "Más grande" "cl_hudscale 1"
+        "0" "Grande" "cl_hudscale 1.5"
+        "1" "Más grande" "cl_hudscale 2"
         "2" "No" "cl_hudscale 0"
     }
     "2" "Partículas"

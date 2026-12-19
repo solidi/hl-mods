@@ -29,7 +29,7 @@ Client commands:
 - "cl_glowmodels [0|1]" - Show glow models if available
 - "cl_gunsmoke [0|1]" - turn on or off gun smoke effects when fired
 - "cl_hudbend" - experimental bending factor of HUD elements
-- "cl_hudscale" - experimental scaling factor of HUD elements
+- "cl_hudscale" - experimental HUD size multiplier (0 off, 1 normal size, 2 twice as large)
 - "cl_weaponmodel [0-5]" - changes weapon model skin variants
     - "0" - real skin
     - "1" - original inverted skin

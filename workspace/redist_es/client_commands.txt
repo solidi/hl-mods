@@ -29,7 +29,7 @@ Comandos de cliente:
 - "cl_glowmodels [0|1]" - Muestra modelos brillantes si están disponibles
 - "cl_gunsmoke [0|1]" - activa o desactiva los efectos de humo al disparar
 - "cl_hudbend" - factor experimental de curvatura de los elementos del HUD
-- "cl_hudscale" - factor experimental de escala de los elementos del HUD
+- "cl_hudscale" - multiplicador experimental del tamaño del HUD (0 desactivado, 1 tamaño normal, 2 el doble)
 - "cl_weaponmodel [0-5]" - cambia las variantes de skin del modelo de arma
     - "0" - skin real
     - "1" - skin original invertida
