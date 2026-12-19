@@ -158,8 +158,8 @@ Highly-Valued Upcoming Features:
 
 Installation:
 
-- For Steam: Place ice_vx, ice_vx_hd, ice_vx_sp, and [language] folders in the same folder where hl.exe is installed.
-    - ice_vx_[language] holds the [language] translation (menus, HUD text, game mode descriptions). Steam loads it automatically when its language is set to Russian, Spanish, German, etc.
+- For Steam: Place ice_v1_2, ice_v1_2_hd, ice_v1_2_sp, and any language overlay folder (ice_v1_2_russian, ice_v1_2_german, or ice_v1_2_spanish) in the same folder where hl.exe is installed.
+    - Each ice_v1_2_<language> folder holds that language's translation (menus, HUD text, game mode descriptions). Steam loads it automatically when its language is set to Russian, Spanish, German, etc.
     - See this guide for a step-by-step guide on how to install this mod: https://steamcommunity.com/sharedfiles/filedetails/?id=174908119
 - For Xash3d: Since Xash3d does not support SD/HD model switching, install the ice_vx folder first where xash3d.exe is located. Then copy ice_vx_hd contents, and paste them over the ice_vx folder, overwriting the SD models.
 
