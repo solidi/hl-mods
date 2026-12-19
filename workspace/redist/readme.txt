@@ -151,8 +151,6 @@ v1.2 Features:
     - Moved rune, cam icons to bottom of HUD, colorize these icons
     - Halo-style ammo warnings, a fast blinking "RELOAD", "LOW AMMO" or "NO AMMO" appears at the lower left of the crosshair (lower right when left handed with "cl_righthand 0"); shown with "cl_crosshairammo 1"
     - "cl_hudscale" is now a plain size multiplier (1 matches the normal HUD, 2 doubles it, 0.75 or 1.25 work too); the ammo crosshair, bottom status icons, compass, weapon menu and kill feed now keep their place when scaled
-- Localization
-    - Initial Russian translation (ice_vx_russian): options menu, HUD and scoreboard text, game mode descriptions, command menu and MOTD. Some server messages are still in English.
 
 Highly-Valued Upcoming Features:
 
@@ -160,8 +158,8 @@ Highly-Valued Upcoming Features:
 
 Installation:
 
-- For Steam: Place ice_vx, ice_vx_hd, ice_vx_sp, and ice_vx_russian folders in the same folder where hl.exe is installed.
-    - ice_vx_russian holds the Russian translation (menus, HUD text, game mode descriptions). Steam loads it automatically when its language is set to Russian.
+- For Steam: Place ice_vx, ice_vx_hd, ice_vx_sp, and [language] folders in the same folder where hl.exe is installed.
+    - ice_vx_[language] holds the [language] translation (menus, HUD text, game mode descriptions). Steam loads it automatically when its language is set to Russian, Spanish, German, etc.
     - See this guide for a step-by-step guide on how to install this mod: https://steamcommunity.com/sharedfiles/filedetails/?id=174908119
 - For Xash3d: Since Xash3d does not support SD/HD model switching, install the ice_vx folder first where xash3d.exe is located. Then copy ice_vx_hd contents, and paste them over the ice_vx folder, overwriting the SD models.
 
