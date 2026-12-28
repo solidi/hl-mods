@@ -5,8 +5,9 @@ description: >-
   one pass: move the finished readme features to changelog.txt, roll over the
   roadmap, rename the game folder (ice_vX_Y) everywhere (liblist/gameinfo,
   scripts, workflows, manifests, language resource files, MOTD and welcome
-  text, docs), validate, build and commit on a branch. Parent repo only: the
-  submodules need no change.
+  text, docs), validate, build and commit on a branch, then delete the old
+  version's ice_vX_Y* folders from the Half-Life install. Parent repo only:
+  the submodules need no change.
 ---
 
 # Version bump skill
@@ -219,8 +220,52 @@ location, add it to the step 3 table in this file.
 2. Do not push. Tell the user the branch is ready for one PR. Also
    remind them to update `gameFolder` in their local, gitignored config files
    (`workspace/steam.ps1`, `workspace/Config.ps1`, any other `-ConfigFile`
-   script) if they set one, since it overrides the script defaults, and that the old
-   `ice_v<OLD_>*` folders in the Half-Life install are not removed.
+   script) if they set one, since it overrides the script defaults.
+
+### 10. Remove the old version from the Half-Life install
+
+The owner always removes the previous version's game folders when bumping
+(active development, no reason to keep them), so this step is part of the
+bump, not optional. It deletes only `ice_v<OLD_>` and its derived folders
+(`_hd`, `_sp`, every language overlay, anything else matching
+`ice_v<OLD_>_*`) and never touches `ice_v<NEW_>*`, other versions or other mods.
+
+1. Find every install: the `hlDir` of each local config script in
+   `workspace/` (`steam.ps1`, `steam_dedicated.ps1`, `Config.ps1`, ...;
+   default `C:\Program Files (x86)\Steam\steamapps\common\half-life`).
+   Different `hlDir` values (for example a dedicated server) are cleaned
+   separately.
+2. If `hl.exe` or `hlds.exe` is running, ask the user to close it first,
+   because Windows keeps the loaded DLLs locked.
+3. List what would go and show it to the user (first call), then delete
+   (second call). Both calls use the same `$find` block:
+
+```powershell
+cd C:\hl-mods\workspace
+$find = {
+    # Read hlDir as text. Never dot-source the .ps1 files: Copy-Distribution.ps1
+    # and Start-Windows.ps1 also mention $Config['hlDir'] and would deploy and
+    # launch the game.
+    $dirs = @(Get-ChildItem *.ps1 | ForEach-Object {
+        [regex]::Matches((Get-Content $_ -Raw), "'hlDir'\s*=\s*'([^']+)'") | ForEach-Object { $_.Groups[1].Value }
+    } | Sort-Object -Unique)
+    if (-not $dirs) { $dirs = @('C:\Program Files (x86)\Steam\steamapps\common\half-life') }
+    foreach ($d in $dirs) {
+        Get-ChildItem -LiteralPath $d -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -eq 'ice_v<OLD_>' -or $_.Name -like 'ice_v<OLD_>_*' }
+    }
+}
+(& $find).FullName                         # call 1: show this list
+(& $find) | Remove-Item -Recurse -Force    # call 2: delete
+```
+
+The `-eq` / `-like 'ice_v<OLD_>_*'` pair keeps `ice_v1_2` from matching
+`ice_v1_20` folders. Run the script as written: the folder list is built from
+directory names only, never from a path pattern passed to `Remove-Item`. If
+access is denied (Program Files), ask the user to rerun it from an elevated
+shell. Do not work around that by taking ownership. Afterwards list the
+install's `ice_v*` folders again to confirm only the new ones (or none, before
+the first `Copy-Distribution.ps1`) remain.
 
 ## Done when
 
@@ -232,3 +277,4 @@ location, add it to the step 3 table in this file.
 - [ ] Docs in step 6 updated; residual search shows only allowed hits.
 - [ ] `Test-Manifest`, `Test-Localization` and `Build-Windows.ps1 -ConfigFile steam` pass (or failures reported with output).
 - [ ] Parent committed on `bump-to-version-<NN>`, nothing pushed, unrelated working-tree files untouched.
+- [ ] Every `hlDir` install has no `ice_v<OLD_>` or `ice_v<OLD_>_*` folder left; `ice_v<NEW_>*` and other folders untouched.
