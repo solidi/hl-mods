@@ -669,6 +669,32 @@ Rules, as `New-Spawns.ps1` applies them (library: `Retex.SpawnSpace`):
   spawns are reviewed too; anything facing an obstruction closer than
   128 units is reported, and fixing it is the maintainer's call.
 
+Reviewing existing spawns (all-map audit, 2026-12-27; 105 spawns in 27 maps:
+4 unstuck, 72 lowered, 29 re-aimed). Read the `New-Spawns.ps1` report with
+these in mind:
+- The game spawns the player at the spot's origin + 1 z
+  (`CBasePlayer::Spawn`), so a `STUCK` from a 1-unit floor overlap is
+  harmless. Only spawns still blocked at origin + 1 are real. Fix them with
+  the smallest move that clears the hull.
+- The report counts water brushes (`!` textures in worldspawn) as solid, and
+  hurt volumes that start off (`spawnflags` 2, the `strike_pain` kill
+  volumes) as hazards. Both are false positives.
+- High spawns: drop the 32x32x72 box until it rests, then set origin = rest
+  + 4. Only lower drops over 28 units (the spot more than 64 above the floor):
+  shorter drops are under a step. Skip a drop that lands in water or on a
+  mover/breakable (`func_door`, `func_train`, `func_breakable`, ...).
+- Re-aim to the open direction nearest the old yaw. Keep a yaw that faces
+  the room's only exit door (comet's bathroom stall, a catacombs side room).
+  15-degree smoothing misses narrow doorways, so check a 5-degree sweep when
+  the best opening stays under 128.
+- `RetextureLib` reads only Valve220 faces. `training.map` is Quake format:
+  rewrite each face's texture fields to `[ 1 0 0 0 ] [ 0 -1 0 0 ] 0 1 1` in a
+  temporary copy before running geometry tools on it.
+- Reskinned maps: change spawns through the CSVs. Move with an `origin` row.
+  `-EntityEdits` can't target one entity's `angles`, so re-aim with an
+  `!remove` row on its unique origin plus a re-aimed copy in
+  `<m>_spawns.ent`.
+
 ### 7.2 Icicles under outdoor roof edges
 
 A small, cheap winter touch the maintainer wants on every reskin: a few
@@ -1194,6 +1220,11 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\rw.map -Out add-ons\rimewaste\
 Copy-Item add-ons\rimewaste\maps\rimewaste\rimewaste.map maps\rimewaste\ -Force
 pwsh .\powershell\New-Overview.ps1 -In add-ons\rimewaste\maps\rimewaste\rimewaste.map -OutDir add-ons\rimewaste\redist\overviews -AddonWad rimewaste
 ```
+
+The committed map also has a worldspawn hand edit that `-EntityEdits` cannot
+express (it can't add or drop keys): `"message" "Rimewaste"` added after
+`_tb_def`, and `ammo_9mmclip`, `weapon_crowbar`, `defaultteam`, `newunit`
+dropped. Re-apply it after a rebuild (the 2026-12-27 spawn audit did).
 
 `wads\rimewaste.wad` must hold the recolours first: copy
 `add-ons\rimewaste\wads\rimewaste\*cir_*.bmp` to `wads\rimewaste\` and run

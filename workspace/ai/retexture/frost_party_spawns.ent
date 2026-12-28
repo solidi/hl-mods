@@ -38,3 +38,8 @@
 "origin" "704 -384 -568"
 "angles" "0 75 0"
 }
+{
+"classname" "info_player_deathmatch"
+"origin" "0 1056 -792"
+"angles" "0 165 0"
+}

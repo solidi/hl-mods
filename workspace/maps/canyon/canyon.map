@@ -5183,7 +5183,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "384 -824 -40"
+"origin" "384 -824 -72"
 }
 {
 "classname" "info_player_deathmatch"
@@ -5193,12 +5193,12 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "1152 -304 -48"
+"origin" "1152 -304 -88"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 45 0"
-"origin" "965 -48 -304"
+"origin" "965 -48 -344"
 }
 {
 "classname" "info_player_deathmatch"
@@ -5228,25 +5228,25 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 130 0"
-"origin" "3104 -304 288"
+"origin" "3104 -304 248"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 230 0"
-"origin" "2778 1008 320"
+"origin" "2778 1008 248"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 160 0"
-"origin" "1728 -23 -400"
+"origin" "1728 -23 -456"
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "61 -256 -96"
+"origin" "61 -256 -168"
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "15 890 -312"
+"origin" "15 890 -360"
 }
 {
 "classname" "info_player_deathmatch"
@@ -5256,27 +5256,27 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 315 0"
-"origin" "2135 1305 200"
+"origin" "2135 1305 163"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "3105 709 288"
+"origin" "3105 709 248"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "2568 424 200"
+"origin" "2568 424 153"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "1808 844 184"
+"origin" "1808 844 152"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 145 0"
-"origin" "3055 253 288"
+"origin" "3055 253 248"
 }
 {
 "classname" "trigger_mp3audio"

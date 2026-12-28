@@ -47,3 +47,4 @@ info_player_deathmatch,origin,272 464 -284,,272 464 -280,original spawn overlaps
 env_glow,rendercolor,21 251 163,,225 240 255,teal stair-light glows -> cool white (follows +acir_btnlite)
 infodecal,texture,{C2A5G,!remove,,"PROCESSING AREA 3" decals removed: baked as white {cir_procarea3 plates (rimewaste_decals.ent) so -nowad/HLDM builds need no custom decals.wad
 light,_texcolor,230 180 20,,200 215 235,_tex ~LIGHT3F bounce colour (texture reflectivity) yellow -> cool, matching ~cir_light3f
+info_player_deathmatch,origin,48 -232 -60,!remove,,original spawn faced a wall (yaw 0); re-added with yaw 30 in rimewaste_spawns.ent (spawn audit 2026-12-27)

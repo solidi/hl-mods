@@ -5792,26 +5792,26 @@
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "-888 1640 -1080"
+"origin" "-888 1640 -1144"
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "-1393 1323 -504"
+"origin" "-1393 1323 -568"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 270 0"
-"origin" "-1184 351 -496"
+"origin" "-1184 351 -552"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "591 -1474 -512"
+"origin" "591 -1474 -574"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 300 0"
-"origin" "217 -718 -495"
+"origin" "217 -718 -529"
 }
 {
 "classname" "info_player_deathmatch"
@@ -5825,7 +5825,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "120 1185 -1096"
+"origin" "120 1185 -1144"
 }
 {
 "classname" "info_player_deathmatch"
@@ -5874,7 +5874,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 270 0"
-"origin" "-992 1664 -536"
+"origin" "-992 1664 -568"
 }
 {
 "classname" "info_player_deathmatch"

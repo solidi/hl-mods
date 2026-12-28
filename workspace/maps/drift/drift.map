@@ -13156,7 +13156,7 @@
 "classname" "info_player_deathmatch"
 "angles" "0 31 0"
 "spawnflags" "0"
-"origin" "-1120 -2448 144"
+"origin" "-1120 -2448 104"
 }
 {
 "classname" "info_player_deathmatch"
@@ -13666,7 +13666,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 306 0"
-"origin" "-1712 752 68"
+"origin" "-1712 752 40"
 }
 {
 "classname" "info_player_deathmatch"
@@ -13676,7 +13676,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 60 0"
-"origin" "-2096 1392 100"
+"origin" "-2096 1392 72"
 }
 {
 "classname" "info_player_deathmatch"
@@ -13686,7 +13686,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 54 0"
-"origin" "-688 2288 68"
+"origin" "-688 2288 40"
 }
 {
 "classname" "info_player_start"

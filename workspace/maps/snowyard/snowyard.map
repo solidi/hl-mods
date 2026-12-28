@@ -5009,7 +5009,7 @@ blendtime "0"
 }
 {
 "classname" "info_player_deathmatch"
-"angles" "0 270 0"
+"angles" "0 300 0"
 "origin" "210 1400 42"
 }
 {
@@ -5040,6 +5040,7 @@ blendtime "0"
 {
 "classname" "info_player_deathmatch"
 "origin" "-416 912 296"
+"angles" "0 30 0"
 }
 {
 "classname" "info_player_deathmatch"

@@ -9,3 +9,4 @@ info_texlights,+0~tnnl_lgt4,*,+0~tnnl_lgt3,,keep texlight value after tnnl_lgt4 
 info_texlights,+0~generic86,*,+0~generic86b,,keep texlight value after generic86 -> generic86b swap
 trigger_hurt,dmg,200,,2000,void kill trigger under the islands (maintainer hand edit 2026-12-01; kept reproducible here)
 light,_tex,~LIGHT5F,,,keep: the approved lighting comes from info_texlights ~light5a; renaming this _tex (automatic since 2026-12-13) would add a second emitter
+info_player_deathmatch,origin,0 1056 -792,!remove,,original spawn faced a wall (yaw 225); re-added with yaw 165 in frost_party_spawns.ent (spawn audit 2026-12-27)
