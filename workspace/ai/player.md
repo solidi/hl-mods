@@ -425,7 +425,7 @@ The Grave Bot reuses every ability via its impulse layer
 - Bot calls `StartForceGrab` indirectly through `BotFireGun` when its target is
   beyond melee range and holds an upgrade.
 - Bot reads `m_iJumpCount` / `m_fSelacoButtonTime` to chain double/triple jumps
-  and slides; see [gravebot_combat.md §6](gravebot_combat.md) ("Melee Impulses").
+  and slides; see [Melee Impulses](gravebot_combat.md#melee-impulses-close-range-showpieces).
 
 ---
 
