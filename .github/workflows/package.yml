@@ -7,6 +7,16 @@ on:
       - 'workspace/ai/**'
       - '*.md'
       - 'LICENSE'
+      # AI tooling docs and skills (not shipped). '*.md' above matches root files only.
+      - '.claude/**'
+      - '.github/skills/**'
+      - '.github/copilot-instructions.md'
+      # Archived older mods, not part of the Cold Ice Remastered package.
+      - 'cir/**'
+      - 'hla/**'
+      - 'hlpro/**'
+      - 'ci/**'
+      - 'pong/**'
 
 env:
   # Configuration type to build.

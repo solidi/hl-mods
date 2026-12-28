@@ -12,7 +12,7 @@ This is the top-level entry point for any work in this repository. Every other c
   - `workspace/src/cl_dll/` — client DLL (`client.dll`).
   - `workspace/src/common/`, `src/engine/`, `src/pm_shared/` — shared headers from the HLSDK.
   - `workspace/grave-bot-src/` — the bot DLL (`grave_bot.dll`).
-- **Asset pipelines**: `Build-Models.ps1`, `Build-Maps.ps1`, `Build-Wads.ps1`, `Build-Sound.ps1`, `Build-Sprites.ps1`, `Copy-Distribution.ps1`. Source assets live alongside their pipeline scripts under `workspace/`.
+- **Asset pipelines**: `Build-Models.ps1`, `Build-Maps.ps1`, `Build-Wads.ps1`, `Build-Sound.ps1`, `Build-Sprites.ps1`, `Copy-Distribution.ps1`. `Build-All.ps1` runs Tools -> Libraries -> Wads -> Sprites -> Models -> Sound -> Maps in one go (clean by default, `-Incremental` for changed only). Source assets live alongside their pipeline scripts under `workspace/`.
 
 ## Building (Read This Before Compiling)
 
@@ -139,6 +139,7 @@ Test-Path 'C:\hl-mods\workspace\src\projects\vs2019\Release\hl_cdll\client.dll'
 | Bot AI                                        | `grave-bot-src/dlls/grave_bot.sln` (no platform override) | same |
 | Assets (models/maps/wads/sounds/sprites)     | matching `Build-*.ps1`        | re-run `Copy-Distribution.ps1` if needed |
 | Full release ready to ship                   | `Build-Windows.ps1 -ConfigFile steam` | — |
+| Everything (tools, DLLs, wads, sprites, models, sound, maps) | `Build-All.ps1` (clean; `-Incremental` for changed only, `-Only`/`-Skip <step>`) | `Build-Release.ps1` to package |
 
 ## The Two Halves
 

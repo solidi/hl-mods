@@ -30,6 +30,7 @@ $Config = @{
     'gameParameters' = '-console -dev 5 -log -windowed -width 640 -height 480'
 }
 ```
+1. Build everything in order with one command: `Build-All.ps1 -ConfigFile <your file>` (clean rebuild of tools, libraries, wads, sprites, models, sound and maps). Add `-Incremental` to rebuild only what changed, `-Only`/`-Skip <step>` to pick steps, `-Fast` for draft maps. Or run the steps yourself:
 1. Execute each script `Build-*.ps1 -ConfigFile <your file>`
     1. Start with `Build-Tools.ps1 -ConfigFile <your file>` first. Then run
         1. `Build-Maps.ps1 -ConfigFile <your file>`
