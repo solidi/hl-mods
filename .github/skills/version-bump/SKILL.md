@@ -207,8 +207,9 @@ location, add it to the step 3 table in this file.
    `Move v<OLD> to changelog, start v<NEW>; bump to v<NEW>`.
 3. Do not push. Tell the user: push and merge the grave-bot branch first, then
    the parent (its submodule pointer must reference a pushed commit). Also
-   remind them to update `gameFolder` in their local `workspace/Config.ps1`
-   if it sets one, since it overrides the script defaults, and that the old
+   remind them to update `gameFolder` in their local, gitignored config files
+   (`workspace/steam.ps1`, `workspace/Config.ps1`, any other `-ConfigFile`
+   script) if they set one, since it overrides the script defaults, and that the old
    `ice_v<OLD_>*` folders in the Half-Life install are not removed.
 
 ## Done when

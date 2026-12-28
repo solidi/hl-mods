@@ -36,7 +36,8 @@ $binDir = $Config['binDir'] ?? "${rootDir}\bin"
 $wadsDir = "${RootDir}\wads"
 
 if ($clean -eq $true) {
-    Remove-Item $redistDir\* -Recurse -Include *.wad -Force -ErrorAction Ignore
+    # gfx.wad is a tracked source file (not compiled here), so keep it.
+    Remove-Item $redistDir\* -Recurse -Include *.wad -Exclude gfx.wad -Force -ErrorAction Ignore
 }
 
 Compile-Wad $binDir "coldice" $wadsDir $redistDir
