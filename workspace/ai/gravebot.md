@@ -16,6 +16,7 @@ Build target: `workspace/grave-bot-src/dlls/grave_bot.sln`. Bot DLL changes do
 
 | Step | Function | File |
 |---|---|---|
+| DLL load, MOD detection | `GiveFnptrsToDll`: `GET_GAME_DIR` → `g_szModDir`; Cold Ice = `ColdIceLibraryPresent()` (`<g_szModDir>/dlls/ice.dll`/`.so`, or served by the file system), then loads it | [h_export.cpp](../grave-bot-src/dlls/h_export.cpp) |
 | Engine creates fake client | `CREATE_FAKE_CLIENT` → `BotCreate` | [bot.cpp 585–951](../grave-bot-src/dlls/bot.cpp#L585-L951) |
 | Per-bot state allocation | `bots[i]` slot in `bot_t bots[32]` | [bot.cpp 67](../grave-bot-src/dlls/bot.cpp#L67) |
 | Skill assignment | `pBot->bot_skill = skill - 1` (0 = hardest, 4 = easiest) | [bot.cpp 867](../grave-bot-src/dlls/bot.cpp#L867) |
@@ -27,6 +28,12 @@ Build target: `workspace/grave-bot-src/dlls/grave_bot.sln`. Bot DLL changes do
 
 `BotSpawnInit` resets all per-life state (`b_rune`, `pBotPickupItem`,
 waypoint timers, etc.). Anything that should not survive death belongs here.
+
+The bot holds no Cold Ice folder name or version: MOD-relative paths (DLL load,
+`UTIL_BuildFileName` for waypoints and configs) use `g_szModDir`, which the
+engine reports from the `gamedir` in `liblist.gam`. A version bump (folder
+rename) therefore needs no bot change; do not reintroduce a compile-time
+folder define such as the old `ICE_MOD_NAME`.
 
 The bot drives itself through the normal client pipeline — `FakeClientCommand`
 ([dll.cpp 1266–1311](../grave-bot-src/dlls/dll.cpp#L1266-L1311)) packs args

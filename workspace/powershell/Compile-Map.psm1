@@ -25,6 +25,8 @@ all {
     $wadsDir\quadfrost.wad
     $wadsDir\cryotamination.wad
     $wadsDir\rimewaste.wad
+    $wadsDir\stalkyard_hls.wad
+    $wadsDir\stalkyard_hls_props.wad
 }
 "@
     }

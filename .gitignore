@@ -7,6 +7,7 @@ ice.so
 client.dll
 client.so
 grave_bot.dll
+grave_bot_mm.dll
 gravebot.so
 Thumbs.db*
 *.zip

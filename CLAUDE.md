@@ -20,11 +20,12 @@ GoldSrc (Half-Life 1) mod. This repo holds assets, packaging and build scripts; 
 From `C:\hl-mods\workspace`: `pwsh -File .\Build-Windows.ps1 -ConfigFile steam` (always pass `-ConfigFile steam`). Builds bot + server (`ice.dll`) + client and copies them into `redist*/`. 32-bit only. Details: `workspace/ai/cir.md` "Building". Caveat: its bare-MSBuild recipe for `hldll` is incomplete; `hldll.vcxproj` takes `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties that only `powershell/Compile-DLL.psm1` passes, so a bare build drops the weapon defines. Prefer the wrapper.
 
 ## Shared rules with GitHub Copilot
-These files are the source of truth and are also read by Copilot. Edit them there, not here.
+These files are the source of truth and are also read by Copilot PR review. Edit them there, not here. Each repo has its own file. The submodules' `CLAUDE.md` files import theirs, so those rules load only when working in that submodule:
+- Parent (assets, packaging, scripts, docs, mutator and localization checklists): imported below.
+- Game DLLs: `workspace/src/.github/copilot-instructions.md`, loaded by `workspace/src/CLAUDE.md`.
+- Grave Bot: `workspace/grave-bot-src/.github/copilot-instructions.md`, loaded by `workspace/grave-bot-src/CLAUDE.md`.
 
 @.github/copilot-instructions.md
-
-@workspace/src/.github/copilot-instructions.md
 
 ## Skills
 Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`, `version-bump` (next release: changelog, roadmap, `ice_vX_Y` folder rename, bot `ICE_MOD_NAME`).

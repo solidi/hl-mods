@@ -97,6 +97,7 @@ try
         Compile-Map $binDir "latenightxmas" $mapsDir $redistDir $wadsDir $finalCompile $noWad
         Compile-Map $binDir "storm" $mapsDir $redistDir $wadsDir $finalCompile $noWad
         Compile-Map $binDir "suspension" $mapsDir $redistDir $wadsDir $finalCompile $noWad
+        Compile-Map $binDir "snowyard2" $mapsDir $redistDir $wadsDir $finalCompile $noWad
         # Add-ons
         Compile-Map $binDir "quadfrost" $mapsDir $redistDir $wadsDir $finalCompile $noWad
         Compile-Map $binDir "defroster" $mapsDir $redistDir $wadsDir $finalCompile $noWad

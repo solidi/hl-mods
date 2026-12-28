@@ -2,6 +2,13 @@
 
 These instructions guide Copilot when reviewing code and repository artifacts in this project.
 
+## Repository map
+`hl-mods` is the parent repo for Cold Ice Remastered (GoldSrc). It owns assets, packaging, build scripts and the context docs. Game code lives in submodules, each with its own review instructions:
+- `workspace/src` (`coldice-remastered`): client and server DLLs. See `workspace/src/.github/copilot-instructions.md`.
+- `workspace/grave-bot-src` (`grave_bot`): the bot DLL. See `workspace/grave-bot-src/.github/copilot-instructions.md`.
+- Tool submodules (`zhlt`, `vhlt`, `qpakman`, `resgen`, `bsp-tools`) plus `detailed-textures` and `add-ons`.
+Client, server and bot ship together in one release.
+
 ## Review Goal
 - Focus on correctness, regressions, and maintainability for Half-Life mod code and packaging assets.
 - Prioritize actionable findings over broad summaries.
@@ -52,6 +59,30 @@ These instructions guide Copilot when reviewing code and repository artifacts in
 - Separate confirmed issues from assumptions or open questions.
 
 ## Module Checklists
+
+### Submodule pointer bumps
+- A bump of `workspace/src` or `workspace/grave-bot-src` that changes shared IDs (`MUTATOR_*` in `common/const.h`, weapon or entity lists) must bump the other submodule in the same PR when its mirror changed too: the bot's `common/const.h` must match `workspace/src/common/const.h` 1:1. Flag a PR that bumps only one side after an ID insert.
+- A new server entity (`LINK_ENTITY_TO_CLASS`) needs a matching `LINK_ENTITY_TO_FUNC` in `workspace/grave-bot-src/dlls/linkfunc.cpp`, or bot-side `CreateNamedEntity` fails silently.
+
+### Packaging, assets and manifests
+- `workspace/manifest` (and each `manifest_<xx>`) must list the redist 1:1. `Test-Manifest` fails on a mismatch in either direction. Flag new or removed redist files without a manifest change.
+- New sound: the `.wav` must exist under `workspace/sound/` and appear in `workspace/manifest`, with a `Compile-Sound` line in `Build-Sound.ps1`. A `Compile-Sound` line whose source is missing throws and skips every later sound, so flag one added without its asset.
+- `sprites/hud.txt`: line 1 is the declaration count in both `workspace/sprites/hud.txt` and `workspace/redist/sprites/hud.txt`. If it's too low, the last sprites are dropped silently. Recount it whenever aliases are added or removed.
+- `workspace/redist/delta.lst` (loaded by the engine) must stay byte-identical with `workspace/src/network/delta.lst`.
+- New cvar: an alphabetical entry in `redist/server_commands.txt` or `client_commands.txt` (plus overlays), a `settings.scr` entry (server, under the matching `_ice_hdr_*` section) or `user.scr` entry (client), and its `#Ice_*` label token in `redist/resource/ice_v1_2_english.txt` and every overlay's resource file.
+- `Compile-Model` timestamp checks are per model folder. A change to a shared texture (`workspace/models/GLOVED_*`, `hd/iceSleeve_*`) does not rebuild dependent models unless their `.qc` changes or a clean model build runs. Ask for that.
+- Sleeve and texturegroup QCs: the row-0 token names must match the SMD's texture names, or that slot ignores the per-row color swaps.
+- The entity definition file is `workspace/redist/coldiceremastered.fgd`.
+
+### Build scripts
+- The Windows build is `workspace/Build-Windows.ps1 -ConfigFile steam`. Without `-ConfigFile steam`, MSBuild is not found.
+- `hldll.vcxproj` gets `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties passed only by `powershell/Compile-DLL.psm1`. Flag script or workflow changes that call MSBuild on `hldll` without them.
+- Do not weaken or bypass `Test-Localization` or `Test-Manifest` to get a build or workflow through.
+- `*.sh` files run on Linux and must keep LF line endings.
+
+### Context docs (`workspace/ai/`, `workspace/plan/`)
+- A behavior change in a system with a doc in `workspace/ai/` (see the spoke index in `workspace/ai/cir.md`) should update that doc in the same release. Flag a change that leaves the doc wrong.
+- Docs should cite files and function names, not line numbers, and link to repo files only. Flag links to personal paths such as `/memories/...`.
 
 ### Mutators (full and instant)
 - The authoring procedure is the `mutator` skill (`.github/skills/mutator/SKILL.md`); use its "Done when" list as the completeness check for a mutator change.
