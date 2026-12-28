@@ -7,8 +7,7 @@ runs on the server, and is mirrored to the client via an `m_EFlags` bit so the
 view model can swap (e.g. `models/v_forcegrab.mdl`).
 
 This doc is the source of truth for every player-side ability. For the bot
-side, see [gravebot_combat.md](gravebot_combat.md) and the memory note
-`/memories/repo/gravebot_combat_mechanics.md`. For the rune effects that
+side, see [gravebot_combat.md](gravebot_combat.md). For the rune effects that
 modulate damage, fire rate, and gravity, see [runes.md](runes.md).
 
 ---
@@ -426,7 +425,7 @@ The Grave Bot reuses every ability via its impulse layer
 - Bot calls `StartForceGrab` indirectly through `BotFireGun` when its target is
   beyond melee range and holds an upgrade.
 - Bot reads `m_iJumpCount` / `m_fSelacoButtonTime` to chain double/triple jumps
-  and slides; see `/memories/repo/gravebot_combat_mechanics.md`.
+  and slides; see [Melee Impulses](gravebot_combat.md#melee-impulses-close-range-showpieces).
 
 ---
 

@@ -278,8 +278,7 @@ The grapple now ships enabled by default:
 ## 7. Bot usage (grave_bot)
 
 Bots fire the hook through the same impulse 217 / 218 path human players use.
-See also [gravebot_combat.md §6](gravebot_combat.md) and
-`/memories/repo/gravebot_hook_usage.md`.
+See also [gravebot_combat.md §6](gravebot_combat.md). Sections 7.1–7.7 below are the full bot-side contract.
 
 ### 7.1 Intent enum
 

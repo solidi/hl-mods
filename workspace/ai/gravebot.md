@@ -216,7 +216,6 @@ Things to **avoid** when working near this code:
   guard — keep it that way rather than duplicating jump logic per
   gamemode.
 
-Deep-dive log: `/memories/repo/gravebot_traversal_guard.md`.
 
 ---
 

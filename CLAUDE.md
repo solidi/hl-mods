@@ -1,0 +1,30 @@
+# Cold Ice Remastered (hl-mods)
+
+GoldSrc (Half-Life 1) mod. This repo holds assets, packaging and build scripts; the game code lives in submodules.
+
+## Layout
+- `workspace/src/`: Cold Ice Remastered C++ source (submodule `coldice-remastered`): `cl_dll/` client, `dlls/` server, `common/` shared, `pm_shared/` movement.
+- `workspace/grave-bot-src/`: Grave Bot (submodule).
+- `workspace/redist/`: English release files; `redist_ru/`, `redist_de/`, `redist_es/` are full-file language overlays (also `redist_hd/`, `redist_sp/`), each with a matching `workspace/manifest_<xx>`.
+- `workspace/maps/`, `workspace/wads/`: map sources and WADs; `workspace/powershell/` + `workspace/*.ps1`: build and release scripts.
+- `cir/`, `hla/`, `hlpro/`, `ci/`, `pong/`: archived older mods.
+
+## Project context docs
+- `workspace/ai/` is a hub-and-spoke doc set. Entry point: `workspace/ai/cir.md` (build facts, spoke index, cross-cutting lessons), which links to `server.md` and `client.md`, which link to every spoke (`gamerules.md`, per-mode `*_gamerules.md`, `weapons.md`, `mutator_system.md`, `gravebot*.md`, `voting_system.md`, `vgui_system.md`, ...). Start from the hub and follow only the links the task needs.
+- `workspace/detailed-textures/ai/detail_textures.md`: detail-texture reference (detailed-textures submodule).
+- `workspace/plan/`: `buglist.md`, `roadmap.md`, `learnings.md` (historical lessons; `cir.md` summarizes them), `weapon-checklist.md`, `dual-wield-process.md`.
+- Read the relevant doc before changing a system, and update it in the same change.
+- Several docs are very large (`mutator_system.md` ~280 KB, `weapons.md`, `map_retexture.md`, `learnings.md` ~90 KB): grep for the `## ` headings and read only the sections the task needs, never a whole file.
+
+## Build
+From `C:\hl-mods\workspace`: `pwsh -File .\Build-Windows.ps1 -ConfigFile steam` (always pass `-ConfigFile steam`). Builds bot + server (`ice.dll`) + client and copies them into `redist*/`. 32-bit only. Details: `workspace/ai/cir.md` "Building". Caveat: its bare-MSBuild recipe for `hldll` is incomplete; `hldll.vcxproj` takes `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties that only `powershell/Compile-DLL.psm1` passes, so a bare build drops the weapon defines. Prefer the wrapper.
+
+## Shared rules with GitHub Copilot
+These files are the source of truth and are also read by Copilot. Edit them there, not here.
+
+@.github/copilot-instructions.md
+
+@workspace/src/.github/copilot-instructions.md
+
+## Skills
+Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`.

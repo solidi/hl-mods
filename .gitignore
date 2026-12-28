@@ -109,3 +109,9 @@ ripent.exe
 */steam.ps1
 */steam_dedicated.ps1
 */xash3d.ps1
+
+# Claude Code personal settings
+.claude/settings.local.json
+
+# Local texture tools (not distributed)
+workspace/bin/HLTextureTools_V165/
