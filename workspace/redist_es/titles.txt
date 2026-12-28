@@ -1470,12 +1470,12 @@ CI_Joined
 
 CI_Welcome
 {
-[System] Bienvenido a Cold Ice Remastered v1.2. Para ver los comandos, escribe "help" en la consola.
+[System] Bienvenido a Cold Ice Remastered v1.3. Para ver los comandos, escribe "help" en la consola.
 }
 
 CI_WelcomeVersion
 {
-[System] Bienvenido a Cold Ice Remastered v1.2 (%s). Para ver los comandos, escribe "help" en la consola.
+[System] Bienvenido a Cold Ice Remastered v1.3 (%s). Para ver los comandos, escribe "help" en la consola.
 }
 
 CI_Headshot

@@ -1,22 +1,22 @@
 ---
 name: localization
-description: Language overlays (workspace/redist_ru, redist_de, redist_es -> ice_v1_2_russian, _german, _spanish). Read before changing any player-facing text in redist/ (titles.txt, resource/ice_v1_2_english.txt, modes/*.txt, commandmenu.txt, motd.txt) or adding a mode, cvar, mutator UI string or command-menu entry.
+description: Language overlays (workspace/redist_ru, redist_de, redist_es -> ice_v1_3_russian, _german, _spanish). Read before changing any player-facing text in redist/ (titles.txt, resource/ice_v1_3_english.txt, modes/*.txt, commandmenu.txt, motd.txt) or adding a mode, cvar, mutator UI string or command-menu entry.
 ---
 
 # Localization (language overlays)
 
 Cold Ice Remastered ships each translation as a **language overlay folder**.
 When Steam runs in that language, the HL25 engine mounts `<gamedir>_<language>`
-(e.g. `ice_v1_2_russian`) on top of `ice_v1_2`. Any file in the overlay
+(e.g. `ice_v1_3_russian`) on top of `ice_v1_3`. Any file in the overlay
 replaces the base file with the same path. That is why every overlay file must
 be **complete**, not a diff. The setup was confirmed in game on 2026-12-07
 (Phase 0, Russian).
 
 | Overlay | Ships as | Manifest | VGUI1 charset (`CI_VguiCharset`) | Non-ASCII letters allowed |
 |---|---|---|---|---|
-| `workspace/redist_ru/` | `ice_v1_2_russian` | `manifest_ru` | `cyrillic` (Windows-1251) | А-я |
-| `workspace/redist_de/` | `ice_v1_2_german` | `manifest_de` | `latin` (Latin-1) | Ä Ö Ü ä ö ü ß |
-| `workspace/redist_es/` | `ice_v1_2_spanish` | `manifest_es` | `latin` (Latin-1) | Á É Í Ó Ú Ü Ñ á é í ó ú ü ñ ¿ ¡ |
+| `workspace/redist_ru/` | `ice_v1_3_russian` | `manifest_ru` | `cyrillic` (Windows-1251) | А-я |
+| `workspace/redist_de/` | `ice_v1_3_german` | `manifest_de` | `latin` (Latin-1) | Ä Ö Ü ä ö ü ß |
+| `workspace/redist_es/` | `ice_v1_3_spanish` | `manifest_es` | `latin` (Latin-1) | Á É Í Ó Ú Ü Ñ á é í ó ú ü ñ ¿ ¡ |
 
 The table lives in code in `powershell/Languages.psm1` (`Get-LanguageOverlays`);
 `Test-Localization`, `Build-Release.ps1`, `Package-Release`, `copyDistributionFiles`
@@ -35,7 +35,7 @@ this file is the reference behind it.
 
 | Overlay file (`workspace/redist_<xx>/`) | English source (`workspace/redist/`) | Encoding | Rendered by |
 |---|---|---|---|
-| `resource/ice_v1_2_<language>.txt` (`"Language" "Russian"`/`"German"`/`"Spanish"`) | `resource/ice_v1_2_english.txt` | **UTF-16 LE with BOM**, CRLF | VGUI2 GameUI (options, create server) |
+| `resource/ice_v1_3_<language>.txt` (`"Language" "Russian"`/`"German"`/`"Spanish"`) | `resource/ice_v1_3_english.txt` | **UTF-16 LE with BOM**, CRLF | VGUI2 GameUI (options, create server) |
 | `titles.txt` | `titles.txt` | **UTF-8, no BOM**, CRLF | `#Token` lookups (`TextMessageGet`) shown in chat, console, center prints and HUD strings (engine font, decodes UTF-8) and in VGUI1 panels (converted to one byte per letter by `Utf8ToVgui`, see §1.1) |
 | `modes/*.txt` (all 20) | `modes/*.txt` | UTF-8, no BOM, CRLF | Vote-gameplay panel (`vgui_VoteGameplayWindow.cpp`) and the mode MOTD (`world.cpp` sets `motdfile`) |
 | `commandmenu.txt` | `commandmenu.txt` | UTF-8, no BOM, CRLF | VGUI1 command menu (`CreateCommandMenu`) |
@@ -61,7 +61,7 @@ Do not change an encoding without a fresh in-game test.
 | Center prints (`HUD_PRINTCENTER`) | engine `pfnCenterPrint` lays out one glyph per byte, so UTF-8 shows as widely spaced junk | Non-ASCII center prints are drawn by `CHudTextMessage::DrawCenterPrint` (`SetCenterPrint` in `text_message.cpp`) with `DrawHudString`, centered at 35% height for `scr_centertime`. `CHud::Redraw` calls it outside the HUD visibility gates (`hud_draw 0`, `HIDEHUD_ALL`, No HUD mutator, intermission), matching the engine center print. ASCII still uses the engine path |
 | VGUI1 panels (spectator bar, vote windows, VGUI scoreboard, MOTD and mode briefing panels, command menu) | `vgui::Label`/`Button` with the bitmap fonts `gfx/vgui/fonts/<res>_<scheme>.tga`. The engine draws one glyph per byte and takes each byte's width from its own font metrics, not from the bitmap or from a `vgui::Font` subclass (2026-12-09: a blank 1 px lead-byte cell still advanced by the width of the Latin letter in that slot, leaving a letter-wide gap before every UTF-8 letter) | **Yes, on Windows: one byte per letter.** Text entering VGUI1 is converted by `Utf8ToVgui` (`cl_dll/text_message.cpp`) to Windows-1251 Cyrillic, or to Latin-1 (U+00A0-U+00FF) when the mounted titles.txt has `CI_VguiCharset` = `latin` (German, Spanish; `VguiCharsetIsLatin`): VGUI code uses `CHudTextMessage::VguiLine`/`VguiText`/`BufferedLocaliseVgui`/`LocaliseVgui` instead of `LookupLine`/`LookupText`/`BufferedLocaliseTextString`/`LocaliseTextString`, and file text (command menu labels, mode briefings, map/class briefings, the VGUI MOTD), player names in the scoreboard and spectator buttons, and the Cookies/BSOD bodies are converted in place. With the `cyrillic` charset (English, Russian) `PatchBitmapFontCyrillic` (`cl_dll/cyrillic_glyphs.cpp`, called from `vgui_SchemeManager.cpp`) draws А-я into cells `C0-FF` and Ё/ё into `A8`/`B8`, styled to match the bitmap's Latin `A`; Latin-1 letters in those cells are lost in VGUI1. With `latin` the patch is skipped and the stock bitmaps already carry ä ö ü ß á é í ó ú ñ ¿ ¡ (checked 2026-12-15 in `1024_Briefing Text.tga`); Cyrillic then shows as `?`. The charset is read once from titles.txt when the fonts load (`VGui_Startup`), so a language switch needs a game restart, like the overlay itself. **New VGUI1 text from titles.txt or a file must go through these helpers**, or it shows as two-letter Latin junk per Cyrillic letter. HUD, chat and console keep UTF-8. Linux keeps the stock bitmaps |
 | `titles.txt` HUD messages with effects (`message.cpp` → `pfnDrawCharacter`, one byte per call) | engine | Untested with UTF-8; a byte-per-call draw cannot decode multi-byte characters |
-| GameUI (options, create server) | VGUI2 + `resource/ice_v1_2_<language>.txt` | Works |
+| GameUI (options, create server) | VGUI2 + `resource/ice_v1_3_<language>.txt` | Works |
 
 Hard limits enforced by `Test-Localization`:
 - **commandmenu labels: 31 bytes or fewer** (`cText[32]` in
@@ -327,7 +327,7 @@ no limits.
 
 | Change in `redist/` | Required change in **each** overlay (`redist_ru/`, `redist_de/`, `redist_es/`) |
 |---|---|
-| New/renamed `Ice_*` token in `resource/ice_v1_2_english.txt` (new cvar in `settings.scr`/`user.scr`, new weapon) | Same token in `resource/ice_v1_2_<language>.txt` |
+| New/renamed `Ice_*` token in `resource/ice_v1_3_english.txt` (new cvar in `settings.scr`/`user.scr`, new weapon) | Same token in `resource/ice_v1_3_<language>.txt` |
 | New/renamed entry in `titles.txt` (new mode name, VGUI panel string, instant-mutator wall) | Same entry name in `titles.txt` (UTF-8), same `%s` count |
 | New game mode (`modes/<mode>.txt` + mode-name entry in `titles.txt`) | `modes/<mode>.txt` (UTF-8) + `titles.txt` entry, and add the file to every `workspace/manifest_<xx>` |
 | New/moved/removed `commandmenu.txt` button or command | Same key/command/submenu at the same place; translated label of 31 bytes or fewer |
@@ -335,7 +335,7 @@ no limits.
 | New or changed objective line (`gmsgObjective` in `src/dlls`) | Send `"#O_<Key>"` / `UTIL_ObjStr`, add the key to `redist/objectives.txt` (under its mode) and the translated entry to every overlay's `objectives.txt`, same `%s` count and order; remove a key nobody sends from all of them |
 | `client_commands.txt` / `server_commands.txt` line (new cvar, command, mode, mutator or instant index; renumbering) | The same line at the same place: the part before the first ` - ` (command, arguments, quoted names, indices) verbatim, the description translated. Instant-mutator names before the colon stay English |
 | A new file added to the overlay | List it (and any new folder) in its `workspace/manifest_<xx>` |
-| Game folder version bump (`ice_v1_2` -> next) | Rename every `resource/ice_vX_<language>.txt` and update each `manifest_<xx>` |
+| Game folder version bump (`ice_v1_3` -> next) | Rename every `resource/ice_vX_<language>.txt` and update each `manifest_<xx>` |
 
 If you can't write good Russian, German or Spanish, add the entry anyway with
 a clear English placeholder and mention it in the change. A missing entry is worse: GameUI
@@ -349,7 +349,7 @@ except the GameUI resource file (UTF-16 LE). Round-trip that one explicitly
 
 ```powershell
 # resource: UTF-16 LE with BOM
-$r = 'workspace\redist_ru\resource\ice_v1_2_russian.txt'
+$r = 'workspace\redist_ru\resource\ice_v1_3_russian.txt'
 $t = [IO.File]::ReadAllText($r, [Text.Encoding]::Unicode)   # edit $t
 [IO.File]::WriteAllText($r, $t, [Text.UnicodeEncoding]::new($false, $true))
 ```
@@ -372,7 +372,7 @@ Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking
 Import-Module .\powershell\Languages.psm1 -Force -DisableNameChecking
 foreach ($lang in Get-LanguageOverlays) {
     Test-Manifest "$root\manifest_$($lang.Code)" "$root\redist_$($lang.Code)"
-    Test-Localization "$root\redist" "$root\redist_$($lang.Code)" ice_v1_2 "$root\src" $lang.Name
+    Test-Localization "$root\redist" "$root\redist_$($lang.Code)" ice_v1_3 "$root\src" $lang.Name
 }
 Set-Location $root
 ```
@@ -412,7 +412,7 @@ Every step loops over `Get-LanguageOverlays` (`powershell/Languages.psm1`):
 1. Add a row to `powershell/Languages.psm1` (code, Steam language name, display
    name, charset, allowed letters) and to the list in `start-ubuntu.sh`.
 2. Create `workspace/redist_<xx>/` with complete copies of every overlay file
-   (resource `ice_v1_2_<language>.txt` with `"Language" "<Display>"`, titles.txt
+   (resource `ice_v1_3_<language>.txt` with `"Language" "<Display>"`, titles.txt
    with its `CI_VguiCharset`) and `workspace/manifest_<xx>`.
 3. Pick the VGUI1 charset with the maintainer. `latin` covers Western European
    languages whose letters are all in Latin-1 (French, Italian, Portuguese:

@@ -142,7 +142,7 @@ function Test-Localization {
     param (
         $redistDir,
         $redistRuDir,
-        $gameFolder = "ice_v1_2",
+        $gameFolder = "ice_v1_3",
         $srcDir = $null,
         $language = 'russian'
     )

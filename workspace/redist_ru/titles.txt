@@ -1473,12 +1473,12 @@ CI_Joined
 
 CI_Welcome
 {
-[System] Добро пожаловать в Cold Ice Remastered v1.2. Список команд: "help" в консоли.
+[System] Добро пожаловать в Cold Ice Remastered v1.3. Список команд: "help" в консоли.
 }
 
 CI_WelcomeVersion
 {
-[System] Добро пожаловать в Cold Ice Remastered v1.2 (%s). Список команд: "help" в консоли.
+[System] Добро пожаловать в Cold Ice Remastered v1.3 (%s). Список команд: "help" в консоли.
 }
 
 CI_Headshot

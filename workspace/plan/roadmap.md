@@ -91,43 +91,12 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
 4. Explosion / neo bomb type
 5. Jam weapon
 
-### v1.2
+### v1.3
 
 1. Mutators
-    1. [x] Rising ice / lava (CrazyO)
-    1. [x] 3xer - all weapons fire three shots in rapid succession, but only cost one ammo cycle
-    1. [x] [Pi is -1](https://www.youtube.com/watch?v=yDL5gh5JwBU)
-    1. [x] Stomp on head
-    1. [x] Deadly water, like skyhook, but with water textures
-    1. [x] Continuous slide (crazydog)
-    1. [x] no looking [up/down](https://www.youtube.com/watch?v=QW-n7x4YQ_8)
-    1. [x] Dropped item floats to victor
-    1. [x] Floor is lava [perhaps search textures floor,ice,grass,etc](https://www.youtube.com/watch?v=QW-n7x4YQ_8)
-    1. [x] pacifists You frag a player, that player gets +1 point and +0 deaths. (Napoleon)
-    1. [x] [drunk fov](https://www.youtube.com/watch?v=1h3nTAeNvl4&t=640s)
-    1. [x] "drunk" mutator - the camera should shake, with bulet dispersion and acquarecy reduced (Napoleon)
-    1. [x] Tiny
-    1. [x] [Sleepy](https://github.com/ScriptedSnark/GSChaos/blob/master/GSChaos/CFeatureSleepy.cpp) - pulsing black outs
-    1. [x] rocketjump mutator
-    1. [x] [Explosive crowbar](https://www.youtube.com/watch?v=Ykm7ENrQZZ8) mode
-    1. [x] rocket jumping, your rockets do not to much damage to owner
-    1. [x] Tiktok - exploder (random explosions of people)
-    1. [x] Frag swap - if you get killed, you drop to 0 points, and the killer gets your frags (Napoleon)
-    1. [x] Vampire (increase health too)
-    1. [x] snarkbar - thrown crowbar lands and spawns snarks (Naploeon)
-    1. [x] "Fade to black" - Based on your HP (%) your screen fades a bit, on the point of Death your screen is almost grayedout. However you do more damage the lower your HP is, to the point of let's say 2x or 3x more damage. (Napoleon)
-    1. [x] Random bind key blows you up (Nellia's Choice)
-    1. [x] "My favorite texture" - [see possible texture swap implementation](https://github.com/bacontsu/halflife_animatedwater/blob/main/cl_dll/waterrenderer.cpp#L435)
-    1. [x] Goldeneye - removes health and armor counts, changes to classic 007 bars when hurt
-    1. [x] [Motion blur](https://github.com/bacontsu/codename-borea/commit/c6e5ffedb3dc256a6caed8484eb4396bef8bc54b) and [update](https://github.com/bacontsu/codename-borea/commit/c0acfcaf5d799b37468e3044be3c53e8118734b8)
-    1. [x] [VVVVV mode/metal storm](https://www.youtube.com/watch?v=1h3nTAeNvl4) - jump flips gravity, walk on the ceiling
-    1. [x] Everyone Disco
-    1. [x] See Through Walls / X-Ray Vision
-    1. [x] insurrection / drop in grunts
     1. [ ] bouncing https://x.com/TheCanadianGTR/status/2113374239336362402
     1. [ ] menu / required update / authenticate (defer 5 minutes)
 1. visual mutators
-    1. [x] thermal heat 
     1. [ ] crt like 1998
     1. [ ] text adventure - screen image is more of symbols (45:30)
     1. [ ] ti83 / LCD / game boy
@@ -135,51 +104,18 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [ ] fakelag / sleep(10) or pause frame but game keeps going (and noises)
     1. [ ] Sunglasses Mode / Ambershades
     1. [ ] cell shade / tf2 look
-1. Single Player
-    1. [x] Single player freeze effect for all monsters
-1. SP Mutators
-    1. [x] Enemy Cannot Aim
-    1. [x] Weak Enemies
-    1. [x] Rocket enemies
-1. Voting Updates
-    1. [x] bot options menu (rtv only)
-    1. [x] bots vote cvar, add realism to their casted votes.
-    1. [x] short circuit vote loop if all that are allowed to vote have voted.
-    1. [x] clear option in mutator vote, if it gets most or ties, everything is cancelled.
 1. Game Mechanics
-    1. [x] [Running viewweapon animation](https://github.com/bacontsu/codename-borea/commit/3c0179a138db9d17054b8c341467f21ad49e206d)
-    1. [x] semi transparent third person fi camera close
-    1. [x] [Reload / No Ammo indicator](https://www.youtube.com/watch?v=r5dXK9f2DGE&t=380s) from Halo Combat Evolved
-    1. [x] [Allow holstering completely](https://github.com/bacontsu/spirit-op4/commit/d63aee33fa4dc170e916b93de8fe95c70a51241a) that allows [monsters to be gentle](https://github.com/bacontsu/spirit-op4/commit/1b5f5f6bc91c101d41dd7ffe24ab0c6ebc452e33).
     1. [ ] shoot off hats
 1. Gamemode Patches
     1. [ ] ctf, re-roll flag positions after scoring?
     1. [ ] all games, better to show a special location icon for flags, cold spot, instead of colored arrow? Contextual in nature.
-    1. [x] coldspot counter, zone - make green? and zone tick, make small beep?
-        1. [x] all cam_ icons are color coded so they pop out in the HUD.
 1. Instant Mutators
-    1. [x] freezer - random half of players are frozen for maximum time just prior to shattering
     1. [ ] insta mutators filter run - like in kts, does it make sense to have chumtoads and assassins?
         1. [ ] sv_mutatorfilter "instant"
     1. [ ] incoming - A rpg_rocket launches at each player from a random spot in line of sight.
     1. [ ] detonator - Every placed monster_satchel, monster_tripmine and monster_proxmine on the map blows up at once.
     1. [ ] rubberband - The lowest-frag player gets max health and armor; the top player's are halved.
     1. [ ] silverbullet - Each player's next hit that lands kills instantly with timeout.
-    1. [x] accept all cookies
-    1. [x] blue screen
-    1. [x] no doors, ladders, buttons, func_illusion (ask ai to do it all in one swoop - no x, randomized array)
-    1. [x] random weapon give
-    1. [x] All Guns
-    1. [x] give item (randomized)
-    1. [x] unarm players
-    1. [x] maximum ammo for current weapons in possession
-    1. [x] no armor
-1. Scoreboard
-    1. [x] Develop GoldenEye award system during multiplayer, including weapon of choice + awards
-1. Fixes
-    1. [x] black blood of hornets?
-1. Misc
-    1. [x] Russian translations (berry from moddb)
 
 ### Unscheduled
 
@@ -485,6 +421,78 @@ To faithfully recreate the Cold Ice 1.75 experience that works in Half-Life Gold
     1. [ ] Do not drop list, nuke and vest on that list. (AudioCraZ)
     1. [ ] Small radius device that delivers [continious damage](https://discord.com/channels/849001008645668874/900139554185547776/1035274797569015931)
     1. [ ] what about instead of a jet pack, you have the “go away boost” where you mele range with a “rocket” (slap a rocket on another player) and they take off like a rocket from a rocket crowbar? (AudioCraZ)
+
+### v1.2
+
+1. Mutators
+    1. [x] Rising ice / lava (CrazyO)
+    1. [x] 3xer - all weapons fire three shots in rapid succession, but only cost one ammo cycle
+    1. [x] [Pi is -1](https://www.youtube.com/watch?v=yDL5gh5JwBU)
+    1. [x] Stomp on head
+    1. [x] Deadly water, like skyhook, but with water textures
+    1. [x] Continuous slide (crazydog)
+    1. [x] no looking [up/down](https://www.youtube.com/watch?v=QW-n7x4YQ_8)
+    1. [x] Dropped item floats to victor
+    1. [x] Floor is lava [perhaps search textures floor,ice,grass,etc](https://www.youtube.com/watch?v=QW-n7x4YQ_8)
+    1. [x] pacifists You frag a player, that player gets +1 point and +0 deaths. (Napoleon)
+    1. [x] [drunk fov](https://www.youtube.com/watch?v=1h3nTAeNvl4&t=640s)
+    1. [x] "drunk" mutator - the camera should shake, with bulet dispersion and acquarecy reduced (Napoleon)
+    1. [x] Tiny
+    1. [x] [Sleepy](https://github.com/ScriptedSnark/GSChaos/blob/master/GSChaos/CFeatureSleepy.cpp) - pulsing black outs
+    1. [x] rocketjump mutator
+    1. [x] [Explosive crowbar](https://www.youtube.com/watch?v=Ykm7ENrQZZ8) mode
+    1. [x] rocket jumping, your rockets do not to much damage to owner
+    1. [x] Tiktok - exploder (random explosions of people)
+    1. [x] Frag swap - if you get killed, you drop to 0 points, and the killer gets your frags (Napoleon)
+    1. [x] Vampire (increase health too)
+    1. [x] snarkbar - thrown crowbar lands and spawns snarks (Naploeon)
+    1. [x] "Fade to black" - Based on your HP (%) your screen fades a bit, on the point of Death your screen is almost grayedout. However you do more damage the lower your HP is, to the point of let's say 2x or 3x more damage. (Napoleon)
+    1. [x] Random bind key blows you up (Nellia's Choice)
+    1. [x] "My favorite texture" - [see possible texture swap implementation](https://github.com/bacontsu/halflife_animatedwater/blob/main/cl_dll/waterrenderer.cpp#L435)
+    1. [x] Goldeneye - removes health and armor counts, changes to classic 007 bars when hurt
+    1. [x] [Motion blur](https://github.com/bacontsu/codename-borea/commit/c6e5ffedb3dc256a6caed8484eb4396bef8bc54b) and [update](https://github.com/bacontsu/codename-borea/commit/c0acfcaf5d799b37468e3044be3c53e8118734b8)
+    1. [x] [VVVVV mode/metal storm](https://www.youtube.com/watch?v=1h3nTAeNvl4) - jump flips gravity, walk on the ceiling
+    1. [x] Everyone Disco
+    1. [x] See Through Walls / X-Ray Vision
+    1. [x] insurrection / drop in grunts
+1. visual mutators
+    1. [x] thermal heat 
+1. Single Player
+    1. [x] Single player freeze effect for all monsters
+1. SP Mutators
+    1. [x] Enemy Cannot Aim
+    1. [x] Weak Enemies
+    1. [x] Rocket enemies
+1. Voting Updates
+    1. [x] bot options menu (rtv only)
+    1. [x] bots vote cvar, add realism to their casted votes.
+    1. [x] short circuit vote loop if all that are allowed to vote have voted.
+    1. [x] clear option in mutator vote, if it gets most or ties, everything is cancelled.
+1. Game Mechanics
+    1. [x] [Running viewweapon animation](https://github.com/bacontsu/codename-borea/commit/3c0179a138db9d17054b8c341467f21ad49e206d)
+    1. [x] semi transparent third person fi camera close
+    1. [x] [Reload / No Ammo indicator](https://www.youtube.com/watch?v=r5dXK9f2DGE&t=380s) from Halo Combat Evolved
+    1. [x] [Allow holstering completely](https://github.com/bacontsu/spirit-op4/commit/d63aee33fa4dc170e916b93de8fe95c70a51241a) that allows [monsters to be gentle](https://github.com/bacontsu/spirit-op4/commit/1b5f5f6bc91c101d41dd7ffe24ab0c6ebc452e33).
+1. Gamemode Patches
+    1. [x] coldspot counter, zone - make green? and zone tick, make small beep?
+        1. [x] all cam_ icons are color coded so they pop out in the HUD.
+1. Instant Mutators
+    1. [x] freezer - random half of players are frozen for maximum time just prior to shattering
+    1. [x] accept all cookies
+    1. [x] blue screen
+    1. [x] no doors, ladders, buttons, func_illusion (ask ai to do it all in one swoop - no x, randomized array)
+    1. [x] random weapon give
+    1. [x] All Guns
+    1. [x] give item (randomized)
+    1. [x] unarm players
+    1. [x] maximum ammo for current weapons in possession
+    1. [x] no armor
+1. Scoreboard
+    1. [x] Develop GoldenEye award system during multiplayer, including weapon of choice + awards
+1. Fixes
+    1. [x] black blood of hornets?
+1. Misc
+    1. [x] Russian translations (berry from moddb)
 
 ### v1.1
 

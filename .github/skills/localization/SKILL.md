@@ -33,7 +33,7 @@ and history live in
 - The overlay replaces whole files, so every overlay file is complete, with
   the same entry names, structure and `%s` count/order as English.
 - Encodings (§1, never change one without an in-game test):
-  - `resource/ice_v1_2_<language>.txt`: **UTF-16 LE with BOM**, CRLF. Round-trip
+  - `resource/ice_v1_3_<language>.txt`: **UTF-16 LE with BOM**, CRLF. Round-trip
     it with the PowerShell snippet in §4; `view`/`edit` assume UTF-8.
   - `titles.txt`, `modes/*.txt`, `commandmenu.txt`, `motd.txt`,
     `client_commands.txt`, `server_commands.txt`: **UTF-8
@@ -55,7 +55,7 @@ Use the §3 table:
 
 | English change | Change in each overlay (`redist_ru`, `redist_de`, `redist_es`) |
 | --- | --- |
-| `Ice_*` token in `resource/ice_v1_2_english.txt` | same token in `resource/ice_v1_2_<language>.txt` (UTF-16) |
+| `Ice_*` token in `resource/ice_v1_3_english.txt` | same token in `resource/ice_v1_3_<language>.txt` (UTF-16) |
 | `titles.txt` entry | same entry name and `%s` count in its `titles.txt` |
 | new mode (`modes/<mode>.txt` + mode-name title) | `modes/<mode>.txt` + title, and the file in its `workspace/manifest_<xx>` |
 | `commandmenu.txt` button/command | same key/command/submenu at the same place, translated label ≤ 31 bytes |
@@ -127,7 +127,7 @@ Known quirks are mirrored on purpose (§2): fix English first, then mirror.
 
 Russian, German and Spanish ship today; the tooling loops over
 `powershell/Languages.psm1`. A new language `<lang>` (Steam mounts
-`<gamedir>_<lang>`, e.g. `ice_v1_2_french`) needs, in one change:
+`<gamedir>_<lang>`, e.g. `ice_v1_3_french`) needs, in one change:
 
 1. **Decide the VGUI1 charset first; ask the maintainer.** VGUI1 draws one
    byte per letter from bitmap fonts. `cyrillic` (Russian, English) converts
@@ -143,7 +143,7 @@ Russian, German and Spanish ship today; the tooling loops over
    CI, packaging and `copyDistributionFiles` pick it up from the module.
 3. `workspace/redist_<xx>/` with a complete translated copy of **every file
    in the overlay file set** (the reference §1 table; copy the file list of
-   an existing `manifest_<xx>`): resource file `ice_v1_2_<lang>.txt` with
+   an existing `manifest_<xx>`): resource file `ice_v1_3_<lang>.txt` with
    `"Language" "<Lang>"`, `titles.txt` with `CI_VguiCharset`, all
    `modes/*.txt`, `commandmenu.txt`, `motd.txt`, `client_commands.txt` and
    `server_commands.txt`; plus `workspace/manifest_<xx>`. Large files can be
@@ -171,7 +171,7 @@ Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking
 Import-Module .\powershell\Languages.psm1 -Force -DisableNameChecking
 foreach ($lang in Get-LanguageOverlays) {
     Test-Manifest "$root\manifest_$($lang.Code)" "$root\redist_$($lang.Code)"
-    Test-Localization "$root\redist" "$root\redist_$($lang.Code)" ice_v1_2 "$root\src" $lang.Name
+    Test-Localization "$root\redist" "$root\redist_$($lang.Code)" ice_v1_3 "$root\src" $lang.Name
 }
 Set-Location $root
 ```
