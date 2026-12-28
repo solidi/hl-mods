@@ -10934,7 +10934,7 @@
 {
 "classname" "info_player_deathmatch"
 "spawnflags" "0"
-"angles" "0 282 0"
+"angles" "0 60 0"
 "origin" "-2048 2868 880"
 }
 {
@@ -12277,7 +12277,7 @@
 {
 "classname" "info_player_deathmatch"
 "spawnflags" "0"
-"angles" "0 273 0"
+"angles" "0 345 0"
 "origin" "-2152 2428 1076"
 }
 {
@@ -12353,7 +12353,7 @@
 "classname" "info_player_deathmatch"
 "spawnflags" "0"
 "angles" "0 183 0"
-"origin" "-2228 1320 868"
+"origin" "-2228 1320 838"
 }
 {
 "classname" "info_player_deathmatch"

@@ -6664,7 +6664,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 60 0"
-"origin" "-1632 -1304 -176"
+"origin" "-1632 -1304 -220"
 }
 {
 "classname" "weapon_crossbow"
@@ -6688,22 +6688,22 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "873 -1128 -280"
+"origin" "873 -1128 -311"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 315 0"
-"origin" "-1583 153 -192"
+"origin" "-1583 153 -220"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 180 0"
-"origin" "-863 -776 -152"
+"origin" "-863 -776 -205"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 270 0"
-"origin" "-311 -1410 -176"
+"origin" "-311 -1410 -245"
 }
 {
 "classname" "info_player_deathmatch"
@@ -6712,21 +6712,21 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "1073 -479 -160"
+"origin" "1073 -479 -220"
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "-72 154 -184"
+"origin" "-72 154 -220"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 225 0"
-"origin" "-808 -54 -192"
+"origin" "-808 -54 -220"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "-1023 -1264 -184"
+"origin" "-1023 -1264 -220"
 }
 {
 "classname" "info_player_deathmatch"
@@ -6751,7 +6751,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 270 0"
-"origin" "-1344 -128 -192"
+"origin" "-1344 -128 -220"
 }
 {
 "classname" "info_player_deathmatch"

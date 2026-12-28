@@ -9158,7 +9158,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"angles" "0 0 0"
+"angles" "0 120 0"
 "origin" "-80 1983 -218"
 }
 {

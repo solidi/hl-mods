@@ -21865,6 +21865,7 @@
 {
 "classname" "info_player_deathmatch"
 "origin" "-3372 1500 -292"
+"angles" "0 30 0"
 }
 {
 "classname" "info_player_deathmatch"

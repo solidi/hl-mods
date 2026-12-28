@@ -9787,6 +9787,7 @@
 {
 "classname" "info_player_deathmatch"
 "origin" "-880 176 -920"
+"angles" "0 45 0"
 }
 {
 "classname" "info_player_deathmatch"
@@ -9795,6 +9796,7 @@
 {
 "classname" "info_player_deathmatch"
 "origin" "-152 768 808"
+"angles" "0 60 0"
 }
 {
 "classname" "info_player_deathmatch"

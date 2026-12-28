@@ -14342,7 +14342,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 122 0"
-"origin" "32 320 -1784"
+"origin" "32 320 -1816"
 }
 {
 "classname" "info_player_deathmatch"
@@ -14434,7 +14434,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "-880 788 -1268"
+"origin" "-880 788 -1304"
 }
 {
 "classname" "info_player_deathmatch"
@@ -14443,7 +14443,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "-839 332 -1264"
+"origin" "-839 332 -1304"
 }
 {
 "classname" "info_player_deathmatch"
@@ -14452,7 +14452,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"angles" "0 220 0"
+"angles" "0 180 0"
 "origin" "946 1586 -1437"
 }
 {

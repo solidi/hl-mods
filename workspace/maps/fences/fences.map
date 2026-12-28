@@ -3207,7 +3207,7 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 90 0"
-"origin" "144 -1064 8"
+"origin" "144 -1064 -40"
 }
 {
 "classname" "info_player_deathmatch"

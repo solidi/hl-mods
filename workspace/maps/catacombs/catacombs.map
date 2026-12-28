@@ -11145,7 +11145,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"origin" "1089 -999 72"
+"origin" "1089 -999 44"
 }
 {
 "classname" "info_player_deathmatch"
@@ -11172,12 +11172,12 @@
 {
 "classname" "info_player_deathmatch"
 "angles" "0 135 0"
-"origin" "373 -413 36"
+"origin" "372 -412 36"
 }
 {
 "classname" "info_player_deathmatch"
 "angles" "0 0 0"
-"origin" "14 -698 36"
+"origin" "16 -698 36"
 }
 {
 "classname" "info_player_deathmatch"

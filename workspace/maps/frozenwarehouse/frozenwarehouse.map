@@ -8896,7 +8896,7 @@
 }
 {
 "classname" "info_player_deathmatch"
-"angles" "0 0 0"
+"angles" "0 75 0"
 "origin" "572 181 164"
 }
 {
