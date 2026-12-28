@@ -27,4 +27,4 @@ These files are the source of truth and are also read by Copilot. Edit them ther
 @workspace/src/.github/copilot-instructions.md
 
 ## Skills
-Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`.
+Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`, `version-bump` (next release: changelog, roadmap, `ice_vX_Y` folder rename, bot `ICE_MOD_NAME`).
