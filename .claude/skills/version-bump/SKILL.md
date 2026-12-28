@@ -5,8 +5,8 @@ description: >-
   one pass: move the finished readme features to changelog.txt, roll over the
   roadmap, rename the game folder (ice_vX_Y) everywhere (liblist/gameinfo,
   scripts, workflows, manifests, language resource files, MOTD and welcome
-  text, docs), update the Grave Bot ICE_MOD_NAME folder lookup, validate,
-  build and commit on branches.
+  text, docs), validate, build and commit on a branch. Parent repo only: the
+  submodules need no change.
 ---
 
 The full procedure for this skill is maintained in [.github/skills/version-bump/SKILL.md](../../../.github/skills/version-bump/SKILL.md), shared with GitHub Copilot so both tools follow one source.

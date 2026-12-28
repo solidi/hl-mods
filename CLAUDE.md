@@ -28,4 +28,4 @@ These files are the source of truth and are also read by Copilot PR review. Edit
 @.github/copilot-instructions.md
 
 ## Skills
-Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`, `version-bump` (next release: changelog, roadmap, `ice_vX_Y` folder rename, bot `ICE_MOD_NAME`).
+Procedures live in `.github/skills/<name>/SKILL.md`; `.claude/skills/` has thin wrappers that point to them: `mutator`, `localization`, `map-retexture`, `detail-textures`, `version-bump` (next release: changelog, roadmap, `ice_vX_Y` folder rename; parent repo only, Grave Bot reads the folder from the engine).

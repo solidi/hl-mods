@@ -5,20 +5,27 @@ description: >-
   one pass: move the finished readme features to changelog.txt, roll over the
   roadmap, rename the game folder (ice_vX_Y) everywhere (liblist/gameinfo,
   scripts, workflows, manifests, language resource files, MOTD and welcome
-  text, docs), update the Grave Bot ICE_MOD_NAME folder lookup, validate,
-  build and commit on branches.
+  text, docs), validate, build and commit on a branch. Parent repo only: the
+  submodules need no change.
 ---
 
 # Version bump skill
 
 One run takes the mod from the current version to the next one and leaves
-both repos (parent `hl-mods` and the `workspace/grave-bot-src` submodule)
-committed on a `bump-to-version-<NN>` branch, not pushed.
+the parent `hl-mods` repo committed on a `bump-to-version-<NN>` branch, not
+pushed. The submodules (`workspace/src`, `workspace/grave-bot-src`) carry no
+version string, so a bump is one PR:
+
+- The server welcome text lives in `redist/titles.txt` (step 3), not in C++.
+- Grave Bot reads the running MOD folder from the engine (`GET_GAME_DIR`, the
+  `gamedir` in `liblist.gam`) into `g_szModDir` and recognises Cold Ice by its
+  `dlls/ice.dll` / `ice.so`, so it follows the folder rename by itself. The old
+  compile-time `ICE_MOD_NAME` define is gone; step 8 checks it stays gone.
 
 Reference commits: parent `e59b442` ("Bump to version 1.2", PR #631) plus
-`25e0c903` ("Forgot sp version"), `a8cde444` ("Move v1.1 to changelog, start
-v1.2"), and grave-bot `c791b9f` ("Bump to v1.2", PR #137). Run
-`git show --stat <hash>` on them when in doubt.
+`25e0c903` ("Forgot sp version") and `a8cde444` ("Move v1.1 to changelog,
+start v1.2"). Run `git show --stat <hash>` on them when in doubt. (The v1.2
+bump also needed grave-bot `c791b9f`, PR #137; that step no longer exists.)
 
 ## Names used below
 
@@ -51,12 +58,11 @@ So the game folder goes `ice_v<OLD_>` -> `ice_v<NEW_>`, the display text goes
 
 ### 0. Pre-flight
 
-1. `git status` in `C:\hl-mods` and in `workspace/grave-bot-src`. If either
-   has **staged** changes, stop and ask. Unstaged/untracked unrelated files
-   are fine; note them so they are not committed.
-2. Create the branch `bump-to-version-<NN>` in both repos
-   (`git switch -c bump-to-version-<NN>`; in the submodule start from its
-   `main` if it is on a detached HEAD at the recorded commit).
+1. `git status` in `C:\hl-mods`. If it has **staged** changes, stop and ask.
+   Unstaged/untracked unrelated files are fine; note them so they are not
+   committed. Do not stage submodule pointer changes (`workspace/src`,
+   `workspace/grave-bot-src`) that are not part of the bump.
+2. Create the branch: `git switch -c bump-to-version-<NN>`.
 
 ### 1. Readme -> changelog (`workspace/redist/`)
 
@@ -132,12 +138,13 @@ update the matching line in `manifest`, `manifest_ru`, `manifest_de`,
 `manifest_es`. Any new language added since this skill was written: rename
 its file too (`Get-LanguageOverlays` lists them).
 
-### 5. Grave Bot folder lookup (`workspace/grave-bot-src`)
+### 5. Grave Bot: nothing to change
 
-`dlls/dll.h`: `#define ICE_MOD_NAME "ice_v<OLD_>"` -> `"ice_v<NEW_>"`.
-All bot paths (`h_export.cpp` DLL load, `util.cpp` file paths) are built from
-this define; nothing else in the bot carries the version. (`ReadMe.txt`
-mentions "SI v1.1" / "v1.4b"; those are third-party, leave them.)
+The bot takes the folder from the engine at load time (`GiveFnptrsToDll` in
+`grave-bot-src/dlls/h_export.cpp` stores it in `g_szModDir`, used by the DLL
+load and `UTIL_BuildFileName` in `util.cpp`). Do not add a version string or
+folder name to the bot. If step 8 finds one, it is a regression: report it
+instead of bumping it.
 
 ### 6. Docs that state the current version
 
@@ -167,8 +174,11 @@ Set-Location $root
 pwsh -File .\Build-Windows.ps1 -ConfigFile steam
 ```
 
-The build is required: the bot DLL bakes in `ICE_MOD_NAME`. Report failures
-with their output; do not weaken `Test-Localization` to pass.
+The build is a sanity check (no C++ changes in a bump): it also copies the
+DLLs next to the renamed redist files. Report failures with their output; do
+not weaken `Test-Localization` to pass. Smoke test after `Start-Windows.ps1`:
+the new `ice_v<NEW_>` folder launches, the welcome line shows `v<NEW>`, and
+bots join (proves Grave Bot found `ice.dll` in the renamed folder).
 
 Encoding check on every edited `redist*` text file: still CRLF, no BOM added,
 Russian files still show Cyrillic (`file <path>` in Git Bash reports
@@ -181,9 +191,12 @@ Russian files still show Cyrillic (`file <path>` in Git Bash reports
 cd /c/hl-mods && P='ice_v1_2|v1\.2|v1_2'
 git grep -n -I -E "$P" -- .github workspace CLAUDE.md \
   ':!workspace/maps' ':!workspace/wads' ':!.github/skills/version-bump'
-git -C workspace/grave-bot-src grep -n -I -E "$P"
+git -C workspace/grave-bot-src grep -n -I -E "$P|ice_v|ICE_MOD_NAME" -- ':!*.ncb'
 git -C workspace/src grep -n -I -E "$P"
 ```
+
+The grave-bot search must return no Cold Ice folder name or `ICE_MOD_NAME`
+(only the third-party hits below).
 
 Every remaining hit must be on this allowed list (history or third-party):
 
@@ -200,13 +213,10 @@ location, add it to the step 3 table in this file.
 
 ### 9. Commit
 
-1. In `workspace/grave-bot-src`: commit `dlls/dll.h` as
-   `Bump to v<NEW>`.
-2. In the parent: stage exactly the files from steps 1-6 (including the four
-   `git mv` renames and the new `workspace/grave-bot-src` pointer) and commit
+1. In the parent: stage exactly the files from steps 1-4 and 6 (including the
+   four `git mv` renames) and commit
    `Move v<OLD> to changelog, start v<NEW>; bump to v<NEW>`.
-3. Do not push. Tell the user: push and merge the grave-bot branch first, then
-   the parent (its submodule pointer must reference a pushed commit). Also
+2. Do not push. Tell the user the branch is ready for one PR. Also
    remind them to update `gameFolder` in their local, gitignored config files
    (`workspace/steam.ps1`, `workspace/Config.ps1`, any other `-ConfigFile`
    script) if they set one, since it overrides the script defaults, and that the old
@@ -218,7 +228,7 @@ location, add it to the step 3 table in this file.
 - [ ] Roadmap: `### v<NEW>` on top with the carried-over `[ ]` items; `### v<OLD>` history below Unscheduled with the `[x]` items.
 - [ ] Every file in the step 3 table updated, including `redist_sp/liblist.gam` `fallback_dir` and all three workflows.
 - [ ] Four resource files renamed with `git mv`; four manifests updated.
-- [ ] `ICE_MOD_NAME` is `ice_v<NEW_>`.
+- [ ] No submodule changes; grave-bot search finds no folder name or `ICE_MOD_NAME`.
 - [ ] Docs in step 6 updated; residual search shows only allowed hits.
 - [ ] `Test-Manifest`, `Test-Localization` and `Build-Windows.ps1 -ConfigFile steam` pass (or failures reported with output).
-- [ ] Both repos committed on `bump-to-version-<NN>`, nothing pushed, unrelated working-tree files untouched.
+- [ ] Parent committed on `bump-to-version-<NN>`, nothing pushed, unrelated working-tree files untouched.
