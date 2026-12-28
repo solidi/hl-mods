@@ -15,7 +15,6 @@ GoldSrc (Half-Life 1) mod. This repo holds assets, packaging and build scripts; 
 - `workspace/plan/`: `buglist.md`, `roadmap.md`, `learnings.md` (historical lessons; `cir.md` summarizes them), `weapon-checklist.md`, `dual-wield-process.md`.
 - Read the relevant doc before changing a system, and update it in the same change.
 - Several docs are very large (`mutator_system.md` ~280 KB, `weapons.md`, `map_retexture.md`, `learnings.md` ~90 KB): grep for the `## ` headings and read only the sections the task needs, never a whole file.
-- References to `/memories/repo/...` in these docs point to old Copilot-only notes; ignore them, the content is in the docs themselves.
 
 ## Build
 From `C:\hl-mods\workspace`: `pwsh -File .\Build-Windows.ps1 -ConfigFile steam` (always pass `-ConfigFile steam`). Builds bot + server (`ice.dll`) + client and copies them into `redist*/`. 32-bit only. Details: `workspace/ai/cir.md` "Building". Caveat: its bare-MSBuild recipe for `hldll` is incomplete; `hldll.vcxproj` takes `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties that only `powershell/Compile-DLL.psm1` passes, so a bare build drops the weapon defines. Prefer the wrapper.

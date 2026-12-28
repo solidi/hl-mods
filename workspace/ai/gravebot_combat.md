@@ -228,8 +228,7 @@ skipped that tick. While `b_hook_active`, the whole block is gated off — a
 per-tick `BotMaybeReleaseHook` in `BotThink` handles the hard 2.0s timeout
 plus anti-stuck (release on 2 consecutive velocity samples < 32 u/s).
 
-Full reference: [grappling_hook.md §7](grappling_hook.md#7-bot-usage-grave_bot)
-and `/memories/repo/gravebot_hook_usage.md`.
+Full reference: [grappling_hook.md §7](grappling_hook.md#7-bot-usage-grave_bot).
 
 ---
 

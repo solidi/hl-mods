@@ -375,7 +375,7 @@ Stops chasers from running face-first into walls when the holder / loose toad is
 - Calls `BotConsiderHookForItem(pBot, pTarget)` — reuses the existing hook subsystem (intent = `HOOK_INTENT_ITEM`)
 - All hook gates apply: `sv_bots_hook` / `mp_grapplinghook` cvars, `b_hook_active`, per-skill cooldown, water level, spectator state, 1024u anchor range, LOS trace to ceiling above target
 - The `pTarget` edict is passed as the item; works for both the holder player edict (Case 2) and the `monster_ctctoad` edict (Case 3)
-- See [gravebot hook usage memory](../../../memories/repo/gravebot_hook_usage.md) for the full subsystem contract
+- See [grappling_hook.md §7](grappling_hook.md#7-bot-usage-grave_bot) for the full subsystem contract
 
 **Tier 2 — Triple-jump fallback** (any qualifying Z-delta):
 - Activates only when on the ground (`FL_ONGROUND`) and outside the sequence cooldown
