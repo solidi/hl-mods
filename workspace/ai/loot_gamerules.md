@@ -17,7 +17,7 @@
 
 ## Round Lifecycle
 1. **StartRound**: assigns 4 teams (`iceman`/`santa`/`gina`/`frost`), positions players at team spawn anchors, gives team weapons, writes `pPlayer->pev->fuser4 = teamIdx (0..3)`.
-2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates many `loot_crate` entities at random map locations; one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one randomized position too.
+2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `3 × players` (3..32) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)); one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
 3. **Crate broken**: when the loot-bearing crate dies (`OnCrateBroken` → `SpawnLootAtPosition`), a `loot_entity` (touchable charm) appears at its origin.
 4. **Pickup**: `CLootEntity::Touch` calls `CHalfLifeLoot::CaptureCharm(pPlayer)` which sets `m_bHoldingLoot = TRUE`, `pPlayer->pev->fuser4 = RADAR_LOOT`, attaches the loot model, and removes the `loot_entity` from world view.
 5. **Goal touch**: `CLootGoal::Touch` → `CHalfLifeLoot::OnGoalReached` → schedules `EndRound` after a 4-second celebration window.
@@ -117,6 +117,7 @@ GAME_LOOT bots return early from `BotFindItem` (mirroring CTC) so the generic it
 8. **BREAKER aggression**: pre-version, BREAKERs would walk past visible crates because `pBotEnemy` was always NULL (no players nearby). Solution: when no enemy is engaged AND the picked crate is visible within `LOOT_BREAKER_FIRE_DIST`, set `pBotEnemy = pCrate`. The grenade-target scan picks it up too via the un-exclusion in `BotAssessGrenades`.
 9. **Carrier pacify threshold**: 25 HP is the same line CTC uses. Below that, the carrier engages defensively rather than running blindly into the goal trigger.
 10. **`loot_entity` direct-steer**: when the loose loot is visible, `f_ignore_wpt_time` is bumped 0.5 s ahead so the bot's waypoint detour doesn't pull it past the entity on the final approach.
+11. **Placement must use hull traces**: a `UTIL_TraceLine` (hull 0) passes through CLIP brushes, so any "random point + trace down" placement can land behind invisible player clips. Derive spots from reachable anchors and move them with `human_hull` sweeps (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)).
 
 ## Stuck-Game Resolutions (Iterative Defect Fixes)
 
@@ -388,6 +389,50 @@ the priority-999 ranking) and the empty weapon is what gets dropped.
 | `LOOT_WEAPONBOX_PRIORITY` | `50` | Sentinel priority for unknown weaponbox contents (§19) |
 
 ## Server-Side Game Rule Updates (loot_gamerules.cpp)
+
+### Reachable Crate / Goal Placement
+
+**Defect (playtest on `thechill`)**: crates spawned behind the invisible
+CLIP fence at the map edge, where no player could reach them.  The round
+only resolved when `ExposeLoot` / the 30 s auto-assign fired, minutes later.
+
+**Root cause**: the old `FindSafeFloorPosition` picked a random XY inside
+the world bounds and dropped a `UTIL_TraceLine` from the ceiling.  A line
+trace uses hull 0, and **CLIP brushes exist only in hulls 1-3**, so the
+trace went straight through player clips and found floor behind them.  The
+`human_hull` clearance check was a zero-length trace at the end point, so
+it confirmed that a player fits there but not that a player can get there.
+
+**Fix**: `FindSafeFloorPosition` now builds every candidate from a spot a
+player can already stand on, and moves it only with `human_hull` traces,
+which collide with CLIP, `func_wall` and every other player-blocking solid:
+
+1. **Anchors** (`LootGatherAnchors`, cached per frame, invalidated by
+   `s_bLootAnchorsDirty` at the top of `SpawnLootEntities`):
+   `info_player_deathmatch`, living on-ground players, and unowned visible
+   `weapon_*` / `ammo_*` / `item_*` entities.  `LootAnchorFromOrigin` tries
+   lifts of 0/18/37/48 u so both hull-centre (spawns) and floor-level
+   (items) origins become a standing hull position.  Max 128 anchors.
+2. **Walk** 1-3 hops from a random anchor.  Each hop: lift 18 u (one stair
+   step), hull-sweep horizontally 128-768 u in a random yaw, back off 24 u
+   from any wall hit, then `LootDropHullToFloor`, which rejects drops over
+   `LOOT_WALK_MAX_DROP` (200 u, about the safe-fall height), no floor
+   (chasm), and slopes with normal z < 0.7.
+3. **Accept** only if: min distance from `avoid` holds; `UTIL_PointContents`
+   is `CONTENTS_EMPTY` (no water/slime/lava/sky); not inside a
+   `trigger_hurt` / `trigger_teleport` box (`LootInHazardVolume`); and a
+   `large_hull` (64 wide) fits 37 u above the floor, so the 64³ crate does
+   not start inside a wall.
+4. Returns `floor + 48`, the same contract as before (the crate tosses down,
+   the goal trigger hovers).  Callers (`SpawnLootEntities` crate passes and
+   the goal search) are unchanged; the weapon-entity and spawn-point
+   fallbacks still apply when the search fails.
+
+**Trade-offs**: areas reachable only through a teleporter, a ladder or a
+multi-step climb are reached less often, because hops don't follow those
+paths.  That is acceptable: fewer spots, but every spot can be reached.
+Any map with player CLIP walls (fences, borders) was affected, not only
+`thechill`.
 
 ### Expose at 60 s and Auto-Assign at 30 s
 
