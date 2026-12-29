@@ -45,6 +45,12 @@
 .PARAMETER Fast
     Compile maps as drafts (Build-Maps.ps1 -Fast).
 
+.PARAMETER UseWads
+    Compile maps against external wads instead of the default -NoWad, which
+    embeds textures in each .bsp. -NoWad is the default because Build-Maps'
+    external wad list has no add-on wads (quadfrost etc. fail hlcsg with
+    "texture not found"), and CI also compiles the add-on maps with -NoWad.
+
 .PARAMETER BuildConfig
     MSBuild configuration for tools and libraries (default: Release).
 
@@ -53,6 +59,11 @@
 
 .PARAMETER Skip
     Skip these steps.
+
+.PARAMETER From
+    Start at this step and run it and every later step. Combine with
+    -Incremental to resume after a failure without cleaning again. -Only and
+    -Skip still filter the remaining steps.
 
 .EXAMPLE
     pwsh -File .\Build-All.ps1
@@ -65,6 +76,11 @@
 .EXAMPLE
     pwsh -File .\Build-All.ps1 -Incremental -Skip Maps
     Incremental build of everything except maps.
+
+.EXAMPLE
+    pwsh -File .\Build-All.ps1 -Incremental -From Maps
+    Resume after a failed Maps step: maps already compiled are skipped, then
+    DetailTextures runs.
 #>
 #Requires -Version 7.2
 [CmdletBinding()]
@@ -72,11 +88,14 @@ param(
     [string]$ConfigFile = 'steam',
     [switch]$Incremental,
     [switch]$Fast,
+    [switch]$UseWads,
     [string]$BuildConfig = 'Release',
     [ValidateSet('Tools', 'Libraries', 'Sprites', 'Models', 'Sound', 'AddOns', 'Wads', 'Maps', 'DetailTextures')]
     [string[]]$Only = @(),
     [ValidateSet('Tools', 'Libraries', 'Sprites', 'Models', 'Sound', 'AddOns', 'Wads', 'Maps', 'DetailTextures')]
-    [string[]]$Skip = @()
+    [string[]]$Skip = @(),
+    [ValidateSet('Tools', 'Libraries', 'Sprites', 'Models', 'Sound', 'AddOns', 'Wads', 'Maps', 'DetailTextures')]
+    [string]$From = ''
 )
 
 Set-StrictMode -Version Latest
@@ -100,15 +119,20 @@ $steps = @(
     @{ Name = 'Sound';          Script = 'Build-Sound.ps1';                      Extra = @() }
     @{ Name = 'AddOns';         Script = 'add-ons\Copy-Addons.ps1';              Args = @('-ConfigFile', "..\$ConfigFile") }
     @{ Name = 'Wads';           Script = 'Build-Wads.ps1';                       Extra = @() }
-    @{ Name = 'Maps';           Script = 'Build-Maps.ps1';                       Extra = $(if ($Fast) { @('-Fast') } else { @() }) }
+    @{ Name = 'Maps';           Script = 'Build-Maps.ps1';                       Extra = @(if ($Fast) { '-Fast' }) + @(if (-not $UseWads) { '-NoWad' }) }
     @{ Name = 'DetailTextures'; Script = 'detailed-textures\Copy-To-Redist.ps1'; Args = @() }
 )
 
-$selected = $steps | Where-Object {
+$fromIndex = 0
+if ($From) {
+    $fromIndex = [array]::IndexOf(@($steps | ForEach-Object { $_.Name }), $From)
+}
+
+$selected = @(for ($i = $fromIndex; $i -lt $steps.Count; $i++) { $steps[$i] }) | Where-Object {
     ($Only.Count -eq 0 -or $Only -contains $_.Name) -and ($Skip -notcontains $_.Name)
 }
 if (-not $selected) {
-    throw "No build steps selected (check -Only / -Skip)."
+    throw "No build steps selected (check -From / -Only / -Skip)."
 }
 
 $mode = if ($Incremental) { 'incremental' } else { 'clean' }
@@ -155,6 +179,7 @@ Write-Host "Total: $($total.Elapsed.ToString('hh\:mm\:ss'))"
 
 if ($failed) {
     Write-Host "Build-All stopped: step '$failed' failed. Later steps were not run." -ForegroundColor Red
+    Write-Host "Resume after fixing it: pwsh -File .\Build-All.ps1 -ConfigFile $ConfigFile -Incremental -From $failed" -ForegroundColor Yellow
     exit 1
 }
 Write-Host "Build-All finished: all $($results.Count) step(s) succeeded." -ForegroundColor Green

@@ -24,6 +24,8 @@ Thumbs.db*
 *.lin
 *.prt
 *.pts
+*.ext
+*.wa_
 
 # Add-ons
 */maps/quadfrost/
