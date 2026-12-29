@@ -6,19 +6,32 @@
     Runs the per-asset build scripts in this order, each in its own pwsh
     process, and stops at the first failure:
 
-      1. Tools      Build-Tools.ps1    (bin\: studiomdl, sprgen, qlumpy, makels, hlcsg/hlbsp/hlvis/hlrad, RESGen...)
-      2. Libraries  Build-Windows.ps1  (grave_bot, ice.dll, client.dll, copied into redist*)
-      3. Wads       Build-Wads.ps1     (needs qlumpy/makels; maps need the wads)
-      4. Sprites    Build-Sprites.ps1  (needs sprgen)
-      5. Models     Build-Models.ps1   (needs studiomdl)
-      6. Sound      Build-Sound.ps1
-      7. Maps       Build-Maps.ps1     (needs the map tools, RESGen and the wads; slowest, so last)
+      1. Tools           Build-Tools.ps1                     (bin\: studiomdl, sprgen, qlumpy, makels, hlcsg/hlbsp/hlvis/hlrad, RESGen...)
+      2. Libraries       Build-Windows.ps1                   (grave_bot, ice.dll, client.dll, copied into redist*)
+      3. Sprites         Build-Sprites.ps1                   (needs sprgen)
+      4. Models          Build-Models.ps1                    (needs studiomdl)
+      5. Sound           Build-Sound.ps1
+      6. AddOns          add-ons\Copy-Addons.ps1             (add-on map/wad sources into maps\ and wads\, assets into redist\)
+      7. Wads            Build-Wads.ps1                      (needs qlumpy/makels and the add-on wad sources; maps need the wads)
+      8. Maps            Build-Maps.ps1                      (needs the map tools, RESGen, the wads and the add-on maps; slowest)
+      9. DetailTextures  detailed-textures\Copy-To-Redist.ps1 (*_detail.txt into redist\maps, TGAs into redist\gfx\detail)
 
-    Default is a clean build: every step gets -Clean (tools and libraries do an
-    MSBuild Rebuild, asset steps delete their redist output first). With
+    Order constraints: AddOns runs after Sprites/Models/Sound because their
+    -Clean deletes redist\sprites, models and sound, which would remove the
+    add-on assets; it runs before Wads and Maps, which compile the add-on
+    sources. DetailTextures runs after Maps because Build-Maps -Clean deletes
+    redist\maps, and so its files win over the *_detail.txt that Compile-Map
+    copies from each map folder (same order as package.yml).
+
+    Default is a clean build: every build step gets -Clean (tools and libraries
+    do an MSBuild Rebuild, asset steps delete their redist output first). With
     -Incremental, no step gets -Clean, so each script rebuilds only what is
     older than its sources (MSBuild up-to-date checks, timestamp checks in the
-    Compile-* modules).
+    Compile-* modules). The two copy steps always copy.
+
+    AddOns needs the 'addons' list in the config file (steam.ps1 has it).
+    With -Only, include AddOns when building add-on wads or maps from a fresh
+    checkout, e.g. -Only AddOns,Wads,Maps.
 
     Packaging (fonts, zips, manifests) is not part of this script: run
     Build-Release.ps1 afterwards.
@@ -36,7 +49,7 @@
     MSBuild configuration for tools and libraries (default: Release).
 
 .PARAMETER Only
-    Run only these steps (Tools, Libraries, Wads, Sprites, Models, Sound, Maps).
+    Run only these steps (Tools, Libraries, Sprites, Models, Sound, AddOns, Wads, Maps, DetailTextures).
 
 .PARAMETER Skip
     Skip these steps.
@@ -60,9 +73,9 @@ param(
     [switch]$Incremental,
     [switch]$Fast,
     [string]$BuildConfig = 'Release',
-    [ValidateSet('Tools', 'Libraries', 'Wads', 'Sprites', 'Models', 'Sound', 'Maps')]
+    [ValidateSet('Tools', 'Libraries', 'Sprites', 'Models', 'Sound', 'AddOns', 'Wads', 'Maps', 'DetailTextures')]
     [string[]]$Only = @(),
-    [ValidateSet('Tools', 'Libraries', 'Wads', 'Sprites', 'Models', 'Sound', 'Maps')]
+    [ValidateSet('Tools', 'Libraries', 'Sprites', 'Models', 'Sound', 'AddOns', 'Wads', 'Maps', 'DetailTextures')]
     [string[]]$Skip = @()
 )
 
@@ -77,14 +90,18 @@ if (-not (Test-Path "$rootDir\$ConfigFile.ps1")) {
 
 # The child scripts parse their arguments by splitting on '-', so pass them as
 # "-Name value" strings, not as PowerShell parameters.
+# Args set on a step replaces the common '-ConfigFile <name> [-Clean]' arguments.
+# Copy-Addons dot-sources "<its folder>\<ConfigFile>.ps1", so point it one level up.
 $steps = @(
-    @{ Name = 'Tools';     Script = 'Build-Tools.ps1';   Extra = @('-BuildConfig', $BuildConfig) }
-    @{ Name = 'Libraries'; Script = 'Build-Windows.ps1'; Extra = @('-BuildConfig', $BuildConfig) }
-    @{ Name = 'Wads';      Script = 'Build-Wads.ps1';    Extra = @() }
-    @{ Name = 'Sprites';   Script = 'Build-Sprites.ps1'; Extra = @() }
-    @{ Name = 'Models';    Script = 'Build-Models.ps1';  Extra = @() }
-    @{ Name = 'Sound';     Script = 'Build-Sound.ps1';   Extra = @() }
-    @{ Name = 'Maps';      Script = 'Build-Maps.ps1';    Extra = $(if ($Fast) { @('-Fast') } else { @() }) }
+    @{ Name = 'Tools';          Script = 'Build-Tools.ps1';                      Extra = @('-BuildConfig', $BuildConfig) }
+    @{ Name = 'Libraries';      Script = 'Build-Windows.ps1';                    Extra = @('-BuildConfig', $BuildConfig) }
+    @{ Name = 'Sprites';        Script = 'Build-Sprites.ps1';                    Extra = @() }
+    @{ Name = 'Models';         Script = 'Build-Models.ps1';                     Extra = @() }
+    @{ Name = 'Sound';          Script = 'Build-Sound.ps1';                      Extra = @() }
+    @{ Name = 'AddOns';         Script = 'add-ons\Copy-Addons.ps1';              Args = @('-ConfigFile', "..\$ConfigFile") }
+    @{ Name = 'Wads';           Script = 'Build-Wads.ps1';                       Extra = @() }
+    @{ Name = 'Maps';           Script = 'Build-Maps.ps1';                       Extra = $(if ($Fast) { @('-Fast') } else { @() }) }
+    @{ Name = 'DetailTextures'; Script = 'detailed-textures\Copy-To-Redist.ps1'; Args = @() }
 )
 
 $selected = $steps | Where-Object {
@@ -102,9 +119,13 @@ $total = [System.Diagnostics.Stopwatch]::StartNew()
 $failed = $null
 
 foreach ($step in $selected) {
-    $stepArgs = @('-ConfigFile', $ConfigFile)
-    if (-not $Incremental) { $stepArgs += '-Clean' }
-    $stepArgs += $step.Extra
+    if ($step.ContainsKey('Args')) {
+        $stepArgs = @($step.Args)
+    } else {
+        $stepArgs = @('-ConfigFile', $ConfigFile)
+        if (-not $Incremental) { $stepArgs += '-Clean' }
+        $stepArgs += $step.Extra
+    }
 
     Write-Host ""
     Write-Host "==> [$($step.Name)] $($step.Script) $($stepArgs -join ' ')" -ForegroundColor Cyan

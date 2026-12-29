@@ -9,7 +9,7 @@ env:
   BUILD_CONFIGURATION: Release
   FOLDER_NAME: workspace
   GAME_TITLE: Cold Ice Remastered
-  GAME_FOLDER: ice_v1_1
+  GAME_FOLDER: ice_v1_3
   # Compiled maps are cached per map, keyed on their build inputs (workspace/powershell/Get-MapBuildKey.ps1).
   # Bump to force every map to recompile. Keep in sync across maps.yml, package.yml, add_ons_pack.yml.
   MAP_CACHE_PREFIX: map-v1

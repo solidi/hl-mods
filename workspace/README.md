@@ -21,7 +21,7 @@ This is the directory for all assets of [Cold Ice Remastered](https://www.moddb.
 # Example
 $Config = @{ 
     'projectName' = 'Cold Ice Remastered'
-    'gameFolder' = 'ice_v1_2'
+    'gameFolder' = 'ice_v1_3'
     'binDir' = 'Z:\workspace\bin'
     'msBuild' = 'C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\MSBuild\Current\Bin\MSBuild'
     'defintions' = 'VEST;SILENCER;CLUSTER_GRENADES;CROWBAR;KNIFE;RPG;TRIPMINE;CHUMTOAD;SNIPER_RIFLE;BOLT_GUN;RAILGUN;CANNON;DECOY;MAG60;CHAINGUN;GLAUNCHER;SMG;USAS;FISTS;WRENCH;SNOWBALL;CHAINSAW;_12GAUGE;REVOLVER;EGON;M16;SHOTGUN;NUKE;GAUSS;HIVEHAND;SNARK;DEAGLE;DUALDEAGLE;DUALRPG;DUALSMG;DUALWRENCH;DUALUSAS;FREEZEGUN;DUALMAG60;ROCKETCROWBAR;DUALRAILGUN;GRAVITYGUNFLAMETHROWER;DUALFLAMETHROWER;ASHPOD;SAWEDOFF;DUALSAWEDOFF;DUALCHAINGUN;DUALHIVEHAND;FINGERGUN;ZAPGUN;DUALGLOCK;VICE'
@@ -57,4 +57,4 @@ Docker support is available in `docker/`. However its building time is very slow
 
 ## Localization
 
-`redist_ru/`, `redist_de/` and `redist_es/` are the Russian, German and Spanish language overlays, shipped as `ice_v1_2_russian`, `ice_v1_2_german` and `ice_v1_2_spanish` (listed in `manifest_ru`, `manifest_de`, `manifest_es`; the list is `powershell/Languages.psm1`). Any change to player-facing text in `redist/` must update its twin in each. `powershell/Test-Localization.psm1` verifies this during `Build-Release.ps1` and in CI. See [ai/localization.md](ai/localization.md).
+`redist_ru/`, `redist_de/` and `redist_es/` are the Russian, German and Spanish language overlays, shipped as `ice_v1_3_russian`, `ice_v1_3_german` and `ice_v1_3_spanish` (listed in `manifest_ru`, `manifest_de`, `manifest_es`; the list is `powershell/Languages.psm1`). Any change to player-facing text in `redist/` must update its twin in each. `powershell/Test-Localization.psm1` verifies this during `Build-Release.ps1` and in CI. See [ai/localization.md](ai/localization.md).

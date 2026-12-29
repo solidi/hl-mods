@@ -160,7 +160,7 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
      client code or `const.h` changed; bot: `grave-bot-src\dlls\grave_bot.sln`
      when its `const.h` changed. `Build-Windows.ps1` builds all three.
    - Localization (from `workspace/`; see the `localization` skill):
-     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; foreach ($l in 'ru:russian','de:german','es:spanish') { $c, $n = $l -split ':'; Test-Localization "$root\redist" "$root\redist_$c" ice_v1_2 "$root\src" $n }`
+     `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; foreach ($l in 'ru:russian','de:german','es:spanish') { $c, $n = $l -split ':'; Test-Localization "$root\redist" "$root\redist_$c" ice_v1_3 "$root\src" $n }`
      must print "<Language> localization matches English sources." for each.
    - Recheck that every renumbered list agrees: the enum or `const.h`,
      `server_commands.txt`, `settings.scr`, `readme.txt`, the reference.
