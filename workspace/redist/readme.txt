@@ -16,6 +16,7 @@ v1.3 Features:
         - Unlocked respawns until the loot is found
         - After the loot is found, each team has limited reinforcements (2 per player)
         - Crates spawn only in playable areas
+        - Faster rounds: fewer crates (2 per player), and the loot is exposed halfway through the round
 - Map Improvements
     - Optimized numerous angles and height spawn spots
 

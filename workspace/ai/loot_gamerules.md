@@ -17,11 +17,11 @@
 
 ## Round Lifecycle
 1. **StartRound**: assigns 4 teams (`iceman`/`santa`/`gina`/`frost`), positions players at team spawn anchors, gives team weapons, writes `pPlayer->pev->fuser4 = teamIdx (0..3)`.
-2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `3 × players` (3..32) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)); one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
+2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `LOOT_CRATES_PER_PLAYER × players` (2 per player, clamped 3..`LOOT_MAX_CRATES` = 16) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)); one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
 3. **Crate broken**: when the loot-bearing crate dies (`OnCrateBroken` → `SpawnLootAtPosition`), a `loot_entity` (touchable charm) appears at its origin.
 4. **Pickup**: `CLootEntity::Touch` calls `CHalfLifeLoot::CaptureCharm(pPlayer)` which sets `m_bHoldingLoot = TRUE`, `pPlayer->pev->fuser4 = RADAR_LOOT`, attaches the loot model, and removes the `loot_entity` from world view.
 5. **Goal touch**: `CLootGoal::Touch` → `CHalfLifeLoot::OnGoalReached` → schedules `EndRound` after a 4-second celebration window.
-6. **Loot exposure**: if no pickup happens within ~5 minutes (or with 60 s remaining), `ExposeLoot` shatters all crates and drops `loot_entity` at a deathmatch spawn point.
+6. **Loot exposure**: if the loot is still in its crate once `LOOT_EXPOSE_FRACTION` (50%) of the round has passed, `ExposeLoot` shatters all crates and drops `loot_entity` at a deathmatch spawn point (see [Round Pacing](#round-pacing-expose-at-50-and-auto-assign-at-30-s)).
 
 ## Teams (4-way)
 - `TEAM_ICEMAN = 0`, `TEAM_SANTA = 1`, `TEAM_GINA = 2`, `TEAM_FROST = 3`.
@@ -488,22 +488,35 @@ paths.  That is acceptable: fewer spots, but every spot can be reached.
 Any map with player CLIP walls (fences, borders) was affected, not only
 `thechill`.
 
-### Expose at 60 s and Auto-Assign at 30 s
+### Round Pacing: Expose at 50% and Auto-Assign at 30 s
 
-The round-end safety net has two stages.  The 60-second stage is
-pre-existing; the 30-second stage is new.
+**Playtest feedback**: a 3-minute round (`mp_roundtimelimit 3`) felt long.
+The old timings left the loot hidden for two thirds of a short round: the
+5-minute expose never fired, the 60-seconds-left expose fired at 2:00, and
+8 players meant breaking up to 24 crates to find one.
 
-**Stage 1 — Expose at 60 s remaining** (existing).  In the RoundThink
-block: when `!m_bLootExposed && m_hLootHolder == NULL`, two triggers
-fire `ExposeLoot()`:
+`mp_roundtimelimit` itself was left alone: it is shared by every
+round-based mode (default 5).  Loot's own pacing changed instead:
 
-- `timeout5min`: no `loot_entity` exists AND `gpGlobals->time - m_flRoundStartTime >= 300.0f`.
-- `last60sec`: `(m_flRoundTimeLimit - gpGlobals->time) <= 60.0f`.
+- **Fewer crates**: `LOOT_CRATES_PER_PLAYER = 2`, `LOOT_MAX_CRATES = 16`
+  (was 3 per player, up to 32).
+- **Expose scales with the round**: `LOOT_EXPOSE_FRACTION = 0.5`.
 
-`ExposeLoot()` shatters all `loot_crate` entities and places
-`loot_entity` at a deathmatch spawn point so anyone can pick it up.
+| `mp_roundtimelimit` | Expose (crates shatter) | Auto-assign |
+|---|---|---|
+| 3 | 1:30 | 2:30 |
+| 5 | 2:30 | 4:30 |
+| 0 (no limit) | 5:00 (`LOOT_EXPOSE_NO_LIMIT_TIME`) | never |
 
-**Stage 2 — Auto-assign at 30 s remaining** (new).  Immediately after
+**Stage 1 — Expose at 50%**.  In `Think`: when the loot is still in its
+crate (`!m_bLootExposed && m_hLootHolder == NULL && m_hLootEntity == NULL`)
+and `elapsed >= (m_flRoundTimeLimit - m_flRoundStartTime) * LOOT_EXPOSE_FRACTION`
+(or `elapsed >= LOOT_EXPOSE_NO_LIMIT_TIME` without a limit), `ExposeLoot()`
+shatters all `loot_crate` entities and places `loot_entity` at a
+deathmatch spawn point.  Exposing also ends the free-respawn search phase,
+so team reinforcements count from then on.
+
+**Stage 2 — Auto-assign at 30 s remaining**.  Immediately after
 the expose check, a second guard handles the case where the loot is
 exposed but still loose on the floor with the round almost over:
 
