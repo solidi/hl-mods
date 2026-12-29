@@ -4,4 +4,6 @@ Kisten erscheinen, und in einer liegt der Loot in einer Box.
 
 Kämpfe und finde den Loot.
 
+Bis der Loot gefunden ist, spawnt jeder neu. Danach hat jedes Team nur wenige Wiedereinstiege.
+
 Bring ihn dann zum Ziel und gewinne.

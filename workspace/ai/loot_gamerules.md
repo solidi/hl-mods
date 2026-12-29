@@ -12,8 +12,8 @@
 
 ## Win Condition
 - Round-based: `IsRoundBased()` returns `TRUE`.
-- A round ends when the loot **holder** touches `loot_goal` (`OnGoalReached`), the timer expires (tiebreaker by accumulated `m_flTeamHoldTime`), or only one team remains alive.
-- Holder's team scores the round; aggregated `m_iRoundWins` per team determines map win once `scorelimit` is reached.
+- A round ends when the loot **holder** touches `loot_goal` (`OnGoalReached`), the timer expires (tiebreaker by accumulated `m_flTeamHoldTime`), or only one team remains in the round. Players waiting on a granted respawn count as "in the round" (see [In-Round Respawns](#in-round-respawns-loot-first-not-elimination)), so elimination only happens once a team has used up its reinforcements.
+- Holder's team scores the round; aggregated `m_iRoundWins` per team determines map win once `scorelimit` is reached. Delivery: scorer +2, every teammate still in the round +1 (alive **or** waiting to respawn). Elimination / hold-time win: alive survivors +1.
 
 ## Round Lifecycle
 1. **StartRound**: assigns 4 teams (`iceman`/`santa`/`gina`/`frost`), positions players at team spawn anchors, gives team weapons, writes `pPlayer->pev->fuser4 = teamIdx (0..3)`.
@@ -118,6 +118,7 @@ GAME_LOOT bots return early from `BotFindItem` (mirroring CTC) so the generic it
 9. **Carrier pacify threshold**: 25 HP is the same line CTC uses. Below that, the carrier engages defensively rather than running blindly into the goal trigger.
 10. **`loot_entity` direct-steer**: when the loose loot is visible, `f_ignore_wpt_time` is bumped 0.5 s ahead so the bot's waypoint detour doesn't pull it past the entity on the final approach.
 11. **Placement must use hull traces**: a `UTIL_TraceLine` (hull 0) passes through CLIP brushes, so any "random point + trace down" placement can land behind invisible player clips. Derive spots from reachable anchors and move them with `human_hull` sweeps (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)).
+12. **Dead ≠ eliminated**: with in-round respawns, any "team alive" or "teammate credit" check must also count `LootRespawnPending(plr)`, or a team waiting on reinforcements is treated as wiped out. `IsAlive()` alone is no longer the elimination test.
 
 ## Stuck-Game Resolutions (Iterative Defect Fixes)
 
@@ -389,6 +390,59 @@ the priority-999 ranking) and the empty weapon is what gets dropped.
 | `LOOT_WEAPONBOX_PRIORITY` | `50` | Sentinel priority for unknown weaponbox contents (§19) |
 
 ## Server-Side Game Rule Updates (loot_gamerules.cpp)
+
+### In-Round Respawns (Loot First, Not Elimination)
+
+**Defect (playtest)**: many rounds ended with one team eliminating the
+others before anyone found the loot. `FPlayerCanRespawn` always returned
+FALSE, so every death was final and `Think` ended the round when one team
+was left.  Fighting paid off more than searching.
+
+**Design**: two phases per round, decided by `IsLootSearchPhase()`
+(`!m_bLootExposed && m_hLootEntity == NULL && m_hLootHolder == NULL`):
+
+| Phase | Death outcome |
+|---|---|
+| **Search** (loot still hidden in a crate) | Free respawn after `LOOT_RESPAWN_DELAY` (5 s).  Nobody can be eliminated before the loot exists. |
+| **Loot in play** (crate broken, exposed, held or dropped) | Respawn costs 1 of the team's `m_iTeamTickets[t]` (`LOOT_TICKETS_PER_PLAYER` = 2 × team size, set in `StartRound`).  At 0 tickets the death is final, as before. |
+
+A one-shot talk print `#CI_Loot_ReinforcementsActive` (guarded by
+`m_bTicketsAnnounced`) tells everyone when the second phase starts.  The
+victim gets a center print: `#CI_Loot_RespawnSearch` (delay),
+`#CI_Loot_RespawnTickets` (delay, tickets left) or
+`#CI_Loot_NoReinforcements`.  All four tokens live in every `titles.txt`.
+The `modes/loot.txt` briefing and the readme v1.3 notes state the rule.
+
+**Flow** (state: `m_flRespawnAt[33]`, ENTINDEX-indexed, 0 = none):
+1. `PlayerKilled` runs `DropCharm` first, so a carrier's death already
+   counts as "loot in play".  It then grants the respawn
+   (`m_flRespawnAt = now + 5`, `m_flForceToObserverTime = 0`, return) or
+   falls through to the old force-to-observer path.  Not granted during
+   the post-goal celebration or when the round is not in progress.
+2. `FPlayerCanRespawn` returns TRUE for a pending player once the delay has
+   passed (FALSE during celebration).  `PlayerDeathThink` then marks them
+   `DEAD_RESPAWNABLE` and respawns them on any button press.
+3. `Think` forces the respawn 1 s later if nobody pressed a button (bots,
+   idle humans): `respawn(pev, !(m_afPhysicsFlags & PFLAG_OBSERVER))`.
+   This is the same call `PlayerDeathThink` makes, it runs from `Think`
+   (never from a damage callback), and it fires before the 6 s death-cam.
+4. `Think`'s alive count treats pending players as alive and skips the
+   "dead → spectator now" branch for them.
+5. `PlayerSpawn` clears the slot, restores `pev->fuser4 = m_iLootTeam`
+   (`DropCharm` zeroes it), re-sends the `cam_loot` icon when a teammate
+   carries, and skips the round banner.  Respawned players get fists only
+   and are placed with `PlaceAtTeamSpawn` (the team's anchor).  Standard
+   spawn protection applies.
+6. `StartRound` and `ClientDisconnected` reset the slot; `EndRound`'s
+   `SuckAllToSpectator` ends any pending respawn.
+
+**Bots**: no bot-DLL change is needed.  Respawned bots run `BotSpawnInit`
+(loot state cleared) and pick up a role again from `BotLootThink`.
+
+**Tuning**: `LOOT_RESPAWN_DELAY` and `LOOT_TICKETS_PER_PLAYER` are file
+constants in `loot_gamerules.cpp`, not cvars (a cvar would need the full
+cvar checklist).  If rounds now drag, lower the tickets; if elimination
+still decides most rounds, raise them.
 
 ### Reachable Crate / Goal Placement
 

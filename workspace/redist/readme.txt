@@ -11,7 +11,13 @@ This mod features works from the community. Without their dedication and hard wo
 
 v1.3 Features:
 
-Highly-Valued Upcoming Features:
+- Gameplay Improvements
+    - Loot
+        - Unlocked respawns until the loot is found
+        - After the loot is found, each team has limited reinforcements (2 per player)
+        - Crates spawn only in playable areas
+- Map Improvements
+    - Optimized numerous angles and height spawn spots
 
 - See more on our living roadmap: https://github.com/solidi/hl-mods/blob/master/workspace/plan/roadmap.md
 

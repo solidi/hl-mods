@@ -2389,6 +2389,26 @@ CI_Loot_NeedAtLeast4
 [Loot] Zum Start sind mindestens 4 Spieler nötig.
 }
 
+CI_Loot_RespawnSearch
+{
+Wiedereinstieg in %s Sekunden. Die Beute ist noch versteckt, sucht weiter!
+}
+
+CI_Loot_RespawnTickets
+{
+Wiedereinstieg in %s Sekunden. Verbleibende Verstärkung des Teams: %s
+}
+
+CI_Loot_NoReinforcements
+{
+Dein Team hat keine Verstärkung mehr. Du bist für diese Runde raus.
+}
+
+CI_Loot_ReinforcementsActive
+{
+[Loot] Die Beute ist draußen! Wiedereinstiege verbrauchen jetzt Team-Verstärkung (%s pro Spieler).
+}
+
 CI_PrepareForLoot
 {
 Mach dich bereit für Loot
