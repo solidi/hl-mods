@@ -41,7 +41,7 @@
 - `pev->classname = "loot_entity"`, `pev->fuser4 = RADAR_LOOT` (16).
 - Spawned only when the loot-bearing crate is destroyed.
 - `MOVETYPE_TOSS` + `SOLID_TRIGGER`. `Touch` filters to `IsAlive() && m_bHoldingLoot == FALSE` and dispatches to `CaptureCharm`.
-- Becomes invisible (`EF_NODRAW` + `SOLID_NOT`) while held — bots must skip those.
+- While held it stays **visible**: `CaptureCharm` clears its touch and attaches it to the carrier (`MOVETYPE_FOLLOW`, `aiment = carrier`, `sequence = 1`). The old `EF_NODRAW` + `SOLID_NOT` hide is commented out. `CLootEntity::Drop` restores `MOVETYPE_TOSS` and clears `aiment`. Bots must skip a `loot_entity` with `MOVETYPE_FOLLOW` or a non-null `aiment`.
 
 ### `loot_goal` (`CLootGoal`)
 - `pev->classname = "loot_goal"`, `pev->fuser4 = RADAR_BASE_RED` (13).
@@ -53,7 +53,8 @@
 |---|---|---|---|
 | `pPlayer->pev->fuser4 == RADAR_LOOT (16)` | `CaptureCharm` | bot DLL | This player IS the carrier. **Authoritative**. |
 | `pPlayer->pev->fuser4 ∈ {0,1,2,3}` | `StartRound`, `DropCharm`, `OnGoalReached` | bot DLL | Player's team index when not carrying. |
-| `pLootEntity->pev->effects & EF_NODRAW` | `CaptureCharm` | bot DLL | Loot is held; ignore the entity. |
+| `pLootEntity->pev->movetype == MOVETYPE_FOLLOW` / `pev->aiment != NULL` | `CaptureCharm` | bot DLL | Loot is held; ignore the entity (it is still drawn, attached to the carrier). |
+| Player `model` infokey ∈ {`iceman`,`santa`,`gina`,`frost`} | `PlayerSpawn`, `ClientUserInfoChanged` | bot DLL `UTIL_GetTeam` | Team index 0..3, independent of `mp_teamlist`. |
 | `pCrate->pev->solid == SOLID_NOT` | `CLootCrate::Killed` mid-break | bot DLL | Crate already broken; skip. |
 | `m_bHoldingLoot` | server | server only | NOT exposed to bot DLL — must use fuser4. |
 | `m_hLootHolder` | server | server only | NOT exposed to bot DLL — must scan players for fuser4 == 16. |
@@ -71,7 +72,7 @@
 | `bot_func.h` | Declarations for `BotLootThink`, `BotLootPreUpdate` |
 
 ### Architecture
-1. **Entity caching** (`BotLootFindEntities`): per-frame coalesced scan caches the `loot_entity`, `loot_goal`, and a vector of live crates (≤ `MAX_LOOT_CRATES = 32`). Held loot (`EF_NODRAW`) and dead crates (`SOLID_NOT` or `health <= 0`) are filtered out.
+1. **Entity caching** (`BotLootFindEntities`): per-frame coalesced scan caches the `loot_entity`, `loot_goal`, and a vector of live crates (≤ `MAX_LOOT_CRATES = 32`; the server spawns at most 16). Held loot (`MOVETYPE_FOLLOW` / `aiment` set, or `EF_NODRAW`) and dead crates (`SOLID_NOT` or `health <= 0`) are filtered out.
 2. **Carrier detection** (`BotLootGetHolder`): scans clients for `pPlayer->pev->fuser4 == RADAR_LOOT_VAL`. Returns the holder edict or NULL.
 3. **Crate pick caching** (`BotLootPickNearestCrate`): picks nearest live crate; caches the choice for `LOOT_CRATE_PICK_CADENCE = 0.75 s` to prevent thrashing.
 4. **Pre-update** (`BotLootPreUpdate`): runs every frame before `BotFindEnemy`. Sets `b_loot_has_loot`, then pre-seeds `v_goal` based on the *current* role so movement still works on frames where enemy combat runs instead of `BotLootThink`.
@@ -109,7 +110,7 @@ GAME_LOOT bots return early from `BotFindItem` (mirroring CTC) so the generic it
 ## Pitfalls & Lessons Learned
 1. **`fuser4` is NOT a "is carrier?" boolean here**. All Loot players carry their team index `0..3` in `fuser4` outside of carry. Use `== RADAR_LOOT_VAL` exactly. CTC's "> 0" pattern would mistake every player for a carrier.
 2. **`m_bHoldingLoot` and `m_hLootHolder` are server-side only** (CBasePlayer / CHalfLifeLoot members). The bot DLL must derive carrier status from `pev->fuser4 == RADAR_LOOT_VAL`.
-3. **Held loot is invisible**: `loot_entity` gets `EF_NODRAW` while held. Filter on `pev->effects & EF_NODRAW` so bots don't path to a phantom entity.
+3. **Held loot is NOT invisible**: `loot_entity` follows the carrier (`MOVETYPE_FOLLOW` + `aiment`) and stays drawn. Filtering on `EF_NODRAW` alone treats carried loot as loose (see [Bot Review Pass](#22-bot-review-pass-2026-12-29)).
 4. **Mid-break crates are `SOLID_NOT`**: filter crates on `pev->solid != SOLID_NOT && pev->health > 0`.
 5. **Round resets clear `fuser4` back to team index** (`StartRound` writes `plr->pev->fuser4 = t`). Holder detection is automatically reset between rounds — no per-round bookkeeping needed in the bot DLL.
 6. **`v_goal` preservation**: `BotLootPreUpdate` always runs before the enemy branch and pre-seeds `v_goal` from the current role. Without this, frames where `BotLootThink` doesn't run (because `BotFindEnemy` consumed the slot) would leave `v_goal == g_vecZero` and the bot would idle.
@@ -388,6 +389,59 @@ the priority-999 ranking) and the empty weapon is what gets dropped.
 | Constant | Default | Purpose |
 |---|---|---|
 | `LOOT_WEAPONBOX_PRIORITY` | `50` | Sentinel priority for unknown weaponbox contents (§19) |
+
+### 22. Bot Review Pass (2026-12-29)
+
+A review of the bot against the current server rules (in-round respawns,
+50% expose, 2 crates per player).
+
+**Defect — carried loot read as loose (High)**.  `BotLootFindEntities`
+only skipped a `loot_entity` with `EF_NODRAW`, but `CaptureCharm` stopped
+hiding it and attaches it to the carrier instead.  While anyone carried,
+`s_pLootEntity` stayed set, so the §17 force-GRABBER override in both
+`BotLootPreUpdate` and `BotLootThink` sent every non-carrier bot to the
+carrier's origin:
+- teammates ran into the carrier (the §8 pile-up the ESCORT flank fix was
+  built to avoid);
+- enemies walked to the carrier without the RECOVERER force-target;
+- ESCORT and RECOVERER never ran.
+
+Fix: the cache also skips `movetype == MOVETYPE_FOLLOW` or a non-null
+`aiment`.
+
+**Hardening — Loot teams from the team model**.  `UTIL_GetTeam` (bot
+`util.cpp`) had no Loot branch and matched the model against
+`mp_teamlist`.  The default list (`iceman;santa;gina;frost`) matches, but
+an operator who changes `mp_teamlist` (e.g. for Teamplay) would make every
+Loot player team 0, so bots would treat enemies as teammates.  A
+`GAME_LOOT` branch now matches the four fixed names (same indices as the
+default list).  `fuser4` can't be used because the carrier reads 16.
+
+**Improvement — fists don't back off**.  In `BotShootAtEnemy`'s
+no-waypoint movement, a target within 64 u made the bot reverse
+(`f_move_speed *= -1`) unless it held the crowbar.  Loot spawns and
+respawns everyone with fists only, so a fists bot backed away from the
+crate or player it could only punch.  `VALVE_WEAPON_FISTS` is now exempt
+like the crowbar.  This applies to every mode, since fists are melee
+everywhere.
+
+**Improvement — teammates fan out over crates**.  Teams spawn together,
+so `BotLootPickNearestCrate` gave every teammate the same crate.
+`BotLootCrateClaimedByTeammate` adds `LOOT_CRATE_SHARE_PENALTY` (512 u)
+to a crate that another living same-team bot already has as its
+`i_loot_crate_target_index`, so the team searches several crates at once.
+The walk-by visible-crate engagement (§2, §16) is unchanged: bots that can
+both see one crate still both shoot it.
+
+**Checked and still valid**: holder detection (`fuser4 == 16`); the weapon
+cap mirror (`BotLootHasTeamAdvantage` = server `CanHavePlayerItem`); crate
+cache size (≥ 16); `BotFindWaypointGoal` Loot case (loops over
+`num_waypoints`, no route matrix access); post-combat waypoint reset;
+`BotFindItem` bypass; carrier pacify.  In-round respawns need no bot
+change: a respawned bot runs `BotSpawnInit` and picks a role again.  Note
+that crates exist only during the search phase (breaking the loot crate
+or exposing shatters the rest), so every role behaves like BREAKER until
+the loot appears.
 
 ## Server-Side Game Rule Updates (loot_gamerules.cpp)
 

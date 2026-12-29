@@ -214,6 +214,13 @@ melee_chance = clamp(1.0 - 0.45 * bot_aim_difficulty, 0.10, 1.0)
 
 Weapon still fires on fail — only the flashy impulse is skipped. This was added because softened aim made bots easier at range but close-quarters CQC was still murderous.
 
+**Point-blank back-off exemptions (2026-12):** in the no-waypoint combat
+movement block, a target within 64 u (128 u with longjump) makes the bot
+reverse (`f_move_speed *= -1`). The briefcase (S&I), `VALVE_WEAPON_CROWBAR`
+and `VALVE_WEAPON_FISTS` are exempt: melee needs that range. Fists were
+added because Loot respawns players with fists only, and a fists bot backed
+away from crates and players it could only punch.
+
 ### Grappling-Hook Combat Intents (added 2026-06)
 Three hook intents short-circuit the melee block (priority highest first):
 
