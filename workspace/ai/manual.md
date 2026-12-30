@@ -54,7 +54,8 @@ links, bad anchors, duplicate ids, unknown tags). `Test-Manual` then checks the 
 `Build-Release.ps1` deletes `redist/manual`, runs `Build-Manual` before the manifest checks (with `$verifyfiles` a failed
 build stops the release; without it, a warning and a package with no manual), then `Test-Manual` with the other
 `$verifyfiles` checks. The `verify_manual` job of `.github/workflows/package.yml`, which `package_coldice` needs, runs
-both on a clean checkout. The build is deterministic: the same parts give the same bytes.
+both on a clean checkout and uploads the result as the `cir_manual` artifact (a zip on the run's Summary page),
+for sharing the manual before a release. The build is deterministic: the same parts give the same bytes.
 
 ## Where each system lives in the parts
 

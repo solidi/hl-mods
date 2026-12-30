@@ -622,6 +622,14 @@ jobs:
         Build-Manual (Resolve-Path .\${{env.FOLDER_NAME}}).Path
         Test-Manual (Resolve-Path .\${{env.FOLDER_NAME}}).Path "${{env.GAME_FOLDER}}"
 
+    # The built manual on its own (downloads as cir_manual.zip), to share before a release.
+    - name: Upload manual
+      uses: actions/upload-artifact@v4
+      with:
+        name: cir_manual
+        path: ./${{env.FOLDER_NAME}}/redist/manual/cir_manual.html
+        if-no-files-found: error
+
   package_coldice:
     runs-on: windows-latest
     needs: [windows_libs, linux_libs, compile_models, combine_maps, compile_sprites, compile_sounds, verify_localization, verify_manual]
