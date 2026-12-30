@@ -4,6 +4,8 @@ The Grave bot is a HPB-derived bot DLL for Cold Ice Remastered. Source lives
 under [grave-bot-src/dlls/](../grave-bot-src/dlls/) and builds into
 `grave_bot.dll`. This doc is the entry point for any work on bot AI:
 lifecycle, navigation, items (including runes), and a short combat summary.
+
+> **Manual lockstep:** bot behaviour, commands and cvars a host can see are documented in the game manual's Bots category (`workspace/manual/source/parts/bots.json`, Grave Bot source tour in `modding-b.json`); update it with the change ([manual.md](manual.md)).
 For the deep combat tuning reference, drill into the sub-spoke
 [gravebot_combat.md](gravebot_combat.md).
 

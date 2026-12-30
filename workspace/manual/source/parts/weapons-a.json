@@ -1,0 +1,906 @@
+{
+ "part": "weapons-a",
+ "pages": [
+  {
+   "id": "weapon-fists",
+   "title": "Fists (Manos de Piedras)",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 200,
+   "summary": "Your bare fists: always carried, never dropped; 20-damage jab with 96-unit reach, 100-damage jumping Shoryuken and the hurricane kick.",
+   "keywords": [
+    "fists",
+    "weapon_fists",
+    "manos de piedras",
+    "punch",
+    "jab",
+    "shoryuken",
+    "uppercut",
+    "hurricane kick",
+    "fist",
+    "hands",
+    "unarmed",
+    "sk_plr_fists",
+    "sk_plr_shoryuken",
+    "mp_meleedrop",
+    "CFists",
+    "melee",
+    "slot 1",
+    "shatter",
+    "prop hunt fists",
+    "dealter fart"
+   ],
+   "icon": "weapon_fists",
+   "html": "<p>The <strong>Manos de Piedras</strong> are your bare fists: the one weapon you always have. Every multiplayer and single-player spawn hands them out first, they can never be dropped or thrown, and they carry three moves: a long-reach jab, a jumping <em>Shoryuken</em> uppercut and the hurricane kick. They are also what you fall back on in modes that strip everything else.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_fists</code></td></tr><tr><th>Class / source</th><td><code>CFists</code>, <code>dlls/fists.cpp</code></td></tr><tr><th>Weapon id</th><td>55 (<code>WEAPON_FISTS</code>, kept last &quot;for bot recognition&quot;)</td></tr><tr><th>HUD slot / position</th><td>1 / 1 (code: <code>iSlot 0</code>, <code>iPosition 1</code>)</td></tr><tr><th>Ammo</th><td>none (clip size 1 is declared only so the reload button reaches the weapon)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_NODROP</code>: cannot be dropped, thrown or knocked away</td></tr><tr><th>Auto-switch weight</th><td>0 (&minus;20 in Gun Game, so picking anything up never switches back to fists)</td></tr><tr><th>Jab damage</th><td>20 (<code>sk_plr_fists</code>), <code>DMG_PUNCH</code>, never gibs</td></tr><tr><th>Shoryuken damage</th><td>100 (<code>sk_plr_shoryuken</code>), plus the ice-shatter bonus on frozen targets</td></tr><tr><th>Reach</th><td>96 units (three times the crowbar's 32)</td></tr><tr><th>Rate</th><td>0.5 s after any jab, hit or miss; Shoryuken every 1.0 s</td></tr><tr><th>Knockback</th><td>jab 100&ndash;200 units/s forward; Shoryuken adds 200&ndash;300 upward</td></tr><tr><th>Third-person</th><td>no weapon model (bare hands), <code>crowbar</code> animation set</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>Manos de Piedras</td></tr></table><h3 id=\"primary\">Primary fire: jab</h3><p>Alternating right and left jabs. The punch traces 96 units from your eyes; if that line misses, the server sweeps a head-sized box along the same path, so glancing blows still land. A hit on a player or monster does 20 damage and pushes the target 100&ndash;200 units/s away from you. Each press throws one jab (the fists are semi-automatic: hold the button and nothing more happens).</p><p>When a jab <em>misses</em>, there is a 1-in-3 chance that you follow up with an off-hand kick instead (the same kick as <a data-search=\"impulse 206\"><code>impulse 206</code></a>, 20 damage from <code>sk_plr_kick</code>); otherwise the punch tries again 0.25 s later, catching anyone who steps in. See <a href=\"#/p/acrobatics\">acrobatics</a> for kicks.</p><h3 id=\"shoryuken\">Secondary fire: Shoryuken</h3><p>A rising uppercut: you get +300 units/s of upward speed (on the ground <em>or in mid-air</em>) and punch with the same 96-unit reach for 100 damage. A hit pushes the target forward 100&ndash;200 and up a further 200&ndash;300 units/s and you hear <code>fists_shoryuken.wav</code>. One uppercut per press; the next one is ready 1.0 s later (primary 0.5 s). It does nothing under water.</p><p>Against a target that is already frozen (freeze gun, freeze grenade, snow bomb), the uppercut <strong>shatters</strong> it: the hit adds four times the target's health (or maximum health, whichever is larger) as bonus damage, which kills it outright.</p><h3 id=\"hurricane\">Reload: hurricane kick</h3><p><kbd>R</kbd> with the fists out starts the hurricane kick, exactly like <a data-search=\"impulse 214\"><code>impulse 214</code></a> (ignored while a flip is still running). The in-game tip says so: &quot;Perform a hurricane kick with RELOAD&quot;. Details are on <a href=\"#/p/acrobatics\">the acrobatics page</a>.</p><h3 id=\"getting\">How you get them</h3><ul><li>Every multiplayer spawn (<code>CHalfLifeMultiplay::PlayerSpawn</code>) and every single-player spawn gives the fists before anything else.</li><li>The <a data-search=\"unarm\"><code>unarm</code></a> instant mutator strips everybody down to them.</li><li>They are never handed out by random-weapon grants (they are &quot;withheld&quot;, like the nuke, the Vice and the fingergun), and a dead player's weapon box never contains only fists.</li></ul><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: you always keep the fists (weight &minus;20). A frag made with a fists punch, or with an off-hand kick or punch, earns <strong>no</strong> level points. When your current gun runs dry and the fists are the only thing left, the mode forces a switch to them.</li><li><a href=\"#/p/mode-shidden\">Shidden</a>: dealters spawn with fists and the knife, fists selected. For a dealter every weapon except the knife fires a fart instead of attacking, so the fists' two buttons both fart (800 damage, radius 256): a smelter caught in it is frozen for 5 seconds instead of hurt, then the knife finishes them.</li><li><a href=\"#/p/mode-prophunt\">Prop Hunt</a>: props may only hold the fists and the hand grenade. While you are a prop, primary and secondary cycle your disguise model and reload drops a decoy (up to 10).</li><li><a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-instagib\">Instagib</a> and <a href=\"#/p/mode-kts\">Kick the Snowball</a>: the fists are one of the few weapons allowed (with snowballs, the Vice and the grenade launcher; the zapgun and hornet gun; the gravity gun).</li><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a>: skeletons respawn with fists, the suicide vest and the chainsaw.</li><li><a href=\"#/p/mode-loot\">Loot</a>: fists are given on spawn and never count against the weapon limit.</li></ul><h3 id=\"mutators\">Mutators and options</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-meleedrop\"><td><code>mp_meleedrop</code></td><td>0</td><td>0 / 1</td><td>When 1, a jab or Shoryuken that hits a player knocks the weapon in their hands out (unless they are holding fists too).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\"><code>goldenguns</code></a></td><td>off</td><td>mutator</td><td>Does <em>not</em> change the fists: jab and Shoryuken keep their normal damage.</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\"><code>triplebang</code></a></td><td>off</td><td>mutator</td><td>Each press becomes a burst of three jabs (or uppercuts) 0.15 s apart.</td></tr><tr id=\"mut-berserker\"><td><a data-search=\"berserker\"><code>berserker</code></a></td><td>off</td><td>mutator</td><td>&quot;Go crazy with chainsaws and fists&quot;: hands everybody a chainsaw; the fists you already have.</td></tr></tbody></table><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_fists.mdl</code> (HD version in <code>ice_v1_3_hd</code>); 30 skins = 6 weapon skins (<a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>) &times; 5 sleeve colours (<a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>). There is no world model (a dropped pair cannot exist) and no third-person weapon model.</li><li>Sounds (pak0 <code>sound/</code>): <code>fists_miss.wav</code> (every swing), <code>fists_hit.wav</code> (wall), <code>fists_hitbod.wav</code> (body), <code>fists_shoryuken.wav</code> (uppercut shout), <code>fists_hurricane.wav</code>, <code>default_draw.wav</code>; the draw animation announces <code>fists_selected.wav</code> (and <code>sound/hev/fists_selected.wav</code> when <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> is <code>hev</code>), muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0.</li><li>HUD list <code>sprites/weapon_fists.txt</code>: icon from <code>640hudof01</code> (0, 45, 170&times;45), selected <code>640hudof02</code>; the file has no crosshair entries. Kill feed icon <code>d_fists</code>; scoreboard name &quot;Fists&quot;.</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives the fists priority 10 (lower numbers are preferred) and uses them within 100 units: jab 80% of the time, Shoryuken otherwise. In Shidden the bots hold fists to fart and switch to the knife only to finish a frozen smelter; in Loot they leave the fists as soon as they hold a real weapon.</p><h3 id=\"prediction\">Client prediction and events</h3><p>The fists are predicted on the client (<code>g_Fists</code> in <code>cl_dll/hl/hl_weapons.cpp</code>). Every swing plays <code>events/fists.sc</code> &rarr; <code>EV_Fists</code> in <code>cl_dll/ev_hldm.cpp</code>, which plays the swing sound and a miss animation with view punch; its <code>bparam1</code> marks the Shoryuken (shout, bigger punch). Damage, the follow-up kick and the hurricane kick are server-side.</p><h3 id=\"oddities\">Oddities</h3><ul><li>The fists' world-model body is set to the crowbar's (<code>fists.cpp:54</code>); it never shows because the fists cannot be dropped.</li><li>The Shoryuken boost works in the air every second, which makes it a handy extra jump.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>The jab reaches 96 units, farther than any other melee swing: fists can win trades against crowbars.</li><li>Freeze someone (freeze gun, freeze grenade) and finish with a Shoryuken: the shatter bonus always kills.</li><li>With <code>mp_meleedrop 1</code>, a jab is a disarm.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Fists: key facts",
+     "summary": "Id, slot, damage, reach and rate of the fists."
+    },
+    {
+     "anchor": "primary",
+     "name": "Fists: jab (primary fire)",
+     "summary": "20 damage, 96-unit reach, 0.5 s; a miss may turn into a kick.",
+     "keywords": [
+      "jab",
+      "punch"
+     ]
+    },
+    {
+     "anchor": "shoryuken",
+     "name": "Shoryuken (fists secondary fire)",
+     "summary": "Jumping uppercut: +300 up, 100 damage, shatters frozen targets.",
+     "keywords": [
+      "uppercut",
+      "sk_plr_shoryuken"
+     ]
+    },
+    {
+     "anchor": "hurricane",
+     "name": "Fists: reload = hurricane kick",
+     "summary": "Reload with fists starts the hurricane kick.",
+     "keywords": [
+      "impulse 214"
+     ]
+    },
+    {
+     "anchor": "getting",
+     "name": "Fists: how you get them",
+     "summary": "Given on every spawn, withheld from random grants."
+    },
+    {
+     "anchor": "modes",
+     "name": "Fists in game modes",
+     "summary": "Gun Game, Shidden farts, Prop Hunt disguises, Snowball, Instagib, KTS, Chilldemic, Loot."
+    },
+    {
+     "anchor": "mp-meleedrop",
+     "name": "mp_meleedrop (fists)",
+     "summary": "Punch hits knock the victim's weapon out of their hands.",
+     "keywords": [
+      "mp_meleedrop"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Fists and mutators",
+     "summary": "goldenguns, triplebang, berserker and the generic weapon mutators."
+    },
+    {
+     "anchor": "models",
+     "name": "Fists: models, sounds, HUD",
+     "summary": "v_fists.mdl, fists_*.wav, weapon_fists.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Fists: bots",
+     "summary": "How Grave Bot uses the fists."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Fists: client prediction and events",
+     "summary": "EV_Fists and events/fists.sc."
+    },
+    {
+     "anchor": "tips",
+     "name": "Fists: tips",
+     "summary": "Reach, shatter finisher, disarm."
+    }
+   ]
+  },
+  {
+   "id": "weapon-fingergun",
+   "title": "Fingergun",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 210,
+   "summary": "Point and shout bang: an instant 8192-unit shot that does no damage but dazes players for about two seconds; real 9 mm damage in Gun Game.",
+   "keywords": [
+    "fingergun",
+    "finger gun",
+    "weapon_fingergun",
+    "finger",
+    "bang",
+    "daze",
+    "stun",
+    "DMG_CONFUSE",
+    "dontshoot",
+    "gun game",
+    "CFingerGun",
+    "burst",
+    "melee",
+    "slot 1",
+    "iron sights",
+    "revolver_fire"
+   ],
+   "icon": "weapon_fingergun",
+   "html": "<p>The <strong>Fingergun</strong> is exactly what it sounds like: you point your finger and shout &quot;bang&quot;. It fires an instant, perfectly straight shot that does <strong>no damage</strong> in normal play but <strong>dazes</strong> the player it hits, holding them in place for about two seconds. In Gun Game it is a real gun (level 12) that does 9 mm damage. It is also the weapon the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator gives you, because it does not count as shooting.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_fingergun</code></td></tr><tr><th>Class / source</th><td><code>CFingerGun</code>, <code>dlls/fingergun.cpp</code></td></tr><tr><th>Weapon id</th><td>53 (<code>WEAPON_FINGERGUN</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 2 (code: <code>iSlot 0</code>, <code>iPosition 2</code>)</td></tr><tr><th>Ammo / clip</th><td>none, no reload</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code> (one hand stays free)</td></tr><tr><th>Auto-switch weight</th><td>0</td></tr><tr><th>Damage</th><td>0 &mdash; 12 in Gun Game (<code>sk_plr_9mm_bullet</code>); <code>DMG_CONFUSE</code> daze on players</td></tr><tr><th>Daze</th><td>1.8&ndash;2.5 s freeze (no ice shell) plus a yellow screen flash; renewed only when less than 0.5 s remain</td></tr><tr><th>Range / spread</th><td>8192 units, no spread (exact crosshair line, or the auto-aim vector when auto-aim is on)</td></tr><tr><th>Primary rate</th><td>one shot per press, 0.30 s apart</td></tr><tr><th>Secondary</th><td>three-shot burst, 0.10 s between shots, 0.62 s per burst</td></tr><tr><th>Iron sights</th><td>yes (the view model has the three sight attachments)</td></tr><tr><th>Third-person</th><td>no weapon model, <code>python</code> animation set</td></tr></table><h3 id=\"primary\">Primary fire</h3><p>One finger shot per press (semi-automatic), at most every 0.30 s. The shot is a hitscan line out to 8192 units: whatever damageable thing it touches gets the hit. Outside Gun Game the damage is 0, so the only effect is the <code>DMG_CONFUSE</code> daze: a player hit is frozen for 1.8&ndash;2.5 seconds through the shared freeze (no ice shell) and their screen flashes yellow. Players who cannot be frozen (god mode, the armoured Jesus in JvS, players the game rules protect) are not dazed. Monsters are never dazed, so in single player and Horde the fingergun does nothing at all.</p><p>You get a muzzle flash, a big upward view kick and <code>revolver_fire.wav</code>; your shot makes as much noise as a real gun (<code>LOUD_GUN_VOLUME</code>) for the AI. It will not fire under water (you hear the empty click; 0.15 s lockout).</p><h3 id=\"secondary\">Secondary fire: burst</h3><p>Three shots in quick succession: the first at once, the next two 0.10 s and 0.20 s later (the burst stops if you switch weapons or go under water). The next burst or single shot is ready 0.62 s after you pressed.</p><h3 id=\"ironsights\">Iron sights</h3><p>Hold <a data-search=\"+ironsight\"><code>+ironsight</code></a> to raise the finger to your eye (see <a href=\"#/p/iron-sights\">iron sights</a>). The idle animations pause while the sight button is held. Accuracy is already perfect, so the sights are cosmetic here.</p><h3 id=\"getting\">How you get it</h3><ul><li>The <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator gives it to everybody and selects it.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a> level 12 (between the dual sawed-offs and the zapgun).</li><li><code>impulse 101</code> (cheats) and <code>mp_startwithall 1</code>.</li><li>It is never handed out by the random-weapon instant mutators.</li></ul><h3 id=\"throwing\">Throwing and dropping</h3><p>The fingergun cannot be thrown as an explosive (<a data-search=\"impulse 216\"><code>impulse 216</code></a> ignores the fists, the fingergun and the Vice). It can be dropped with the <code>drop</code> command; because the shared world model has no fingergun body, a dropped one looks like a crowbar.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: each hit does 12 damage (<code>sk_plr_9mm_bullet</code>), so the level can be cleared. If <a data-search=\"goldenguns\"><code>goldenguns</code></a> is on as well, that value becomes 900.</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: firing it does not trigger the &quot;Don't Shoot!!!&quot; explosion, which hits weapons with ammo, the zapgun and the rocket crowbar.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: the fingergun is not one of the timed-burst weapons, so all three shots of a trigger pull go off in the same instant.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_fingergun.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins (<a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> &times; <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>). It has single-hand and two-hand animations; the code draws with <code>draw_both</code> and shoots with <code>shoot</code>. No third-person or world model of its own.</li><li>Sounds: <code>revolver_fire.wav</code> (shot, 80&ndash;90% volume), <code>default_draw.wav</code>, and the draw announcement <code>fingergun_selected.wav</code> (<code>hev/</code> variant for <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a>). It also precaches Half-Life's <code>weapons/357_*.wav</code>, which the code never plays.</li><li>HUD list <code>sprites/weapon_fingergun.txt</code>: icon <code>640hudof15</code> (0, 180, 170&times;45), selected <code>640hudof16</code>, crosshair at (24, 0) and an auto-aim crosshair at (0, 72) of <code>crosshairs</code>. Scoreboard name &quot;Fingergun&quot;.</li></ul><h3 id=\"bots\">Bots</h3><p>In Grave Bot's source (a separate repository) the fingergun has priority 9 and is fired with primary only, from up to 300 units.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_Fingergun</code>). Each shot plays <code>events/fingergun.sc</code> &rarr; <code>EV_FireFingergun</code>: muzzle flash, <code>shoot</code> animation, view punch (pitch &minus;10 to &minus;15), gun smoke and a client-side bullet trace that leaves 357-type decals. For the burst the client schedules the two follow-up events itself (0.1 and 0.2 s), because the server fires them from a think function. The weapon's draw tip is the feign-death tip (&quot;Feign your death, press 7&quot;).</p><h3 id=\"oddities\">Oddities</h3><ul><li>Like Half-Life's Python, the shot event passes the aim vector's x and y as the client's spread values (<code>fingergun.cpp:218</code>, used at <code>ev_hldm.cpp:4205</code>), so the decal you see can land off the crosshair even though the server hit is exact.</li><li><code>pev-&gt;body</code> is the crowbar's (<code>fingergun.cpp:81</code>): <code>w_weapons.mdl</code> has 52 bodies and ids above 52 have none.</li><li><code>sprites/hud.txt</code> has no <code>d_fingergun</code> kill-feed icon (only matters in Gun Game, where it can kill).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>A daze is a freeze: a dazed player cannot dodge your teammate's rocket, and a frozen target is shattered by a kick, slide or Shoryuken.</li><li>Fire single shots to re-daze: a new daze only starts when the old one has less than half a second left.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Fingergun: key facts",
+     "summary": "Id, slot, damage, daze and rates."
+    },
+    {
+     "anchor": "primary",
+     "name": "Fingergun: primary fire",
+     "summary": "Instant shot, no damage, dazes players 1.8-2.5 s.",
+     "keywords": [
+      "daze"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Fingergun: three-shot burst",
+     "summary": "Secondary fires three shots 0.1 s apart.",
+     "keywords": [
+      "burst"
+     ]
+    },
+    {
+     "anchor": "ironsights",
+     "name": "Fingergun: iron sights",
+     "summary": "The fingergun supports +ironsight."
+    },
+    {
+     "anchor": "getting",
+     "name": "Fingergun: how you get it",
+     "summary": "dontshoot mutator, Gun Game level 12, impulse 101."
+    },
+    {
+     "anchor": "throwing",
+     "name": "Fingergun: throwing and dropping",
+     "summary": "Cannot be explosive-thrown; dropped ones look like a crowbar."
+    },
+    {
+     "anchor": "modes",
+     "name": "Fingergun in game modes and mutators",
+     "summary": "Gun Game damage, dontshoot, triplebang."
+    },
+    {
+     "anchor": "models",
+     "name": "Fingergun: models, sounds, HUD",
+     "summary": "v_fingergun.mdl, revolver_fire.wav, weapon_fingergun.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Fingergun: bots",
+     "summary": "Grave Bot fires it from up to 300 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Fingergun: client prediction and events",
+     "summary": "EV_FireFingergun and events/fingergun.sc."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Fingergun: oddities",
+     "summary": "Client decal spread, missing world model, missing kill icon."
+    }
+   ]
+  },
+  {
+   "id": "weapon-crowbar",
+   "title": "Crowbar",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 220,
+   "summary": "The Standard Crowbar: 25-damage swing, an 80-damage throw on secondary and a reload smash that kills outright after a one-second charge.",
+   "keywords": [
+    "crowbar",
+    "weapon_crowbar",
+    "flying_crowbar",
+    "standard crowbar",
+    "throw",
+    "smash",
+    "charged smash",
+    "expcrowbar",
+    "explosive crowbar",
+    "snarkbar",
+    "pipevolley",
+    "pipe volley",
+    "sk_plr_crowbar",
+    "sk_plr_flyingcrowbar",
+    "CCrowbar",
+    "melee",
+    "slot 1",
+    "swing",
+    "crowbar_zeke",
+    "quick swing",
+    "sv_infiniteammo",
+    "crow bar"
+   ],
+   "icon": "weapon_crowbar",
+   "html": "<p>The <strong>Standard Crowbar</strong> is the classic, rebuilt with three functions: a quick swing, a <strong>throw</strong> that sends it spinning across the room, and a charged <strong>smash</strong> on reload that, fully wound up, kills anything in one blow. It is the default melee weapon you spawn with in most modes, and two mutators (<a data-search=\"expcrowbar\"><code>expcrowbar</code></a> and <a data-search=\"snarkbar\"><code>snarkbar</code></a>) and an instant mutator (<a data-search=\"pipevolley\"><code>pipevolley</code></a>) are built around it. This page also explains the <a href=\"#/p/weapon-crowbar/swing-rules\">swing rules</a> and <a href=\"#/p/weapon-crowbar/throw\">throwing rules</a> that the other melee weapons share.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_crowbar</code> (thrown: <code>flying_crowbar</code>)</td></tr><tr><th>Class / source</th><td><code>CCrowbar</code> and <code>CFlyingCrowbar</code>, <code>dlls/crowbar.cpp</code></td></tr><tr><th>Weapon id</th><td>1 (<code>WEAPON_CROWBAR</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 3 (code: <code>iSlot 0</code>, <code>iPosition 3</code>)</td></tr><tr><th>Ammo / clip</th><td>none</td></tr><tr><th>Auto-switch weight</th><td>1</td></tr><tr><th>Swing damage</th><td>25 (<code>sk_plr_crowbar</code>), <code>DMG_CLUB</code></td></tr><tr><th>Thrown damage</th><td>80 (<code>sk_plr_flyingcrowbar</code>), never gibs</td></tr><tr><th>Smash damage</th><td>tap: 25; charged &ge; 1 s: 9999 and always gibs</td></tr><tr><th>Reach</th><td>swing 32 units, smash 48 units</td></tr><tr><th>Rate</th><td>hit 0.25 s, miss 0.5 s; throw 0.5 s wind-up + 0.75 s; smash 0.5 s (tap) / 0.9 s (charged)</td></tr><tr><th>Knockback</th><td>swing 100&ndash;200, tap smash 200, charged smash 500 units/s</td></tr><tr><th>Models</th><td><code>v_crowbar.mdl</code>; <code>p_weapons.mdl</code> and <code>w_weapons.mdl</code> body 0</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>Standard Crowbar</td></tr></table><h3 id=\"primary\">Primary fire: swing</h3><p>A 25-damage swing with 32 units of reach. A hit on a player or monster knocks them 100&ndash;200 units/s away and plays one of the <code>cbar_hitbod</code> sounds; a hit on the world clangs and leaves a decal 0.2 s later. After a hit the next swing is ready in 0.25 s, after a miss in 0.5 s.</p><h3 id=\"swing-rules\">Swing rules shared by the melee weapons</h3><ul><li><strong>Reach test.</strong> A swing traces a line from your eyes straight ahead: 32 units for the crowbar, knife, wrench and rocket crowbar, 64 for the chainsaw, 96 for the fists, 48 for the charged smash. If the line hits nothing, the server sweeps a head-sized box along the same path, so near-misses still connect.</li><li><strong>One swing per press.</strong> The crowbar, knife, wrench, rocket crowbar and fists are semi-automatic: keep the button down and nothing more happens; press again. The chainsaw is the exception (hold to keep slashing).</li><li><strong>Second chance.</strong> When a swing misses, the weapon traces again a moment later (0.1 s; 0.25 s for the fists and the chainsaw), so an enemy who steps in right after you swing still gets hit.</li><li><strong>Delays.</strong> Next attack after a hit: 0.25 s (crowbar, wrench, rocket crowbar, chainsaw), 0.5 s (knife, fists); after a miss: 0.5 s; after a hit that kills: 0.25 s. Drawing any weapon takes 0.25 s. All of these are multiplied by the weapon-speed mutators.</li><li><strong>Full or half damage.</strong> In multiplayer every swing does full damage. In single player (<a href=\"#/p/single-player\">ice_v1_3_sp</a>) a swing that follows the previous one within about a second does half, as in Half-Life.</li><li><strong>Hit location.</strong> Swings are traced attacks, so hitting a player in the head does three times the damage (<code>sk_player_head</code> is 3; other body parts 1). Runes still apply: strength &times;1.5, protection &times;0.5.</li><li><strong>Knockback</strong> only applies to players and monsters, never to props or brushes.</li></ul><h3 id=\"throw\">Secondary fire: throw</h3><p>Press secondary to wind up (pull-back animation and <code>pull_back.wav</code>); the crowbar flies when you <em>let go</em>, at the earliest 0.5 s after the wind-up. It is launched 16 units ahead and 8 to the right of your eyes at 1000 units/s plus your own velocity, spinning end over end with a quarter of normal gravity, whooshing every 0.25 s and trailing bubbles in water. You cannot throw under water.</p><p>Whatever it hits first takes 80 damage (credited to you) and hears a thunk (player) or a clang with three bursts of sparks (anything else). Then the flying crowbar disappears and, if the game mode lets dead players drop guns, a <strong>weapon box</strong> with a fresh crowbar bounces off the surface at 300 units/s and stays for 2 minutes, ready to be picked up again. In single player, Gun Game, Instagib, Kick the Snowball, Loot and Snowball nothing drops: a thrown crowbar is gone. The throw animation shouts the <code>crowbar_zeke.wav</code> voice line.</p><p>After the throw you switch to your next best weapon and the crowbar is removed from your inventory, unless <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> is on, in which case it is drawn again and you can throw forever. Thrown crowbars, knives and wrenches pass through <a href=\"#/p/weapon-ashpod\">portals</a>, can be batted away by the <a href=\"#/p/weapon-cannon\">hand cannon</a> shockwave and are destroyed by the <a href=\"#/p/weapon-gauss\">gauss</a> EMP blast. In <a href=\"#/p/mode-gungame\">Gun Game</a> secondary fire and reload are just a normal swing (&quot;Disabled throwable weapons&quot;).</p><h3 id=\"smash\">Reload: charged smash</h3><p>Hold <kbd>R</kbd> to pull the crowbar back, release to bring it down on whatever is up to 48 units in front of you:</p><ul><li>Released <strong>before 1 second</strong>: a 25-damage smash that pushes the target 200 units/s. Next attack 0.5 s, next charge 0.3 s.</li><li>Held <strong>1 second or longer</strong>: a fatal smash, 9999 damage that always gibs, pushing the body 500 units/s, with a bigger view kick and <code>weapons/cbar_hit2.wav</code> on walls. Next attack 0.9 s, next charge 0.5 s.</li></ul><p>While you are charging, primary and secondary do nothing, and you cannot charge during a throw wind-up. A smash on a wall or object leaves the big wrench-sized decal. The smash uses the throw animation and plays its own sounds (no swing event).</p><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"getting\">How you get it</h3><ul><li><strong>Spawn loadout.</strong> When the map has no <code>game_player_equip</code> and <code>mp_startwithall</code> is 0, you spawn with the fists, one melee weapon and the <code>mp_spawnweaponlist</code> weapons. In Free-for-all the melee weapon is random (chainsaw, knife, wrench or crowbar, a quarter each; with <a data-search=\"plumber\"><code>plumber</code></a> the wrench roll gives the crowbar); every other mode that uses this loadout gives the crowbar.</li><li><a data-search=\"expcrowbar\"><code>expcrowbar</code></a> and <a data-search=\"snarkbar\"><code>snarkbar</code></a> give everybody a crowbar.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a> level 47; <a href=\"#/p/mode-chilldemic\">Chilldemic</a> skeletons may carry it; random-weapon instant mutators can roll it.</li><li>No v1.3 map places a melee weapon. On a custom map, a respawning crowbar, knife, wrench, chainsaw, dual wrench, gravity gun or ashpod pickup can come back as another member of that &quot;swing&quot; group (<code>CBasePlayerItem::Respawn</code>).</li></ul><h3 id=\"expcrowbar\">Explosive Crowbar mutator</h3><p><a data-search=\"expcrowbar\"><code>expcrowbar</code></a> (v1.3 index 27; &quot;crowbar swings detonate&quot;) gives everyone a crowbar. Every swing that hits anything, wall included, sets off an explosion 8 units off the surface: 100 damage in a 250-unit radius (<code>DMG_BLAST</code>), with an ice or normal fireball depending on <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a> and a scorch (paint splat under <a data-search=\"paintball\"><code>paintball</code></a>). The explosion <strong>never hurts you</strong>, only bystanders, props and the world. A thrown crowbar explodes where it lands too (also the crowbars of a pipe volley).</p><p>The crowbar is drawn with the rocket crowbar's view model and third-person body. That model has no throw animations, so while expcrowbar is on <em>alone</em>, secondary fire and reload are just normal swings. When the mutator starts or ends, a player holding the crowbar has it re-drawn with the right model.</p><h3 id=\"snarkbar\">Snarkbar mutator</h3><p><a data-search=\"snarkbar\"><code>snarkbar</code></a> (v1.3 index 112): when your thrown crowbar hits anything, five snarks owned by you burst out in a ring around the impact point and hop outwards. Snarkbar needs the throw, so it keeps the normal crowbar model; with both mutators on you get the throw, the smash, exploding swings and exploding, snark-spawning throws. Volley crowbars never spawn snarks (a full server would run out of entities).</p><h3 id=\"pipevolley\">Pipe Volley instant mutator</h3><p><a data-search=\"pipevolley\"><code>pipevolley</code></a> (instant, v1.3 index 28; <a data-search=\"sv_addinstantmutator\"><code>sv_addinstantmutator</code></a>) makes every living player who is allowed a crowbar throw a fan of five flying crowbars at once (8&deg; apart, starting 12 units apart, 1000 units/s plus their velocity). You need not own a crowbar. Volley crowbars do the usual 80 damage but vanish on impact: no weapon box, no snarks. See <a href=\"#/p/instant-mutators\">instant mutators</a>.</p><h3 id=\"modes\">Game modes and other mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 47; throw and smash are replaced by a swing.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: the thrown crowbar does 900, but the crowbar <em>swing</em> and the tap smash keep 25 (<code>sk_plr_crowbar</code> is not in the golden list).</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: each press becomes three swings 0.15 s apart.</li><li><a data-search=\"itemsexplode\"><code>itemsexplode</code></a>: crowbars lying in the world become explosive pickups.</li><li><a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a> is a different weapon: see <a href=\"#/p/weapon-rocketcrowbar\">Rocket Crowbar</a>.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"cvars\">Cvars that matter</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sk-plr-crowbar\"><td><code>sk_plr_crowbar</code></td><td>25</td><td>skill.cfg (1/2/3)</td><td>Swing and tap-smash damage; also the rocket crowbar's swing.</td></tr><tr id=\"sk-plr-flyingcrowbar\"><td><code>sk_plr_flyingcrowbar</code></td><td>80</td><td>skill.cfg</td><td>Damage of a thrown crowbar.</td></tr><tr id=\"sv-infiniteammo\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0 / 1 / 2</td><td>Non-zero: you keep the crowbar after throwing it.</td></tr><tr id=\"mp-spawnweaponlist\"><td><code>mp_spawnweaponlist</code></td><td><code>weapon_9mmhandgun</code></td><td>list, <code>;</code>-separated</td><td>Extra spawn weapons; add <code>weapon_crowbar</code> to hand it out in every mode that uses the standard loadout.</td></tr><tr id=\"mp-icesprites\"><td><code>mp_icesprites</code></td><td>1</td><td>0 / 1</td><td>Ice or normal fireball for expcrowbar blasts.</td></tr></tbody></table><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_crowbar.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins (<a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> &times; <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>). Animations: idle1&ndash;3, draw, holster, three attack/miss pairs, <code>pull_back</code>, <code>throw</code>. Third-person and dropped/thrown models: body 0 of <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code>.</li><li>Sounds: <code>weapons/cbar_miss1.wav</code> and <code>weapons/cbar_hit2.wav</code> (from Half-Life), <code>cbar_hit1.wav</code>, <code>cbar_hitbod1&ndash;3.wav</code>, <code>pull_back.wav</code>, <code>default_draw.wav</code>; voice lines <code>crowbar_selected.wav</code> (draw) and <code>crowbar_zeke.wav</code> (throw), muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0; <code>hev/crowbar_selected.wav</code> for <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>.</li><li>HUD list <code>sprites/weapon_crowbar.txt</code>: icon <code>640hud1</code> (0, 0, 170&times;45), selected <code>640hud4</code>, crosshair (72, 24) of <code>crosshairs</code>. Kill feed <code>d_crowbar</code> and <code>d_flying_crowbar</code>; scoreboard name &quot;Crowbar&quot;. The draw tip reads &quot;Use secondary attack to throw the crowbar&quot;.</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives the crowbar priority 10, swings within 75 units 90% of the time and otherwise throws it (up to 1000 units). When fighting off their waypoints, bots back away from enemies closer than 64 units (128 with a long jump) with every weapon except the crowbar. They never use the charged smash on purpose.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_Crowbar</code>); the throw state and the smash charge are sent to the client in the weapon data (<code>fuser2</code>, <code>fuser3</code>, <code>fuser4</code>). Each swing plays <code>events/crowbar.sc</code> &rarr; <code>EV_Crowbar</code> (swing sound, one of three miss animations, view punch). The flying crowbar, damage, sounds of hits, the throw and the smash result are server-side.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><strong>Missing comma.</strong> In the item list used by <a data-search=\"itemsexplode\"><code>itemsexplode</code></a> (<code>gamerules.cpp:1112-1114</code>), <code>&quot;weapon_knife&quot;</code> has no comma, so it merges with the next entry into <code>weapon_knifeweapon_wrench</code>: knives and wrenches lying in the world are not made explosive.</li><li><strong>Empty-weapon test reads outside the ammo array.</strong> For weapons without a clip or ammo (crowbar, wrench, chainsaw, rocket crowbar, gravity gun, fingergun) <code>ItemPostFrame</code> tests <code>m_rgAmmo[-1]</code> (<code>weapons.cpp:1692</code>), which reads the pointer stored just before the array (<code>m_pLastRef</code>, <code>player.h:214-216</code>). When it reads as 0 the weapon is treated as &quot;firing on empty&quot; and the per-attack mutator hook (dontshoot penalty, rockets/grenades/snowballs, pushy) is skipped, so these mutators can act on these weapons inconsistently. The knife and fists declare a clip of 1 and are not affected.</li><li><strong>Explosive throw with <code>mp_weaponstay</code>.</strong> <code>ThrowWeapon</code> creates the explosive dummy before it drops the weapon (<code>weapons.cpp:3846-3853</code>), and <code>DropPlayerItem</code> refuses to drop anything when <code>mp_weaponstay</code> is above 0 (<code>player.cpp:9094</code>): you keep the weapon and can throw explosives every 0.55 s.</li><li>The swing animation selector <code>((m_iSwing++) % 2) + 1</code> never picks its case 0 (inherited from Valve).</li><li>The FGD shows <code>weapon_crowbar</code> with <code>models/w_crowbar.mdl</code>, which v1.3 does not ship; the code uses body 0 of <code>w_weapons.mdl</code>.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Wind up the throw, keep holding, aim, release. The 80-damage throw plus a swing kills a 100-health player.</li><li>Hold reload while you close in; one full-second smash ends any fight in reach.</li><li>With expcrowbar, swing at the floor next to an enemy: the 250-unit blast cannot hurt you.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Crowbar: key facts",
+     "summary": "Id, slot, damage values, reach and rates."
+    },
+    {
+     "anchor": "primary",
+     "name": "Crowbar: swing (primary fire)",
+     "summary": "25 damage, 32 units, 0.25 s on hit, 0.5 s on miss."
+    },
+    {
+     "anchor": "swing-rules",
+     "name": "Melee swing rules",
+     "summary": "Reach test, one swing per press, second chance, delays, half damage in single player, head hits.",
+     "keywords": [
+      "quick swing",
+      "melee rules",
+      "semi-auto"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Throwing the crowbar (secondary fire)",
+     "summary": "Wind up, release; 1000 units/s, 80 damage, drops back as a weapon box.",
+     "keywords": [
+      "flying_crowbar",
+      "throw"
+     ]
+    },
+    {
+     "anchor": "smash",
+     "name": "Crowbar: charged smash (reload)",
+     "summary": "Hold reload 1 s for a 9999-damage gibbing smash.",
+     "keywords": [
+      "smash"
+     ]
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Crowbar: explosive throw (impulse 216)",
+     "summary": "Throw the weapon as a 100-damage explosive.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "getting",
+     "name": "Crowbar: how you get it",
+     "summary": "Spawn loadout (random melee in FFA), mutators, Gun Game.",
+     "keywords": [
+      "random melee",
+      "spawn melee"
+     ]
+    },
+    {
+     "anchor": "expcrowbar",
+     "name": "expcrowbar mutator (Explosive Crowbar)",
+     "summary": "Every crowbar hit explodes for 100 in 250 units, attacker immune.",
+     "keywords": [
+      "expcrowbar"
+     ]
+    },
+    {
+     "anchor": "snarkbar",
+     "name": "snarkbar mutator",
+     "summary": "Thrown crowbars release five snarks on impact.",
+     "keywords": [
+      "snarkbar"
+     ]
+    },
+    {
+     "anchor": "pipevolley",
+     "name": "pipevolley instant mutator",
+     "summary": "Everyone throws a fan of five crowbars.",
+     "keywords": [
+      "pipevolley",
+      "pipe volley"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Crowbar in game modes and mutators",
+     "summary": "Gun Game, goldenguns, triplebang, itemsexplode."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Crowbar: cvars",
+     "summary": "sk_plr_crowbar, sk_plr_flyingcrowbar, sv_infiniteammo, mp_spawnweaponlist."
+    },
+    {
+     "anchor": "sk-plr-crowbar",
+     "name": "sk_plr_crowbar",
+     "summary": "Crowbar swing damage (25)."
+    },
+    {
+     "anchor": "sk-plr-flyingcrowbar",
+     "name": "sk_plr_flyingcrowbar",
+     "summary": "Thrown crowbar damage (80)."
+    },
+    {
+     "anchor": "models",
+     "name": "Crowbar: models, sounds, HUD",
+     "summary": "v_crowbar.mdl, cbar_*.wav, crowbar_zeke.wav, weapon_crowbar.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Crowbar: bots",
+     "summary": "Grave Bot swings and sometimes throws it."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Crowbar: client prediction and events",
+     "summary": "EV_Crowbar and events/crowbar.sc."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Melee weapons: bugs and oddities",
+     "summary": "itemsexplode missing comma, m_rgAmmo[-1], weaponstay duplication."
+    },
+    {
+     "anchor": "tips",
+     "name": "Crowbar: tips",
+     "summary": "Throw-and-swing, charged smash, expcrowbar."
+    }
+   ]
+  },
+  {
+   "id": "weapon-knife",
+   "title": "Combat Knife",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 230,
+   "summary": "The 12-Inch Combat Knife: 35-damage slash, 100-damage throw and a zoomed 120-damage knife snipe; one-slash kills and level steals in Gun Game.",
+   "keywords": [
+    "knife",
+    "weapon_knife",
+    "flying_knife",
+    "combat knife",
+    "12-inch combat knife",
+    "knife snipe",
+    "snipe",
+    "zoom",
+    "throw",
+    "knifevolley",
+    "knife volley",
+    "sk_plr_knife",
+    "sk_plr_flyingknife",
+    "sk_plr_knifesnipe",
+    "mp_ggsteallevel",
+    "golden knife",
+    "gun game",
+    "shidden",
+    "CKnife",
+    "melee",
+    "slot 1",
+    "knife_thecore"
+   ],
+   "icon": "weapon_knife",
+   "html": "<p>The <strong>12-Inch Combat Knife</strong> slashes for more than a crowbar, can be thrown for 100 damage, and has a surprise third function: press reload to zoom in and fire a <strong>knife snipe</strong>, an instant 120-damage shot across the map. It is the last weapon of Gun Game, where it kills in one slash, and the finisher in Shidden.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_knife</code> (thrown: <code>flying_knife</code>)</td></tr><tr><th>Class / source</th><td><code>CKnife</code> and <code>CFlyingKnife</code>, <code>dlls/knife.cpp</code></td></tr><tr><th>Weapon id</th><td>2 (<code>WEAPON_KNIFE</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 4 (code: <code>iSlot 0</code>, <code>iPosition 4</code>)</td></tr><tr><th>Ammo</th><td>none (clip size 1 is declared only so the reload button reaches the weapon)</td></tr><tr><th>Auto-switch weight</th><td>2 (&minus;15 in Gun Game)</td></tr><tr><th>Slash damage</th><td>35 (<code>sk_plr_knife</code>), <code>DMG_SLASH</code>; 900 in Gun Game</td></tr><tr><th>Thrown damage</th><td>100 (<code>sk_plr_flyingknife</code>)</td></tr><tr><th>Knife snipe</th><td>120 (<code>sk_plr_knifesnipe</code>), hitscan 8192 units, every 0.75 s, only while zoomed</td></tr><tr><th>Reach / rate</th><td>32 units; 0.5 s after a slash, hit or miss</td></tr><tr><th>Knockback</th><td>none</td></tr><tr><th>Zoom</th><td>field of view 30, toggled by reload at most once per second</td></tr><tr><th>Models</th><td><code>v_knife.mdl</code>; <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code> body 1</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>12-Inch Combat Knife</td></tr></table><h3 id=\"primary\">Primary fire: slash</h3><p>A 35-damage slash with the crowbar's 32-unit reach and the <a href=\"#/p/weapon-crowbar/swing-rules\">shared swing rules</a>, but a flat 0.5 s between slashes and no knockback. Flesh hits play <code>knife_hit_flesh1/2.wav</code>, wall hits <code>knife_hit_wall1/2.wav</code> and leave a knife decal half a second later.</p><h3 id=\"throw\">Secondary fire: throw</h3><p>Exactly like the <a href=\"#/p/weapon-crowbar/throw\">crowbar throw</a>: wind up, release, and a <code>flying_knife</code> spins away at 1000 units/s plus your velocity with a quarter of normal gravity. It does 100 damage to the first thing it hits, then drops back as a weapon box with a knife (where the mode allows dropped guns). The throw animation plays the <code>knife_thecore.wav</code> voice line. You cannot throw while zoomed or under water; in Gun Game secondary is a normal slash.</p><h3 id=\"snipe\">Reload: zoom and knife snipe</h3><p>Reload toggles a 30-degree zoom (it can toggle again only after one second, so tap the key: holding it flips the zoom every second). While zoomed, primary fire throws an invisible blade straight down your line of sight: an instant trace out to 8192 units that does 120 damage (<code>DMG_BULLET</code>, never gibs) every 0.75 s. You hear <code>knife_miss2.wav</code> at high pitch; the victim plays a flesh sound; a non-damageable surface sparks and plays Half-Life's <code>weapons/xbow_hit1.wav</code>. There is no spread and no auto-aim. Holstering the knife resets the zoom.</p><p>The in-game tip reads &quot;Use RELOAD button to knife snipe&quot;: reload only zooms; the snipe itself is primary fire while zoomed.</p><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"gungame\">Gun Game</h3><p>In <a href=\"#/p/mode-gungame\">Gun Game</a> the knife is special:</p><ul><li>It is the <strong>final level</strong> (49): a kill with it wins. Your view model turns gold (the &quot;golden knife&quot;).</li><li>Its slash damage is set to 900, so one slash kills; secondary fire is a slash too (no throwing).</li><li>With <a data-search=\"mp_ggsteallevel\"><code>mp_ggsteallevel</code></a> 1 (default) everybody also carries a knife from spawn and after every level-up. A player killed by the knife loses a level. The level steal checks that the knife itself was the inflictor, which in the code is only true for the zoomed <strong>knife snipe</strong>; slashes are dealt with you as the inflictor.</li><li>Auto-melee (<a data-search=\"cl_am\"><code>cl_am</code></a>) is off while you hold the knife.</li></ul><h3 id=\"shidden\">Shidden</h3><p>In <a href=\"#/p/mode-shidden\">Shidden</a> the dealters carry fists and the knife (&quot;so a frozen player can be finished with the knife&quot;). A dealter's knife slash on a smelter frozen by a fart kills them instantly (gibbed, in a puff of fart smoke); on a smelter who is not frozen it does normal damage. A dealter's thrown knife also kills a frozen smelter outright and does the normal 100 to an unfrozen one. Farts never hurt a frozen smelter (&quot;Use your knife!&quot;). Auto-melee is off for a dealter holding the knife, and the bots never throw it.</p><h3 id=\"knifevolley\">Knife Volley instant mutator</h3><p><a data-search=\"knifevolley\"><code>knifevolley</code></a> (instant, v1.3 index 18) makes everyone allowed a knife throw a fan of five knives that do 100 each and vanish on impact (no weapon boxes). See <a href=\"#/p/weapon-crowbar/pipevolley\">Pipe Volley</a> for the fan layout.</p><h3 id=\"modes\">Other modes and mutators</h3><ul><li>Spawned as the random melee weapon in Free-for-all (one chance in four).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: slash, thrown knife and snipe all do 900; the view model is gold.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three slashes 0.15 s apart per press.</li><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a> skeletons may carry it; the armoured Jesus in <a href=\"#/p/mode-jvs\">Jesus vs Santa</a> gets one.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sk-plr-knife\"><td><code>sk_plr_knife</code></td><td>35</td><td>skill.cfg</td><td>Slash damage (900 in Gun Game).</td></tr><tr id=\"sk-plr-flyingknife\"><td><code>sk_plr_flyingknife</code></td><td>100</td><td>skill.cfg</td><td>Thrown knife damage.</td></tr><tr id=\"sk-plr-knifesnipe\"><td><code>sk_plr_knifesnipe</code></td><td>120</td><td>skill.cfg</td><td>Knife snipe damage.</td></tr><tr id=\"mp-ggsteallevel\"><td><code>mp_ggsteallevel</code></td><td>1</td><td>0 / 1</td><td>Gun Game: give everybody a knife and let knife kills steal a level.</td></tr><tr id=\"sv-infiniteammo-knife\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0 / 1 / 2</td><td>Non-zero: keep the knife after throwing it.</td></tr></tbody></table><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_knife.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins; gold skin forced in Gun Game and under goldenguns.</li><li>Sounds: <code>knife_miss2.wav</code> (swing, throw, snipe; <code>ice_v1_3_hd</code> ships its own copy), <code>knife_hit_wall1/2.wav</code>, <code>knife_hit_flesh1/2.wav</code>, <code>pull_back.wav</code>, <code>default_draw.wav</code>, Half-Life's <code>weapons/xbow_hit1.wav</code>; voice lines <code>knife_selected.wav</code> (draw) and <code>knife_thecore.wav</code> (throw), muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0.</li><li>HUD list <code>sprites/weapon_knife.txt</code>: icon <code>640hudof03</code> (0, 90, 170&times;45), selected <code>640hudof04</code>, crosshair (72, 24). Kill feed <code>d_knife</code> / <code>d_flying_knife</code>; scoreboard name &quot;Combat Knife&quot;.</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository): priority 9, slashes within 50 units 90% of the time, otherwise throws (up to 1000 units). In Shidden the bots strip secondary and reload from the knife. Grave Bot presses reload when it has not seen an enemy for 5 seconds, which on the knife toggles the zoom.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_Knife</code>); slashes play <code>events/knife.sc</code> &rarr; <code>EV_Knife</code>. The zoom lives only on the server (the field of view and <code>m_fInZoom</code> are not part of the weapon data), so when you fire a knife snipe your own client still predicts and shows a normal slash.</p><h3 id=\"oddities\">Oddities</h3><ul><li>Holstering calls the zoom toggle to reset the zoom, but the toggle refuses to run within one second of the last toggle (<code>knife.cpp:162-165</code>, <code>228-229</code>): switch weapons right after zooming and the 30-degree zoom stays on the next weapon.</li><li>The client copy of the zoom flag is never set, so the predicted animation for a snipe is a slash (see above).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>The knife snipe is a 120-damage railgun with no ammo: zoom, line up, click. Remember to unzoom before you need to slash.</li><li>Knife plus throw: 100 from the throw, then pick the box back up.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Knife: key facts",
+     "summary": "Id, slot, slash/throw/snipe damage."
+    },
+    {
+     "anchor": "primary",
+     "name": "Knife: slash (primary fire)",
+     "summary": "35 damage, 32 units, 0.5 s."
+    },
+    {
+     "anchor": "throw",
+     "name": "Throwing the knife (secondary fire)",
+     "summary": "flying_knife, 100 damage, drops back as a weapon box.",
+     "keywords": [
+      "flying_knife"
+     ]
+    },
+    {
+     "anchor": "snipe",
+     "name": "Knife snipe (reload zoom + primary)",
+     "summary": "Reload zooms to 30; primary then fires a 120-damage hitscan.",
+     "keywords": [
+      "knife snipe",
+      "zoom"
+     ]
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Knife: explosive throw (impulse 216)",
+     "summary": "Throw the knife as a 100-damage explosive."
+    },
+    {
+     "anchor": "gungame",
+     "name": "Knife in Gun Game",
+     "summary": "Last level, 900 damage, golden, level steals.",
+     "keywords": [
+      "mp_ggsteallevel",
+      "golden knife"
+     ]
+    },
+    {
+     "anchor": "shidden",
+     "name": "Knife in Shidden",
+     "summary": "Dealters finish frozen smelters with the knife."
+    },
+    {
+     "anchor": "knifevolley",
+     "name": "knifevolley instant mutator",
+     "summary": "Everyone throws a fan of five knives.",
+     "keywords": [
+      "knifevolley"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Knife: other modes and mutators",
+     "summary": "FFA, goldenguns, triplebang, Chilldemic, JvS."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Knife: cvars",
+     "summary": "sk_plr_knife, sk_plr_flyingknife, sk_plr_knifesnipe, mp_ggsteallevel."
+    },
+    {
+     "anchor": "sk-plr-knifesnipe",
+     "name": "sk_plr_knifesnipe",
+     "summary": "Knife snipe damage (120)."
+    },
+    {
+     "anchor": "models",
+     "name": "Knife: models, sounds, HUD",
+     "summary": "v_knife.mdl, knife_*.wav, weapon_knife.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Knife: bots",
+     "summary": "Grave Bot slashes and throws."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Knife: client prediction and events",
+     "summary": "EV_Knife; zoom is server-only."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Knife: oddities",
+     "summary": "Zoom can survive a quick weapon switch."
+    }
+   ]
+  },
+  {
+   "id": "weapon-wrench",
+   "title": "Monkey Wrench",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 240,
+   "summary": "The 40 Pound Monkey Wrench: a heavier crowbar with 40-damage swings, a 120-damage throw, a one-hit charged smash and a dual version.",
+   "keywords": [
+    "wrench",
+    "weapon_wrench",
+    "flying_wrench",
+    "monkey wrench",
+    "pipe wrench",
+    "40 pound monkey wrench",
+    "throw",
+    "smash",
+    "wrenchvolley",
+    "wrench volley",
+    "plumber",
+    "dual wrench",
+    "impulse 205",
+    "sk_plr_wrench",
+    "sk_plr_flyingwrench",
+    "CWrench",
+    "CFlyingWrench",
+    "melee",
+    "slot 1",
+    "wrench_getsome"
+   ],
+   "icon": "weapon_wrench",
+   "html": "<p>The <strong>40 Pound Monkey Wrench</strong> is the heavy cousin of the crowbar: the same swing, throw and charged smash, but harder (40 per swing, 120 per throw) and with more knockback. It is held in one hand, and picking up a second one gives you <a href=\"#/p/weapon-dual-wrench\">dual wrenches</a>.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_wrench</code> (thrown: <code>flying_wrench</code>)</td></tr><tr><th>Class / source</th><td><code>CWrench</code> in <code>dlls/wrench.cpp</code>; <code>CFlyingWrench</code> in <code>dlls/flying_wrench.cpp</code></td></tr><tr><th>Weapon id</th><td>3 (<code>WEAPON_WRENCH</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 5 (code: <code>iSlot 0</code>, <code>iPosition 5</code>)</td></tr><tr><th>Ammo / clip</th><td>none</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Auto-switch weight</th><td>3</td></tr><tr><th>Swing damage</th><td>40 (<code>sk_plr_wrench</code>), <code>DMG_CLUB</code></td></tr><tr><th>Thrown damage</th><td>120 (<code>sk_plr_flyingwrench</code>), never gibs</td></tr><tr><th>Smash damage</th><td>tap: 40; charged &ge; 1 s: 9999 and always gibs</td></tr><tr><th>Reach</th><td>swing 32 units, smash 48 units</td></tr><tr><th>Rate</th><td>hit 0.25 s, miss 0.5 s; throw 0.5 s wind-up + 0.75 s; smash 0.5 s / 0.9 s</td></tr><tr><th>Knockback</th><td>swing 200&ndash;300, tap smash 250, charged smash 600 units/s</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-wrench\"><code>weapon_dual_wrench</code></a> (<a data-search=\"impulse 205\"><code>impulse 205</code></a>)</td></tr><tr><th>Models</th><td><code>v_wrench.mdl</code>; <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code> body 2</td></tr><tr><th>Iron sights</th><td>no (the view model lacks the sight attachments)</td></tr><tr><th>HUD name on draw</th><td>40 Pound Monkey Wrench</td></tr></table><h3 id=\"primary\">Primary fire: swing</h3><p>40 damage within 32 units, pushing players and monsters 200&ndash;300 units/s; 0.25 s to the next swing after a hit, 0.5 s after a miss. All the <a href=\"#/p/weapon-crowbar/swing-rules\">shared swing rules</a> apply.</p><h3 id=\"throw\">Secondary fire: throw</h3><p>Wind up and release: a <code>flying_wrench</code> leaves at 1000 units/s plus your velocity, spinning, with a quarter of normal gravity, and hits for <strong>120</strong>, enough to kill a full-health, unarmoured player. It then drops back as a weapon box with a wrench where the mode allows dropped guns (2-minute lifetime). The throw animation plays <code>wrench_getsome.wav</code>. Everything else works like the <a href=\"#/p/weapon-crowbar/throw\">crowbar throw</a>.</p><h3 id=\"smash\">Reload: charged smash</h3><p>Identical to the <a href=\"#/p/weapon-crowbar/smash\">crowbar smash</a> with wrench numbers: release before 1 second for 40 damage and 250 units/s of knockback; hold 1 second or longer for a 9999-damage, always-gibbing smash that throws the body 600 units/s. Next attack 0.5 / 0.9 s, next charge 0.3 / 0.5 s.</p><h3 id=\"dual\">Dual wrenches</h3><p>Picking up a wrench while you already carry one gives you <a href=\"#/p/weapon-dual-wrench\">dual wrenches</a> (<code>weapon_dual_wrench</code>, HUD slot 6) and selects them; the first time, the chat says &quot;You picked up a dual weapon. Swap between dual and single using impulse 205&quot;. With the wrench in hand, <a data-search=\"impulse 205\"><code>impulse 205</code></a> (<kbd>N</kbd>) switches to the duals if you have them. The <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator and <a data-search=\"plumber\"><code>plumber</code></a> (&quot;spawn with dual pipe wrenches&quot;) hand out the duals directly; with plumber on, the random spawn melee never rolls the single wrench. Under <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a> you cannot hold a single wrench at all.</p><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"wrenchvolley\">Wrench Volley instant mutator</h3><p><a data-search=\"wrenchvolley\"><code>wrenchvolley</code></a> (instant, v1.3 index 44): everyone allowed a wrench throws a fan of five flying wrenches (120 damage each) that vanish on impact. Layout as in <a href=\"#/p/weapon-crowbar/pipevolley\">Pipe Volley</a>.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li>Free-for-all random spawn melee (one chance in four, not with plumber).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 45 (dual wrenches 46); throw and smash become swings.</li><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a> skeletons may carry wrenches and dual wrenches.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: swing and throw both do 900.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three swings 0.15 s apart per press.</li><li>Being one-handed, the wrench stays in view when you throw an off-hand punch, and the auto-taunt (<a data-search=\"cl_at\"><code>cl_at</code></a>) can fire after a wrench kill when nobody else is within 1024 units.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sk-plr-wrench\"><td><code>sk_plr_wrench</code></td><td>40</td><td>skill.cfg</td><td>Swing and tap-smash damage.</td></tr><tr id=\"sk-plr-flyingwrench\"><td><code>sk_plr_flyingwrench</code></td><td>120</td><td>skill.cfg</td><td>Thrown wrench damage.</td></tr><tr id=\"sv-infiniteammo-wrench\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0 / 1 / 2</td><td>Non-zero: keep the wrench after throwing it.</td></tr></tbody></table><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_wrench.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins; animations include an unused <code>use</code>.</li><li>Sounds: <code>wrench_miss1.wav</code> (swing and throw), <code>wrench_hit1/2.wav</code>, <code>wrench_hitbod1&ndash;3.wav</code>, <code>wrench_draw.wav</code>, <code>pull_back.wav</code>; voice lines <code>wrench_selected.wav</code> (draw) and <code>wrench_getsome.wav</code> (throw), muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0.</li><li>HUD list <code>sprites/weapon_wrench.txt</code>: icon <code>640hudof01</code> (0, 0, 170&times;45), selected <code>640hudof02</code>, crosshair (72, 24). Kill feed <code>d_wrench</code> / <code>d_flying_wrench</code>; scoreboard &quot;Monkey Wrench&quot;. Its draw tip is the taunt tip (&quot;Taunt your enemy, press 8&quot;).</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository): priority 8, swings within 75 units 90% of the time, otherwise throws (up to 1000 units).</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_Wrench</code>); swings play <code>events/wrench.sc</code> &rarr; <code>EV_Wrench</code> (bigger view punch than the crowbar). The smash skips the event on purpose so its pose is not overridden.</p><h3 id=\"oddities\">Oddities</h3><ul><li>A comment in <code>combat.cpp:1361</code> lists the wrench among the ice-shatter finishers, but only the dual wrench calls <code>IceShatter</code>; the single wrench does normal damage to frozen targets.</li><li>Knives and wrenches on the ground are not made explosive by <a data-search=\"itemsexplode\"><code>itemsexplode</code></a> (see <a href=\"#/p/weapon-crowbar/oddities\">crowbar bugs</a>).</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Wrench: key facts",
+     "summary": "Id, slot, damage, knockback, rates."
+    },
+    {
+     "anchor": "primary",
+     "name": "Wrench: swing (primary fire)",
+     "summary": "40 damage, 200-300 knockback."
+    },
+    {
+     "anchor": "throw",
+     "name": "Throwing the wrench (secondary fire)",
+     "summary": "flying_wrench: 1000 units/s, 120 damage.",
+     "keywords": [
+      "flying_wrench"
+     ]
+    },
+    {
+     "anchor": "smash",
+     "name": "Wrench: charged smash (reload)",
+     "summary": "40 tap, 9999 after a one-second charge."
+    },
+    {
+     "anchor": "dual",
+     "name": "Wrench: dual wrenches",
+     "summary": "Second wrench gives weapon_dual_wrench; impulse 205 swaps.",
+     "keywords": [
+      "impulse 205",
+      "dual wrench",
+      "plumber"
+     ]
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Wrench: explosive throw (impulse 216)",
+     "summary": "Throw it as a 100-damage explosive."
+    },
+    {
+     "anchor": "wrenchvolley",
+     "name": "wrenchvolley instant mutator",
+     "summary": "Everyone throws a fan of five wrenches.",
+     "keywords": [
+      "wrenchvolley"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Wrench in game modes and mutators",
+     "summary": "FFA, Gun Game, Chilldemic, goldenguns, triplebang."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Wrench: cvars",
+     "summary": "sk_plr_wrench, sk_plr_flyingwrench."
+    },
+    {
+     "anchor": "models",
+     "name": "Wrench: models, sounds, HUD",
+     "summary": "v_wrench.mdl, wrench_*.wav, weapon_wrench.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Wrench: bots",
+     "summary": "Grave Bot priority 8."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Wrench: client prediction and events",
+     "summary": "EV_Wrench, events/wrench.sc."
+    }
+   ]
+  },
+  {
+   "id": "weapon-chainsaw",
+   "title": "Chainsaw",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 250,
+   "summary": "Koshak's Chainsaw: 150 gibbing damage per contact, automatic slashing, a revving saw that rides the floor and climbs walls, and a triple slash.",
+   "keywords": [
+    "chainsaw",
+    "weapon_chainsaw",
+    "koshak",
+    "saw",
+    "saw ride",
+    "wall climb",
+    "climb",
+    "triple slash",
+    "berserker",
+    "gib",
+    "sk_plr_chainsaw",
+    "CChainsaw",
+    "melee",
+    "slot 1",
+    "chilldemic",
+    "chain saw"
+   ],
+   "icon": "weapon_chainsaw",
+   "html": "<p><strong>Koshak's Chainsaw</strong> is the most damaging melee weapon in the game: every contact does 150 damage and always gibs. Hold primary to keep slashing, hold secondary to rev it and saw straight ahead (which drags you along &mdash; the &quot;saw ride&quot; &mdash; and lets you climb walls), or tap reload for a three-slash combo. It does not work under water.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_chainsaw</code></td></tr><tr><th>Class / source</th><td><code>CChainsaw</code>, <code>dlls/chainsaw.cpp</code></td></tr><tr><th>Weapon id</th><td>4 (<code>WEAPON_CHAINSAW</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 6 (code: <code>iSlot 0</code>, <code>iPosition 6</code>)</td></tr><tr><th>Ammo / clip</th><td>none (no fuel)</td></tr><tr><th>Auto-switch weight</th><td>4</td></tr><tr><th>Damage</th><td>150 per contact (<code>sk_plr_chainsaw</code>), <code>DMG_ALWAYSGIB</code></td></tr><tr><th>Reach</th><td>64 units</td></tr><tr><th>Primary rate</th><td>automatic: 0.25 s after a hit, 0.5 s after a miss</td></tr><tr><th>Secondary</th><td>0.25 s start + 0.25 s loop, then a saw contact every 0.15 s while held</td></tr><tr><th>Reload</th><td>three slashes 0.25 s apart, then 0.4 s cooldown; once per press</td></tr><tr><th>Saw ride</th><td>+750 units/s forward on contact; +300 to +700 upward against a wall</td></tr><tr><th>Under water</th><td>unusable</td></tr><tr><th>Models</th><td><code>v_chainsaw.mdl</code>; <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code> body 3</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>Koshak's Chainsaw</td></tr></table><h3 id=\"primary\">Primary fire: slash</h3><p>Unlike the other melee weapons the chainsaw is automatic: hold primary and it slashes again 0.25 s after each hit (0.5 s after a miss, with a second try 0.25 s after the miss). Each slash reaches 64 units and does 150 damage that always gibs; flesh and walls both play <code>chainsaw_hit.wav</code>, and walls also spark and take a decal. The slash animations cycle and <code>chainsaw_slash.wav</code> plays.</p><h3 id=\"saw\">Secondary fire: rev, saw ride and wall climb</h3><p>Hold secondary: the chainsaw starts (0.25 s, <code>chainsaw_attack1_start.wav</code>), goes into its loop (0.25 s), then saws straight ahead every 0.15 s (<code>chainsaw_attack1_loop.wav</code>), each contact a full 150-damage hit within 64 units. Release and it winds down (<code>chainsaw_attack1_end.wav</code>).</p><p>Every time the saw touches something (a player, a monster, the floor, a wall) you are thrown forward at +750 units/s in the direction you face (horizontally). Point it at the ground and you ride it across the map. If there is a wall within 48 units in front of you, you also get +300 units/s upward; looking up at the wall adds more (more than 10&deg; up starts it, 45&deg; gives the maximum of +700), which lets you climb. The draw tip says it: &quot;Hold secondary attack to climb up walls&quot;.</p><h3 id=\"triple\">Reload: triple slash</h3><p>Tap <kbd>R</kbd> when the saw is ready: three full slashes go out 0.25 s apart (the reload animation), then the chainsaw rests 0.4 s. It triggers once per press (holding does not repeat) and not while revving. Going under water cancels the combo.</p><h3 id=\"water\">Under water</h3><p>Under water none of the three functions work: you hear the empty click, attacks are locked for 0.15 s, the idle shows the stalled &quot;empty&quot; animation and drawing it makes no engine sound.</p><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"getting\">How you get it</h3><ul><li>Free-for-all random spawn melee (one chance in four).</li><li><a data-search=\"berserker\"><code>berserker</code></a> (v1.3 index 10, &quot;go crazy with chainsaws and fists&quot;) gives it to everyone and selects it; not allowed in Snowball, Instagib and Gun Game.</li><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a>: skeletons respawn with fists, the vest and the chainsaw.</li><li>The armoured Jesus in <a href=\"#/p/mode-jvs\">Jesus vs Santa</a> gets it; <a href=\"#/p/mode-gungame\">Gun Game</a> level 44.</li></ul><h3 id=\"modes\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per contact.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the chainsaw.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sk-plr-chainsaw\"><td><code>sk_plr_chainsaw</code></td><td>150</td><td>skill.cfg</td><td>Damage of every slash and saw contact.</td></tr></tbody></table><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_chainsaw.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins; sequences idle, draw, draw_empty, attack1_start/loop/end, reload, slash1&ndash;4, empty, holster.</li><li>Sounds: <code>chainsaw_draw.wav</code> (deploy), <code>chainsaw_idle.wav</code> (idle animation), <code>chainsaw_slash.wav</code>, <code>chainsaw_hit.wav</code>, <code>chainsaw_attack1_start/loop/end.wav</code>; voice line <code>chainsaw_selected.wav</code> on draw (<a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a>).</li><li>HUD list <code>sprites/weapon_chainsaw.txt</code>: icon <code>640hudof03</code> (0, 0, 170&times;45), selected <code>640hudof04</code>, crosshair (72, 24). Kill feed <code>d_chainsaw</code>; scoreboard &quot;Chainsaw&quot;.</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) rates the chainsaw priority 2, one of its favourite weapons. Bots hold the buttons down, slash 80% of the time and saw otherwise, both within 75 units, and never draw it under water.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_Chainsaw</code>). Slashes play <code>events/chainsaw.sc</code> &rarr; <code>EV_Chainsaw</code> with <code>bparam1</code> set (slash sound, animation, strong view punch); saw contacts send it unset (small pitch shake only). For the triple slash the client schedules its three events at 0, 0.25 and 0.5 s, because client-side weapons do not run think functions.</p><h3 id=\"tips\">Tips</h3><ul><li>Saw the floor to cross open ground fast, then let go next to your target and slash.</li><li>Look up at a wall and hold secondary to climb to ledges other players cannot reach.</li><li>The triple slash is 450 damage in half a second: tap reload when someone is in reach.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Chainsaw: key facts",
+     "summary": "Id, slot, damage, reach, rates."
+    },
+    {
+     "anchor": "primary",
+     "name": "Chainsaw: slash (primary fire)",
+     "summary": "Automatic 150-damage slashes."
+    },
+    {
+     "anchor": "saw",
+     "name": "Chainsaw: saw ride and wall climb (secondary)",
+     "summary": "Rev, saw every 0.15 s, get thrown forward and up walls.",
+     "keywords": [
+      "saw ride",
+      "wall climb"
+     ]
+    },
+    {
+     "anchor": "triple",
+     "name": "Chainsaw: triple slash (reload)",
+     "summary": "Three slashes 0.25 s apart.",
+     "keywords": [
+      "triple slash"
+     ]
+    },
+    {
+     "anchor": "water",
+     "name": "Chainsaw under water",
+     "summary": "Unusable under water."
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Chainsaw: explosive throw (impulse 216)",
+     "summary": "Throw it as a 100-damage explosive."
+    },
+    {
+     "anchor": "getting",
+     "name": "Chainsaw: how you get it",
+     "summary": "FFA, berserker, Chilldemic, JvS, Gun Game.",
+     "keywords": [
+      "berserker"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Chainsaw and mutators",
+     "summary": "goldenguns, triplebang."
+    },
+    {
+     "anchor": "sk-plr-chainsaw",
+     "name": "sk_plr_chainsaw",
+     "summary": "Chainsaw damage (150)."
+    },
+    {
+     "anchor": "models",
+     "name": "Chainsaw: models, sounds, HUD",
+     "summary": "v_chainsaw.mdl, chainsaw_*.wav, weapon_chainsaw.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Chainsaw: bots",
+     "summary": "Grave Bot priority 2."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Chainsaw: client prediction and events",
+     "summary": "EV_Chainsaw, events/chainsaw.sc."
+    },
+    {
+     "anchor": "tips",
+     "name": "Chainsaw: tips",
+     "summary": "Riding, climbing, triple slash."
+    }
+   ]
+  },
+  {
+   "id": "weapon-rocketcrowbar",
+   "title": "Rocket Crowbar",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 260,
+   "summary": "A crowbar that launches slow, weaving 120-damage drunk rockets when a secondary swing misses; reload detonates them all.",
+   "keywords": [
+    "rocket crowbar",
+    "rocketcrowbar",
+    "weapon_rocketcrowbar",
+    "drunk rocket",
+    "drunk_rocket",
+    "detonate",
+    "rocketcrowbar mutator",
+    "drunk rockets",
+    "sk_plr_rpg",
+    "CRocketCrowbar",
+    "CDrunkRocket",
+    "melee",
+    "slot 1",
+    "dontshoot",
+    "rocketjump"
+   ],
+   "icon": "weapon_rocketcrowbar",
+   "html": "<p>The <strong>Rocket Crowbar</strong> is a crowbar with a rocket motor taped on. It swings like the crowbar, but when a secondary swing hits nothing it launches a slow, wobbling <strong>drunk rocket</strong>; reload detonates all of your rockets in flight. The <a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a> mutator hands it to everybody and makes every RPG rocket drunk.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_rocketcrowbar</code>; rocket entity <code>drunk_rocket</code> (renamed <code>rocketcrowbar</code> once spawned)</td></tr><tr><th>Class / source</th><td><code>CRocketCrowbar</code> and <code>CDrunkRocket</code>, <code>dlls/rocket_crowbar.cpp</code></td></tr><tr><th>Weapon id</th><td>5 (<code>WEAPON_ROCKETCROWBAR</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 7 (code: <code>iSlot 0</code>, <code>iPosition 7</code>)</td></tr><tr><th>Ammo / clip</th><td>none (unlimited rockets)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Auto-switch weight</th><td>6</td></tr><tr><th>Swing damage</th><td>25 (<code>sk_plr_crowbar</code>)</td></tr><tr><th>Rocket damage</th><td>120 (<code>sk_plr_rpg</code>), blast radius 300 (2.5 &times; damage)</td></tr><tr><th>Rocket speed</th><td>your horizontal speed + 200&ndash;250 at launch, held to about 200 units/s, random &plusmn;100 per axis every 0.1 s</td></tr><tr><th>Rate</th><td>0.25 s after a hit, 0.5 s after a miss (both buttons)</td></tr><tr><th>Reload</th><td>detonate all your rockets; 0.35 s lockout</td></tr><tr><th>Models</th><td><code>v_rocketcrowbar.mdl</code>; <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code> body 4</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>Rocket Crowbar</td></tr></table><h3 id=\"primary\">Primary fire: swing</h3><p>The crowbar swing: 25 damage, 32 units, knockback 100&ndash;200, 0.25 s after a hit and 0.5 s after a miss (this also delays secondary). See the <a href=\"#/p/weapon-crowbar/swing-rules\">shared swing rules</a>.</p><h3 id=\"secondary\">Secondary fire: swing or drunk rocket</h3><p>Secondary swings too. If that swing <em>connects</em>, it is just a swing. If it <em>misses</em>, a drunk rocket is launched from 48 units in front of you (8 to the right) along your aim, then the swing retries 0.1 s later. So: up close you club, at range you shoot.</p><p>The rocket ignites after 0.1 s (it lights up, plays <code>rocket1.wav</code> and draws a red, green or blue trail at random). For its first second it is pushed along its heading but held to about 200 units/s (300 under water); after that it coasts. All the while it is shoved up to 100 units/s in a random direction on every axis ten times a second, so it weaves and drifts. It explodes on the first thing it touches: 120 damage in a 300-unit radius, which can hurt you. Rockets have no time limit: a rocket that hits nothing wanders until it does.</p><h3 id=\"detonate\">Reload: detonate</h3><p>Reload plays <code>buttons/blip1.wav</code> and blows up every one of <em>your</em> drunk rockets still flying, wherever they are. Then the weapon is locked for 0.35 s (holding reload repeats it). The draw tip: &quot;Use RELOAD button to detonate your drunk rockets&quot;.</p><h3 id=\"mutator\">rocketcrowbar mutator</h3><p><a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a> (v1.3 index 99; &quot;spawn with a rocket crowbar, makes all rockets act drunk&quot;):</p><ul><li>Everybody is given the rocket crowbar and switched to it.</li><li>Every RPG rocket (<code>CRpgRocket::CreateRpgRocket</code>) is created as a drunk rocket instead, named <code>rpg_rocket</code>. Because the crowbar's reload only looks for <code>rocketcrowbar</code> rockets, it does not detonate those.</li><li>Not allowed in <a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-instagib\">Instagib</a> and <a href=\"#/p/mode-gungame\">Gun Game</a>.</li></ul><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"modes\">Game modes and other mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 48, the one before the knife.</li><li><a href=\"#/p/mode-jvs\">Jesus vs Santa</a>: the armoured Jesus gets one (unless rocketcrowbar is on).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: the rocket crowbar counts as shooting, like weapons with ammo and the zapgun. When the penalty applies, it uses the weapon's own damage value, which the rocket crowbar sets to <code>sk_plr_rpg</code> at spawn: 120 blast damage to you per attack (most other weapons 20&ndash;60). See <a href=\"#/p/weapon-crowbar/oddities\">melee bugs</a> for why the penalty can be inconsistent.</li><li><a data-search=\"rocketjump\"><code>rocketjump</code></a>: a blast from your own drunk rocket counts as a rocket jump.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: rockets do 900 (read when each rocket spawns); the swing stays 25.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three swings (and possibly rockets) 0.15 s apart per press.</li><li>The <a href=\"#/p/weapon-cannon\">hand cannon</a> shockwave bats drunk rockets away like any flying projectile.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_rocketcrowbar.mdl</code> (HD version in <code>ice_v1_3_hd</code>), 30 skins. It has no pull-back or throw animations; the <a data-search=\"expcrowbar\"><code>expcrowbar</code></a> mutator borrows it for the normal crowbar. The rocket uses body 8 of <code>w_items.mdl</code>.</li><li>Sounds: <code>weapons/cbar_miss1.wav</code>, <code>weapons/cbar_hit2.wav</code>, <code>buttons/blip1.wav</code> (Half-Life), <code>cbar_hit1.wav</code>, <code>cbar_hitbod1&ndash;3.wav</code>, <code>rocket1.wav</code> (Cold Ice's own), <code>default_draw.wav</code>, voice line <code>rocketcrowbar_selected.wav</code>.</li><li>HUD list <code>sprites/weapon_rocketcrowbar.txt</code>: icon <code>640hudof11</code> (0, 0, 170&times;45), selected <code>640hudof12</code>, crosshair (72, 24). Kill feed <code>d_rocketcrowbar</code> for swings and rockets alike; scoreboard &quot;Rocket Crowbar&quot;; mutator icon <code>rocketcrowbar</code> in <code>gameicons2</code>.</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository): priority 5, primary swing within 75 units half of the time, secondary up to 1000 units, so bots shoot drunk rockets from range. They never detonate them.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_RocketCrowbar</code>); swings play <code>events/rocketcrowbar.sc</code> &rarr; <code>EV_RocketCrowbar</code>. Rocket launch, flight and detonation are server-side.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>CDrunkRocket::Spawn</code> renames the rocket to <code>rocketcrowbar</code> (<code>rocket_crowbar.cpp:72</code>), but the gauss EMP and the hand-cannon shockwave look for <code>drunk_rocket</code> (<code>gauss.cpp:91</code>, <code>cannon.cpp:299</code>). The cannon still catches the rockets by their movement type; the gauss EMP blast does not remove them.</li><li><code>CreateDrunkRocket</code> installs <code>CRpgRocket::RocketTouch</code> on a <code>CDrunkRocket</code> (<code>rocket_crowbar.cpp:50</code>); it works only because that function does nothing RPG-specific, and <code>CDrunkRocket::RocketTouch</code> is never used.</li><li>The rocket is only launched by the server when its swing misses; the client never knows whether it will.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Fire a few rockets into a corridor, wait for someone to walk in, press reload.</li><li>Rockets are slow: fire them at where people will be, or use them as area denial.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Rocket crowbar: key facts",
+     "summary": "Id, slot, swing and rocket damage."
+    },
+    {
+     "anchor": "primary",
+     "name": "Rocket crowbar: swing (primary)",
+     "summary": "Crowbar swing, 25 damage."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Drunk rocket (rocket crowbar secondary)",
+     "summary": "A missed secondary swing fires a weaving 120-damage rocket.",
+     "keywords": [
+      "drunk rocket"
+     ]
+    },
+    {
+     "anchor": "detonate",
+     "name": "Rocket crowbar: detonate rockets (reload)",
+     "summary": "Reload blows up all your drunk rockets."
+    },
+    {
+     "anchor": "mutator",
+     "name": "rocketcrowbar mutator",
+     "summary": "Everyone gets it; all RPG rockets become drunk.",
+     "keywords": [
+      "rocketcrowbar"
+     ]
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Rocket crowbar: explosive throw (impulse 216)",
+     "summary": "Throw it as a 100-damage explosive."
+    },
+    {
+     "anchor": "modes",
+     "name": "Rocket crowbar in modes and mutators",
+     "summary": "Gun Game, JvS, dontshoot, rocketjump, goldenguns."
+    },
+    {
+     "anchor": "models",
+     "name": "Rocket crowbar: models, sounds, HUD",
+     "summary": "v_rocketcrowbar.mdl, weapon_rocketcrowbar.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Rocket crowbar: bots",
+     "summary": "Grave Bot fires rockets from range."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Rocket crowbar: client prediction and events",
+     "summary": "EV_RocketCrowbar."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Rocket crowbar: bugs and oddities",
+     "summary": "Gauss EMP misses drunk rockets; touch function quirk."
+    }
+   ]
+  },
+  {
+   "id": "weapon-gravitygun",
+   "title": "Gravity Gun",
+   "category": "Weapons",
+   "section": "Slot 1: melee",
+   "order": 270,
+   "summary": "Grab, carry and punt objects at 1024 units/s, conjure explosive barrels from walls, and blast everything nearby away with a repulse shockwave.",
+   "keywords": [
+    "gravity gun",
+    "gravitygun",
+    "weapon_gravitygun",
+    "gravgun",
+    "grav gun",
+    "physgun",
+    "punt",
+    "grab",
+    "repulse",
+    "shockwave",
+    "barrel",
+    "monster_barrel",
+    "barrels",
+    "kick the snowball",
+    "kts",
+    "kts_snowball",
+    "sk_plr_gravitygun",
+    "CGravityGun",
+    "melee",
+    "slot 1"
+   ],
+   "icon": "weapon_gravitygun",
+   "html": "<p>The <strong>Gravity Gun</strong> picks things up, carries them and fires them at people. Grab a grenade, a weapon, a barrel or a snark and punt it at 1024 units/s; shoot it at a wall and it <strong>conjures an explosive barrel</strong> for you to throw; press reload for a shockwave that blasts everything around you away, players included. It is also the ball tool of Kick the Snowball.</p><h3 id=\"facts\">Key facts</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_gravitygun</code></td></tr><tr><th>Class / source</th><td><code>CGravityGun</code>, <code>dlls/gravitygun.cpp</code></td></tr><tr><th>Weapon id</th><td>6 (<code>WEAPON_GRAVITYGUN</code>)</td></tr><tr><th>HUD slot / position</th><td>1 / 8 (code: <code>iSlot 0</code>, <code>iPosition 8</code>)</td></tr><tr><th>Ammo / clip</th><td>none</td></tr><tr><th>Auto-switch weight</th><td>5</td></tr><tr><th>Punt damage</th><td>20 (<code>sk_plr_gravitygun</code>), <code>DMG_ENERGYBEAM</code>, non-players only</td></tr><tr><th>Reach</th><td>256 units, measured from 32 units in front of the gun</td></tr><tr><th>Launch speed</th><td>1024 units/s plus your velocity (held object); 256 units/s (punted object)</td></tr><tr><th>Primary / secondary rate</th><td>0.4 s</td></tr><tr><th>Repulse</th><td>radius 180, 1150&ndash;1900 units/s out + 220&ndash;420 up, 8 damage; cooldown 0.85 s (hit) / 0.45 s (nothing)</td></tr><tr><th>Hold</th><td>about 86 units in front; dropped if it gets more than 128 units away</td></tr><tr><th>Third-person</th><td><code>p_weapons.mdl</code> body 5, <code>gauss</code> animation set</td></tr><tr><th>Iron sights / dual</th><td>no iron sights (the view model lacks the sight attachments); no dual version</td></tr><tr><th>HUD name on draw</th><td>Gravity Gun</td></tr></table><h3 id=\"primary\">Primary fire: punt</h3><ul><li><strong>Holding something:</strong> it is launched straight ahead at 1024 units/s plus your own velocity.</li><li><strong>Empty-handed, aimed at an object, brush entity or monster within reach:</strong> it takes 20 damage and is pushed away at 256 units/s. Players are ignored by the punt.</li><li><strong>Empty-handed, aimed at the world</strong> (plain map geometry, not a brush entity, within reach): a <code>monster_barrel</code> appears in front of you (64 units ahead, 18 up) and you are already holding it, with a <code>weapons/rocketfire1.wav</code> whoosh. Not in Kick the Snowball.</li></ul><p>A beam (<code>sprites/smoke.spr</code>, orange, or ice blue with the ice look) flashes from the gun to the target with <code>weapons/gauss2.wav</code>. The next punt or grab is ready after 0.4 s.</p><h3 id=\"secondary\">Secondary fire: grab and drop</h3><p>Secondary picks up what you are pointing at within reach and holds it about 86 units in front of you, humming (<code>ambience/pulsemachine.wav</code>). It grabs loose entities: weapons and items (held a little higher), grenades, satchels, snarks, chumtoads, gibs, barrels, monsters and pushable brush objects (<code>func_pushable</code>-type, <code>MOVETYPE_PUSHSTEP</code>); it never grabs players or fixed brushwork. Press secondary again to drop it (it keeps your velocity). If the held object snags on something and ends up more than 128 units away, you let go automatically. A held barrel does not explode from bumping into things.</p><h3 id=\"repulse\">Reload: repulse shockwave</h3><p>Reload releases a blast centred 36 units in front of you and 28 up, radius 180. Everything in line of sight inside it is launched away: living players (teammates too; the damage follows the friendly-fire rules) and monsters, and loose objects (not brushes, except pushables; nothing fixed in place). The push points away from the blast, tilted along your aim and upwards, at 1150 units/s at the edge up to 1900 at point-blank, plus 45% of your own velocity and 220&ndash;420 units/s of lift. Each target takes 8 damage (<code>DMG_SONIC</code>). Whatever you were holding is thrown first. You are never pushed.</p><p>If something was pushed you see rings and a flash (ice blue or orange, <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a>), hear the rocket whoosh, and must wait 0.85 s; if nothing was in range the gun denies (<code>common/wpn_denyselect.wav</code>) and the wait is 0.45 s. Both are scaled by the weapon-speed mutators, and holding reload repeats the blast whenever it is ready.</p><h3 id=\"barrel\">The barrel</h3><p>The conjured <code>monster_barrel</code> (randomly a barrel or a cabinet model of <code>w_items.mdl</code>) has 40 health. It explodes when it is shot to 0, when it touches anything at more than 500 units/s while not held (a punt is 1024), or by itself 25 seconds after it appeared. The explosion does 100 damage (<code>sk_plr_hand_grenade</code>) in a 250-unit radius and burns; the kill feed shows <code>d_barrel</code>. Barrels are kickable (they are in the default <a data-search=\"mp_interactiveitems\"><code>mp_interactiveitems</code></a> list). Mappers can place <code>monster_barrel</code> too; see the FGD.</p><h3 id=\"kts\">Kick the Snowball</h3><p>In <a href=\"#/p/mode-kts\">Kick the Snowball</a> every player spawns with the gravity gun and may hold only it and the fists (&quot;Kick the snowball into the goal to score, or use the gravity gun&quot;). Primary while you are dribbling the <code>kts_snowball</code> picks it up into the gun even if it is not under your crosshair; primary again punts it at 1024 units/s; secondary while holding it puts it back at your feet. Picking up or punting the ball makes you its last toucher, which is who gets the credit. No barrels are conjured in this mode.</p><h3 id=\"explosive-throw\">Explosive throw</h3><p><strong>Explosive throw</strong> (<a data-search=\"impulse 216\"><code>impulse 216</code></a>, <kbd>O</kbd> by default): the weapon leaves your hand as a bouncing dummy (<code>monster_throwweapon</code>, 400&ndash;600 units/s, half gravity) that explodes 2 seconds later for half of <code>sk_plr_vest</code> (100 damage, radius 250; kill feed &quot;vest&quot;). The real weapon is gone. Blocked in modes that forbid dropping (Gun Game, Instagib, Kick the Snowball, Capture the Chumtoad, Snowball, single player, Loot before the round starts, and for the Buster and Prop Hunt props) and under <a data-search=\"ricochet\"><code>ricochet</code></a>. The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator does this to everybody at once.</p><h3 id=\"modes\">Other modes and mutators</h3><ul><li><a data-search=\"barrels\"><code>barrels</code></a> (v1.3 index 9; &quot;start with the gravitygun, flaming explosive barrels spawn to throw at others&quot;) gives and selects it, and scatters barrels at spawn points; not allowed in Gun Game.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 36.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: the punt does 900.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the gravity gun.</li><li>While you hold something, auto-melee (<a data-search=\"cl_am\"><code>cl_am</code></a>) is held off, and it pauses for 1.5 s whenever the idle gun spots something to grab.</li></ul><p>Mutators that touch every weapon touch this one too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply its attack delays by 0.33 and <a data-search=\"slowweapons\"><code>slowweapons</code></a> by 3 (6 in single player); <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> give each fresh attack a 1-in-11 chance to also launch a rocket, grenade or snowball; <a data-search=\"pushy\"><code>pushy</code></a> shoves you backwards on every attack; <a data-search=\"ricochet\"><code>ricochet</code></a> replaces both fire buttons with discs and blocks the explosive throw; <a data-search=\"dealter\"><code>dealter</code></a> turns both fire buttons into a fart blast (800 damage, 256-unit radius). See <a href=\"#/p/mutator-list\">the mutator list</a>.</p><h3 id=\"models\">Models, sounds and HUD</h3><ul><li>View model <code>models/v_gravitygun.mdl</code> (30 skins; sequences <code>Koshak_HL</code> idle, hold_idle, fire, altfire, draw, holster). <code>ice_v1_3_hd</code> has <strong>no</strong> HD gravity gun view model. Third-person/world body 5 of <code>p_weapons.mdl</code> / <code>w_weapons.mdl</code>. The idle gun plays its pick-up animation when something grabbable is in reach.</li><li>Sounds (Half-Life): <code>weapons/rocketfire1.wav</code>, <code>common/wpn_denyselect.wav</code>, <code>ambience/pulsemachine.wav</code>, <code>weapons/gauss2.wav</code>; Cold Ice: <code>default_draw.wav</code> and the voice line <code>gravitygun_selected.wav</code>. Effects: <code>sprites/lgtning.spr</code>, <code>sprites/glowbig.spr</code>, <code>sprites/smoke.spr</code>.</li><li>HUD list <code>sprites/weapon_gravitygun.txt</code>: icon <code>640hudof11</code> (0, 90, 170&times;45), selected <code>640hudof12</code>, crosshair (72, 24). Kill feed <code>d_gravitygun</code>; scoreboard &quot;Gravity Gun&quot;. The draw tip is the force-grab tip (&quot;Use forcegrab, press G&quot;).</li></ul><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives it priority 9 and fires primary or secondary half the time each within 500 units, although the gun only reaches about 288; bots never use the repulse on purpose.</p><h3 id=\"prediction\">Client prediction and events</h3><p>Predicted on the client (<code>g_GravityGun</code>), but the held object, the barrel and the repulse are server-side (the client only predicts the short 0.45 s repulse lockout). Punts and grabs play <code>events/gravitygun.sc</code> &rarr; <code>EV_GravityGun</code> (target entity in <code>iparam1</code>, brush flag in <code>bparam1</code>): the fire or pick-up animation, the beam and the gauss sound.</p><h3 id=\"oddities\">Oddities</h3><ul><li>The barrel spawn point is computed from the weapon entity (<code>pev-&gt;origin + pev-&gt;view_ofs</code>, <code>pev-&gt;v_angle</code>, <code>gravitygun.cpp:385-386</code>) rather than from the player, so it ignores your eye height and facing.</li><li>The gun relies on the gauss to precache <code>ambience/pulsemachine.wav</code> and <code>weapons/gauss2.wav</code>.</li><li>The changelog says &quot;Barrels spawned by gravity gun no longer blow up on walls&quot;; in v1.3 a barrel that is not held still explodes on any touch above 500 units/s (<code>barrel.cpp:163</code>, <code>177</code>).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Wall, primary, primary: conjure a barrel and fire it. It explodes on impact for 100.</li><li>Catch enemy grenades and satchels with secondary and send them back.</li><li>Repulse knocks players off ledges and into hazards; it also clears grenades from around you.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Gravity gun: key facts",
+     "summary": "Id, slot, punt damage, reach, repulse numbers."
+    },
+    {
+     "anchor": "primary",
+     "name": "Gravity gun: punt (primary fire)",
+     "summary": "Launch held objects at 1024; punt objects; conjure barrels from walls.",
+     "keywords": [
+      "punt"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Gravity gun: grab and drop (secondary)",
+     "summary": "Hold objects 86 units in front; never players.",
+     "keywords": [
+      "grab"
+     ]
+    },
+    {
+     "anchor": "repulse",
+     "name": "Gravity gun: repulse shockwave (reload)",
+     "summary": "Radius 180 blast, 1150-1900 units/s, 8 damage.",
+     "keywords": [
+      "repulse"
+     ]
+    },
+    {
+     "anchor": "barrel",
+     "name": "Gravity gun barrel (monster_barrel)",
+     "summary": "40 health; explodes over 500 units/s or after 25 s for 100.",
+     "keywords": [
+      "monster_barrel"
+     ]
+    },
+    {
+     "anchor": "kts",
+     "name": "Gravity gun in Kick the Snowball",
+     "summary": "Pick up, punt and dribble the kts_snowball.",
+     "keywords": [
+      "kts_snowball"
+     ]
+    },
+    {
+     "anchor": "explosive-throw",
+     "name": "Gravity gun: explosive throw (impulse 216)",
+     "summary": "Throw it as a 100-damage explosive."
+    },
+    {
+     "anchor": "modes",
+     "name": "Gravity gun: other modes and mutators",
+     "summary": "barrels mutator, Gun Game, goldenguns.",
+     "keywords": [
+      "barrels"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Gravity gun: models, sounds, HUD",
+     "summary": "v_gravitygun.mdl (no HD), weapon_gravitygun.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Gravity gun: bots",
+     "summary": "Grave Bot uses it within 500 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Gravity gun: client prediction and events",
+     "summary": "EV_GravityGun, events/gravitygun.sc."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Gravity gun: oddities",
+     "summary": "Barrel spawn point, precache dependency, barrel wall explosions."
+    },
+    {
+     "anchor": "tips",
+     "name": "Gravity gun: tips",
+     "summary": "Barrel trick, returning grenades, repulse."
+    }
+   ]
+  }
+ ]
+}

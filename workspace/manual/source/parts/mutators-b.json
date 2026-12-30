@@ -1,0 +1,917 @@
+{
+ "part": "mutators-b",
+ "pages": [
+  {
+   "id": "mut-b-nelliaschoice-noradar",
+   "title": "Mutators: nelliaschoice to noradar",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 400,
+   "summary": "nelliaschoice, nobackgrounds, noclip, noduck, nohud, nojump, nomouse and noradar: what each really does, timing, mode blocks and quirks.",
+   "keywords": [
+    "nelliaschoice",
+    "nobackgrounds",
+    "noclip",
+    "noduck",
+    "nohud",
+    "nojump",
+    "nomouse",
+    "noradar",
+    "mutator",
+    "danger key",
+    "goldeneye",
+    "no background",
+    "fly through walls",
+    "crouch",
+    "hide hud",
+    "jump",
+    "mouse",
+    "radar",
+    "compass",
+    "sv_addmutator"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-nelliaschoice-noradar/nelliaschoice\">nelliaschoice</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/nobackgrounds\">nobackgrounds</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/noclip\">noclip</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/noduck\">noduck</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/nohud\">nohud</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/nojump\">nojump</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/nomouse\">nomouse</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/noradar\">noradar</a>. Each one is switched on by a vote, by chaos mode or by a host with <code>sv_addmutator</code>, and switches itself off when its time runs out (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>). Every entry says what the code really does, how long it lasts, where it is blocked and how it mixes with other mutators. Six of them start with \"no\": they take one thing away from everyone.</p><h3 id=\"nelliaschoice\">nelliaschoice</h3><p>One random action becomes lethal. The moment the mutator starts, the server picks one of six actions as the <strong>danger key</strong> and announces it in the centre of every screen: \"<em>RELOAD is the danger key!</em>\". From then on, any living player who <em>presses</em> that action explodes on the spot.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>68</td></tr><tr><th>Turn on</th><td><code>sv_addmutator nelliaschoice</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"nelliaschoice 60\"</code>; <code>\"nelliaschoice 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>nelliaschoice</code></td></tr></table><table class=\"cmds\"><thead><tr><th>Danger key name</th><th>Action</th><th>Default key</th></tr></thead><tbody><tr><td>USE</td><td><code>+use</code></td><td><kbd>E</kbd></td></tr><tr><td>SECONDARY ATTACK</td><td><code>+attack2</code></td><td><kbd>MOUSE2</kbd>, <kbd>\\</kbd></td></tr><tr><td>RELOAD</td><td><code>+reload</code></td><td><kbd>R</kbd></td></tr><tr><td>ALT1</td><td><code>+alt1</code></td><td>not bound</td></tr><tr><td>IRONSIGHT</td><td><code>+ironsight</code></td><td><kbd>I</kbd></td></tr><tr><td>SCORE</td><td><code>+showscores</code></td><td><kbd>TAB</kbd></td></tr></tbody></table><ul><li>Movement keys are left out on purpose, so nobody can be made unable to move (code comment, <code>dlls/gamerules.cpp</code>, <code>g_NelliaChoiceButtons</code>).</li><li>Only a fresh press counts (<code>m_afButtonPressed</code>), and only for a living, non-spectating player. Bots are not exempt.</li><li>The blast is the suicide-vest explosion (<code>CGrenade::Vest</code>) with 140 damage, so people standing next to you get hurt too. God mode is stripped first, the player is gibbed and the kill counts as a suicide. Everyone sees \"<em>Danger key: RELOAD</em>\".</li><li>The key is rolled once per activation and cleared when the mutator ends; the server log records <code>Mutator \"nelliaschoice\" selected danger key \"...\"</code> and every detonation.</li></ul><div class=\"tip\">If the danger key is ALT1 you are safe unless you bound <code>+alt1</code> yourself (no default key uses it). If it is SCORE, do not check the scoreboard; if it is RELOAD, switch weapons instead of reloading.</div><div class=\"note\">The name honours <em>nellia</em>, listed under \"Thanks To GoldSrc Saturdays\" in the credits (<code>titles.txt</code>). Because <code>sv_chaosfilter</code> matches names as substrings, putting <code>nelliaschoice</code> in the filter also keeps <a data-search=\"ice\">ice</a> out of chaos rolls.</div><h3 id=\"nobackgrounds\">nobackgrounds</h3><p>The GoldenEye 007 GameShark \"no background\" code: walls, floors, ceilings, the sky, world water and decals stop being drawn, while players, monsters, items, weapons, doors and other brush entities, glass and sprites still are, floating over a flat GoldenEye blue backdrop (about RGB 23, 61, 128). While fog is on, the backdrop takes the fog colour instead. Collision does not change at all: the invisible walls still block you and bullets.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>69</td></tr><tr><th>Turn on</th><td><code>sv_addmutator nobackgrounds</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"nobackgrounds 60\"</code>; <code>\"nobackgrounds 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/mutator_nobackgrounds.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>nobackgrounds</code></td></tr></table><ul><li>How it works: a user clip plane that rejects every vertex is switched on while the engine draws the world; studio models switch it off around themselves, and opaque brush entities and sprites are moved to the transparent pass (up to 2048 per frame) so they draw after the plane is off.</li><li>Spectators, the spectator inset and the overview map keep the normal world.</li><li>Needs the OpenGL renderer: it does nothing in software mode, on Xash3D, or in the macOS build (the code is compiled out there).</li><li>While nobackgrounds is on, <a href=\"#/p/mut-b-upsidedown-xray/xray\">xray</a> switches itself off (both use the same clip plane).</li></ul><p>Blocked in <a href=\"#/p/mode-prophunt\">Prop Hunt</a> because every hidden prop would be in plain sight, and in <a href=\"#/p/mode-shidden\">Shidden</a> because translucent dealters stand out against the flat backdrop.</p><h3 id=\"noclip\">noclip</h3><p>Everyone, bots included, gets noclip movement: fly in the direction you look and pass through walls, floors and players. It is set again on every spawn and every time the mutator list changes.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>70</td></tr><tr><th>Turn on</th><td><code>sv_addmutator noclip</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"noclip 60\"</code>; <code>\"noclip 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>), but see the warning below</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>noclip</code></td></tr></table><ul><li>Wall climbing is disabled while noclip is on (there is nothing to climb).</li><li>When it ends, every player still in noclip is teleported to a deathmatch spawn point. Any other living player within 64 units of that spot is telefragged (gibbed, with the frag going to the teleported player). If no spawn point can be found and the player is stuck inside a wall, that player is killed instead.</li><li>Blocked in Capture the Chumtoad and Loot, where flying through walls would break carrying the chumtoad and the loot rules.</li></ul><div class=\"warn\">Single player: the end-of-noclip teleport uses the normal spawn search, which finds no deathmatch points there. With no other mutator active you are sent to the map's <code>info_player_start</code> (if the map has one); with any other mutator active the search fails and you land at the world origin (0, 0, 0), because the mod stores the active mutator list in <code>gpGlobals-&gt;startspot</code> (<code>dlls/gamerules.cpp:3455</code>), the very field the spawn search uses as a target name (<code>dlls/player.cpp:5116-5135</code>). Avoid noclip in Half-Life campaign play.</div><h3 id=\"noduck\">noduck</h3><p>No one can crouch. The duck button is removed from every player's movement (and from the copy the server uses for acrobatics), bots included.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>71</td></tr><tr><th>Turn on</th><td><code>sv_addmutator noduck</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"noduck 60\"</code>; <code>\"noduck 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and player movement (<code>pm_shared</code>, physinfo <code>mv</code>)</td></tr><tr><th>HUD icon</th><td><code>noduck</code></td></tr></table><ul><li>If <a data-search=\"ducked\">ducked</a> is active at the same time, noduck wins: you stand.</li><li>With <a data-search=\"fly\">fly</a>, duck still makes you sink (fly reads the buttons before noduck removes them).</li><li>Crawl spaces and vents that need crouching become unreachable while it lasts.</li></ul><h3 id=\"nohud\">nohud</h3><p>Hides the whole HUD: health, armour, ammo, crosshair, radar, kill feed, the chaos timer bar and the other mutator icons. The only thing left on screen is the status icon column, and in it only the <code>nohud</code> icon with its timer bar, so you know when the HUD comes back.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>72</td></tr><tr><th>Turn on</th><td><code>sv_addmutator nohud</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"nohud 60\"</code>; <code>\"nohud 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/hud_redraw.cpp</code>, <code>ammo.cpp</code>, <code>status_icons.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>nohud</code></td></tr></table><ul><li>The weapon selection menu is cancelled every frame (<code>cl_dll/ammo.cpp</code>, <code>CHudAmmo::Draw</code>), so the number-key menu cannot be confirmed. Use <a data-search=\"hud_fastswitch\">hud_fastswitch</a> <code>1</code> or <code>lastinv</code> to change weapons while it lasts.</li><li>The server is not affected; you just play blind.</li></ul><h3 id=\"nojump\">nojump</h3><p>No one can jump. The jump button is removed from movement and from the server's button state, so the flips (left, right, back, front), the hurricane kick and wall climbing are gone too. Bots are affected.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>73</td></tr><tr><th>Turn on</th><td><code>sv_addmutator nojump</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"nojump 60\"</code>; <code>\"nojump 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and player movement (physinfo <code>mv</code>)</td></tr><tr><th>HUD icon</th><td><code>nojump</code></td></tr></table><ul><li>You can still swim upwards: the block only applies while you are less than waist deep (<code>waterlevel &lt; 2</code>).</li><li>It also stops <a href=\"#/p/mut-b-pinball-pushy/pogo\">pogo</a> from bouncing and <a href=\"#/p/mut-b-upsidedown-xray/vvvvvv\">vvvvvv</a> from flipping gravity (both use the jump button).</li><li>With <a data-search=\"fly\">fly</a>, jump still makes you rise.</li></ul><h3 id=\"nomouse\">nomouse</h3><p>Living players lose their mouse: mouse movement is drained (so the view does not jump when the mutator ends) and the mouse buttons are released and ignored.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>74</td></tr><tr><th>Turn on</th><td><code>sv_addmutator nomouse</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"nomouse 60\"</code>; <code>\"nomouse 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/inputw32.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>nomouse</code></td></tr></table><ul><li>Only while you are alive, not spectating and not in the intermission.</li><li>Keyboard look still works: bind <code>+left</code>, <code>+right</code>, <code>+lookup</code> and <code>+lookdown</code>, and put <code>+attack</code> on a key, to fight back.</li></ul><pre>bind LEFTARROW \"+left\"\nbind RIGHTARROW \"+right\"\nbind UPARROW \"+lookup\"\nbind DOWNARROW \"+lookdown\"\nbind CTRL \"+attack\"</pre><h3 id=\"noradar\">noradar</h3><p>Hides the radar, the compass and the world indicators that the radar element draws.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>75</td></tr><tr><th>Turn on</th><td><code>sv_addmutator noradar</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"noradar 60\"</code>; <code>\"noradar 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); it has no effect there because the radar is never drawn in single player</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/radar.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>noradar</code></td></tr></table><p>Teammates, flags, objectives and enemies shown on the radar all vanish, so modes like <a href=\"#/p/mode-ctf\">Capture the Flag</a> and <a href=\"#/p/mode-coldskull\">Cold Skull</a> get harder.</p>",
+   "entries": [
+    {
+     "anchor": "nelliaschoice",
+     "name": "nelliaschoice (mutator)",
+     "summary": "nelliaschoice: one random action key explodes whoever presses it.",
+     "keywords": [
+      "danger key",
+      "nellia",
+      "lethal key",
+      "bind"
+     ]
+    },
+    {
+     "anchor": "nobackgrounds",
+     "name": "nobackgrounds (mutator)",
+     "summary": "nobackgrounds: world geometry stops drawing over a flat blue backdrop.",
+     "keywords": [
+      "goldeneye",
+      "gameshark",
+      "no background",
+      "invisible walls"
+     ]
+    },
+    {
+     "anchor": "noclip",
+     "name": "noclip (mutator)",
+     "summary": "noclip: everyone flies through walls; ends with a teleport to a spawn point.",
+     "keywords": [
+      "fly through walls",
+      "telefrag"
+     ]
+    },
+    {
+     "anchor": "noduck",
+     "name": "noduck (mutator)",
+     "summary": "noduck: no one can crouch.",
+     "keywords": [
+      "crouch",
+      "duck"
+     ]
+    },
+    {
+     "anchor": "nohud",
+     "name": "nohud (mutator)",
+     "summary": "nohud: hides the entire HUD except its own icon.",
+     "keywords": [
+      "hide hud",
+      "crosshair"
+     ]
+    },
+    {
+     "anchor": "nojump",
+     "name": "nojump (mutator)",
+     "summary": "nojump: no jumping, flips, hurricane kick or wall climbs.",
+     "keywords": [
+      "jump",
+      "flips"
+     ]
+    },
+    {
+     "anchor": "nomouse",
+     "name": "nomouse (mutator)",
+     "summary": "nomouse: living players lose mouse look and mouse buttons.",
+     "keywords": [
+      "mouse",
+      "keyboard look"
+     ]
+    },
+    {
+     "anchor": "noradar",
+     "name": "noradar (mutator)",
+     "summary": "noradar: hides radar, compass and world indicators.",
+     "keywords": [
+      "radar",
+      "compass"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-noreload-paper",
+   "title": "Mutators: noreload to paper",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 410,
+   "summary": "noreload, notify, notthebees, oldtime, pacifist, paintball and paper: effects, timing, mode blocks and docs-vs-code notes.",
+   "keywords": [
+    "noreload",
+    "notify",
+    "notthebees",
+    "oldtime",
+    "pacifist",
+    "paintball",
+    "paper",
+    "mutator",
+    "reload",
+    "notification",
+    "hornets",
+    "bees",
+    "black and white",
+    "grayscale",
+    "frags",
+    "paint",
+    "decals",
+    "flat",
+    "colorcor_blackwhite",
+    "cl_screeneffects"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-noreload-paper/noreload\">noreload</a>, <a href=\"#/p/mut-b-noreload-paper/notify\">notify</a>, <a href=\"#/p/mut-b-noreload-paper/notthebees\">notthebees</a>, <a href=\"#/p/mut-b-noreload-paper/oldtime\">oldtime</a>, <a href=\"#/p/mut-b-noreload-paper/pacifist\">pacifist</a>, <a href=\"#/p/mut-b-noreload-paper/paintball\">paintball</a>, <a href=\"#/p/mut-b-noreload-paper/paper\">paper</a>. Like every timed mutator they are started by a vote, by chaos mode or with <code>sv_addmutator</code>, and end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>). Two change scoring or ammo rules, the rest are mostly sights and sounds.</p><h3 id=\"noreload\">noreload</h3><p>No one can reload. The shared reload routine (<code>DefaultReload</code>) refuses to start, on the server and in client prediction, and the shell-by-shell reload of the <a href=\"#/p/weapon-shotgun\">shotgun</a> and the <a href=\"#/p/weapon-12gauge\">12 gauge</a> is blocked as well. When a magazine is empty, it stays empty.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>76</td></tr><tr><th>Turn on</th><td><code>sv_addmutator noreload</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"noreload 60\"</code>; <code>\"noreload 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-instagib\">Instagib</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and client prediction</td></tr><tr><th>HUD icon</th><td><code>noreload</code></td></tr></table><ul><li>A crosshair label \"No reload\" appears, and the Halo-style ammo warning shows LOW AMMO / NO AMMO instead of RELOAD, since your reserve can no longer refill the clip.</li><li>Weapons without a magazine (melee, grenades, the egon and other reserve-fed weapons) are not affected.</li><li>A gun you pick up for the first time arrives with its magazine filled, so switching and scavenging is the way to keep shooting. Ammo pickups, the ammo rune, <a data-search=\"ammoregen\">ammoregen</a> and the <a data-search=\"infiniteammo\">infiniteammo</a> mutator (which sets <code>sv_infiniteammo 2</code>, an infinite <em>reserve</em>) do not help. A host setting of <code>sv_infiniteammo 1</code> (infinite clip) does.</li></ul><div class=\"note\">Docs vs code: the vote-menu subtitle says \"no need to reload\" (<code>titles.txt:3937</code>, <code>CI_MD_noreload</code>, and <code>sMutators[]</code> in <code>cl_dll/vgui_TeamFortressViewport.cpp</code>), which reads like infinite ammo. The code does the opposite: reloading is impossible (<code>dlls/weapons.cpp:2140</code>). <code>server_commands.txt</code> (\"no one can reload\") and the v1.2 readme (\"Shotguns no longer reload\") match the code.</div><h3 id=\"notify\">notify</h3><p>Your phone will not stop buzzing: every 3 to 6 seconds your client plays a random notification sound, <code>notify1.wav</code> to <code>notify23.wav</code> (23 sounds in <code>pak0.pak</code>), at double volume. Nothing else happens.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>77</td></tr><tr><th>Turn on</th><td><code>sv_addmutator notify</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"notify 60\"</code>; <code>\"notify 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/hud_redraw.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>notify</code></td></tr></table><p>Each player hears their own random sequence. <a href=\"#/p/mut-b-superjump-turrets/tinnitus\">tinnitus</a> turns the pings down to 5%.</p><div class=\"note\">Docs vs code: <code>server_commands.txt:221</code> says \"interrupt players with annoying chat notifications\"; no chat text is printed, only the sounds (<code>cl_dll/hud_redraw.cpp:196-203</code>). The v1 changelog line \"your boss is reaching out\" (<code>changelog.txt:786</code>) is closer.</div><h3 id=\"notthebees\">notthebees</h3><p>Not the bees! In multiplayer, a player who dies releases six hornets from their body. If another player killed them, all six fly straight at the killer (100&ndash;200 units/s, slightly upwards); otherwise they scatter up, forward, back, left and right.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>78</td></tr><tr><th>Turn on</th><td><code>sv_addmutator notthebees</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"notthebees 60\"</code>; <code>\"notthebees 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); there only monsters release a hornet</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>notthebees</code></td></tr></table><ul><li>The hornets belong to the dead player, so frags they score are credited to the victim: revenge from beyond.</li><li>A body that was gibbed into nothing (for example by <a href=\"#/p/mut-b-upsidedown-xray/volatile\">volatile</a>, a vest or the nuke) releases no hornets; that rule fixed a nuke crash in v1 (<code>changelog.txt:637</code>).</li><li>With <a href=\"#/p/mut-b-railguns-rocketjump/rocketbees\">rocketbees</a> active the hornets can explode.</li><li>Single player: every monster that dies (except hornets themselves) releases one hornet (<code>dlls/singleplay_gamerules.cpp:235</code>); your own death does not.</li></ul><div class=\"note\">Docs vs code: <code>server_commands.txt:222</code> says \"hornets spawn from a player or monster who was killed\". In multiplayer, including <a href=\"#/p/mode-horde\">Horde</a>, only players release hornets (<code>dlls/multiplay_gamerules.cpp:3313</code>; the multiplayer rules have no monster hook for it), and in single player only monsters do.</div><h3 id=\"oldtime\">oldtime</h3><p>\"Boomer TV mode\": the whole screen turns black and white (luminance grey, 0.299 R + 0.587 G + 0.114 B).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>79</td></tr><tr><th>Turn on</th><td><code>sv_addmutator oldtime</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"oldtime 60\"</code>; <code>\"oldtime 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (screen effect, <code>cl_dll/colorcor.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>oldtime</code></td></tr></table><ul><li>It is one of the screen-effect mutators: it only shows with <a data-search=\"cl_screeneffects\">cl_screeneffects</a> <code>1</code> (the default) on the OpenGL renderer, and not in the macOS build.</li><li>It is the same effect a player can turn on permanently with <code>colorcor_blackwhite 1</code>.</li><li>It wins over the blue tint of <a href=\"#/p/mut-b-rockets-slide/sildenafil\">sildenafil</a>.</li></ul><h3 id=\"pacifist\">pacifist</h3><p>Killing is rewarded... to the victim. When one player kills another, the <strong>victim</strong> gets +1 frag, the victim's death counter does not go up, and the killer gets nothing (no frag, no assist bonus, no first-blood reward).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>80</td></tr><tr><th>Turn on</th><td><code>sv_addmutator pacifist</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"pacifist 60\"</code>; <code>\"pacifist 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); it does nothing there (no player-vs-player kills)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>pacifist</code></td></tr></table><ul><li>Suicides and deaths to the world are scored as usual.</li><li>Precedence when several scoring mutators run together: <a href=\"#/p/mut-b-railguns-rocketjump/revive\">revive</a> beats <a data-search=\"fragswap\">fragswap</a>, and fragswap beats pacifist. With <a data-search=\"headshot\">headshot</a> active only a headshot final blow can kill, and only such a kill hands out the pacifist frag.</li><li>Teamkills count too: the teammate you kill gets the frag.</li><li>Round modes respect it: in <a href=\"#/p/mode-lms\">Last Man Standing</a> the victim does not lose a frag, and <a href=\"#/p/mode-chilldemic\">Chilldemic</a> knows a pacifist kill added no death.</li></ul><div class=\"tip\">Stop shooting and start getting shot: the leader under pacifist is whoever dies most.</div><h3 id=\"paintball\">paintball</h3><p>Everything leaves paint instead of scorch marks and bullet holes. Damage is not changed.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>81</td></tr><tr><th>Turn on</th><td><code>sv_addmutator paintball</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"paintball 60\"</code>; <code>\"paintball 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (explosion decals) and client (bullet impact decals)</td></tr><tr><th>HUD icon</th><td><code>paintball</code></td></tr></table><ul><li>Explosions of grenades, explosive barrels, exploding weapons, items and weapon boxes (see <a data-search=\"itemsexplode\">itemsexplode</a>), the <a data-search=\"expcrowbar\">expcrowbar</a> blast and freeze-gun plasma leave a large paint splat (decals <code>{paintl1</code>&ndash;<code>{paintl8</code>).</li><li>Railgun impacts and every hitscan bullet impact leave small splats (<code>{paint1</code>&ndash;<code>{paint8</code>). The server tells each client through an entity flag (<code>EFLAG_PAINTBALL</code>) so the predicted bullet decals turn to paint as well.</li></ul><div class=\"note\">History: v1 introduced it with weapons reduced to a quarter of their damage (<code>changelog.txt:1182</code>); that limit was removed later (<code>changelog.txt:1041</code>). The current code changes decals only.</div><h3 id=\"paper\">paper</h3><p>\"Everything's made of paper\": every studio model is squashed to 10% of its thickness along its sideways axis, so players look like cardboard cut-outs when seen from the front and almost vanish when seen edge-on.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>82</td></tr><tr><th>Turn on</th><td><code>sv_addmutator paper</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"paper 60\"</code>; <code>\"paper 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/StudioModelRenderer.cpp:1050</code>)</td></tr><tr><th>HUD icon</th><td><code>paper</code></td></tr></table><ul><li>Only the picture changes: hitboxes on the server are the normal size, so aim at the middle of the paper.</li><li>Your own first-person weapon is left alone.</li></ul><div class=\"note\">Docs vs code: <code>server_commands.txt:226</code> says \"players are flat\", but the squash is applied to every studio model the client draws (monsters, weapons lying around, items, props), not only players. The vote subtitle \"everything's made of paper\" is closer.</div>",
+   "entries": [
+    {
+     "anchor": "noreload",
+     "name": "noreload (mutator)",
+     "summary": "noreload: reloading is impossible; empty magazines stay empty.",
+     "keywords": [
+      "reload",
+      "clip",
+      "magazine"
+     ]
+    },
+    {
+     "anchor": "notify",
+     "name": "notify (mutator)",
+     "summary": "notify: random notification sounds every 3 to 6 seconds.",
+     "keywords": [
+      "notification",
+      "phone",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "notthebees",
+     "name": "notthebees (mutator)",
+     "summary": "notthebees: dead players release six hornets aimed at the killer.",
+     "keywords": [
+      "hornets",
+      "bees",
+      "revenge"
+     ]
+    },
+    {
+     "anchor": "oldtime",
+     "name": "oldtime (mutator)",
+     "summary": "oldtime: black and white screen effect.",
+     "keywords": [
+      "black and white",
+      "grayscale",
+      "colorcor_blackwhite"
+     ]
+    },
+    {
+     "anchor": "pacifist",
+     "name": "pacifist (mutator)",
+     "summary": "pacifist: player kills give the frag to the victim.",
+     "keywords": [
+      "frags",
+      "scoring",
+      "victim"
+     ]
+    },
+    {
+     "anchor": "paintball",
+     "name": "paintball (mutator)",
+     "summary": "paintball: explosions and bullets leave paint decals.",
+     "keywords": [
+      "paint",
+      "decals"
+     ]
+    },
+    {
+     "anchor": "paper",
+     "name": "paper (mutator)",
+     "summary": "paper: all models are drawn paper-thin.",
+     "keywords": [
+      "flat",
+      "thin",
+      "cardboard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-pinball-pushy",
+   "title": "Mutators: pinball to pushy",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 420,
+   "summary": "pinball, piratehat, planted, plumber, pogo, portal, predator, pumpkin and pushy: effects, numbers, mode blocks and combos.",
+   "keywords": [
+    "pinball",
+    "piratehat",
+    "planted",
+    "plumber",
+    "pogo",
+    "portal",
+    "predator",
+    "pumpkin",
+    "pushy",
+    "mutator",
+    "bounce",
+    "hat",
+    "hats.mdl",
+    "wrench",
+    "weapon_dual_wrench",
+    "portal gun",
+    "weapon_ashpod",
+    "thermal",
+    "heat vision",
+    "halloween",
+    "knockback",
+    "jump"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-pinball-pushy/pinball\">pinball</a>, <a href=\"#/p/mut-b-pinball-pushy/piratehat\">piratehat</a>, <a href=\"#/p/mut-b-pinball-pushy/planted\">planted</a>, <a href=\"#/p/mut-b-pinball-pushy/plumber\">plumber</a>, <a href=\"#/p/mut-b-pinball-pushy/pogo\">pogo</a>, <a href=\"#/p/mut-b-pinball-pushy/portal\">portal</a>, <a href=\"#/p/mut-b-pinball-pushy/predator\">predator</a>, <a href=\"#/p/mut-b-pinball-pushy/pumpkin\">pumpkin</a>, <a href=\"#/p/mut-b-pinball-pushy/pushy\">pushy</a>. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>). Three of them change how you move, two hand everyone a weapon, two put a hat on every head, and predator changes how you see.</p><h3 id=\"pinball\">pinball</h3><p>Walls are bumpers. Run hard into a wall and instead of sliding along it you are kicked back off it.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>83</td></tr><tr><th>Turn on</th><td><code>sv_addmutator pinball</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"pinball 60\"</code>; <code>\"pinball 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>player movement (<code>pm_shared</code>, physinfo <code>mv</code>)</td></tr><tr><th>HUD icon</th><td><code>pinball</code></td></tr></table><ul><li>Only hits with at least 150 units/s of speed into the wall bounce; slower bumps still slide.</li><li>The rebound speed away from the wall is 1.5 times the impact speed, but never less than 450 units/s; your speed along the wall is kept.</li><li>A bounce while walking on the ground also pops you up to at least 200 units/s, so ground friction cannot eat the rebound.</li><li>Stairs and steps do not count as walls. Bots bounce too.</li></ul><div class=\"tip\">Strafe-jump into a corridor wall at full speed and pinball will throw you across the room: a cheap way to dodge.</div><h3 id=\"piratehat\">piratehat</h3><p>\"Arrrr matey\": every player wears a pirate hat (<code>models/hats.mdl</code>, body 1).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>84</td></tr><tr><th>Turn on</th><td><code>sv_addmutator piratehat</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"piratehat 60\"</code>; <code>\"piratehat 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/StudioModelRenderer.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>piratehat</code></td></tr></table><p>Only one hat is drawn per player. When several hat mutators run at once the client picks, in this order: <a data-search=\"jack\">jack</a>, <a href=\"#/p/mut-b-rockets-slide/santahat\">santahat</a>, <a href=\"#/p/mut-b-pinball-pushy/piratehat\">piratehat</a>, <a data-search=\"marshmellow\">marshmellow</a>, <a href=\"#/p/mut-b-pinball-pushy/pumpkin\">pumpkin</a>, <a data-search=\"cowboy\">cowboy</a>. No hat is drawn while <a data-search=\"crate\">crate</a> turns players into boxes, or on disguised props in Prop Hunt. Blocked in Prop Hunt, where props hide by standing still and a hat would give them away.</p><h3 id=\"planted\">planted</h3><p>You cannot move while firing. As long as <code>+attack</code> or <code>+attack2</code> is held, your forward, side and up movement and your jump are zeroed.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>85</td></tr><tr><th>Turn on</th><td><code>sv_addmutator planted</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"planted 60\"</code>; <code>\"planted 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and player movement (physinfo <code>mv</code>)</td></tr><tr><th>HUD icon</th><td><code>planted</code></td></tr></table><ul><li>Momentum is not removed: on the ground friction stops you quickly, but in the air you keep flying, so jump first and shoot while airborne.</li><li>Holding fire also stops <a href=\"#/p/mut-b-pinball-pushy/pogo\">pogo</a> from bouncing you.</li><li>Bots are planted too.</li></ul><h3 id=\"plumber\">plumber</h3><p>\"It's a me, plumber!\" Everyone gets <a href=\"#/p/weapon-dual-wrench\">dual pipe wrenches</a> and switches to them.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>86</td></tr><tr><th>Turn on</th><td><code>sv_addmutator plumber</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"plumber 60\"</code>; <code>\"plumber 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-snowball\">Snowball</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>plumber</code></td></tr></table><ul><li>Given at the start and again to anyone who spawns or lacks them whenever the mutator list changes.</li><li>In <a href=\"#/p/mode-ffa\">Free for All</a> the random starting melee is never the single wrench while plumber runs.</li><li>Blocked where the loadout is fixed: GunGame, Instagib and Snowball.</li></ul><h3 id=\"pogo\">pogo</h3><p>Every landing jumps again: whenever you stand on the ground the jump button is pressed for you, so everyone bounces around non-stop.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>87</td></tr><tr><th>Turn on</th><td><code>sv_addmutator pogo</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"pogo 60\"</code>; <code>\"pogo 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and player movement (physinfo <code>mv</code>)</td></tr><tr><th>HUD icon</th><td><code>pogo</code></td></tr></table><ul><li>No bounce on ladders or while frozen. <a href=\"#/p/mut-b-nelliaschoice-noradar/nojump\">nojump</a>, firing under <a href=\"#/p/mut-b-pinball-pushy/planted\">planted</a> and <a data-search=\"hitstun\">hitstun</a> stop it.</li><li>Each bounce is a normal jump, so <a href=\"#/p/mut-b-superjump-turrets/superjump\">superjump</a> or <a data-search=\"astronaut\">astronaut</a> make it wild. Bots bounce too.</li><li>Blocked in Prop Hunt, where props hide by standing still.</li></ul><div class=\"note\">The v1.1 changelog line \"Players can no longer pogo flip in the air\" (<code>changelog.txt:435</code>) is about acrobatics, not this mutator.</div><h3 id=\"portal\">portal</h3><p>\"Now you're thinking with portals\": everyone gets the <a href=\"#/p/weapon-ashpod\">portal gun</a> (<code>weapon_ashpod</code>) and switches to it.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>88</td></tr><tr><th>Turn on</th><td><code>sv_addmutator portal</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"portal 60\"</code>; <code>\"portal 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-snowball\">Snowball</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>portal</code></td></tr></table><p>Given at the start and to anyone who spawns or lacks it whenever the mutator list changes.</p><h3 id=\"predator\">predator</h3><p>See like the hunter in <em>Predator</em> (1987): the view becomes a banded false-colour heat image that runs from dark blue (cold) through cyan, green, yellow and orange to red and white (hot).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>89</td></tr><tr><th>Turn on</th><td><code>sv_addmutator predator</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"predator 60\"</code>; <code>\"predator 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/mutator_predator.cpp</code>, GLSL shaders)</td></tr><tr><th>HUD icon</th><td><code>predator</code></td></tr></table><ul><li>Living players and monsters glow red and yellow, with a halo; corpses cool down over 25 seconds; rockets, hornets and bolts burn white; grenades, satchels and flying snarks are warm; items, weapons and props are lukewarm; frozen players and monsters show cold; your own hands stay green so the view is readable.</li><li>Walls are cold blue, warmed a little by lights and much more by warm colours (fire, explosions, lava), and cool off with distance and into the sky. A little sensor grain and vignette are added.</li><li>Models drawn with less than half opacity (render amount below 128) are invisible to the sensor, so translucent players, for example under <a data-search=\"invisible\">invisible</a> or the cloak rune, stay hidden.</li><li>Needs OpenGL shader support; if anything is missing the console prints \"predator: ..., effect disabled\". Not in software mode, on Xash3D or in the macOS build.</li><li>With <a data-search=\"linemode\">linemode</a> also active, line mode skips its colour inversion so the heat colours stay readable.</li></ul><p>Blocked in Prop Hunt (a disguised player would glow next to cold real props) and Shidden (dealters flare hot every time they attack).</p><h3 id=\"pumpkin\">pumpkin</h3><p>\"On Halloween, he appears\": every player wears a pumpkin head (<code>models/hats.mdl</code>, body 4).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>90</td></tr><tr><th>Turn on</th><td><code>sv_addmutator pumpkin</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"pumpkin 60\"</code>; <code>\"pumpkin 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only</td></tr><tr><th>HUD icon</th><td><code>pumpkin</code></td></tr></table><p>Only one hat is drawn per player. When several hat mutators run at once the client picks, in this order: <a data-search=\"jack\">jack</a>, <a href=\"#/p/mut-b-rockets-slide/santahat\">santahat</a>, <a href=\"#/p/mut-b-pinball-pushy/piratehat\">piratehat</a>, <a data-search=\"marshmellow\">marshmellow</a>, <a href=\"#/p/mut-b-pinball-pushy/pumpkin\">pumpkin</a>, <a data-search=\"cowboy\">cowboy</a>. No hat is drawn while <a data-search=\"crate\">crate</a> turns players into boxes, or on disguised props in Prop Hunt.</p><h3 id=\"pushy\">pushy</h3><p>Every attack pushes you backwards like a gauss shot. Each time your weapon fires, you are lifted off the ground and shoved 150&ndash;300 units/s opposite to where you aim.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>91</td></tr><tr><th>Turn on</th><td><code>sv_addmutator pushy</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"pushy 60\"</code>; <code>\"pushy 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>CGameRules::WeaponMutators</code>)</td></tr><tr><th>HUD icon</th><td><code>pushy</code></td></tr></table><ul><li>Every weapon counts, melee swings included, and automatic weapons push on every shot, so a chaingun turns into a jetpack.</li><li>Aim at the floor and fire to launch yourself upwards; aim forward to back-pedal at speed.</li><li>The push happens once per trigger pull: the extra shots of <a href=\"#/p/mut-b-superjump-turrets/triplebang\">triplebang</a> do not push again.</li></ul><div class=\"note\">Changelog history: \"Soften pushy, enable on ground\" and \"Egon and snowball pushy mutator fixed\" (<code>changelog.txt:824-827</code>).</div>",
+   "entries": [
+    {
+     "anchor": "pinball",
+     "name": "pinball (mutator)",
+     "summary": "pinball: hard wall hits bounce you back like a bumper.",
+     "keywords": [
+      "bounce",
+      "wall",
+      "bumper"
+     ]
+    },
+    {
+     "anchor": "piratehat",
+     "name": "piratehat (mutator)",
+     "summary": "piratehat: everyone wears a pirate hat.",
+     "keywords": [
+      "hat",
+      "pirate",
+      "hats.mdl"
+     ]
+    },
+    {
+     "anchor": "planted",
+     "name": "planted (mutator)",
+     "summary": "planted: you cannot move while holding a fire button.",
+     "keywords": [
+      "root",
+      "firing",
+      "move"
+     ]
+    },
+    {
+     "anchor": "plumber",
+     "name": "plumber (mutator)",
+     "summary": "plumber: everyone gets dual pipe wrenches.",
+     "keywords": [
+      "wrench",
+      "weapon_dual_wrench"
+     ]
+    },
+    {
+     "anchor": "pogo",
+     "name": "pogo (mutator)",
+     "summary": "pogo: every landing jumps again.",
+     "keywords": [
+      "bounce",
+      "jump"
+     ]
+    },
+    {
+     "anchor": "portal",
+     "name": "portal (mutator)",
+     "summary": "portal: everyone gets the portal gun.",
+     "keywords": [
+      "ashpod",
+      "portal gun",
+      "weapon_ashpod"
+     ]
+    },
+    {
+     "anchor": "predator",
+     "name": "predator (mutator)",
+     "summary": "predator: thermal vision screen effect.",
+     "keywords": [
+      "thermal",
+      "heat vision",
+      "goldeneye"
+     ]
+    },
+    {
+     "anchor": "pumpkin",
+     "name": "pumpkin (mutator)",
+     "summary": "pumpkin: everyone wears a pumpkin head.",
+     "keywords": [
+      "halloween",
+      "hat"
+     ]
+    },
+    {
+     "anchor": "pushy",
+     "name": "pushy (mutator)",
+     "summary": "pushy: every attack pushes you backwards.",
+     "keywords": [
+      "knockback",
+      "recoil",
+      "push"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-railguns-rocketjump",
+   "title": "Mutators: railguns to rocketjump",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 430,
+   "summary": "railguns, randomweapon, rats, regen, revive, ricochet, rocketbees, rocketcrowbar, rocketenemies and rocketjump: real behaviour, numbers and bugs.",
+   "keywords": [
+    "railguns",
+    "randomweapon",
+    "rats",
+    "regen",
+    "revive",
+    "ricochet",
+    "rocketbees",
+    "rocketcrowbar",
+    "rocketenemies",
+    "rocketjump",
+    "mutator",
+    "weapon_dual_railgun",
+    "mp_randomweapon",
+    "monster_rat",
+    "disc",
+    "hornet",
+    "drunk rocket",
+    "rocket jump",
+    "goldeneye",
+    "horde",
+    "regenerate",
+    "second life",
+    "mp_allowrunes"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-railguns-rocketjump/railguns\">railguns</a>, <a href=\"#/p/mut-b-railguns-rocketjump/randomweapon\">randomweapon</a>, <a href=\"#/p/mut-b-railguns-rocketjump/rats\">rats</a>, <a href=\"#/p/mut-b-railguns-rocketjump/regen\">regen</a>, <a href=\"#/p/mut-b-railguns-rocketjump/revive\">revive</a>, <a href=\"#/p/mut-b-railguns-rocketjump/ricochet\">ricochet</a>, <a href=\"#/p/mut-b-railguns-rocketjump/rocketbees\">rocketbees</a>, <a href=\"#/p/mut-b-railguns-rocketjump/rocketcrowbar\">rocketcrowbar</a>, <a href=\"#/p/mut-b-railguns-rocketjump/rocketenemies\">rocketenemies</a>, <a href=\"#/p/mut-b-railguns-rocketjump/rocketjump\">rocketjump</a>. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>). Weapon gifts, healing, second lives, the Ricochet tribute and four rocket mutators.</p><h3 id=\"railguns\">railguns</h3><p>Everyone gets <a href=\"#/p/weapon-dual-railgun\">dual railguns</a>, switches to them, and has their uranium filled to the maximum of 250.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>92</td></tr><tr><th>Turn on</th><td><code>sv_addmutator railguns</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"railguns 60\"</code>; <code>\"railguns 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>railguns</code></td></tr></table><ul><li>The gift is handed out at the start, at every spawn and every time the mutator list changes, and each time the uranium is topped up to 250 again.</li></ul><h3 id=\"randomweapon\">randomweapon</h3><p>\"Surprise me\": every player who spawns while it runs gets one random weapon on top of the normal loadout, and switches to it.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>93</td></tr><tr><th>Turn on</th><td><code>sv_addmutator randomweapon</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"randomweapon 60\"</code>; <code>\"randomweapon 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-snowball\">Snowball</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>randomweapon</code></td></tr></table><ul><li>It works by setting the server cvar <a data-search=\"mp_randomweapon\">mp_randomweapon</a> to <code>2</code> while active and back to <code>0</code> when it ends (only if it is still 2). If the host already runs <code>mp_randomweapon 1</code>, the mutator changes nothing.</li><li>Players who are alive when it starts get nothing until they respawn.</li><li>Some modes veto certain picks and then give nothing that spawn: the egon in Busters, the chumtoad and snark in Capture the Chumtoad, the nuke in Chilldemic, Loot and Shidden.</li><li>Blocked in modes that control weapons: Busters, GunGame, Instagib, Loot and Snowball. The instant mutators that hand out weapons follow the same rule (they ask whether <code>randomweapon</code> is allowed).</li></ul><h3 id=\"rats\">rats</h3><p>\"More rats, more fun\": explosive rats (Half-Life's <code>models/bigrat.mdl</code>, entity <code>monster_rat</code>) pour onto the map, chase the nearest player and blow up.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>94</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rats</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rats 60\"</code>; <code>\"rats 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode); in practice none appear in <a href=\"#/p/mode-prophunt\">Prop Hunt</a> (no runes there)</td></tr><tr><th>Single player</th><td>allowed, but no rats appear (no rune spawner, and rats only act in multiplayer)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>rats</code></td></tr></table><p><strong>How the spawns really happen.</strong> Nothing is spawned when the mutator starts. Rats, sentries (and <a data-search=\"barrels\">barrels</a>) are created only as a side effect of the rune spawner (<code>CWorldRunes::CreateRune</code>, <code>dlls/items.cpp:1307-1400</code>): that spawner exists only when <a data-search=\"mp_allowrunes\">mp_allowrunes</a> is not 0 at map start, runs 5 seconds after the map loads and then every 30 seconds, and tries to create one rune per two players (plus one, at most 9). Each rune that actually spawns brings two waves with it. A rune attempt gives up early, with no rats or sentries either, when the game mode refuses that rune, when the map has no <code>info_player_deathmatch</code>, or, with <code>mp_allowrunes 1</code> (the default, one of each rune), when that rune is already lying around or held. Spawn spots are random <code>info_intermission</code>, <code>info_player_start</code>, health kit, battery and ammo entities on the map. For rats, each wave is 3 to 5 rats, so one rune brings 6 to 10.</p><ul><li>A rat has 8 health, runs at the nearest living player within 512 units at 120 units/s, leaps when 32 to 96 units away, and bites on touch for 3&ndash;7 damage (every 0.5 s, <code>bullchicken/bc_bite2.wav</code>).</li><li>Within 80 units it has a 1-in-10 chance every half second to explode; after 25 seconds it explodes anyway. The blast does 40 damage in a 100-unit radius (<code>weapons/explode3.wav</code>).</li><li>Shooting a rat or landing on it kills it quietly, without an explosion.</li><li>When the mutator ends, every rat it spawned is removed.</li></ul><div class=\"note\">Docs vs code: \"spawns numerous explosive rats on the map\" (<code>server_commands.txt:238</code>). With <code>mp_allowrunes 0</code> no rats ever appear, and with the default <code>mp_allowrunes 1</code> they stop appearing once every rune is out, because the spawn is tied to rune creation (<code>dlls/items.cpp:1374</code>). With the default 30 second mutator time you may see only one wave.</div><h3 id=\"regen\">regen</h3><p>Everyone slowly regenerates: once per second, +1 health until full, then +1 armour until armour equals maximum health (100), each tick with a short purple flash.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>95</td></tr><tr><th>Turn on</th><td><code>sv_addmutator regen</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"regen 60\"</code>; <code>\"regen 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>regen</code> (the regen rune picture)</td></tr></table><ul><li>Only living, non-spectating players; monsters do not regenerate.</li><li>A player holding the regen rune heals from the rune instead (same rate, no double healing).</li><li>Because <code>sv_chaosfilter</code> matches substrings, filtering <a data-search=\"ammoregen\">ammoregen</a> also filters regen.</li></ul><h3 id=\"revive\">revive</h3><p>A second chance: the first time another player deals you a lethal blow in a life, you play your death, then stand up again on the very spot where you fell, with a fresh default spawn loadout.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>96</td></tr><tr><th>Turn on</th><td><code>sv_addmutator revive</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"revive 60\"</code>; <code>\"revive 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); it never triggers there (monsters are not players)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>revive</code></td></tr></table><ul><li>Only kills by another player count. Suicides, falls, the world and monsters kill you normally.</li><li>The killer gets no frag and you get no death; the death notice is still shown.</li><li>Your weapons drop as usual, there is a teleport flash at the spot, a light blue screen fade, and normal spawn protection if the server uses it. No spawn point is used, so nobody is telefragged.</li><li>Once per life: the next lethal player hit in that life kills you for real. A real respawn resets it.</li><li>If the blow turns out not to be lethal (god mode, a vest, the headshot rule) the revive is not used up. If the mutator ends between the blow and the revive, you die normally.</li><li>It takes precedence over <a data-search=\"fragswap\">fragswap</a> and <a href=\"#/p/mut-b-noreload-paper/pacifist\">pacifist</a>. The round-based modes check for a pending revive (<a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-coldskull\">Cold Skull</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-horde\">Horde</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>, <a href=\"#/p/mode-lms\">Last Man Standing</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a>), so a revived player is not eliminated, converted or demoted.</li></ul><h3 id=\"ricochet\">ricochet</h3><p>\"The best mod ever made\": a tribute to Valve's <em>Ricochet</em>. While it runs, every weapon throws glowing discs instead of firing, and your weapon is hidden from view.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>97</td></tr><tr><th>Turn on</th><td><code>sv_addmutator ricochet</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"ricochet 60\"</code>; <code>\"ricochet 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (discs) and client (hidden view model, crosshair label \"Ricochet\")</td></tr><tr><th>HUD icon</th><td><code>ricochet</code></td></tr><tr><th>Primary</th><td>one disc, up to 3 in flight, 0.5 s between throws</td></tr><tr><th>Secondary</th><td>three discs side by side, only when none are in flight</td></tr><tr><th>Disc</th><td>speed 1000, 25 damage (<code>sk_plr_crowbar</code>), 1200 push; head/chest hit = instant kill and decapitation</td></tr></table><ul><li>Discs bounce off walls; after 3 bounces they home back to you, and after 8 they return on their own. Catching a returning disc frees its slot for a new throw.</li><li>A disc that hits an enemy player shoves them hard and deals crowbar damage; a hit on the head, chest or the generic hitbox kills outright and pops their head off. The same disc cannot hit the same victim again for 2 seconds. Teammates are ignored, and discs only hit players (not monsters).</li><li>Discs are coloured by team (trail and glow). The disc model is <code>models/w_grenade.mdl</code>.</li><li>Force grab and weapon throwing are off; taunts and kicks no longer holster your weapon; off-hand grenades still work. The <a data-search=\"hotfingers\">hotfingers</a> instant mutator refuses to run.</li><li>Blocked in GunGame, where it would break weapon progression.</li></ul><div class=\"warn\">Bugs: when two enemy discs collide, the code plays <code>dischit.wav</code> (<code>dlls/disc.cpp:234</code>), a Ricochet sound that Cold Ice neither precaches nor ships. And a disc whose owner has left the server dereferences the missing owner when it tries to fly home (<code>dlls/disc.cpp:280-282</code>).</div><h3 id=\"rocketbees\">rocketbees</h3><p>\"Explosive bees\": everyone gets the <a href=\"#/p/weapon-hornetgun\">hornet gun</a> (and switches to it), and hornets can explode on impact.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>98</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rocketbees</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rocketbees 60\"</code>; <code>\"rocketbees 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>rocketbees</code></td></tr></table><ul><li>When a hornet hits something that can be damaged, there is a 1-in-3 chance of a small explosion: three times the hornet's damage in a 32-unit radius (blast and burn).</li><li>It applies to every hornet, including monster hornets and the ones released by <a href=\"#/p/mut-b-noreload-paper/notthebees\">notthebees</a>.</li></ul><div class=\"warn\">Bug: in the other two out of three hits the hornet does no damage at all, because the normal hornet damage sits in the <code>else</code> branch of the rocketbees check (<code>dlls/hornet.cpp:465-489</code>). So rocketbees makes the hornet gun weaker against single targets, not stronger. Docs say only \"hornets are explosive\" (<code>server_commands.txt:242</code>).</div><h3 id=\"rocketcrowbar\">rocketcrowbar</h3><p>Everyone gets the <a href=\"#/p/weapon-rocketcrowbar\">rocket crowbar</a> and switches to it, and every rocket launched through the RPG code turns into the rocket crowbar's wobbly \"drunk\" rocket.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>99</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rocketcrowbar</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rocketcrowbar 60\"</code>; <code>\"rocketcrowbar 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-snowball\">Snowball</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>rocketcrowbar</code></td></tr></table><ul><li>Drunk rockets replace the rockets of the <a href=\"#/p/weapon-rpg\">RPG</a> and <a href=\"#/p/weapon-dual-rpg\">dual RPG</a>, of the <a href=\"#/p/mut-b-rockets-slide/rockets\">rockets</a> mutator and of monsters under <a href=\"#/p/mut-b-railguns-rocketjump/rocketenemies\">rocketenemies</a>. They keep the classname <code>rpg_rocket</code>, so kill credit and rocket jumps still work.</li><li>Sentry turret rockets are created directly and stay straight.</li></ul><div class=\"note\">Docs vs code: \"makes all rockets act drunk\" (<code>server_commands.txt:243</code>); sentry rockets (<code>dlls/turret.cpp:1237</code>) are not affected.</div><h3 id=\"rocketenemies\">rocketenemies</h3><p>The GoldenEye 007 cheat: every enemy monster fires rockets at you, even the ones without a gun.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>100</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rocketenemies</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rocketenemies 60\"</code>; <code>\"rocketenemies 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>every multiplayer mode except <a href=\"#/p/mode-horde\">Horde</a> (<code>CHalfLifeMultiplay::MutatorAllowed</code>)</td></tr><tr><th>Single player</th><td>allowed; this is where it is meant to be played</td></tr><tr><th>Runs on</th><td>server (<code>dlls/monsters.cpp</code>, <code>combat.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>rocketenemies</code></td></tr></table><ul><li>Monsters that shoot bullets fire a rocket instead, and their bullets are suppressed completely.</li><li>Every other hostile monster also fires at a player it can see, if the target is at least 160 units away and the line is clear (no rockets into a wall or a squadmate).</li><li>Each monster fires at most one rocket every 2.5&ndash;4.5 seconds, and the rockets do half the damage of a player's RPG rocket, so a room full of enemies is survivable.</li><li>\"Enemy\" means a hostile monster: not allies, passive humans, insects, or anything a player owns (snarks, hornets, player sentries). Frozen or hit-stunned monsters do not fire.</li><li>Combined with <a data-search=\"cantaim\">cantaim</a>, the rockets fly off course too.</li></ul><div class=\"note\">It is listed in the vote menu and the Create Server list (\"rocketenemies (sp/horde only)\"), but in any multiplayer mode other than Horde the server refuses it with \"has been filtered in this mode\".</div><h3 id=\"rocketjump\">rocketjump</h3><p>Classic rocket jumping: your own rockets launch you high but cost you very little health.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>101</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rocketjump</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rocketjump 60\"</code>; <code>\"rocketjump 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>dlls/combat.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>rocketjump</code></td></tr></table><ul><li>Applies to blast damage from your own <code>rpg_rocket</code> (<a href=\"#/p/weapon-rpg\">RPG</a>, dual RPG, the rockets mutator) and your own rocket crowbar rockets.</li><li>The health you lose is capped at 12 per blast, but the knockback is computed from the full damage.</li><li>If the rocket explodes below you, the push gets up to 65% stronger (full bonus at 64 units below your centre) and is angled upwards.</li><li>The burn part of the blast is removed for the self hit, so you are not set on fire.</li></ul><div class=\"tip\">Look down, jump, fire: with the cap at 12 health you can chain several rocket jumps on a full health bar.</div>",
+   "entries": [
+    {
+     "anchor": "railguns",
+     "name": "railguns (mutator)",
+     "summary": "railguns: everyone gets dual railguns and full uranium.",
+     "keywords": [
+      "weapon_dual_railgun",
+      "uranium"
+     ]
+    },
+    {
+     "anchor": "randomweapon",
+     "name": "randomweapon (mutator)",
+     "summary": "randomweapon: a random weapon on every spawn.",
+     "keywords": [
+      "mp_randomweapon",
+      "random weapon"
+     ]
+    },
+    {
+     "anchor": "rats",
+     "name": "rats (mutator)",
+     "summary": "rats: explosive rats spawn with the runes and chase players.",
+     "keywords": [
+      "monster_rat",
+      "bigrat",
+      "explosive rats"
+     ]
+    },
+    {
+     "anchor": "regen",
+     "name": "regen (mutator)",
+     "summary": "regen: +1 health then armour per second.",
+     "keywords": [
+      "regenerate",
+      "heal",
+      "armor"
+     ]
+    },
+    {
+     "anchor": "revive",
+     "name": "revive (mutator)",
+     "summary": "revive: first lethal player kill per life revives you in place.",
+     "keywords": [
+      "second life",
+      "respawn"
+     ]
+    },
+    {
+     "anchor": "ricochet",
+     "name": "ricochet (mutator)",
+     "summary": "ricochet: weapons throw Ricochet discs.",
+     "keywords": [
+      "disc",
+      "decapitate",
+      "valve ricochet"
+     ]
+    },
+    {
+     "anchor": "rocketbees",
+     "name": "rocketbees (mutator)",
+     "summary": "rocketbees: hornet gun for all, hornets may explode.",
+     "keywords": [
+      "hornet",
+      "weapon_hornetgun",
+      "bees"
+     ]
+    },
+    {
+     "anchor": "rocketcrowbar",
+     "name": "rocketcrowbar (mutator)",
+     "summary": "rocketcrowbar: rocket crowbar for all, drunk rockets.",
+     "keywords": [
+      "drunk rocket",
+      "weapon_rocketcrowbar"
+     ]
+    },
+    {
+     "anchor": "rocketenemies",
+     "name": "rocketenemies (mutator)",
+     "summary": "rocketenemies: monsters fire rockets (single player and Horde).",
+     "keywords": [
+      "goldeneye",
+      "monsters",
+      "horde"
+     ]
+    },
+    {
+     "anchor": "rocketjump",
+     "name": "rocketjump (mutator)",
+     "summary": "rocketjump: self rocket damage capped at 12.",
+     "keywords": [
+      "rocket jump",
+      "self damage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-rockets-slide",
+   "title": "Mutators: rockets to slide",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 440,
+   "summary": "rockets, sanic, santahat, sildenafil, skyhook, sleepy and slide: real behaviour, numbers, mode blocks and docs-vs-code notes.",
+   "keywords": [
+    "rockets",
+    "sanic",
+    "santahat",
+    "sildenafil",
+    "skyhook",
+    "sleepy",
+    "slide",
+    "mutator",
+    "bonus rocket",
+    "sprite",
+    "sonic",
+    "santa hat",
+    "hohoho",
+    "christmas",
+    "blue",
+    "fast weapons",
+    "sky",
+    "gib",
+    "blackout",
+    "selaco"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-rockets-slide/rockets\">rockets</a>, <a href=\"#/p/mut-b-rockets-slide/sanic\">sanic</a>, <a href=\"#/p/mut-b-rockets-slide/santahat\">santahat</a>, <a href=\"#/p/mut-b-rockets-slide/sildenafil\">sildenafil</a>, <a href=\"#/p/mut-b-rockets-slide/skyhook\">skyhook</a>, <a href=\"#/p/mut-b-rockets-slide/sleepy\">sleepy</a>, <a href=\"#/p/mut-b-rockets-slide/slide\">slide</a>. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>).</p><h3 id=\"rockets\">rockets</h3><p>\"More rockets, more fun\": attacking sometimes fires a bonus rocket.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>102</td></tr><tr><th>Turn on</th><td><code>sv_addmutator rockets</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"rockets 60\"</code>; <code>\"rockets 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>CGameRules::WeaponMutators</code>)</td></tr><tr><th>HUD icon</th><td><code>rockets</code></td></tr></table><p>About one attack in eleven (a 1-in-11 roll each time the server runs your weapon's attack) also launches a free rocket from your shoulder, in the direction you aim (plus your own speed). It costs no ammo, works with any weapon, melee included, but not while you are zoomed in or in the middle of a grenade throw or a charge. The rockets, <a data-search=\"grenades\">grenades</a> and <a href=\"#/p/mut-b-slowbullets-stomponhead/snowballs\">snowballs</a> mutators share one 0.75-second cooldown, so at most one free projectile comes out every 0.75 s.</p><ul><li>The rocket is a normal <code>rpg_rocket</code> owned by you: under <a href=\"#/p/mut-b-railguns-rocketjump/rocketcrowbar\">rocketcrowbar</a> it is a drunk rocket, under <a href=\"#/p/mut-b-railguns-rocketjump/rocketjump\">rocketjump</a> it can launch you.</li><li>Automatic weapons roll on every shot, single-shot weapons once per trigger pull.</li></ul><h3 id=\"sanic\">sanic</h3><p>\"Wtf is going on\": every player is drawn as a flat sprite from <code>sprites/sanic.spr</code> instead of their model; the docs describe the pictures as \"evil santa and sanic with a santa hat\".</p><table class=\"facts\"><tr><th>v1.3 index</th><td>103</td></tr><tr><th>Turn on</th><td><code>sv_addmutator sanic</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"sanic 60\"</code>; <code>\"sanic 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client (sprites) and server (no gibs)</td></tr><tr><th>HUD icon</th><td><code>sanic</code></td></tr></table><ul><li>The picture depends on the player slot: the sprite has three living frames and three matching death frames, and each player uses frame <em>slot mod 3</em>. A dead player switches to the death frame and fades out.</li><li>Corpses are not drawn, and players are never gibbed while sanic runs (the gib step is skipped on death).</li><li>Hitboxes are the normal player hitboxes: the sprite is drawn at the player's origin at 70% scale.</li><li>Blocked in Prop Hunt (the opaque sprite would show every disguised prop) and Shidden (the sprite ignores render modes and would show invisible dealters); both filters were new in v1.2 per the readme.</li></ul><h3 id=\"santahat\">santahat</h3><p>\"Festive headgear\": everyone wears a Santa hat (<code>models/hats.mdl</code>, body 0) and every 10 to 15 seconds says something festive.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>104</td></tr><tr><th>Turn on</th><td><code>sv_addmutator santahat</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"santahat 60\"</code>; <code>\"santahat 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client (hat) and server (voice)</td></tr><tr><th>HUD icon</th><td><code>santahat</code></td></tr></table><ul><li>Voice lines, played on the player: <code>hohoho.wav</code> (1 in 4), <code>sleighbell.wav</code> (1 in 4) or <code>merrychristmas.wav</code> (1 in 2).</li><li>Only one hat is drawn per player. When several hat mutators run at once the client picks, in this order: <a data-search=\"jack\">jack</a>, <a href=\"#/p/mut-b-rockets-slide/santahat\">santahat</a>, <a href=\"#/p/mut-b-pinball-pushy/piratehat\">piratehat</a>, <a data-search=\"marshmellow\">marshmellow</a>, <a href=\"#/p/mut-b-pinball-pushy/pumpkin\">pumpkin</a>, <a data-search=\"cowboy\">cowboy</a>. No hat is drawn while <a data-search=\"crate\">crate</a> turns players into boxes, or on disguised props in Prop Hunt.</li></ul><div class=\"note\">Docs: \"says hohoho randomly\" (<code>server_commands.txt:248</code>); the code also plays sleigh bells and \"merry christmas\", as the v1 changelog says (<code>changelog.txt:1194</code>).</div><h3 id=\"sildenafil\">sildenafil</h3><p>\"Boost your blue game\": the screen is tinted blue, and all weapons fire about three times as fast.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>105</td></tr><tr><th>Turn on</th><td><code>sv_addmutator sildenafil</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"sildenafil 60\"</code>; <code>\"sildenafil 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (weapon speed), client (tint and prediction)</td></tr><tr><th>HUD icon</th><td><code>sildenafil</code></td></tr></table><ul><li>Weapon speed works exactly like <a data-search=\"fastweapons\">fastweapons</a>: attack and reload delays are multiplied by 0.33, on the server and in client prediction. It wins over <a href=\"#/p/mut-b-slowbullets-stomponhead/slowweapons\">slowweapons</a>.</li><li>The tint (RGB 0, 113, 230 over the whole screen) is a screen effect: it needs <a data-search=\"cl_screeneffects\">cl_screeneffects</a> <code>1</code> (default) and OpenGL, not the macOS build. <a href=\"#/p/mut-b-noreload-paper/oldtime\">oldtime</a> and <a href=\"#/p/mut-b-upsidedown-xray/virtualboy\">virtualboy</a> replace the tint.</li></ul><div class=\"note\">Docs vs code: <code>server_commands.txt:249</code> says only \"screen goes blue\"; the code also gives fast weapons (<code>dlls/multiplay_gamerules.cpp:2212</code>, <code>dlls/singleplay_gamerules.cpp:83</code>), as the v1.1 changelog notes (<code>changelog.txt:323</code>).</div><h3 id=\"skyhook\">skyhook</h3><p>\"The sky's the hard limit\": get too close to a sky surface and you are gibbed.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>106</td></tr><tr><th>Turn on</th><td><code>sv_addmutator skyhook</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"skyhook 60\"</code>; <code>\"skyhook 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>CBasePlayer::PostThink</code>)</td></tr><tr><th>HUD icon</th><td><code>skyhook</code></td></tr></table><ul><li>Once per second the server traces 96 units from your eyes in the direction you look, and 96 units straight up. If either trace hits a surface whose texture is named <code>sky</code>, you die, gibbed, killed by the world.</li><li>So it is not only touching: looking at the sky from closer than 96 units, or standing under a low sky ceiling, is enough. Grappling or flying (<a data-search=\"astronaut\">astronaut</a>, <a href=\"#/p/mut-b-superjump-turrets/superjump\">superjump</a>, <a href=\"#/p/mut-b-nelliaschoice-noradar/noclip\">noclip</a>) into the sky is fatal.</li><li>Living players only, bots included.</li></ul><div class=\"note\">Docs vs code: \"if a player touches a sky texture, they are gibbed\" (<code>server_commands.txt:250</code>); the code checks a 96-unit look trace and an upward trace, once a second (<code>dlls/player.cpp:4889-4937</code>).</div><h3 id=\"sleepy\">sleepy</h3><p>You keep nodding off: every 3 seconds your screen goes fully black and fades back in over 1.75 seconds.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>107</td></tr><tr><th>Turn on</th><td><code>sv_addmutator sleepy</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"sleepy 60\"</code>; <code>\"sleepy 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (screen fade message)</td></tr><tr><th>HUD icon</th><td><code>sleepy</code></td></tr></table><p>Only human players who are alive and not spectating; bots are not affected (they would not notice anyway), which gives them an edge while it lasts.</p><h3 id=\"slide\">slide</h3><p>Everyone slides all the time: the server forces the Selaco slide (see <a href=\"#/p/acrobatics\">acrobatics</a>) on every living player, again and again, for as long as the mutator lasts.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>108</td></tr><tr><th>Turn on</th><td><code>sv_addmutator slide</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"slide 60\"</code>; <code>\"slide 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>slide</code></td></tr></table><ul><li>The keyboard trigger for slides (triple-tapping forward) is ignored while it runs, since you are sliding anyway.</li><li>When the mutator ends, the forced slide is stopped for everyone.</li><li>Bots slide too.</li></ul>",
+   "entries": [
+    {
+     "anchor": "rockets",
+     "name": "rockets (mutator)",
+     "summary": "rockets: attacks sometimes launch a free rocket.",
+     "keywords": [
+      "bonus rocket",
+      "rpg_rocket"
+     ]
+    },
+    {
+     "anchor": "sanic",
+     "name": "sanic (mutator)",
+     "summary": "sanic: players drawn as evil Santa and Sanic sprites, no gibs.",
+     "keywords": [
+      "sprite",
+      "sonic",
+      "santa"
+     ]
+    },
+    {
+     "anchor": "santahat",
+     "name": "santahat (mutator)",
+     "summary": "santahat: Santa hats and ho-ho-ho voice lines.",
+     "keywords": [
+      "santa hat",
+      "hohoho",
+      "christmas"
+     ]
+    },
+    {
+     "anchor": "sildenafil",
+     "name": "sildenafil (mutator)",
+     "summary": "sildenafil: blue screen tint plus fast weapons.",
+     "keywords": [
+      "blue",
+      "fast weapons",
+      "tint"
+     ]
+    },
+    {
+     "anchor": "skyhook",
+     "name": "skyhook (mutator)",
+     "summary": "skyhook: getting close to the sky gibs you.",
+     "keywords": [
+      "sky",
+      "gib"
+     ]
+    },
+    {
+     "anchor": "sleepy",
+     "name": "sleepy (mutator)",
+     "summary": "sleepy: black fade every 3 seconds.",
+     "keywords": [
+      "blackout",
+      "fade",
+      "sleep"
+     ]
+    },
+    {
+     "anchor": "slide",
+     "name": "slide (mutator)",
+     "summary": "slide: everyone performs the Selaco slide non-stop.",
+     "keywords": [
+      "selaco",
+      "slide"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-slowbullets-stomponhead",
+   "title": "Mutators: slowbullets to stomponhead",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 450,
+   "summary": "slowbullets, slowmo, slowweapons, snarkbar, snowballs, speedup, stahp and stomponhead: real behaviour, numbers and quirks.",
+   "keywords": [
+    "slowbullets",
+    "slowmo",
+    "slowweapons",
+    "snarkbar",
+    "snowballs",
+    "speedup",
+    "stahp",
+    "stomponhead",
+    "mutator",
+    "sv_slowbullets",
+    "sys_timescale",
+    "slow motion",
+    "fire rate",
+    "snark",
+    "crowbar",
+    "snowball",
+    "sci_pain3",
+    "stomp",
+    "mario",
+    "gib"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-slowbullets-stomponhead/slowbullets\">slowbullets</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/slowmo\">slowmo</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/slowweapons\">slowweapons</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/snarkbar\">snarkbar</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/snowballs\">snowballs</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/speedup\">speedup</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/stahp\">stahp</a>, <a href=\"#/p/mut-b-slowbullets-stomponhead/stomponhead\">stomponhead</a>. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>). Two of them, slowmo and speedup, only work in single player.</p><h3 id=\"slowbullets\">slowbullets</h3><p>\"Take it slow\": bullets become visible projectiles that you can watch (and dodge).</p><table class=\"facts\"><tr><th>v1.3 index</th><td>109</td></tr><tr><th>Turn on</th><td><code>sv_addmutator slowbullets</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"slowbullets 60\"</code>; <code>\"slowbullets 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-instagib\">Instagib</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>slowbullets</code></td></tr></table><ul><li>It sets the server cvar <a data-search=\"sv_slowbullets\">sv_slowbullets</a> to <code>2</code> while active and back to <code>0</code> when it ends (only if it is still 2). A host can get the same effect permanently with <code>sv_slowbullets 1</code>.</li><li>Every bullet fired by players and monsters is replaced by a glowing tracer object (<code>models/w_items.mdl</code>, with the <code>tracer_fire.aur</code> particle trail) that flies at 500&ndash;700 units/s and disappears after 10 seconds. Its damage comes from the bullet type (9 mm, MP5, buckshot, explosive buckshot, .357, sniper rifle).</li><li>Weapon spread is ignored: each pellet flies straight along your aim, starting up to 8 units off centre, so a shotgun blast is a tight cluster.</li><li>When the map already has 1024 or more entities, bullets go back to normal hitscan to save edicts.</li></ul><h3 id=\"slowmo\">slowmo</h3><p>Everything runs at half speed (single player only). The mutator sets the engine cvar <a data-search=\"sys_timescale\">sys_timescale</a> to 0.49 and sets it back to 1.0 when it ends.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>110</td></tr><tr><th>Turn on</th><td><code>sv_addmutator slowmo</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"slowmo 60\"</code>; <code>\"slowmo 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>every multiplayer mode (<code>CHalfLifeMultiplay::MutatorAllowed</code>); it is also left out of the mutator vote menu</td></tr><tr><th>Single player</th><td>allowed: this is the only place it works</td></tr><tr><th>Runs on</th><td>server (engine time scale)</td></tr><tr><th>HUD icon</th><td><code>slowmo</code></td></tr></table><p>If <a href=\"#/p/mut-b-slowbullets-stomponhead/speedup\">speedup</a> runs at the same time, speedup wins (it is applied after slowmo every time the mutator list changes).</p><h3 id=\"slowweapons\">slowweapons</h3><p>\"Weapons take their time\": all attack and reload delays are multiplied, so every weapon fires slowly. A \"Slow weapons\" label appears under the crosshair.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>111</td></tr><tr><th>Turn on</th><td><code>sv_addmutator slowweapons</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"slowweapons 60\"</code>; <code>\"slowweapons 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>), with a different factor (see the warning)</td></tr><tr><th>Runs on</th><td>server and client prediction</td></tr><tr><th>HUD icon</th><td><code>slowweapons</code></td></tr></table><ul><li>Factor 3 in multiplayer (on the server and in client prediction).</li><li><a data-search=\"fastweapons\">fastweapons</a> and <a href=\"#/p/mut-b-rockets-slide/sildenafil\">sildenafil</a> (factor 0.33) win over slowweapons when they run at the same time.</li><li>The three shots of <a href=\"#/p/mut-b-superjump-turrets/triplebang\">triplebang</a> are spaced by the same factor.</li></ul><div class=\"warn\">Single player uses factor 6 on the server (<code>dlls/singleplay_gamerules.cpp:86-87</code>) while the client still predicts factor 3 (<code>cl_dll/cl_util.h:290</code>, <code>cl_dll/hl/hl_weapons.cpp:246</code>), so in the campaign the weapon animations and the real fire rate disagree.</div><h3 id=\"snarkbar\">snarkbar</h3><p>Thrown crowbars release snarks: whenever a <a href=\"#/p/weapon-crowbar\">crowbar</a> you threw (its secondary throw) hits anything, five snarks burst out of the impact point in a ring.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>112</td></tr><tr><th>Turn on</th><td><code>sv_addmutator snarkbar</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"snarkbar 60\"</code>; <code>\"snarkbar 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>dlls/crowbar.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>snarkbar</code></td></tr></table><ul><li>Everyone gets a crowbar if they do not have one.</li><li>The snarks (<code>monster_snark</code>) belong to the thrower, so their kills are yours. They spawn on a small ring around the impact, pushed off the surface and tossed outwards and upwards.</li><li>The crowbars thrown by the <a data-search=\"pipevolley\">pipevolley</a> instant mutator do not release snarks (a full server would run out of entities).</li><li>With <a data-search=\"expcrowbar\">expcrowbar</a> active too, snarkbar keeps the normal crowbar model because the throw needs its animations; the thrown crowbar still explodes on impact.</li></ul><h3 id=\"snowballs\">snowballs</h3><p>\"It's snowball fight time\": attacks sometimes throw a free snowball, and the grenade launcher shoots snow.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>113</td></tr><tr><th>Turn on</th><td><code>sv_addmutator snowballs</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"snowballs 60\"</code>; <code>\"snowballs 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>snowballs</code></td></tr><tr><th>Code name</th><td><code>MUTATOR_SNOWBALL</code>; the command name is <code>snowballs</code></td></tr></table><p>About one attack in eleven (a 1-in-11 roll each time the server runs your weapon's attack) also launches a free snowball (1500 units/s, aimed with a little auto-aim). It costs no ammo, works with any weapon, melee included, but not while you are zoomed in or in the middle of a grenade throw or a charge. The snowballs, <a data-search=\"grenades\">grenades</a> and <a href=\"#/p/mut-b-slowbullets-stomponhead/snowballs\">snowballs</a> mutators share one 0.75-second cooldown, so at most one free projectile comes out every 0.75 s.</p><p>The <a href=\"#/p/weapon-glauncher\">grenade launcher</a> behaves as in the <a href=\"#/p/mode-snowball\">Snowball</a> mode while it runs: primary fire shoots snowballs, secondary fire a bouncing snowbomb that bursts into snowballs.</p><h3 id=\"speedup\">speedup</h3><p>Everything runs about one and a half times as fast (single player only): <a data-search=\"sys_timescale\">sys_timescale</a> is set to 1.49, and back to 1.0 when it ends.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>114</td></tr><tr><th>Turn on</th><td><code>sv_addmutator speedup</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"speedup 60\"</code>; <code>\"speedup 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>every multiplayer mode (<code>CHalfLifeMultiplay::MutatorAllowed</code>); it is also left out of the mutator vote menu</td></tr><tr><th>Single player</th><td>allowed: this is the only place it works</td></tr><tr><th>Runs on</th><td>server (engine time scale)</td></tr><tr><th>HUD icon</th><td><code>speedup</code></td></tr></table><p>Wins over <a href=\"#/p/mut-b-slowbullets-stomponhead/slowmo\">slowmo</a> when both are active.</p><h3 id=\"stahp\">stahp</h3><p>\"Make it stop\": sounds the server plays through its plain sound call (<code>EMIT_SOUND</code>) are replaced by the Half-Life scientist's yelp, <code>scientist/sci_pain3.wav</code>.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>115</td></tr><tr><th>Turn on</th><td><code>sv_addmutator stahp</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"stahp 60\"</code>; <code>\"stahp 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>dlls/util.h</code>, <code>EMIT_SOUND</code>)</td></tr><tr><th>HUD icon</th><td><code>stahp</code></td></tr></table><ul><li>Pain, pickup, item, door and many weapon sounds go through that call; sounds played with a pitch (<code>EMIT_SOUND_DYN</code>) and the client-predicted weapon sounds keep their normal sound.</li><li>Together with <a data-search=\"napkinstory\">napkinstory</a>, each replaced sound is randomly the scientist or <code>napkin_story.wav</code>.</li><li>Both replacement sounds are precached for every map (<code>dlls/client.cpp:2959-2960</code>).</li></ul><h3 id=\"stomponhead\">stomponhead</h3><p>Land on heads for instant gibs, Mario style. Any living player can stomp any other living player.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>116</td></tr><tr><th>Turn on</th><td><code>sv_addmutator stomponhead</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"stomponhead 60\"</code>; <code>\"stomponhead 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); there are no other players to stomp</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>stomponhead</code></td></tr></table><ul><li>Everyone's gravity is lowered to 70% while it runs, for longer hops (players who already have lower gravity keep theirs). Normal gravity returns when it ends.</li><li>When you land after falling at 200 units/s or more, every living player within 48 units of you whose origin is not more than 36 units above yours is killed and gibbed, with a puff of smoke and a chat line \"[StompOnHead] <em>you</em> stomped <em>victim</em>!\". You bounce up at 250 units/s.</li><li>The stomp ignores god mode, spawn protection and teams: teammates can be stomped.</li><li>If another rule vetoes the kill (for example <a data-search=\"headshot\">headshot</a>), the victim keeps their health.</li><li>In <a href=\"#/p/mode-shidden\">Shidden</a> the same stomp is part of the mode (dealters on smelters); the mutator opens it to everyone.</li></ul><div class=\"warn\">The code never checks that the victim is <em>below</em> you: a hard landing right next to someone on the same floor (within 48 units) gibs them too (<code>dlls/player.cpp:4723-4726</code>). Mind your landings near teammates.</div>",
+   "entries": [
+    {
+     "anchor": "slowbullets",
+     "name": "slowbullets (mutator)",
+     "summary": "slowbullets: bullets become slow visible projectiles.",
+     "keywords": [
+      "sv_slowbullets",
+      "tracer",
+      "dodge"
+     ]
+    },
+    {
+     "anchor": "slowmo",
+     "name": "slowmo (mutator)",
+     "summary": "slowmo: half-speed time scale, single player only.",
+     "keywords": [
+      "sys_timescale",
+      "slow motion"
+     ]
+    },
+    {
+     "anchor": "slowweapons",
+     "name": "slowweapons (mutator)",
+     "summary": "slowweapons: all weapons fire three times slower.",
+     "keywords": [
+      "fire rate",
+      "slow"
+     ]
+    },
+    {
+     "anchor": "snarkbar",
+     "name": "snarkbar (mutator)",
+     "summary": "snarkbar: thrown crowbars release five snarks.",
+     "keywords": [
+      "snark",
+      "crowbar",
+      "monster_snark"
+     ]
+    },
+    {
+     "anchor": "snowballs",
+     "name": "snowballs (mutator)",
+     "summary": "snowballs: attacks may throw free snowballs.",
+     "keywords": [
+      "snowball",
+      "glauncher"
+     ]
+    },
+    {
+     "anchor": "speedup",
+     "name": "speedup (mutator)",
+     "summary": "speedup: 1.5x time scale, single player only.",
+     "keywords": [
+      "sys_timescale",
+      "fast"
+     ]
+    },
+    {
+     "anchor": "stahp",
+     "name": "stahp (mutator)",
+     "summary": "stahp: many sounds replaced by a scientist yelp.",
+     "keywords": [
+      "sound",
+      "sci_pain3",
+      "stop"
+     ]
+    },
+    {
+     "anchor": "stomponhead",
+     "name": "stomponhead (mutator)",
+     "summary": "stomponhead: landing on players gibs them.",
+     "keywords": [
+      "stomp",
+      "mario",
+      "gib"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-superjump-turrets",
+   "title": "Mutators: superjump to turrets",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 460,
+   "summary": "superjump, thirdperson, three, tinnitus, toilet, topsyturvy, triplebang and turrets: real behaviour, numbers and bugs.",
+   "keywords": [
+    "superjump",
+    "thirdperson",
+    "three",
+    "tinnitus",
+    "toilet",
+    "topsyturvy",
+    "triplebang",
+    "turrets",
+    "mutator",
+    "sv_jumpheight",
+    "camera",
+    "third person",
+    "random mutators",
+    "buzz",
+    "upside down",
+    "burst",
+    "sentry",
+    "monster_sentry",
+    "turret",
+    "tinnitus_start"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-superjump-turrets/superjump\">superjump</a>, <a href=\"#/p/mut-b-superjump-turrets/thirdperson\">thirdperson</a>, <a href=\"#/p/mut-b-superjump-turrets/three\">three</a>, <a href=\"#/p/mut-b-superjump-turrets/tinnitus\">tinnitus</a>, <a href=\"#/p/mut-b-superjump-turrets/toilet\">toilet</a>, <a href=\"#/p/mut-b-superjump-turrets/topsyturvy\">topsyturvy</a>, <a href=\"#/p/mut-b-superjump-turrets/triplebang\">triplebang</a>, <a href=\"#/p/mut-b-superjump-turrets/turrets\">turrets</a>. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>).</p><h3 id=\"superjump\">superjump</h3><p>\"Higher than ever\": the server sets <a data-search=\"sv_jumpheight\">sv_jumpheight</a> to 299 (default 45) and turns off fall damage in multiplayer.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>117</td></tr><tr><th>Turn on</th><td><code>sv_addmutator superjump</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"superjump 60\"</code>; <code>\"superjump 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>), but fall damage still applies there (see the warning)</td></tr><tr><th>Runs on</th><td>server (cvar <code>sv_jumpheight</code>, sent to player movement)</td></tr><tr><th>HUD icon</th><td><code>superjump</code></td></tr></table><ul><li>Jump speed is <code>sqrt(2 &times; 800 &times; sv_jumpheight)</code>: 268 units/s normally, about 692 units/s with superjump, so a jump reaches roughly 299 units instead of 45 under normal gravity.</li><li>When it ends the cvar is set back to 45, but only if it is still 299. A host who uses another <code>sv_jumpheight</code> gets 45 back, not their own value.</li><li>Combine with <a href=\"#/p/mut-b-pinball-pushy/pogo\">pogo</a> for a very bouncy minute, and watch out for <a href=\"#/p/mut-b-rockets-slide/skyhook\">skyhook</a>.</li></ul><div class=\"note\">Docs vs code: \"jump three times the height\" (<code>server_commands.txt:261</code>, <code>changelog.txt:1184</code>). The code makes the jump about 6.6 times as high (299 vs 45), with about 2.6 times the take-off speed (<code>dlls/gamerules.cpp:719-725</code>, <code>pm_shared/pm_shared.c</code> <code>PM_Jump</code>).</div><div class=\"warn\">Single player: only the multiplayer rules skip fall damage (<code>dlls/multiplay_gamerules.cpp:2656</code>); <code>CHalfLifeRules::FlPlayerFallDamage</code> (<code>dlls/singleplay_gamerules.cpp:154</code>) has no superjump check, so a superjump in the campaign can kill you on landing.</div><h3 id=\"thirdperson\">thirdperson</h3><p>\"See yourself die\": everyone's camera switches to third person for the duration, and back to first person when it ends.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>118</td></tr><tr><th>Turn on</th><td><code>sv_addmutator thirdperson</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"thirdperson 60\"</code>; <code>\"thirdperson 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-ctf\">Capture the Flag</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client (camera, own life bar) and server (gun position)</td></tr><tr><th>HUD icon</th><td><code>thirdperson</code></td></tr></table><ul><li>Shots leave from over your right shoulder: the server moves your gun position 14 units to the right.</li><li>Your own life bar is drawn above your head, as for other players.</li><li>All the v1.2 third-person camera improvements apply (your model turns see-through when the camera is pushed close by walls; no punch-angle shake).</li><li>Blocked in the modes that switch players to third person themselves (holding the egon, the chumtoad or the flag, being a skeleton, Loot and Kick the Snowball cameras), where the two would fight over the camera.</li></ul><h3 id=\"three\">three</h3><p>\"Three mutators at once\": <code>three</code> is not an effect of its own. Applying it queues three random mutators, which start one after another over the next three seconds.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>119</td></tr><tr><th>Turn on</th><td><code>sv_addmutator three</code> (or vote it)</td></tr><tr><th>Lasts</th><td>each picked mutator lasts the normal <code>sv_mutatortime</code>; a duration given to <code>three</code> itself is ignored</td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td>none (it is never active itself; each picked mutator shows its own icon)</td></tr></table><ul><li>The picks come from the same random pool as chaos mode: every mutator the current game mode allows, minus anything listed in <a data-search=\"sv_chaosfilter\">sv_chaosfilter</a> (default <code>itemsexplode;</code>), minus chaos itself. The pool is drawn without repeats until it is empty, then refilled. The filter is a substring match (<code>dlls/gamerules.cpp:1267</code>; the vote menu's RANDOM button uses the same test, <code>dlls/multiplay_gamerules.cpp:430</code>), so filtering <code>nelliaschoice</code> also drops <a data-search=\"ice\">ice</a> and filtering <a data-search=\"ammoregen\">ammoregen</a> also drops <a href=\"#/p/mut-b-railguns-rocketjump/regen\">regen</a>.</li><li>The pool contains <code>three</code> too, so a pick of three adds three more.</li><li>A pick that is already running is wasted (a mutator cannot run twice), so you may end up with fewer than three new mutators.</li><li>The picks are put at the front of <a data-search=\"sv_mutatorlist\">sv_mutatorlist</a>, the queue that votes also use.</li></ul><pre>sv_addmutator three</pre><h3 id=\"tinnitus\">tinnitus</h3><p>\"Ringing in your ears\": almost every game sound is turned way down and a loud buzz plays in your head.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>120</td></tr><tr><th>Turn on</th><td><code>sv_addmutator tinnitus</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"tinnitus 60\"</code>; <code>\"tinnitus 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (sound volumes) and client (<code>cl_dll/mutator_tinnitus.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>tinnitus</code></td></tr><tr><th>Sound</th><td><code>sound/tinnitus_buzz.wav</code> (41 s, looped, volume 0.85, no attenuation)</td></tr></table><ul><li>Server sounds are cut to 10%. Sounds that go through the plain <code>EMIT_SOUND</code> call are cut twice, to 1%; ambient sounds to 10%.</li><li>On the client, everything played through the event sound function (predicted gunfire, impacts) is cut to 5% by a hook, model-event and other predicted weapon sounds to 10% or less, and HUD sounds to 5%.</li><li>Footsteps are silenced completely (the same physics flag Prop Hunt uses for props).</li><li>The buzz starts when the mutator starts and is stopped when it ends or the mutator list is cleared.</li></ul><div class=\"note\">For modders: the client toggles the effect with its own console commands <code>tinnitus_start</code> and <code>tinnitus_stop</code>, which the HUD issues when the mutator appears or expires.</div><h3 id=\"toilet\">toilet</h3><p>\"Why are there toilets?\": every player's model swaps body parts and becomes either a toilet or a camera head, chosen at random per player.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>121</td></tr><tr><th>Turn on</th><td><code>sv_addmutator toilet</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"toilet 60\"</code>; <code>\"toilet 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (model body groups)</td></tr><tr><th>HUD icon</th><td><code>toilet</code></td></tr></table><ul><li>The choice is rolled again at every spawn and every time the mutator list changes, so people switch between toilet and camera during the round.</li><li>It uses body groups of Cold Ice's player models (head and body groups 0&ndash;2). Players are put back to the normal body when it ends.</li><li>If <a data-search=\"jeepathon\">jeepathon</a> runs too, the toilet look is applied after the jeep.</li><li>Head and chest kills no longer swap in the headless body group while it runs.</li></ul><h3 id=\"topsyturvy\">topsyturvy</h3><p>Everything is turned upside down, single player only. Your view is rolled 180 degrees by the player movement code, your first-person weapon is flipped, and mouse look and turn/strafe keys are mirrored so they still follow the picture on screen.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>122</td></tr><tr><th>Turn on</th><td><code>sv_addmutator topsyturvy</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"topsyturvy 60\"</code>; <code>\"topsyturvy 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>every multiplayer mode (<code>CHalfLifeMultiplay::MutatorAllowed</code>); also left out of the vote menu</td></tr><tr><th>Single player</th><td>allowed: this is the only place it works</td></tr><tr><th>Runs on</th><td>server (physinfo <code>topsy</code>) and client</td></tr><tr><th>HUD icon</th><td>none (see the bug note)</td></tr></table><ul><li>Wall-climb traces are flipped while it runs.</li><li>For an upside-down view in multiplayer use <a href=\"#/p/mut-b-upsidedown-xray/upsidedown\">upsidedown</a>.</li></ul><div class=\"warn\">Bug: <code>sprites/hud.txt</code> has no <code>topsyturvy</code> sprite, so no status icon or timer bar is shown and the client logs \"[Mutators] Missing HUD sprite alias 'topsyturvy'\" in developer mode (<code>cl_dll/status_icons.cpp</code>). The vote-menu text is also just \"topsyturvy\" (no <code>CI_MD_topsyturvy</code> line in <code>titles.txt</code>).</div><h3 id=\"triplebang\">triplebang</h3><p>\"Every trigger pulls three shots\": each attack fires three times, for the ammo of one.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>123</td></tr><tr><th>Turn on</th><td><code>sv_addmutator triplebang</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"triplebang 60\"</code>; <code>\"triplebang 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server and client prediction</td></tr><tr><th>HUD icon</th><td><code>triplebang</code></td></tr></table><ul><li>Most guns and melee weapons (pistols, SMGs, shotguns, chainguns, rifles, crossbow, freeze gun, RPGs, grenade launcher, cannon, flamethrowers, gauss, hornet guns, railguns, crowbar, knife, wrenches, fists) fire the two extra shots 0.15 seconds apart (times the weapon speed factor of fast or slow weapons). Fire input is locked until the burst is done.</li><li>Weapons not on either list fire all three at once.</li><li>Skipped completely: chainsaw, gravity gun, portal gun, egon, hand grenade, satchel, tripmine, snark, chumtoad, snowball, nuke, vest and zap gun.</li><li>Ammo is put back after each extra shot, so only the first shot costs ammo. A shot that clicks empty cancels the burst.</li><li>The bonus rockets, grenades and snowballs of the rockets, grenades and snowballs mutators, and the <a href=\"#/p/mut-b-pinball-pushy/pushy\">pushy</a> knockback, happen once per trigger pull, not per shot.</li></ul><h3 id=\"turrets\">turrets</h3><p>\"They shoot everyone\": sentry guns (<code>monster_sentry</code>, <code>models/w_sentry.mdl</code>) are tossed onto the map and fire at players.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>124</td></tr><tr><th>Turn on</th><td><code>sv_addmutator turrets</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"turrets 60\"</code>; <code>\"turrets 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode); in practice none appear in <a href=\"#/p/mode-prophunt\">Prop Hunt</a> (no runes there)</td></tr><tr><th>Single player</th><td>allowed, but none appear (no rune spawner in single player)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>turrets</code></td></tr></table><p><strong>How the spawns really happen.</strong> Nothing is spawned when the mutator starts. Rats, sentries (and <a data-search=\"barrels\">barrels</a>) are created only as a side effect of the rune spawner (<code>CWorldRunes::CreateRune</code>, <code>dlls/items.cpp:1307-1400</code>): that spawner exists only when <a data-search=\"mp_allowrunes\">mp_allowrunes</a> is not 0 at map start, runs 5 seconds after the map loads and then every 30 seconds, and tries to create one rune per two players (plus one, at most 9). Each rune that actually spawns brings two waves with it. A rune attempt gives up early, with no rats or sentries either, when the game mode refuses that rune, when the map has no <code>info_player_deathmatch</code>, or, with <code>mp_allowrunes 1</code> (the default, one of each rune), when that rune is already lying around or held. Spawn spots are random <code>info_intermission</code>, <code>info_player_start</code>, health kit, battery and ammo entities on the map. For turrets, each wave is one sentry, thrown out with a random speed of up to 400 units/s, so one rune brings two sentries.</p><ul><li>A sentry has <code>sk_sentry_health</code> health (40 on skills 1&ndash;2, 50 on skill 3 in <code>skill.cfg</code>), switches itself on at once, and fires MP5-type bullets (<code>weapons/hks1-3.wav</code>). About one shot in ten also launches a rocket, followed by a one second pause.</li><li>Sentries are allies of each other and never shoot each other. They have no owner, so their kills are not credited to a player.</li><li>After 25 seconds a sentry fades out as soon as it is searching (has no target); a destroyed sentry fades out too. They are not removed when the mutator ends.</li></ul><div class=\"note\">Docs vs code: \"sentry guns randomly appear\" (<code>server_commands.txt:268</code>). They only appear when a rune spawns, so with <code>mp_allowrunes 0</code> the mutator does nothing (<code>dlls/items.cpp:1342</code>).</div>",
+   "entries": [
+    {
+     "anchor": "superjump",
+     "name": "superjump (mutator)",
+     "summary": "superjump: jump height 299 and no fall damage in multiplayer.",
+     "keywords": [
+      "sv_jumpheight",
+      "high jump"
+     ]
+    },
+    {
+     "anchor": "thirdperson",
+     "name": "thirdperson (mutator)",
+     "summary": "thirdperson: everyone plays in third person.",
+     "keywords": [
+      "camera",
+      "third person"
+     ]
+    },
+    {
+     "anchor": "three",
+     "name": "three (mutator)",
+     "summary": "three: queues three random mutators.",
+     "keywords": [
+      "random mutators",
+      "sv_mutatorlist"
+     ]
+    },
+    {
+     "anchor": "tinnitus",
+     "name": "tinnitus (mutator)",
+     "summary": "tinnitus: muffled sound and a loud buzz.",
+     "keywords": [
+      "buzz",
+      "volume",
+      "tinnitus_buzz"
+     ]
+    },
+    {
+     "anchor": "toilet",
+     "name": "toilet (mutator)",
+     "summary": "toilet: players become toilets or camera heads.",
+     "keywords": [
+      "toilet",
+      "camera head"
+     ]
+    },
+    {
+     "anchor": "topsyturvy",
+     "name": "topsyturvy (mutator)",
+     "summary": "topsyturvy: upside-down world, single player only.",
+     "keywords": [
+      "upside down",
+      "flip"
+     ]
+    },
+    {
+     "anchor": "triplebang",
+     "name": "triplebang (mutator)",
+     "summary": "triplebang: three shots per trigger pull.",
+     "keywords": [
+      "burst",
+      "three shots"
+     ]
+    },
+    {
+     "anchor": "turrets",
+     "name": "turrets (mutator)",
+     "summary": "turrets: sentry guns spawn with the runes.",
+     "keywords": [
+      "sentry",
+      "monster_sentry",
+      "turret"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-b-upsidedown-xray",
+   "title": "Mutators: upsidedown to xray",
+   "category": "Mutators",
+   "section": "Mutators N–Z",
+   "order": 470,
+   "summary": "upsidedown, vampire, vested, victor, virtualboy, volatile, vvvvvv, waterhurt, weakenemies and xray: real behaviour, numbers and docs-vs-code notes.",
+   "keywords": [
+    "upsidedown",
+    "vampire",
+    "vested",
+    "victor",
+    "virtualboy",
+    "volatile",
+    "vvvvvv",
+    "waterhurt",
+    "weakenemies",
+    "xray",
+    "mutator",
+    "upside down",
+    "lifesteal",
+    "weapon_vest",
+    "weaponbox",
+    "virtual boy",
+    "explode",
+    "gravity flip",
+    "ceiling",
+    "water",
+    "goldeneye",
+    "see through",
+    "wallhack"
+   ],
+   "html": "<p>Timed mutators <a href=\"#/p/mut-b-upsidedown-xray/upsidedown\">upsidedown</a>, <a href=\"#/p/mut-b-upsidedown-xray/vampire\">vampire</a>, <a href=\"#/p/mut-b-upsidedown-xray/vested\">vested</a>, <a href=\"#/p/mut-b-upsidedown-xray/victor\">victor</a>, <a href=\"#/p/mut-b-upsidedown-xray/virtualboy\">virtualboy</a>, <a href=\"#/p/mut-b-upsidedown-xray/volatile\">volatile</a>, <a href=\"#/p/mut-b-upsidedown-xray/vvvvvv\">vvvvvv</a>, <a href=\"#/p/mut-b-upsidedown-xray/waterhurt\">waterhurt</a>, <a href=\"#/p/mut-b-upsidedown-xray/weakenemies\">weakenemies</a>, <a href=\"#/p/mut-b-upsidedown-xray/xray\">xray</a>, the last ten of the list. Start them with a vote, chaos mode or <code>sv_addmutator</code>; they end on their own (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">full list</a>).</p><h3 id=\"upsidedown\">upsidedown</h3><p>\"Why is everything upside down?\": your whole view is rolled 180 degrees. To keep you playable, mouse look is mirrored on both axes, and the turn keys, strafe keys and look up/down keys are swapped, so the controls follow the picture on the screen.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>125</td></tr><tr><th>Turn on</th><td><code>sv_addmutator upsidedown</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"upsidedown 60\"</code>; <code>\"upsidedown 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/view.cpp</code>, <code>input.cpp</code>, <code>inputw32.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>upsidedown</code></td></tr></table><ul><li>Spectators keep a normal view.</li><li>It is the multiplayer cousin of the single-player-only <a href=\"#/p/mut-b-superjump-turrets/topsyturvy\">topsyturvy</a>. Stacked with <a data-search=\"mirror\">mirror</a> or with the ceiling walk of <a href=\"#/p/mut-b-upsidedown-xray/vvvvvv\">vvvvvv</a>, the flips combine.</li></ul><div class=\"note\">The docs say \"reverses up and down views\" (<code>server_commands.txt</code>); the code rolls the whole view and mirrors the controls to match.</div><h3 id=\"vampire\">vampire</h3><p>\"Deal damage to drain health\": every player heals by half of the health they take away from others.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>126</td></tr><tr><th>Turn on</th><td><code>sv_addmutator vampire</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"vampire 60\"</code>; <code>\"vampire 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>dlls/combat.cpp</code>, <code>player.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>vampire</code> (the vampire rune picture)</td></tr></table><ul><li>Only health actually removed counts: damage soaked by armour, blocked by god mode or beyond the victim's remaining health heals nothing. Hurting yourself heals nothing.</li><li>Works on players and monsters you hurt. The healing is added on your next think, up to your maximum health, with a short red flash.</li><li>It is the same effect as the vampire rune; holding the rune during the mutator does not double it.</li></ul><h3 id=\"vested\">vested</h3><p>\"Explosive fun for everyone\": everyone gets the <a href=\"#/p/weapon-vest\">suicide vest</a> and switches to it.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>127</td></tr><tr><th>Turn on</th><td><code>sv_addmutator vested</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"vested 60\"</code>; <code>\"vested 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-snowball\">Snowball</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>vested</code></td></tr></table><ul><li>Given at the start and to anyone who spawns or lacks it whenever the mutator list changes.</li><li>Anyone killed while the vest is in their hands blows up anyway (that is the vest's own rule, shared with <a href=\"#/p/mut-b-upsidedown-xray/volatile\">volatile</a>).</li></ul><h3 id=\"victor\">victor</h3><p>To the victor go the spoils: when you are fragged, your dropped weapon box flies straight to the player who fragged you and only they can pick it up.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>128</td></tr><tr><th>Turn on</th><td><code>sv_addmutator victor</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"victor 60\"</code>; <code>\"victor 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); nothing is dropped there</td></tr><tr><th>Runs on</th><td>server (<code>CWeaponBox</code>)</td></tr><tr><th>HUD icon</th><td><code>victor</code></td></tr><tr><th>Magnet time</th><td>up to 10 seconds per box</td></tr></table><ul><li>The box flies through walls (no collision), at up to 600 units/s, slowing down as it gets close, and is delivered when it comes within 24 units of the fragger.</li><li>While it is homing, nobody else can touch it. The magnet stops if the fragger dies or leaves, if 10 seconds pass, or if the mutator ends; the box then drops to the floor like a normal weapon box and anyone can take it (it still disappears after its usual 30 seconds).</li><li>No box flies when you kill yourself. In <a href=\"#/p/mode-busters\">Busters</a>, only the egon box is magnetised.</li></ul><h3 id=\"virtualboy\">virtualboy</h3><p>\"Red and black, like a 1995 headset\": the game is shown as on a Nintendo Virtual Boy, a low-resolution image of red LEDs on black.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>129</td></tr><tr><th>Turn on</th><td><code>sv_addmutator virtualboy</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"virtualboy 60\"</code>; <code>\"virtualboy 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-shidden\">Shidden</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/mutator_virtualboy.cpp</code>, GLSL shaders)</td></tr><tr><th>HUD icon</th><td><code>virtualboy</code></td></tr></table><ul><li>The 3D view is redrawn on a grid of square LED cells about 224 rows high, with four shades (off and three brightness levels), ordered dithering, and a brightness boost because most maps are dark.</li><li>Geometric edges light up as bright red wires that dim with distance.</li><li>After the HUD is drawn, a second pass turns the whole window, HUD included, red monochrome.</li><li>It replaces the blue tint of <a href=\"#/p/mut-b-rockets-slide/sildenafil\">sildenafil</a>, and keeps <a data-search=\"linemode\">linemode</a> from inverting the colours.</li><li>Needs OpenGL shader support (the console prints \"virtualboy: ..., effect disabled\" otherwise); not in software mode, on Xash3D or in the macOS build.</li><li>Blocked in Shidden: translucent dealters still write depth, so the wireframe edges would outline them.</li></ul><h3 id=\"volatile\">volatile</h3><p>\"Things get crazy\": every player who dies explodes like a suicide vest, and every kick explodes.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>130</td></tr><tr><th>Turn on</th><td><code>sv_addmutator volatile</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"volatile 60\"</code>; <code>\"volatile 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>); there dying monsters explode too</td></tr><tr><th>Runs on</th><td>server</td></tr><tr><th>HUD icon</th><td><code>volatile</code></td></tr></table><ul><li>A dead player blows up with the vest blast (<code>sk_plr_vest</code>, 200 damage in <code>skill.cfg</code>) and is gibbed. The blast belongs to the dead player, so anyone it kills is their frag: chain reactions are common.</li><li>Kicks: wherever a kick lands, a small explosion does kick damage (<code>sk_plr_kick</code>, 20) in a 75-unit radius, with an explosion sprite (the ice version with ice sprites on).</li><li>Single player: every monster that dies explodes the same way and is gibbed. In multiplayer, Horde monsters do not.</li><li>Gibbed bodies release no <a href=\"#/p/mut-b-noreload-paper/notthebees\">notthebees</a> hornets.</li></ul><div class=\"note\">Docs: \"where players blow up when fragged\" (<code>server_commands.txt:275</code>); the exploding kicks (<code>dlls/weapons.cpp:3637</code>, added per <code>changelog.txt:630</code>) are not mentioned there.</div><h3 id=\"vvvvvv\">vvvvvv</h3><p>Named after the game <em>VVVVVV</em>: jump no longer jumps, it flips your gravity. Press jump on the floor and you fall up to the ceiling and walk on it upside down; press jump again to fall back down.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>131</td></tr><tr><th>Turn on</th><td><code>sv_addmutator vvvvvv</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"vvvvvv 60\"</code>; <code>\"vvvvvv 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>player movement (physinfo <code>vvv</code>), server and client (camera, model roll)</td></tr><tr><th>HUD icon</th><td><code>vvvvvv</code></td></tr></table><ul><li>A flip only works from a surface (floor or ceiling), never in mid-air, and starts with a 200 units/s push towards the new \"down\".</li><li>Your camera rolls over in 0.2 seconds; mouse look and strafing are mirrored so they follow the rolled screen. Other players see you drawn upside down.</li><li>While flipped you cannot use ladders. Getting waist deep in water, noclip and <a data-search=\"fly\">fly</a> put normal gravity back.</li><li>Wall climbing is off while the mutator runs. When it ends, the flip is cleared and you get one landing without fall damage.</li><li>Bots are not affected. <a href=\"#/p/mut-b-nelliaschoice-noradar/nojump\">nojump</a> stops flipping.</li><li>Blocked in Prop Hunt, where hunters use the same player field (<code>fuser1</code>) that vvvvvv uses for the flip.</li></ul><h3 id=\"waterhurt\">waterhurt</h3><p>\"Touch water and explode\": any living player who gets into water, even ankle deep, dies on the spot and is gibbed.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>132</td></tr><tr><th>Turn on</th><td><code>sv_addmutator waterhurt</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"waterhurt 60\"</code>; <code>\"waterhurt 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>none (allowed in every game mode)</td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>server (<code>CBasePlayer::PostThink</code>)</td></tr><tr><th>HUD icon</th><td><code>waterhurt</code></td></tr></table><ul><li>Counts plain water and flowing water (the \"current\" contents). Slime and lava are not water for this check.</li><li>The death is credited to the world. Bots die too.</li></ul><div class=\"note\">Docs vs code: the v1.2 notes and the vote subtitle say \"touch water and explode\" (<code>changelog.txt:59</code>, <code>titles.txt:4202</code>); the code gibs the player without any explosion or blast damage (<code>dlls/player.cpp:4879-4886</code>). <code>server_commands.txt:277</code> (\"they are gibbed\") matches the code.</div><h3 id=\"weakenemies\">weakenemies</h3><p>The GoldenEye 007 cheat: every enemy monster goes down in one hit.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>133</td></tr><tr><th>Turn on</th><td><code>sv_addmutator weakenemies</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"weakenemies 60\"</code>; <code>\"weakenemies 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td>every multiplayer mode except <a href=\"#/p/mode-horde\">Horde</a> (<code>CHalfLifeMultiplay::MutatorAllowed</code>)</td></tr><tr><th>Single player</th><td>allowed; this is where it is meant to be played</td></tr><tr><th>Runs on</th><td>server (<code>dlls/monsters.cpp</code>)</td></tr><tr><th>HUD icon</th><td><code>weakenemies</code></td></tr></table><ul><li>Any hit that takes health from a hostile monster finishes it: the damage is raised to the monster's remaining health.</li><li>Covers ordinary monsters and the ones with their own damage code: turrets, the Apache, Big Momma, and the Gargantua, whose armour normally makes bullets bounce off.</li><li>\"Enemy\" means hostile: allies (security guards), passive humans (scientists), insects and anything a player owns are not affected.</li></ul><div class=\"note\">Listed in the vote menu and the Create Server list (\"weakenemies (sp/horde only)\"); in other multiplayer modes the server answers \"has been filtered in this mode\".</div><h3 id=\"xray\">xray</h3><p>The GoldenEye 007 GameShark see-through code: walls, floors and ceilings near you turn semi-transparent and show the rooms and players behind them.</p><table class=\"facts\"><tr><th>v1.3 index</th><td>134</td></tr><tr><th>Turn on</th><td><code>sv_addmutator xray</code> (or vote it)</td></tr><tr><th>Lasts</th><td><a data-search=\"sv_mutatortime\">sv_mutatortime</a> (30 s by default, 10&ndash;120 s), or the seconds you add: <code>sv_addmutator \"xray 60\"</code>; <code>\"xray 0\"</code> = until map change or <code>sv_addmutator clear</code></td></tr><tr><th>Blocked in</th><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><th>Single player</th><td>allowed (single player only refuses <code>maxpack</code>)</td></tr><tr><th>Runs on</th><td>client only (<code>cl_dll/mutator_xray.cpp</code>, GLSL shaders)</td></tr><tr><th>HUD icon</th><td><code>xray</code></td></tr></table><ul><li>The view is drawn twice per frame: once normally, once with the world and brush entities within 384 units of your eye cut away (models are not cut) and with visibility culling off, so what lies behind is drawn over a black void. The first view is then blended back on top.</li><li>Near surfaces show at 40% opacity with their creases and outlines at 85%, so walls read like panes of glass; from 192 units out they turn solid again, fully solid at 384.</li><li>Your weapon and the HUD are drawn normally. Spectators, the intermission and the overview map are not affected.</li><li>It switches itself off while <a href=\"#/p/mut-b-nelliaschoice-noradar/nobackgrounds\">nobackgrounds</a> runs.</li><li>Needs OpenGL shader support (\"xray: ..., effect disabled\" in the console otherwise); not in software mode, on Xash3D or in the macOS build. Drawing the world twice costs frame rate.</li><li>Blocked in Prop Hunt: seeing through walls gives every hiding spot away.</li></ul>",
+   "entries": [
+    {
+     "anchor": "upsidedown",
+     "name": "upsidedown (mutator)",
+     "summary": "upsidedown: view rolled 180 degrees with mirrored controls.",
+     "keywords": [
+      "upside down",
+      "flip view"
+     ]
+    },
+    {
+     "anchor": "vampire",
+     "name": "vampire (mutator)",
+     "summary": "vampire: heal half the health damage you deal.",
+     "keywords": [
+      "lifesteal",
+      "drain",
+      "heal"
+     ]
+    },
+    {
+     "anchor": "vested",
+     "name": "vested (mutator)",
+     "summary": "vested: everyone gets the suicide vest.",
+     "keywords": [
+      "vest",
+      "weapon_vest"
+     ]
+    },
+    {
+     "anchor": "victor",
+     "name": "victor (mutator)",
+     "summary": "victor: dropped weapons fly to the fragger.",
+     "keywords": [
+      "weaponbox",
+      "magnet",
+      "spoils"
+     ]
+    },
+    {
+     "anchor": "virtualboy",
+     "name": "virtualboy (mutator)",
+     "summary": "virtualboy: red LED Virtual Boy screen effect.",
+     "keywords": [
+      "nintendo",
+      "red",
+      "led"
+     ]
+    },
+    {
+     "anchor": "volatile",
+     "name": "volatile (mutator)",
+     "summary": "volatile: dead players explode, kicks explode.",
+     "keywords": [
+      "explode",
+      "kick",
+      "vest blast"
+     ]
+    },
+    {
+     "anchor": "vvvvvv",
+     "name": "vvvvvv (mutator)",
+     "summary": "vvvvvv: jump flips gravity, walk on the ceiling.",
+     "keywords": [
+      "gravity flip",
+      "ceiling"
+     ]
+    },
+    {
+     "anchor": "waterhurt",
+     "name": "waterhurt (mutator)",
+     "summary": "waterhurt: entering water gibs you.",
+     "keywords": [
+      "water",
+      "gib"
+     ]
+    },
+    {
+     "anchor": "weakenemies",
+     "name": "weakenemies (mutator)",
+     "summary": "weakenemies: monsters die from one hit (single player and Horde).",
+     "keywords": [
+      "one hit",
+      "goldeneye",
+      "monsters"
+     ]
+    },
+    {
+     "anchor": "xray",
+     "name": "xray (mutator)",
+     "summary": "xray: nearby walls turn see-through.",
+     "keywords": [
+      "see through",
+      "wallhack",
+      "goldeneye"
+     ]
+    }
+   ]
+  }
+ ]
+}

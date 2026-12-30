@@ -24,6 +24,8 @@ v1.3 Features:
         - Winning a vote for Teamplay now loads Teamplay instead of Deathmatch
 - Map Improvements
     - Optimized numerous angles and height spawn spots
+- Game Manual
+    - The complete offline game manual now ships with the mod: open manual/cir_manual.html in any browser (see "Manual" below)
 
 - See more on our living roadmap: https://github.com/solidi/hl-mods/blob/master/workspace/plan/roadmap.md
 
@@ -39,6 +41,10 @@ How to Play:
 Start or join a Cold Ice server. You will spawn with fists and a randomly selected melee weapon. Don't forget you have an off-handed grapple hook and iron sights! (See below). Server and client options below will dictate gameplay. Then, have fun.
 
 If you dislike the "blue" theme, this mod has the option to switch to real skins! Use cl_weaponmodel (see below).
+
+Manual:
+
+The complete game manual is included: open manual/cir_manual.html (inside the ice_v1_3 folder) in any web browser. It is one file and needs no internet. It covers every weapon, game mode, mutator, map, rune, move, vote, bot setting, client and server command, plus mapping and modding with the SDK. Press "/" in the manual to search.
 
 Dedicated Server:
 

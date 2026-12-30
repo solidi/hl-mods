@@ -162,6 +162,11 @@ in the reference §1 table, and a check in `Test-Localization.psm1` (presence,
 encoding and letters through `Read-Utf8NoBom`, and a structure comparison
 with English like `Get-HelpStructure`), so later languages cannot miss it.
 
+Exception: the game manual (`redist/manual/cir_manual.html`, generated from
+`workspace/manual/`) is English-only and is not part of the overlay set; no
+overlay gets a copy. When a player-facing text change is also described in
+the manual, update the English manual page as well (`workspace/ai/manual.md`).
+
 ## Validate (from `workspace/`)
 
 ```powershell

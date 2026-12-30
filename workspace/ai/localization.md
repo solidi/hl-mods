@@ -133,7 +133,7 @@ Deliberately **not** translated yet:
   `LAN` button, placeholders (`0`, `00:00`, `/`, `x`, `Extra Info`, the
   `? ` vote titles before the first update), and the unused
   `vgui_ControlConfigPanel` (never created; it does not include `hud.h`).
-- `settings.scr` / `user.scr` labels, `readme.txt`, map `maps/*.txt` credits, `sound/sentences.txt`,
+- `settings.scr` / `user.scr` labels, `readme.txt`, the game manual `manual/cir_manual.html` (English only, [manual.md](manual.md)), map `maps/*.txt` credits, `sound/sentences.txt`,
   bot chat, sprites and HUD graphics.
 - `gameoptions.txt` / `serveroptions.txt` / `botoptions.txt` (server-defined
   vote rows; the server's copy wins).

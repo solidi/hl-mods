@@ -1,0 +1,1720 @@
+{
+ "part": "weapons-c",
+ "pages": [
+  {
+   "id": "weapon-mp5",
+   "title": "M16 Assault Rifle (weapon_9mmAR / weapon_mp5)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 400,
+   "summary": "The slot-3 automatic rifle: 12 damage every 0.1 s, 50-round magazine, 100-damage M203 contact grenades.",
+   "keywords": [
+    "m16",
+    "mp5",
+    "weapon_9mmAR",
+    "weapon_mp5",
+    "9mmar",
+    "9mm ar",
+    "assault rifle",
+    "rifle",
+    "machine gun",
+    "m203",
+    "grenade launcher",
+    "ARgrenades",
+    "ammo_9mmAR",
+    "ammo_ARgrenades",
+    "CMP5",
+    "mp5.cpp",
+    "sk_plr_9mmAR_bullet",
+    "sk_plr_9mmAR_grenade",
+    "slot 3",
+    "automatic",
+    "contact grenade"
+   ],
+   "icon": "weapon_9mmar",
+   "html": "<p>The <strong>M16 Assault Rifle</strong> is Cold Ice's take on Half-Life's MP5: a fast, accurate automatic rifle with an under-barrel M203 contact grenade launcher. It is the first weapon of HUD slot 3. In code and in maps it is still the MP5 (<code>CMP5</code>), and it answers to both <code>weapon_9mmAR</code> and <code>weapon_mp5</code>. It is a strong all-rounder: 12 damage ten times a second, a 50-round magazine, and grenades for corners and crowds.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classnames</th><td><code>weapon_9mmAR</code> (real name), <code>weapon_mp5</code> (alias). <code>Spawn()</code> renames every copy to <code>weapon_9mmAR</code> (\"hack to allow for old names\")</td></tr><tr><th>Class / source</th><td><code>CMP5</code>, <code>dlls/mp5.cpp</code> (compiled only with <code>-DM16</code>)</td></tr><tr><th>On-screen name</th><td>\"M16 Assault Rifle\" (HUD title when selected); scoreboard/awards: \"M16\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 0 &mdash; the first entry of slot 3</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_MP5</code> = 14 / <code>MP5_WEIGHT</code> 20</td></tr><tr><th>Primary ammo</th><td><code>9mm</code>, max carry 250 (<code>_9MM_MAX_CARRY</code>), shared with the glock, SMG, Mag 60 and chaingun</td></tr><tr><th>Secondary ammo</th><td><code>ARgrenades</code>, max carry 20 (<code>M203_GRENADE_MAX_CARRY</code>)</td></tr><tr><th>Magazine</th><td>50 (<code>MP5_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>100 rounds (<code>MP5_DEFAULT_GIVE</code>): 50 in the magazine + 50 spare; <strong>0 grenades</strong> (2 in Gun Game)</td></tr><tr><th>Damage</th><td>12 per bullet (<code>sk_plr_9mmAR_bullet</code>); grenade 100 (<code>sk_plr_9mmAR_grenade</code>), radius 250</td></tr><tr><th>Rate of fire</th><td>0.1 s per shot (600 rounds/min); grenade every 1 s</td></tr><tr><th>Spread</th><td>6&deg; in multiplayer, 3&deg; in single player, 2&deg; with iron sights</td></tr><tr><th>Range</th><td>8192 units (hitscan), tracer every 2nd round</td></tr><tr><th>Reload</th><td>1.5 s (magazine)</td></tr><tr><th>Underwater</th><td>cannot fire either mode</td></tr><tr><th>Iron sights</th><td>yes</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: full auto</h3><p>Hold <kbd>+attack</kbd> to fire one bullet every 0.1 s. Each bullet is a hitscan trace of 8192 units for <strong>12 damage</strong> (<code>sk_plr_9mmAR_bullet</code>, read into <code>gSkillData.plrDmgMP5</code>), so the rifle deals up to 120 damage per second; a head hit on a player is tripled (<code>sk_player_head</code> 3) to 36. The cone is 6&deg; in multiplayer and 3&deg; in single player; holding <a href=\"#/p/iron-sights\">iron sights</a> shrinks it to 2&deg;. Every second round leaves a tracer. The view kicks a little (pitch &plusmn;2, yaw &minus;2, roll 2&ndash;4) and a shell flies from the ejection port. With the magazine empty the trigger just clicks (it does not start a reload by itself while you hold fire; release the trigger and the weapon reloads automatically).</p><h3 id=\"secondary\">Secondary fire: M203 contact grenade</h3><p><kbd>+attack2</kbd> launches one <code>ARgrenades</code> round at 800 units/s from your eye position. It is a <code>CGrenade::ShootContact</code> grenade: low gravity (0.5), tumbling, and it explodes on the first thing it touches for <strong>100 damage</strong> (<code>sk_plr_9mmAR_grenade</code>) in a radius of 250 units (damage &times; 2.5), with <code>DMG_BLAST | DMG_BURN</code>, so victims catch fire, and like every Cold Ice explosion it leaves damaging napalm flames on the floor (<code>CNapalmPool::DeployExplosionPools</code>). It can hurt you. You can launch one grenade per second (the launch also blocks the rifle for 1 s). Monsters hear a danger sound along its path. The kill feed shows the grenade icon (<code>d_grenade</code>).</p><div class=\"note\">The M16 comes with <strong>no grenades</strong>: <code>ExtractAmmo</code> hands out 0 secondary ammo on pickup (2 in Gun Game); <code>MP5_M203_DEFAULT_GIVE</code> (2) is never used. Pick up <a data-search=\"ammo_ARgrenades\"><code>ammo_ARgrenades</code></a> / <code>ammo_mp5grenades</code> (2 grenades each) or kill a grenadier human grunt.</div><h3 id=\"reload\">Reload</h3><p><kbd>+reload</kbd> refills the 50-round magazine from your 9mm pool in 1.5 s (<code>DefaultReload</code>), with the clip-out/clip-in sounds from the model. It does nothing when you have no spare 9mm or when the <a data-search=\"noreload\"><code>noreload</code></a> mutator is on.</p><h3 id=\"iron-sights\">Iron sights</h3><p>The view model has the three attachments the client needs, so <a href=\"#/p/iron-sights\"><kbd>+ironsight</kbd></a> works: the gun comes up to your eye, the field of view narrows by up to 15&deg;, idle animations stop, and the bullet cone drops from 6&deg; to 2&deg;. Grenades are not affected.</p><h3 id=\"dual\">Dual version and impulse 205</h3><p>The M16 has no dual version; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it, and picking up a second M16 only gives its ammo.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the M16 in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo pickups</h3><table class=\"cmds\"><thead><tr><th>Entity</th><th>Gives</th><th>Notes</th></tr></thead><tbody><tr><td><a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a> / <code>ammo_mp5clip</code></td><td>50 &times; 9mm</td><td>AMMO_MP5CLIP_GIVE</td></tr><tr><td><a data-search=\"ammo_9mmbox\"><code>ammo_9mmbox</code></a></td><td>200 &times; 9mm</td><td>AMMO_CHAINBOX_GIVE</td></tr><tr><td><a data-search=\"ammo_ARgrenades\"><code>ammo_ARgrenades</code></a> / <code>ammo_mp5grenades</code></td><td>2 grenades</td><td>AMMO_M203BOX_GIVE</td></tr><tr><td><code>ammo_9mmclip</code></td><td>17 &times; 9mm</td><td>the glock clip, same ammo type</td></tr></tbody></table><h3 id=\"modes\">In the game modes</h3><ul><li>Respawning weapons: in multiplayer, when a picked-up slot-3 weapon respawns it is re-rolled among the \"long\" group (M16, 12 gauge, assault shotgun, boltgun, sniper rifle, chaingun, dual chainguns, USAS, dual USAS, freeze gun), so an M16 spot can come back as any of them (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 13 (counting from 0), the first \"long\" weapon after the pistols; you get 4&times; the default ammo and 2 grenades, and levelling up removes your grenades still in flight.</li><li><a href=\"#/p/mode-ctf\">Capture the Flag</a>: by default the blue flag base is placed on a <code>weapon_9mmAR</code> in the map (<a data-search=\"mp_ctfspawn1\"><code>mp_ctfspawn1</code></a> \"weapon_9mmAR\").</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a>: map M16s are replaced by snowballs (1 in 9 becomes an ammo rune).</li><li><a href=\"#/p/mode-instagib\">Instagib</a>: map weapons and ammo do not spawn.</li><li>Human grunts (single player, <a href=\"#/p/mode-horde\">Horde</a>, the <a data-search=\"insurrection\"><code>insurrection</code></a> instant mutator) without a shotgun drop an M16 when they die; grenadiers also drop <a data-search=\"ammo_ARgrenades\"><code>ammo_ARgrenades</code></a>.</li><li>It is in the random-weapon pool used by <a data-search=\"randomweapon\"><code>randomweapon</code></a>, JvS Santas, Chilldemic, Loot and Prop Hunt.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: bullets and grenades do 900 damage (and the view model turns gold).</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> / <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>: each bullet becomes a slow visible tracer projectile with 12 damage; tracers fly straight along your aim (spread is ignored).</li><li><a data-search=\"itemsexplode\"><code>itemsexplode</code></a>: M16s lying in the map can be shot and explode.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-9mmar-bullet\"><td><code>sk_plr_9mmAR_bullet1/2/3</code></td><td>12</td><td>number</td><td>Bullet damage (skill.cfg; registered with 0 in game.cpp).</td></tr><tr id=\"cvar-sk-plr-9mmar-grenade\"><td><code>sk_plr_9mmAR_grenade1/2/3</code></td><td>100</td><td>number</td><td>M203 grenade damage; radius is damage &times; 2.5.</td></tr><tr id=\"cvar-mp-ctfspawn1\"><td><a data-search=\"mp_ctfspawn1\"><code>mp_ctfspawn1</code></a></td><td>weapon_9mmAR</td><td>classname</td><td>CtF blue base sits on an entity of this classname.</td></tr><tr><td><a data-search=\"mp_floatingweapons\"><code>mp_floatingweapons</code></a></td><td>1</td><td>0/1</td><td>World weapons float and spin.</td></tr><tr><td><a data-search=\"sv_disallowlist\"><code>sv_disallowlist</code></a></td><td>\"\"</td><td>list</td><td>Write <code>weapon_9mmAR</code> (not <code>weapon_mp5</code>) to stop M16s spawning: the check runs after <code>Spawn()</code> renamed it.</td></tr><tr><td><a data-search=\"mp_spawnweapons\"><code>mp_spawnweapons</code></a></td><td>1</td><td>0/1</td><td>0 = no map weapons or ammo at all.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_9mmAR.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_9mmAR.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. The view model's sequences: aim, longidle, idle1, grenade, reload, draw_lowkey, draw, shoot_1&ndash;3, holster. The world model body is \"m16\" (body 13). Credits: Bobito_Pawner and Firearms (M16 model and reanimations), the Cold-Ice 2.5 team.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>m16_hks1.wav</code>, <code>m16_hks2.wav</code>, <code>m16_hks3.wav</code> (random, pitch 94&ndash;109).</li><li>Grenade: <code>m16_glauncher.wav</code> / <code>m16_glauncher2.wav</code>.</li><li>Reload (model events): <code>items/cliprelease1.wav</code>, <code>items/clipinsert1.wav</code>; draw: <code>default_draw.wav</code>.</li><li>Voice-over on draw: <code>m16_selected.wav</code> (also in <code>sound/hev/</code>). Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li><li>Empty: <code>weapons/357_cock1.wav</code>. Other M16 sounds in pak0 (<code>m16_boltpull</code>, <code>m16_magin</code>, <code>m16_magout</code>, ...) are not referenced by the code or the model.</li></ul><h3 id=\"hud\">HUD list and pictures</h3><p>The mod ships no <code>sprites/weapon_9mmar.txt</code>; the client uses Half-Life's list from <code>valve</code> (the name comes from <code>pszName</code> = the classname, always <code>weapon_9mmAR</code>). At 640 and above it reads <code>weapon</code>/<code>weapon_s</code> from <code>640hud1.spr</code>/<code>640hud4.spr</code> (0,135,170&times;45) &mdash; sheets Cold Ice replaces with its own pictures &mdash; <code>ammo</code> 9mm and <code>ammo2</code> grenade icons from <code>640hud7.spr</code>, and the crosshair from Cold Ice's <code>crosshairs.spr</code>. Kill feed: <code>d_9mmAR</code> (bullets), <code>d_grenade</code> (M203).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository, <code>bot_weapons_hldm.cpp</code>) knows it as <code>weapon_9mmAR</code>: priority 5 (lower is preferred), primary from 0 to 786 units, grenades from 300 to 600 units, 90% primary / 10% secondary, one grenade needed, 1.5 s reload, not underwater. It picks up <code>ammo_9mmclip</code>/<code>ammo_9mmAR</code> and <code>ammo_ARgrenades</code>. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">For modders: prediction and events</h3><p><code>mp5.cpp</code> is compiled into both <code>ice.dll</code> and <code>client.dll</code>; the client copy (<code>g_Mp5</code> in <code>cl_dll/hl/hl_weapons.cpp</code>) predicts firing. Events: <code>events/mp5.sc</code> &rarr; <code>EV_FireMP5</code> (random shoot animation, muzzle flash, shell, sound, client tracers) and <code>events/mp52.sc</code> &rarr; <code>EV_FireMP52</code> (launch animation and sound only; the grenade itself is server-side). The <code>LINK_ENTITY_TO_CLASS</code> lines sit inside <code>#ifdef M16</code>: the Linux Makefiles pass <code>-DM16</code>; the VS2019 project expects the define from a <code>$(Weapons)</code> property that is not in the repository.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>No grenades on pickup; <code>MP5_M203_DEFAULT_GIVE</code> is dead (<code>dlls/weapons.cpp:2421-2426</code>).</li><li><code>Spawn()</code> stores <code>pev-&gt;dmg = plrDmg9MM</code> (the glock value, used only by the <a data-search=\"dontshoot\"><code>dontshoot</code></a> self-damage) while bullets use <code>plrDmgMP5</code>; both are 12 by default.</li><li>Underwater, <code>SecondaryAttack</code> sets the primary delay instead of the secondary one (inherited from Valve).</li><li>The recoil yaw is <code>RandomFloat(-2.0, -2.0)</code>, always &minus;2 (<code>cl_dll/ev_hldm.cpp</code>).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Tap or burst at range and use iron sights: 2&deg; turns the M16 into a laser at mid range.</li><li>Save grenades for players around corners or on ledges; the burn and napalm keep hurting after the blast.</li><li>Grenade ammo is rare &mdash; check grunt bodies and <code>ammo_ARgrenades</code> spots.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "M16: key numbers",
+     "summary": "Classnames, slot, ammo, damage, rate.",
+     "keywords": [
+      "stats",
+      "weapon_9mmAR",
+      "weapon_mp5"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "M16: primary fire",
+     "summary": "Full auto, 12 damage every 0.1 s.",
+     "keywords": [
+      "fire",
+      "automatic"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "M16: M203 grenade",
+     "summary": "100-damage contact grenade, radius 250.",
+     "keywords": [
+      "m203",
+      "grenade launcher",
+      "argrenades"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "M16: reload",
+     "summary": "1.5 s magazine reload.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "M16: iron sights",
+     "summary": "Spread 6 to 2 degrees.",
+     "keywords": [
+      "ironsight",
+      "aim"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "M16: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "M16: throwing",
+     "summary": "impulse 216 explosive throw.",
+     "keywords": [
+      "impulse 216",
+      "throw"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "M16: ammo pickups",
+     "summary": "ammo_9mmAR, ammo_9mmbox, ammo_ARgrenades.",
+     "keywords": [
+      "ammo_9mmAR",
+      "ammo_mp5clip",
+      "ammo_ARgrenades",
+      "ammo_mp5grenades"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "M16 in game modes",
+     "summary": "Gun Game, CtF base, snowball, respawn shuffle.",
+     "keywords": [
+      "gungame",
+      "ctf"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "M16 and mutators",
+     "summary": "Golden guns, slow bullets and more.",
+     "keywords": [
+      "goldenguns",
+      "slowbullets"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "M16: cvars",
+     "summary": "Skill cvars and spawn cvars.",
+     "keywords": [
+      "sk_plr_9mmAR_bullet",
+      "sk_plr_9mmAR_grenade"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-9mmar-bullet",
+     "name": "sk_plr_9mmAR_bullet",
+     "summary": "M16 bullet damage, 12.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-9mmar-grenade",
+     "name": "sk_plr_9mmAR_grenade",
+     "summary": "M203 grenade damage, 100.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-ctfspawn1",
+     "name": "mp_ctfspawn1",
+     "summary": "CtF blue base on weapon_9mmAR.",
+     "keywords": [
+      "ctf"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "M16: models and skins",
+     "summary": "v_9mmAR.mdl, skins, HD model.",
+     "keywords": [
+      "model",
+      "skin",
+      "hd"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "M16: sounds",
+     "summary": "m16_hks, grenade and voice-over sounds.",
+     "keywords": [
+      "sound",
+      "m16_selected"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "M16: HUD list",
+     "summary": "Valve weapon_9mmar.txt and icons.",
+     "keywords": [
+      "hud",
+      "sprite",
+      "weapon_9mmar.txt"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "M16: bots",
+     "summary": "How Grave Bot uses it.",
+     "keywords": [
+      "bot",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "M16: prediction and events",
+     "summary": "mp5.sc, mp52.sc, CMP5.",
+     "keywords": [
+      "ev_firemp5",
+      "events",
+      "client prediction"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "M16: bugs and oddities",
+     "summary": "No grenades on pickup and more.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "M16: tips",
+     "summary": "How to use it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-12gauge",
+   "title": "Samuel L. Jackson's 12 Gauge Shotgun (weapon_12gauge)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 410,
+   "summary": "Five-shell pump shotgun (4 pellets x 20) whose secondary fire only pumps and plays a Samuel L. Jackson line.",
+   "keywords": [
+    "12 gauge",
+    "12gauge",
+    "weapon_12gauge",
+    "twelve gauge",
+    "samuel l jackson",
+    "jackson",
+    "sam jackson",
+    "shotgun",
+    "pump shotgun",
+    "C12Gauge",
+    "gauge_shotgun.cpp",
+    "buckshot",
+    "voice lines",
+    "voiceover",
+    "mp_allowvoiceovers",
+    "sk_plr_buckshot",
+    "slot 3",
+    "taunt",
+    "pulp fiction"
+   ],
+   "icon": "weapon_12gauge",
+   "html": "<p><strong>Samuel L. Jackson's 12 Gauge Shotgun</strong> is a pump-action shotgun with five shells in the tube and a mouth: every time you draw it, and every time you press secondary fire, it plays a random Samuel L. Jackson voice line that everybody nearby hears. Its pellets are plain buckshot (no explosions), and its secondary fire does not shoot at all &mdash; it only pumps the gun and talks.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_12gauge</code></td></tr><tr><th>Class / source</th><td><code>C12Gauge</code>, <code>dlls/gauge_shotgun.cpp</code> (compiled with <code>-D_12GAUGE</code>)</td></tr><tr><th>On-screen name</th><td>\"Samuel L. Jackson's 12 Gauge Shotgun\"; scoreboard/awards: \"12 Gauge\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 1</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_12GAUGE</code> = 15 / <code>GAUGE_SHOTGUN_WEIGHT</code> 21</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max carry 250, shared with the assault shotgun, USAS and sawed-offs</td></tr><tr><th>Tube</th><td>5 shells (<code>GAUGE_SHOTGUN_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>24 (<code>_12_GAUGE_DEFAULT_GIVE</code>): 5 loaded + 19 spare</td></tr><tr><th>Damage</th><td>4 pellets &times; 20 (<code>sk_plr_buckshot</code>) = 80 per shell</td></tr><tr><th>Rate of fire</th><td>0.75 s per shot, semi-automatic (one shot per click)</td></tr><tr><th>Spread</th><td>10&deg; &times; 5&deg; (also in single player), 3&deg; with iron sights</td></tr><tr><th>Range</th><td>2048 units (hitscan pellets)</td></tr><tr><th>Reload</th><td>shell by shell: about 0.6 s to start, then about 0.5 s per shell, pump at the end</td></tr><tr><th>Secondary</th><td>pump + voice line, no shot (needs 2 shells loaded)</td></tr><tr><th>Underwater</th><td>cannot fire</td></tr><tr><th>Iron sights</th><td>yes</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire</h3><p>Click <kbd>+attack</kbd> to fire one shell: 4 pellets of plain buckshot (<code>BULLET_PLAYER_BUCKSHOT</code>), <strong>20 damage each</strong>, in a cone 10&deg; wide and 5&deg; high, out to 2048 units. All four pellets on a player at close range is 80; a head-only hit triples each pellet. The weapon is semi-automatic (<code>SemiAuto()</code> TRUE), so each shot needs a new click, with 0.75 s between shots. A spent shell ejects 0.4 s later and the pump sound plays at 0.5 s. Recoil: pitch &minus;3 to &minus;5, yaw &minus;3 to &minus;5, roll 3 to 5. Firing with an empty tube starts a reload.</p><h3 id=\"jackson\">Samuel L. Jackson voice lines</h3><p>The 12 gauge keeps seven lines in <code>C12Gauge::pJacksonSounds[]</code> and plays a random one on the <strong>voice channel</strong> of the player, server-side, so <strong>everyone near you hears it</strong>:</p><ul><li><code>12gauge_jackson.wav</code></li><li><code>12gauge_jackson_shutup.wav</code></li><li><code>12gauge_jackson_moneyout.wav</code></li><li><code>12gauge_jackson_moneyall.wav</code></li><li><code>12gauge_jackson_comeon.wav</code></li><li><code>12gauge_jackson_buddy.wav</code></li><li><code>12gauge_jackson_dontstallme.wav</code></li></ul><p>A line plays when you <strong>draw</strong> the gun (a successful <code>Deploy()</code>, not the quiet \"lowkey\" redraw after kicks and punches) and every time you use <strong>secondary fire</strong>. Both need the server cvar <span id=\"mp-allowvoiceovers\"><a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a></span> = 1 (default, \"Allow public voiceovers\"). Holstering the gun cuts the line off (it plays <code>common/null.wav</code> on the voice channel). Separately, the draw animation also plays the client-side announcement <code>12gauge_selected.wav</code>, which only you hear (see Sounds).</p><h3 id=\"secondary\">Secondary fire: pump and talk</h3><p><kbd>+attack2</kbd> fires <strong>nothing</strong> and uses no ammo. With at least 2 shells loaded it plays the pump animation and the player's attack animation, says a random Jackson line, and plays the cock sound 0.25 s later. It then blocks both fire modes for 2 s. With 0 or 1 shell loaded it starts a reload and clicks instead. It is a taunt: useful to show off, useless in a fight.</p><h3 id=\"reload\">Reload</h3><p>Shell-by-shell, like Half-Life's shotgun: the gun swings to the side (0.6 s; primary is blocked for 1 s), then one shell goes in about every 0.5 s with <code>weapons/reload1.wav</code> or <code>reload3.wav</code>, and when the tube is full or you run out it pumps (<code>12gauge_cock.wav</code>). You can fire to interrupt it once the first second is over. It also reloads by itself when the tube is empty and you are not pressing anything. With <a data-search=\"noreload\"><code>noreload</code></a> on it does not reload at all (changed in v1.2).</p><h3 id=\"iron-sights\">Iron sights</h3><p>Supported (3 attachments in the view model). With <a href=\"#/p/iron-sights\"><kbd>+ironsight</kbd></a> held, the pellet cone tightens from 10&deg;&times;5&deg; to a round 3&deg;, which turns the 12 gauge into a decent mid-range gun. Idle animations and the pump-sound idle logic pause while aiming.</p><h3 id=\"dual\">Dual version</h3><p>None; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the 12 gauge in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_buckshot\"><code>ammo_buckshot</code></a> gives 12 shells. Buckshot is shared with the <a href=\"#/p/weapon-shotgun\">assault shotgun</a>, <a href=\"#/p/weapon-usas\">USAS-12</a>, <a href=\"#/p/weapon-sawedoff\">sawed-off</a> and <a href=\"#/p/weapon-dual-usas\">dual USAS</a>, so any of them feeds the 12 gauge.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group: a 12 gauge spot can come back as any slot-3 weapon (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 14 (from 0), right after the M16; 4&times; default ammo.</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> replaces it with snowballs; <a href=\"#/p/mode-instagib\">Instagib</a> does not spawn it.</li><li>In the random-weapon pool (<a data-search=\"randomweapon\"><code>randomweapon</code></a>, JvS Santas, Loot, Chilldemic, Prop Hunt).</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per pellet.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>: four straight slow tracers of 20 damage each (no spread).</li><li><a data-search=\"itemsexplode\"><code>itemsexplode</code></a>: <strong>does not</strong> make 12 gauges in the map explode &mdash; the list in <code>dlls/gamerules.cpp</code> spells it <code>weapon_12gauage</code>.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-buckshot\"><td><code>sk_plr_buckshot1/2/3</code></td><td>20</td><td>number</td><td>Damage per pellet (also USAS and sawed-offs).</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a></td><td>1</td><td>0/1</td><td>Server: allow the Jackson lines (and other public voice-overs).</td></tr><tr><td><a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a></td><td>1</td><td>0/1</td><td>Client: play your own weapon announcement (<code>12gauge_selected.wav</code>).</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_12gauge.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_12gauge.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: sm_idle, idle4, draw_lowkey, draw, shoot, start_reload, reload, pump, reholster, shoot_big (unused), deepidle; body groups \"12gauge\" and \"shell\". World body 14.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>12gauge_fire.wav</code>; pump: <code>12gauge_cock.wav</code>; shells: <code>weapons/reload1.wav</code>, <code>reload3.wav</code>.</li><li>Jackson lines: the seven <code>12gauge_jackson*.wav</code> above (server, public, <code>mp_allowvoiceovers</code>).</li><li>Draw announcement: <code>12gauge_selected.wav</code> (also in <code>sound/hev/</code>). Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li></ul><h3 id=\"hud\">HUD list</h3><p><code>sprites/weapon_12gauge.txt</code> (pak0): <code>weapon</code>/<code>weapon_s</code> from <code>640hudof07.spr</code>/<code>640hudof08.spr</code> at 0,0 (170&times;45), ammo icon <code>640hud7</code> 72,72 (buckshot), crosshair <code>crosshairs</code> 48,24. Its 320 lines are copies of the shotgun's. Kill-feed icon <code>d_12gauge</code> (<code>640hudof07</code> 192,0).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 6, 0&ndash;300 units, <strong>70% primary / 30% secondary</strong>, 2 shells needed for secondary, 2 s reload, not underwater. Because secondary fire is only the taunt, a bot holding the 12 gauge spends about a third of its trigger pulls talking.</p><h3 id=\"code\">For modders</h3><p>Event <code>events/gauge_single.sc</code> &rarr; <code>EV_Fire12GaugeSingle</code> (animation, muzzle flash, recoil, <code>12gauge_fire.wav</code>, client pellets). There is no event for the secondary. The Jackson array uses <code>PRECACHE_SOUND_ARRAY</code>/<code>RANDOM_SOUND_ARRAY</code>; add a file to <code>pJacksonSounds[]</code> to add a line. The shell-reload timers are scaled by <code>WeaponMultipler()</code> on the server only (<code>#ifndef CLIENT_DLL</code>).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Secondary fire is a pump-and-talk taunt with a 2 s lockout; there is no double-barrel blast like the assault shotgun's.</li><li><code>weapon_12gauage</code> typo in the <a data-search=\"itemsexplode\"><code>itemsexplode</code></a> list (<code>dlls/gamerules.cpp:1128</code>).</li><li><code>func_breakable</code> \"spawnobject\": the 12 gauge is index <strong>36</strong>, although the comment in <code>dlls/func_break.cpp</code> says 35 (the chainsaw is also commented 35).</li><li>In the no-ammo branch of secondary fire, <code>m_flTimeWeaponIdle = 1.5</code> is set without the time base (inherited from Valve's shotgun).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>It fires faster than you might think (0.75 s) but holds only 5 shells: top it up between fights.</li><li>Aim down the sights for 3&deg; pellets at mid range.</li><li>Draw it near an opponent to let Mr. Jackson speak for you. Server owners who find this too much can set <code>mp_allowvoiceovers 0</code>.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "12 Gauge: key numbers",
+     "summary": "Damage, tube, rate, slot.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "12 Gauge: primary fire",
+     "summary": "4 pellets x 20, semi-auto, 0.75 s.",
+     "keywords": [
+      "fire",
+      "buckshot"
+     ]
+    },
+    {
+     "anchor": "jackson",
+     "name": "Samuel L. Jackson voice lines",
+     "summary": "Seven public lines on draw and secondary fire.",
+     "keywords": [
+      "samuel l jackson",
+      "voice",
+      "pulp",
+      "12gauge_jackson"
+     ]
+    },
+    {
+     "anchor": "mp-allowvoiceovers",
+     "name": "mp_allowvoiceovers (12 gauge)",
+     "summary": "Turns the Jackson lines on or off.",
+     "keywords": [
+      "voiceover"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "12 Gauge: secondary fire",
+     "summary": "Pump and voice line, no shot.",
+     "keywords": [
+      "pump",
+      "taunt"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "12 Gauge: reload",
+     "summary": "Shell by shell.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "12 Gauge: iron sights",
+     "summary": "3 degree spread.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "12 Gauge: no dual version",
+     "summary": "No impulse 205 swap.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "12 Gauge: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "12 Gauge: ammo",
+     "summary": "ammo_buckshot, shared ammo.",
+     "keywords": [
+      "ammo_buckshot"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "12 Gauge in game modes",
+     "summary": "Gun Game level 14 and more.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "12 Gauge and mutators",
+     "summary": "Golden guns, itemsexplode typo.",
+     "keywords": [
+      "goldenguns",
+      "itemsexplode"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "12 Gauge: cvars",
+     "summary": "sk_plr_buckshot and voice cvars.",
+     "keywords": [
+      "sk_plr_buckshot"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-buckshot",
+     "name": "sk_plr_buckshot",
+     "summary": "Buckshot pellet damage, 20.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-allowvoiceovers",
+     "name": "mp_allowvoiceovers",
+     "summary": "Public voice-overs on/off.",
+     "keywords": [
+      "server"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "12 Gauge: models and skins",
+     "summary": "v_12gauge.mdl.",
+     "keywords": [
+      "model",
+      "skin"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "12 Gauge: sounds",
+     "summary": "Fire, pump, voice.",
+     "keywords": [
+      "sound",
+      "12gauge_selected"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "12 Gauge: HUD list",
+     "summary": "weapon_12gauge.txt.",
+     "keywords": [
+      "hud",
+      "sprite"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "12 Gauge: bots",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "12 Gauge: events and code",
+     "summary": "gauge_single.sc, C12Gauge.",
+     "keywords": [
+      "events",
+      "gauge_single"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "12 Gauge: bugs and oddities",
+     "summary": "Typos and quirks.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "12 Gauge: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-shotgun",
+   "title": "Explosive Assault Shotgun (weapon_shotgun)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 420,
+   "summary": "Eight-shell pump shotgun with explosive buckshot: 4 or 8 pellets of 30, each with a 1-in-4 chance to burst for 30 more.",
+   "keywords": [
+    "shotgun",
+    "weapon_shotgun",
+    "assault shotgun",
+    "explosive shotgun",
+    "spas",
+    "spas-12",
+    "double barrel",
+    "explosive buckshot",
+    "expbuckshot",
+    "sk_plr_expbuckshot",
+    "CShotgun",
+    "shotgun.cpp",
+    "buckshot",
+    "ammo_buckshot",
+    "mp_ctfspawn2",
+    "boomstick",
+    "slot 3",
+    "pump"
+   ],
+   "icon": "weapon_shotgun",
+   "html": "<p>The <strong>Explosive Assault Shotgun</strong> is Half-Life's SPAS-12 with a Cold Ice twist: its buckshot is <em>explosive</em>. Every pellet does 30 damage, and each pellet that hits something has a one-in-four chance to burst in a small fiery explosion. Primary fire uses one shell, secondary fires both barrels. It holds 8 shells and reloads them one at a time.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_shotgun</code></td></tr><tr><th>Class / source</th><td><code>CShotgun</code>, <code>dlls/shotgun.cpp</code> (compiled with <code>-DSHOTGUN</code>)</td></tr><tr><th>On-screen name</th><td>\"Explosive Assault Shotgun\"; scoreboard/awards: \"Assault Shotgun\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 2</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_SHOTGUN</code> = 16 / <code>SHOTGUN_WEIGHT</code> 22</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max carry 250 (<code>BUCKSHOT_MAX_CARRY</code>)</td></tr><tr><th>Tube</th><td>8 shells (<code>SHOTGUN_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>24 (<code>SHOTGUN_DEFAULT_GIVE</code>): 8 loaded + 16 spare</td></tr><tr><th>Damage</th><td>30 per pellet (<code>sk_plr_expbuckshot</code>); 25% of pellets that hit also explode for 30 (radius 32, burning)</td></tr><tr><th>Pellets</th><td>primary 4 (6 in single player), secondary 8 (12 in single player)</td></tr><tr><th>Rate of fire</th><td>primary 0.75 s, secondary 1.5 s; semi-automatic</td></tr><tr><th>Spread</th><td>primary 10&deg;&times;5&deg; (10&deg; single player), secondary 20&deg;&times;5&deg; (10&deg; SP); iron sights 3&deg; / 5&deg;</td></tr><tr><th>Range</th><td>2048 units</td></tr><tr><th>Reload</th><td>shell by shell, about 0.6 s to start and 0.5 s per shell</td></tr><tr><th>Underwater</th><td>cannot fire</td></tr><tr><th>Iron sights</th><td>yes</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: one barrel</h3><p>Click <kbd>+attack</kbd>: one shell, <strong>4 pellets</strong> in multiplayer (6 in single player), each a 2048-unit trace of type <code>BULLET_PLAYER_EXPLOSIVE_BUCKSHOT</code> for <strong>30 damage</strong> (<code>sk_plr_expbuckshot</code>). The deathmatch cone is 10&deg; wide by 5&deg; high (<code>VECTOR_CONE_DM_SHOTGUN</code>); single player uses a round 10&deg;. 0.75 s between shots; semi-automatic, so click for every shot. The shell ejects and the pump sounds 0.5 s after the shot. Recoil: pitch &minus;5 to &minus;7, yaw &minus;5 to &minus;7, roll 5 to 7. Pressing fire with an empty tube starts a reload.</p><h3 id=\"explosive-buckshot\">Explosive pellets</h3><p>For every pellet whose trace hits anything (wall, floor, player, monster), the server rolls <code>RANDOM_LONG(0,3) &gt; 2</code>: one time in four, a small explosion sprite (the ice fireball while <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a> is 1) appears at the impact and <code>RadiusDamage</code> deals another <strong>30 damage in a 32-unit radius</strong> with <code>DMG_BLAST | DMG_BURN</code>, which also sets the victims on fire for 1&ndash;3 extra seconds of burning (<code>dlls/combat.cpp</code>, <code>FireBulletsPlayer</code>). The explosion is credited to you and can hurt you if you fire into a wall at point-blank range. So a full primary hit is 120 damage plus, on average, one 30-damage burst; a full double blast is 240 plus bursts.</p><h3 id=\"secondary\">Secondary fire: both barrels</h3><p><kbd>+attack2</kbd> fires two shells at once: <strong>8 pellets</strong> (12 in single player), 30 damage each, in a cone 20&deg; wide by 5&deg; high (<code>VECTOR_CONE_DM_DOUBLESHOTGUN</code>; 10&deg; in single player), then 1.5 s before the next shot. It needs at least 2 shells loaded; with 0 or 1 it starts a reload and clicks. Two shells eject and the view kicks hard (pitch, yaw &minus;10 to &minus;12, roll 10 to 12).</p><h3 id=\"reload\">Reload</h3><p>Shell by shell: the gun moves aside (0.6 s, primary blocked for 1 s), then a shell goes in about every 0.5 s (<code>weapons/reload1.wav</code>/<code>reload3.wav</code>) until the tube is full or your buckshot runs out, then it pumps (<code>weapons/scock1.wav</code>). Firing interrupts the reload. An empty tube reloads by itself when you release the buttons. Since v1.2 the <a data-search=\"noreload\"><code>noreload</code></a> mutator stops shotgun reloads too.</p><h3 id=\"iron-sights\">Iron sights</h3><p>Supported. While <a href=\"#/p/iron-sights\"><kbd>+ironsight</kbd></a> is held the cones shrink to a round 3&deg; (primary) and 5&deg; (secondary), turning both modes into mid-range weapons.</p><h3 id=\"dual\">Dual version</h3><p>None; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the assault shotgun in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_buckshot\"><code>ammo_buckshot</code></a> gives 12 shells. Buckshot is shared with the <a href=\"#/p/weapon-12gauge\">12 gauge</a>, <a href=\"#/p/weapon-usas\">USAS-12</a>, <a href=\"#/p/weapon-dual-usas\">dual USAS</a>, <a href=\"#/p/weapon-sawedoff\">sawed-off</a> and <a href=\"#/p/weapon-dual-sawedoff\">dual sawed-offs</a>.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 15 (from 0).</li><li><a href=\"#/p/mode-ctf\">Capture the Flag</a>: by default the red flag base is placed on a <code>weapon_shotgun</code> (<a data-search=\"mp_ctfspawn2\"><code>mp_ctfspawn2</code></a>).</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> replaces it with snowballs; <a href=\"#/p/mode-instagib\">Instagib</a> does not spawn it.</li><li>Human grunts with shotguns drop it when they die (single player, <a href=\"#/p/mode-horde\">Horde</a>, <a data-search=\"insurrection\"><code>insurrection</code></a>).</li><li>In <a href=\"#/p/single-player\">single player</a> (<code>ice_v1_3_sp</code>) the Half-Life campaign's shotguns are this weapon, with 6/12 explosive pellets.</li><li>One of Loot's fallback spots for crates (<code>loot_gamerules.cpp</code>).</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: pellets and pellet explosions do 900 each.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>: pellets become straight slow tracers (no spread) of 30 damage and <strong>do not explode</strong>.</li><li><a data-search=\"noreload\"><code>noreload</code></a>: no shell reloads (v1.2).</li><li><a data-search=\"itemsexplode\"><code>itemsexplode</code></a>: map shotguns can be shot to explode.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-expbuckshot\"><td><code>sk_plr_expbuckshot1/2/3</code></td><td>30</td><td>number</td><td>Pellet damage and pellet-explosion damage.</td></tr><tr id=\"cvar-mp-ctfspawn2\"><td><a data-search=\"mp_ctfspawn2\"><code>mp_ctfspawn2</code></a></td><td>weapon_shotgun</td><td>classname</td><td>CtF red base sits on an entity of this classname.</td></tr><tr><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0/1</td><td>Ice-blue or normal explosion sprite for the pellet bursts.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_shotgun.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_shotgun.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: aim, sm_idle, shoot, shoot_big, reload, pump, start_reload, draw_lowkey, draw, reholster, idle4, deepidle; body groups \"shotgun\" and \"shell\". Shells: <code>models/w_shotgunshell.mdl</code>. World body 15.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>weapons/sbarrel1.wav</code> (single), <code>weapons/dbarrel1.wav</code> (double).</li><li>Reload: <code>weapons/reload1.wav</code>, <code>reload3.wav</code>; pump <code>weapons/scock1.wav</code>; draw <code>shotgun_deploy.wav</code>.</li><li>Voice-overs on draw: <code>shotgun_selected.wav</code> and, 18 frames later, <code>shotgun_boomstick.wav</code> (the boomstick line is not in <code>sound/hev/</code>). Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li></ul><h3 id=\"hud\">HUD list</h3><p>No <code>weapon_shotgun.txt</code> in the mod: Half-Life's list is used &mdash; <code>weapon</code>/<code>weapon_s</code> at <code>640hud1</code>/<code>640hud4</code> 0,180 (Cold Ice's replacement sheets), ammo <code>640hud7</code> 72,72, crosshair 48,24 in Cold Ice's <code>crosshairs.spr</code>. Kill feed <code>d_shotgun</code> (also for the pellet explosions).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 6, 0&ndash;300 units for both modes, 60% primary / 40% double barrel, 2 s reload delay, not underwater, picks up <code>ammo_buckshot</code>.</p><h3 id=\"code\">For modders</h3><p>Events <code>events/shotgun1.sc</code> &rarr; <code>EV_FireShotGunSingle</code> and <code>events/shotgun2.sc</code> &rarr; <code>EV_FireShotGunDouble</code>. The client draws normal buckshot decals; the explosions only exist on the server. <code>CShotgun</code> saves <code>m_flNextReload</code>, <code>m_fInSpecialReload</code> and <code>m_flPumpTime</code> (single player save games).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The client events fire <code>BULLET_PLAYER_BUCKSHOT</code> while the server fires explosive buckshot, so predicted decals and texture sounds differ slightly from what really happens (cosmetic).</li><li><code>m_SaveData</code> lists <code>m_flNextReload</code> twice (<code>dlls/weapons.cpp</code>).</li><li>The <a data-search=\"itemsexplode\"><code>itemsexplode</code></a> entity list has <code>weapon_shotgun</code> twice (<code>dlls/gamerules.cpp</code>).</li><li>The secondary no-ammo branch sets <code>m_flTimeWeaponIdle = 1.5</code> without the time base (Valve).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Shoot at the floor or wall next to a target: pellets that hit the world can still explode beside them.</li><li>Double barrel at close range is 240 damage before bursts &mdash; it kills anyone without a power-up.</li><li>Iron sights make primary fire a 3&deg; slug-like shot for mid range.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Assault Shotgun: key numbers",
+     "summary": "Damage, pellets, rate.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Assault Shotgun: primary fire",
+     "summary": "4 explosive pellets x 30.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "explosive-buckshot",
+     "name": "Explosive buckshot",
+     "summary": "1 in 4 pellets explodes for 30, radius 32, burning.",
+     "keywords": [
+      "explosive",
+      "expbuckshot",
+      "burn"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Assault Shotgun: double barrel",
+     "summary": "8 pellets, 20 x 5 degrees.",
+     "keywords": [
+      "double barrel",
+      "alt fire"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Assault Shotgun: reload",
+     "summary": "Shell by shell.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Assault Shotgun: iron sights",
+     "summary": "3 and 5 degree cones.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Assault Shotgun: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Assault Shotgun: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Assault Shotgun: ammo",
+     "summary": "ammo_buckshot.",
+     "keywords": [
+      "ammo_buckshot"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Assault Shotgun in game modes",
+     "summary": "CtF red base, Gun Game, single player.",
+     "keywords": [
+      "ctf",
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Assault Shotgun and mutators",
+     "summary": "Slow bullets remove the explosions.",
+     "keywords": [
+      "slowbullets",
+      "noreload"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Assault Shotgun: cvars",
+     "summary": "sk_plr_expbuckshot, mp_ctfspawn2.",
+     "keywords": [
+      "sk_plr_expbuckshot"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-expbuckshot",
+     "name": "sk_plr_expbuckshot",
+     "summary": "Explosive pellet damage, 30.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-ctfspawn2",
+     "name": "mp_ctfspawn2",
+     "summary": "CtF red base on weapon_shotgun.",
+     "keywords": [
+      "ctf"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Assault Shotgun: models",
+     "summary": "v_shotgun.mdl and skins.",
+     "keywords": [
+      "model",
+      "skin"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Assault Shotgun: sounds",
+     "summary": "sbarrel, dbarrel, boomstick.",
+     "keywords": [
+      "sound",
+      "boomstick"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Assault Shotgun: HUD list",
+     "summary": "Valve's weapon_shotgun.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Assault Shotgun: bots",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "Assault Shotgun: events",
+     "summary": "shotgun1.sc, shotgun2.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Assault Shotgun: oddities",
+     "summary": "Client/server decal mismatch etc.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Assault Shotgun: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-usas",
+   "title": "USAS-12 Auto Shotgun (weapon_usas)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 430,
+   "summary": "Fully automatic 20-round shotgun: 4 pellets x 20 four times a second; a second pickup gives the dual USAS.",
+   "keywords": [
+    "usas",
+    "usas-12",
+    "usas12",
+    "weapon_usas",
+    "auto shotgun",
+    "automatic shotgun",
+    "shotgun",
+    "CUsas",
+    "usas.cpp",
+    "buckshot",
+    "ammo_buckshot",
+    "dual usas",
+    "weapon_dual_usas",
+    "impulse 205",
+    "gogogo",
+    "slot 3",
+    "sk_plr_buckshot"
+   ],
+   "icon": "weapon_usas",
+   "html": "<p>The <strong>USAS-12 Auto Shotgun</strong> is a fully automatic, magazine-fed shotgun: hold the trigger and it empties a 20-round drum at four shots per second. It has no secondary fire, but pick up a second one and you get the <a href=\"#/p/weapon-dual-usas\">dual USAS-12</a>.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_usas</code></td></tr><tr><th>Class / source</th><td><code>CUsas</code>, <code>dlls/usas.cpp</code> (compiled with <code>-DUSAS</code>)</td></tr><tr><th>On-screen name</th><td>\"USAS-12 Auto Shotgun\"; scoreboard/awards: \"USAS-12\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 3</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_USAS</code> = 17 / <code>USAS_WEIGHT</code> 23</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max carry 250</td></tr><tr><th>Magazine</th><td>20 (<code>USAS_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>40 (<code>USAS_DEFAULT_GIVE</code>): 20 loaded + 20 spare</td></tr><tr><th>Damage</th><td>4 pellets &times; 20 (<code>sk_plr_buckshot</code>) = 80 per shot</td></tr><tr><th>Rate of fire</th><td>0.25 s per shot (4 per second), full auto</td></tr><tr><th>Spread</th><td>10&deg;&times;5&deg; (single player too), 5&deg; with iron sights</td></tr><tr><th>Range</th><td>2048 units</td></tr><tr><th>Reload</th><td>1.5 s (magazine)</td></tr><tr><th>Secondary</th><td>none</td></tr><tr><th>Underwater</th><td>cannot fire</td></tr><tr><th>Iron sights</th><td>yes</td></tr><tr><th>Dual version</th><td><code>weapon_dual_usas</code> (impulse 205)</td></tr></table><h3 id=\"primary\">Primary fire: full auto</h3><p>Hold <kbd>+attack</kbd>: every 0.25 s one shell of 4 plain buckshot pellets (20 damage each) in a 10&deg;&times;5&deg; cone, 2048 units. That is up to 320 damage per second at close range, and the full drum (20 shells) lasts 5 seconds. Recoil is a flat &minus;5 pitch per shot, and a shell ejects every shot. An empty magazine starts a reload when you press fire.</p><h3 id=\"secondary\">Secondary fire</h3><p>None &mdash; <code>CUsas</code> does not override <code>SecondaryAttack</code>, so <kbd>+attack2</kbd> does nothing.</p><h3 id=\"reload\">Reload</h3><p>Magazine reload, 1.5 s (<code>DefaultReload</code>), with release/insert/cock sounds from the model and the \"go go go\" voice-over (see Sounds). Blocked by <a data-search=\"noreload\"><code>noreload</code></a>.</p><h3 id=\"iron-sights\">Iron sights</h3><p>Supported: with <a href=\"#/p/iron-sights\"><kbd>+ironsight</kbd></a> the cone becomes a round 5&deg;. The <a href=\"#/p/weapon-dual-usas\">dual USAS</a> has no iron sights (the client skips every <code>v_dual_</code> model).</p><h3 id=\"dual\">Dual USAS and impulse 205</h3><p>When you already carry a USAS and pick up another one, <code>CUsas::ProvideDualItem</code> gives you <code>weapon_dual_usas</code> and switches to it; the first time, the chat says \"[Game] You picked up a dual weapon. Swap between dual and single using \"impulse 205\".\" From then on <a data-search=\"impulse 205\"><kbd>impulse 205</kbd></a> toggles between the single USAS and the pair (<code>SwapDualWeapon</code> selects <code>weapon_dual_usas</code>, and the dual one selects back). The <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator also hands out the pair. Both share the same buckshot pool. See <a href=\"#/p/weapon-dual-usas\">Dual USAS-12</a>.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the USAS in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_buckshot\"><code>ammo_buckshot</code></a> (12 shells). Shares buckshot with the <a href=\"#/p/weapon-shotgun\">assault shotgun</a>, <a href=\"#/p/weapon-12gauge\">12 gauge</a> and sawed-offs.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group, together with the dual USAS (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 20 (from 0), followed by the dual USAS at 21.</li><li><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: single USASes in the map are replaced by a random dual weapon at spawn.</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> / <a href=\"#/p/mode-instagib\">Instagib</a>: not spawned.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per pellet.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>: four straight slow tracers per shot.</li><li><a data-search=\"dualwield\"><code>dualwield</code></a> (instant): switches you to the dual USAS.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-buckshot\"><td><code>sk_plr_buckshot1/2/3</code></td><td>20</td><td>number</td><td>Pellet damage.</td></tr><tr><td><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a></td><td>0</td><td>0/1</td><td>Replace single weapons with dual ones.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_usas.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_usas.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: aim, longidle, idle1, idle2, reload, draw_lowkey, draw, shoot, shoot2, shoot3, holster, reload2, reload3 (the last two are unused and play <code>weapons/reloadusas.wav</code>, which is not in pak0). World body 16. Model by Teh Snake.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>usas_fire.wav</code>. Reload: <code>usas_release.wav</code>, <code>usas_insert.wav</code>, <code>usas_cock.wav</code>.</li><li>Voice-overs: <code>usas_selected.wav</code> on draw, <code>usas_gogogo.wav</code> at the start of each reload (not in <code>sound/hev/</code>). The same file is also broadcast when Prop Hunt releases the hunters. Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li></ul><h3 id=\"hud\">HUD list</h3><p><code>sprites/weapon_usas.txt</code>: <code>weapon</code>/<code>weapon_s</code> from <code>640hudof05</code>/<code>640hudof06</code> at 0,135, ammo <code>640hud7</code> 72,72, crosshair 48,24. Kill feed <code>d_usas</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 5, 0&ndash;300 units, always primary, 1.5 s reload. Its table marks primary as a \"charge\" weapon with a 0 s charge time, which has no practical effect.</p><h3 id=\"code\">For modders</h3><p>Event <code>events/usas.sc</code> &rarr; <code>EV_FireUsas</code>. Client prediction via <code>g_Usas</code>.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The client event draws 6 pellets in single player (<code>cl_dll/ev_hldm.cpp</code>, <code>EV_FireUsas</code>), the server always fires 4 (cosmetic).</li><li>Unused reload2/reload3 sequences reference a missing sound.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Stay inside 300 units; beyond that the 10&deg; cone wastes pellets. Iron sights help at mid range.</li><li>Grab a second USAS for the dual version and twice the noise.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "USAS-12: key numbers",
+     "summary": "Damage, magazine, rate.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "USAS-12: primary fire",
+     "summary": "Full auto, 4 pellets x 20 every 0.25 s.",
+     "keywords": [
+      "fire",
+      "automatic"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "USAS-12: no secondary",
+     "summary": "Secondary does nothing.",
+     "keywords": [
+      "alt fire"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "USAS-12: reload",
+     "summary": "1.5 s magazine.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "USAS-12: iron sights",
+     "summary": "5 degree cone.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "USAS-12: dual version",
+     "summary": "Second pickup or impulse 205.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_usas",
+      "dual"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "USAS-12: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "USAS-12: ammo",
+     "summary": "ammo_buckshot.",
+     "keywords": [
+      "ammo_buckshot"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "USAS-12 in game modes",
+     "summary": "Gun Game, dualsonly.",
+     "keywords": [
+      "gungame",
+      "mp_dualsonly"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "USAS-12 and mutators",
+     "summary": "Golden guns, dualwield.",
+     "keywords": [
+      "dualwield"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "USAS-12: cvars",
+     "summary": "sk_plr_buckshot.",
+     "keywords": [
+      "sk_plr_buckshot"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-buckshot",
+     "name": "sk_plr_buckshot (USAS)",
+     "summary": "Pellet damage, 20.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "USAS-12: models",
+     "summary": "v_usas.mdl.",
+     "keywords": [
+      "model"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "USAS-12: sounds",
+     "summary": "usas_fire, usas_gogogo.",
+     "keywords": [
+      "sound",
+      "gogogo"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "USAS-12: HUD list",
+     "summary": "weapon_usas.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "USAS-12: bots",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "USAS-12: events",
+     "summary": "usas.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "USAS-12: oddities",
+     "summary": "Pellet count mismatch.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "USAS-12: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-crossbow",
+   "title": "Air-compressed Auto Boltgun (weapon_crossbow)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 440,
+   "summary": "Rapid-fire crossbow: a 30/50-damage bolt every 0.15 s, scope, and 120-damage hitscan sniper bolts when zoomed in multiplayer.",
+   "keywords": [
+    "crossbow",
+    "boltgun",
+    "bolt gun",
+    "weapon_crossbow",
+    "crossbow_bolt",
+    "bolt",
+    "bolts",
+    "auto boltgun",
+    "air-compressed",
+    "scope",
+    "zoom",
+    "sniper bolt",
+    "CCrossbow",
+    "crossbow.cpp",
+    "ammo_crossbow",
+    "sk_plr_xbow_bolt_client",
+    "sk_plr_xbow_bolt_monster",
+    "xbow",
+    "slot 3"
+   ],
+   "icon": "weapon_crossbow",
+   "html": "<p>The <strong>Air-compressed Auto Boltgun</strong> is Half-Life's crossbow rebuilt as a rapid-fire bolt thrower: a 30-bolt magazine, a bolt every 0.15 s, and the familiar scope. In multiplayer, firing while zoomed does not throw a bolt at all &mdash; it fires an instant, hitscan \"sniper bolt\" for 120 damage. Its classname is still <code>weapon_crossbow</code>.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_crossbow</code>; bolts are <code>crossbow_bolt</code> entities named <code>bolt</code></td></tr><tr><th>Class / source</th><td><code>CCrossbow</code>, <code>CCrossbowBolt</code>, <code>dlls/crossbow.cpp</code> (compiled with <code>-DBOLT_GUN</code>)</td></tr><tr><th>On-screen name</th><td>\"Air-compressed Auto Boltgun\"; scoreboard/awards: \"Boltgun\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 4</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_CROSSBOW</code> = 18 / <code>CROSSBOW_WEIGHT</code> 24</td></tr><tr><th>Ammo</th><td><code>bolts</code>, max carry 250 (<code>BOLT_MAX_CARRY</code>), used by nothing else</td></tr><tr><th>Magazine</th><td>30 (<code>CROSSBOW_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>60 (<code>CROSSBOW_DEFAULT_GIVE</code>): 30 loaded + 30 spare</td></tr><tr><th>Bolt damage</th><td>30 to players (<code>sk_plr_xbow_bolt_client</code>), 50 to monsters (<code>sk_plr_xbow_bolt_monster</code>)</td></tr><tr><th>Sniper bolt damage</th><td>120, hard-coded (multiplayer, zoomed)</td></tr><tr><th>Rate of fire</th><td>bolt every 0.15 s (full auto); sniper bolt every 0.75 s</td></tr><tr><th>Bolt speed</th><td>2000 units/s in air, 1000 underwater, flies straight</td></tr><tr><th>Zoom</th><td>field of view 20; toggle every 1 s</td></tr><tr><th>Reload</th><td>4.5 s (magazine)</td></tr><tr><th>Underwater</th><td>works (slower bolts)</td></tr><tr><th>Iron sights</th><td>yes</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: auto bolts</h3><p>Hold <kbd>+attack</kbd> to launch a bolt every 0.15 s (about 6.7 per second; the weapon is not semi-automatic). Each bolt is a real projectile (<code>MOVETYPE_FLY</code>, so it flies dead straight) at 2000 units/s, 1000 underwater. When it touches something that can take damage, it deals <strong>30</strong> to players or <strong>50</strong> to monsters (<code>DMG_NEVERGIB</code>; hit-group multipliers apply, so a head hit on a player is 90) and vanishes with a \"thwack\". In the world it sticks into walls for 2.5 s with sparks. Bolts also pass through <a href=\"#/p/weapon-ashpod\">Portal Gun</a> portals. A little recoil (&minus;2 pitch).</p><h3 id=\"secondary\">Secondary fire: zoom</h3><p><kbd>+attack2</kbd> toggles the scope: field of view 20, and back to your normal field of view on the next press; you can toggle once per second. While zoomed the HUD uses the list's <code>zoom</code> crosshair and mouse sensitivity is scaled by <a data-search=\"zoom_sensitivity_ratio\"><code>zoom_sensitivity_ratio</code></a>. Reloading and holstering zoom you out. Toggling the zoom also blocks firing for 1 s (the two timers are tied together).</p><h3 id=\"sniper-bolt\">Zoomed fire in multiplayer: the sniper bolt</h3><p>In multiplayer, <kbd>+attack</kbd> while zoomed calls <code>FireSniperBolt</code>: no projectile, but an instant trace of 8192 units straight down your view (no autoaim, no spread) that deals <strong>120 damage</strong> (<code>DMG_BULLET | DMG_NEVERGIB</code>) to what it hits; a head hit on a player is 360. It costs one bolt and you can fire one every 0.75 s; the client plants a bolt model where the trace hits the world. The 120 is written into the code, so neither the skill cvars nor <a data-search=\"goldenguns\"><code>goldenguns</code></a> change it. In single player, zoom only magnifies and you keep firing normal bolts.</p><h3 id=\"reload\">Reload</h3><p>4.5 s magazine reload with <code>weapons/xbow_reload1.wav</code>; it zooms you out first. Blocked by <a data-search=\"noreload\"><code>noreload</code></a>.</p><h3 id=\"iron-sights\">Iron sights</h3><p>The view model supports <a href=\"#/p/iron-sights\">iron sights</a> (three attachments). Bolts have no spread, so it only changes the view (and stops idle animations); the scope is the real precision tool.</p><h3 id=\"dual\">Dual version</h3><p>None; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the boltgun in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_crossbow\"><code>ammo_crossbow</code></a> gives 30 bolts (one magazine).</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 16 (from 0); levelling up removes your bolts still in flight.</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> / <a href=\"#/p/mode-instagib\">Instagib</a>: not spawned.</li><li><a href=\"#/p/single-player\">Single player</a>: no sniper bolts; Half-Life's explosive bolts are gone too (the bolt's <code>ExplodeThink</code> is never used).</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: projectile bolts do 900 to players (the monster value and the 120 sniper bolt stay as they are).</li><li><a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a>: never trigger while zoomed.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-xbow-bolt-client\"><td><code>sk_plr_xbow_bolt_client1/2/3</code></td><td>30</td><td>number</td><td>Bolt damage to players.</td></tr><tr id=\"cvar-sk-plr-xbow-bolt-monster\"><td><code>sk_plr_xbow_bolt_monster1/2/3</code></td><td>50</td><td>number</td><td>Bolt damage to monsters (and anything that is not a player).</td></tr><tr><td><a data-search=\"zoom_sensitivity_ratio\"><code>zoom_sensitivity_ratio</code></a></td><td>engine</td><td>number</td><td>Mouse sensitivity scale while zoomed.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_crossbow.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_crossbow.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: idle1, idle2, fidget1, fidget2, fire1, fire2, fire3, reload, draw_lowkey, draw, draw2, holster1, holster2; body groups \"compound_scope\" and \"crossbow_hand\". The bolt is body 7 of <code>models/w_items.mdl</code>. World body 17. Animation fixes by malortie.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>boltgun_fire.wav</code> plus <code>weapons/xbow_reload1.wav</code> (the re-cock) on every shot.</li><li>Hits: <code>weapons/xbow_hitbod1.wav</code>/<code>hitbod2.wav</code> (flesh), <code>weapons/xbow_hit1.wav</code> (world).</li><li>Voice-over on draw: <code>boltgun_selected.wav</code> (also in <code>sound/hev/</code>). <code>boltgun_gotitem.wav</code> is in pak0 but unused. Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li></ul><h3 id=\"hud\">HUD list</h3><p>No list in the mod: Half-Life's <code>weapon_crossbow.txt</code> is used. Unlike most Valve lists, its 640 pictures come from <code>640hud2.spr</code>/<code>640hud5.spr</code>, which Cold Ice does <em>not</em> replace, so the slot picture is Half-Life's own crossbow; the ammo icon is <code>640hud7</code> 96,72; crosshair 72,0 and the <code>zoom</code> crosshair (24,96, 104&times;16) come from Cold Ice's <code>crosshairs.spr</code>. Kill feed: <code>d_bolt</code> for projectile bolts, <code>d_crossbow</code> for sniper bolts (the weapon itself is the inflictor).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 6, 50&ndash;9999 units, 4.5 s reload, usable underwater. Before firing, a bot with the crossbow presses secondary to zoom whenever its field of view is normal, so in multiplayer bots mostly shoot 120-damage sniper bolts.</p><h3 id=\"mapping\">Mapping notes</h3><p>The FGD's <code>weapon_crossbow</code> has a \"Placement\" (<code>sequence</code>) choice from Half-Life; in Cold Ice the weapon uses <code>w_weapons.mdl</code> and the code sets its own sequence, so the keyvalue has no lasting effect. <code>func_breakable</code> spawnobject 10 = <code>weapon_crossbow</code>, 11 = <code>ammo_crossbow</code>.</p><h3 id=\"code\">For modders</h3><p>Events <code>events/crossbow1.sc</code> &rarr; <code>EV_FireCrossbow</code> (sounds, animation, recoil) and <code>events/crossbow2.sc</code> &rarr; <code>EV_FireCrossbow2</code> (client trace, flesh sound or a stuck bolt temp model with <code>EV_BoltCallback</code>). The flying bolt is not predicted.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Sniper-bolt damage 120 is a literal in <code>CCrossbow::FireSniperBolt</code>, outside the skill system.</li><li><code>CCrossbowBolt::ExplodeThink</code> (40 damage, radius 128) is dead code.</li><li>The bolt sets <code>gravity 0.5</code> but flies with <code>MOVETYPE_FLY</code>, so gravity never acts.</li><li>Projectile bolts against players use only <code>DMG_NEVERGIB</code> (no <code>DMG_BULLET</code>).</li><li><code>FireSniperBolt</code> sets the 0.75 s delay even when the magazine is empty.</li><li> <a data-search=\"goldenguns\"><code>goldenguns</code></a> does not raise <code>sk_plr_xbow_bolt_monster</code>.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Unzoomed, it is a hose: lead moving targets slightly (2000 units/s).</li><li>Zoomed in multiplayer, it is an instant 120-damage rifle with 30 shots per magazine &mdash; better than it looks.</li><li>It works underwater, unlike most guns.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Boltgun: key numbers",
+     "summary": "Damage, rate, zoom.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Boltgun: primary fire",
+     "summary": "Auto bolts, 30/50 damage.",
+     "keywords": [
+      "bolt",
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Boltgun: zoom",
+     "summary": "FOV 20 toggle.",
+     "keywords": [
+      "zoom",
+      "scope"
+     ]
+    },
+    {
+     "anchor": "sniper-bolt",
+     "name": "Boltgun: sniper bolt",
+     "summary": "Zoomed multiplayer hitscan, 120 damage.",
+     "keywords": [
+      "sniper bolt",
+      "hitscan"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Boltgun: reload",
+     "summary": "4.5 s.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Boltgun: iron sights",
+     "summary": "Visual only.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Boltgun: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Boltgun: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Boltgun: ammo",
+     "summary": "ammo_crossbow, 30 bolts.",
+     "keywords": [
+      "ammo_crossbow",
+      "bolts"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Boltgun in game modes",
+     "summary": "Gun Game, single player.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Boltgun and mutators",
+     "summary": "Golden guns and zoom.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Boltgun: cvars",
+     "summary": "sk_plr_xbow_bolt_*.",
+     "keywords": [
+      "sk_plr_xbow_bolt_client",
+      "sk_plr_xbow_bolt_monster"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-xbow-bolt-client",
+     "name": "sk_plr_xbow_bolt_client",
+     "summary": "Bolt damage to players, 30.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-xbow-bolt-monster",
+     "name": "sk_plr_xbow_bolt_monster",
+     "summary": "Bolt damage to monsters, 50.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Boltgun: models",
+     "summary": "v_crossbow.mdl.",
+     "keywords": [
+      "model"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Boltgun: sounds",
+     "summary": "boltgun_fire and voice-over.",
+     "keywords": [
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Boltgun: HUD list",
+     "summary": "Valve's weapon_crossbow.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Boltgun: bots",
+     "summary": "Bots zoom and fire sniper bolts.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "Boltgun: mapping",
+     "summary": "FGD and func_breakable.",
+     "keywords": [
+      "fgd",
+      "func_breakable"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "Boltgun: events",
+     "summary": "crossbow1.sc, crossbow2.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Boltgun: oddities",
+     "summary": "Hard-coded 120 and dead code.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Boltgun: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-sniperrifle",
+   "title": "7.65mm Sniper Rifle (weapon_sniperrifle)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 450,
+   "summary": "Six-round 357 sniper rifle: 100 damage (300 to the head) every 1.25 s, 40-degree scope in multiplayer.",
+   "keywords": [
+    "sniper",
+    "sniper rifle",
+    "sniperrifle",
+    "weapon_sniperrifle",
+    "rifle",
+    "7.65mm",
+    "scope",
+    "zoom",
+    "headshot",
+    "CSniperRifle",
+    "sniper_rifle.cpp",
+    "357",
+    "ammo_357",
+    "sk_plr_sniper_rifle_bullet",
+    "slot 3",
+    "snipe"
+   ],
+   "icon": "weapon_sniperrifle",
+   "html": "<p>The <strong>7.65mm Sniper Rifle</strong> fires one precise, heavy round every 1.25 seconds for 100 damage &mdash; 300 on a head hit &mdash; and has a 40-degree scope in multiplayer. It uses the same 357 ammunition as the Python and the Desert Eagles, six rounds per magazine.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_sniperrifle</code></td></tr><tr><th>Class / source</th><td><code>CSniperRifle</code>, <code>dlls/sniper_rifle.cpp</code> (compiled with <code>-DSNIPER_RIFLE</code>)</td></tr><tr><th>On-screen name</th><td>\"7.65mm Sniper Rifle\"; scoreboard/awards: \"Sniper Rifle\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 5</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_SNIPER_RIFLE</code> = 19 / <code>SNIPERRIFLE_WEIGHT</code> 25</td></tr><tr><th>Ammo</th><td><code>357</code>, max carry 250 (<code>_357_MAX_CARRY</code>), shared with the Python, Desert Eagle and dual Desert Eagles</td></tr><tr><th>Magazine</th><td>6 (it reuses <code>PYTHON_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>100 (it reuses <code>MP5_DEFAULT_GIVE</code>): 6 loaded + 94 spare</td></tr><tr><th>Damage</th><td>100 (<code>sk_plr_sniper_rifle_bullet</code>); head &times;3 on players = 300</td></tr><tr><th>Rate of fire</th><td>1.25 s per shot; holding the trigger keeps firing</td></tr><tr><th>Spread</th><td>1&deg; always (zoomed or not)</td></tr><tr><th>Range</th><td>8192 units, hitscan</td></tr><tr><th>Zoom</th><td>field of view 40, multiplayer only, toggle every 0.5 s</td></tr><tr><th>Reload</th><td>1.5 s (magazine)</td></tr><tr><th>Underwater</th><td>cannot fire</td></tr><tr><th>Iron sights</th><td>no</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire</h3><p><kbd>+attack</kbd> fires one hitscan round (<code>BULLET_PLAYER_RIFLE</code>) of <strong>100 damage</strong> with a 1&deg; cone, then waits 1.25 s. The rifle is explicitly not semi-automatic, so holding the trigger fires again as soon as it can. The brass ejects 0.9 s after the shot (the bolt is worked), and the view jumps up 7&ndash;10 degrees. Body shots take two hits on a full-health player; a head shot (&times;3) is 300. Firing with an empty magazine just clicks; release the trigger to auto-reload.</p><h3 id=\"secondary\">Secondary fire: scope</h3><p>In multiplayer <kbd>+attack2</kbd> toggles the scope: field of view 40 with the zoom-in animation, then back to normal with the zoom-out animation; once every 0.5 s (holding the button keeps toggling). The fire and zoom timers are tied together: toggling blocks firing for 0.5 s, and after a shot you cannot toggle for 1.25 s. While zoomed the HUD shows the list's <code>zoom</code> crosshair and mouse sensitivity is scaled by <a data-search=\"zoom_sensitivity_ratio\"><code>zoom_sensitivity_ratio</code></a>. The zoom does not change the 1&deg; spread &mdash; it only helps you see. Holstering resets the zoom; reloading does not. <strong>In single player the button does nothing</strong> (the code returns early when the game is not multiplayer).</p><h3 id=\"reload\">Reload</h3><p>Magazine reload of 6 rounds in 1.5 s from your 357 pool. You stay zoomed. Blocked by <a data-search=\"noreload\"><code>noreload</code></a>.</p><h3 id=\"iron-sights\">Iron sights</h3><p>None: the view model has a single attachment and the code never reads <code>IN_IRONSIGHT</code>. Use the scope.</p><h3 id=\"dual\">Dual version</h3><p>None; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the sniper rifle in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_357\"><code>ammo_357</code></a> gives 6 rounds. The pool is shared with the <a href=\"#/p/weapon-python\">.44 Magnum (Python)</a>, <a href=\"#/p/weapon-deagle\">Desert Eagle</a> and <a href=\"#/p/weapon-dual-deagle\">dual Desert Eagles</a>, so a deagle user drains your rifle ammo.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 17 (from 0).</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> / <a href=\"#/p/mode-instagib\">Instagib</a>: not spawned.</li><li><a href=\"#/p/single-player\">Single player</a>: no scope.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per round.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>: the round becomes a slow tracer of 100 damage.</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: each trigger pull hurts you by the rifle's 100 &mdash; the most painful gun to fire under it.</li><li><a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a>: no extra throws while zoomed.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-sniper-rifle-bullet\"><td><code>sk_plr_sniper_rifle_bullet1/2/3</code></td><td>100</td><td>number</td><td>Rifle damage.</td></tr><tr><td><a data-search=\"zoom_sensitivity_ratio\"><code>zoom_sensitivity_ratio</code></a></td><td>engine</td><td>number</td><td>Mouse sensitivity scale while zoomed.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_sniperrifle.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_sniperrifle.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: draw_lowkey, draw, idle, fire, fire_empty, reload, holster, zoom_in, zoom_out. World body 18. pak0 and the HD folder also contain <code>models/w_sniperrifle.mdl</code>, which no code uses.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire: <code>rifle1.wav</code>. Zoom out: <code>rifle_zoomout.wav</code>.</li><li>Voice-overs: <code>rifle_selected.wav</code> on draw, <code>rifle_destroy.wav</code> on every zoom-in (not in <code>sound/hev/</code>). Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li><li><code>rifle_reload_1.wav</code> and <code>rifle_reload_2.wav</code> are in pak0 but not referenced.</li></ul><h3 id=\"hud\">HUD list</h3><p><code>sprites/weapon_sniperrifle.txt</code>: pictures from <code>640hudof03</code>/<code>640hudof04</code> at 0,135, ammo <code>640hud7</code> 24,72 (357), crosshair 72,0, autoaim 0,96, <code>zoom</code> 24,96 (104&times;16) and <code>zoom_autoaim</code> 24,112 in <code>crosshairs.spr</code>. Kill feed <code>d_sniperrifle</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 6, 50&ndash;9999 units, always primary, 1.5 s reload. Bots do not use the scope. Its table lists <code>ammo_crossbow</code> as the rifle's ammo pickup, although the rifle uses 357 rounds (<code>ammo_357</code>), so bots do not go looking for the right box.</p><h3 id=\"code\">For modders</h3><p>Event <code>events/sniper_rifle.sc</code> &rarr; <code>EV_FireSniperRifle</code> (animation, recoil, sound, smoke, client bullet). Prediction via <code>g_SniperRifle</code>.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Clip size and default give borrow <code>PYTHON_MAX_CLIP</code> and <code>MP5_DEFAULT_GIVE</code> (<code>dlls/sniper_rifle.cpp</code>).</li><li>No scope in single player (<code>SecondaryAttack</code> returns when not multiplayer).</li><li>The client event fires <code>BULLET_PLAYER_MP5</code> for decals and texture sounds (cosmetic).</li><li><code>w_sniperrifle.mdl</code> is shipped but unused.</li><li>Changelog history: \"Sniper Rifle progressively zooms\" (1.0 era) was later reverted (\"Sniper rifle smooth zoom reverted\"); v1.3 has a single 40&deg; step.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Aim for the head: 300 damage kills almost anything in one shot.</li><li>The scope does not tighten the 1&deg; cone; at very long range even scoped shots can miss by a hair.</li><li>Keep an eye on 357 ammo if you also carry a deagle.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Sniper Rifle: key numbers",
+     "summary": "Damage, rate, zoom, ammo.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Sniper Rifle: primary fire",
+     "summary": "100 damage every 1.25 s.",
+     "keywords": [
+      "fire",
+      "headshot"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Sniper Rifle: scope",
+     "summary": "FOV 40, multiplayer only.",
+     "keywords": [
+      "zoom",
+      "scope"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Sniper Rifle: reload",
+     "summary": "6 rounds, 1.5 s.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Sniper Rifle: no iron sights",
+     "summary": "Use the scope.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Sniper Rifle: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Sniper Rifle: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Sniper Rifle: ammo",
+     "summary": "357 rounds, ammo_357.",
+     "keywords": [
+      "ammo_357",
+      "357"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Sniper Rifle in game modes",
+     "summary": "Gun Game, single player.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Sniper Rifle and mutators",
+     "summary": "Golden guns, dontshoot.",
+     "keywords": [
+      "goldenguns",
+      "dontshoot"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Sniper Rifle: cvars",
+     "summary": "sk_plr_sniper_rifle_bullet.",
+     "keywords": [
+      "sk_plr_sniper_rifle_bullet"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-sniper-rifle-bullet",
+     "name": "sk_plr_sniper_rifle_bullet",
+     "summary": "Rifle damage, 100.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Sniper Rifle: models",
+     "summary": "v_sniperrifle.mdl.",
+     "keywords": [
+      "model"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Sniper Rifle: sounds",
+     "summary": "rifle1, rifle_destroy.",
+     "keywords": [
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Sniper Rifle: HUD list",
+     "summary": "weapon_sniperrifle.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Sniper Rifle: bots",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "Sniper Rifle: events",
+     "summary": "sniper_rifle.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Sniper Rifle: oddities",
+     "summary": "Borrowed constants and more.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Sniper Rifle: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-chaingun",
+   "title": "25-Inch Chaingun (weapon_chaingun)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 460,
+   "summary": "Spin-up machine gun: 40 damage up to 8 times a second, slows you while firing; hold reload to pre-spin for instant 2-degree fire.",
+   "keywords": [
+    "chaingun",
+    "chain gun",
+    "weapon_chaingun",
+    "minigun",
+    "gatling",
+    "machine gun",
+    "spin up",
+    "pre-spin",
+    "prerev",
+    "CChaingun",
+    "chaingun.cpp",
+    "9mm",
+    "ammo_9mmbox",
+    "sk_plr_357_bullet",
+    "dual chaingun",
+    "weapon_dual_chaingun",
+    "impulse 205",
+    "one-handed",
+    "slot 3",
+    "hell yeah"
+   ],
+   "icon": "weapon_chaingun",
+   "html": "<p>The <strong>25-Inch Chaingun</strong> is a spinning-barrel machine gun with a 100-round box. It has to spin up before it fires, then its rate climbs to eight rounds a second, each round hitting as hard as a .44 Magnum. While it is spinning you crawl. The trick is the <strong>pre-spin</strong>: hold <kbd>+reload</kbd> on a full box to spin the barrels in advance and you get instant, more accurate fire for five seconds. It is a one-handed weapon, and a second pickup gives the <a href=\"#/p/weapon-dual-chaingun\">dual chainguns</a>.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_chaingun</code></td></tr><tr><th>Class / source</th><td><code>CChaingun</code>, <code>dlls/chaingun.cpp</code> (compiled with <code>-DCHAINGUN</code>)</td></tr><tr><th>On-screen name</th><td>\"25-Inch Chaingun\"; scoreboard/awards: \"Chaingun\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 6</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_CHAINGUN</code> = 20 / <code>CHAINGUN_WEIGHT</code> 26</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code> (one-handed)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max carry 250, shared with the M16, glock, SMG and Mag 60</td></tr><tr><th>Box</th><td>100 (<code>CHAINGUN_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>100 (<code>CHAINGUN_DEFAULT_GIVE</code>): one full box, no spare</td></tr><tr><th>Damage</th><td>40 per round (<code>sk_plr_357_bullet</code>, bullet type <code>BULLET_PLAYER_357</code>)</td></tr><tr><th>Spin-up</th><td>0.4 s (skipped with the pre-spin bonus)</td></tr><tr><th>Rate of fire</th><td>0.2 s, 0.167 s, 0.143 s, then 0.125 s per round (8 per second)</td></tr><tr><th>Spread</th><td>5&deg;; 2&deg; with the pre-spin bonus; 1&deg; while holding +ironsight</td></tr><tr><th>Range</th><td>8192 units, tracer every 2nd round</td></tr><tr><th>Movement</th><td>horizontal speed cut to 50 units/s while firing or spinning</td></tr><tr><th>Reload</th><td>2.5 s</td></tr><tr><th>Underwater</th><td>cannot fire</td></tr><tr><th>Dual version</th><td><code>weapon_dual_chaingun</code> (impulse 205)</td></tr></table><h3 id=\"primary\">Primary fire</h3><p>Press <kbd>+attack</kbd>: if the barrels are not already turning, the gun first spins up for <strong>0.4 s</strong> (<code>chaingun_spinup.wav</code>) without firing. Then it fires one round per cycle: the first cycle is 0.2 s and every round shortens it (1/5, 1/6, 1/7 s) until it settles at <strong>0.125 s &mdash; 8 rounds per second</strong>. Each round is a hitscan of 8192 units for <strong>40 damage</strong> (the 357 value), so a fully spun chaingun deals 320 damage per second; the cone is 5&deg;. While it fires you are slowed to 50 units/s horizontally (falling is not affected). When you let go it spins down (<code>chaingun_spindown.wav</code>) and the fire rate resets. With an empty box it spins down and clicks; release the trigger to reload.</p><h3 id=\"secondary\">Secondary fire: spin without firing</h3><p><kbd>+attack2</kbd> spins the barrels up (0.4 s) and keeps them spinning, without shooting and without using ammo. You are slowed just like when firing. Secondary has priority over primary, so holding both does not shoot: press <kbd>+attack</kbd> while still holding <kbd>+attack2</kbd>, then let go of <kbd>+attack2</kbd>, and the first round leaves at once. Letting go of both buttons, even for a moment, spins the barrels down. Use it to hold a corner. (A commented-out line in the code shows secondary once fired at 3&deg;.)</p><h3 id=\"pre-spin\">Pre-spin with +reload</h3><p>Added in v1.1 (\"Use reload on full clip to pre-spin and improve accuracy\"; in-game tip \"Hold RELOAD to pre-spin for better accuracy\"). When there is nothing to reload &mdash; the box is full, or you have no spare 9mm &mdash; holding <kbd>+reload</kbd> spins the barrels up (slowing you) without firing. When you <strong>release</strong> it, a 5-second <strong>pre-rev bonus</strong> starts (<code>CHAINGUN_PREREV_BONUS_TIME</code>): primary fire then skips the 0.4 s spin-up and uses a <strong>2&deg;</strong> cone instead of 5&deg; for as long as the bonus lasts. When the five seconds run out the gun spins down once, even if you are still firing, and the next rounds are back to normal (with a new spin-up). The bonus also keeps the barrels turning while you wait. Any real reload cancels it.</p><h3 id=\"reload\">Reload</h3><p>With room in the box and spare 9mm, <kbd>+reload</kbd> plays <code>chaingun_reload.wav</code>, resets the spin and refills the 100-round box in 2.5 s. Otherwise <kbd>+reload</kbd> is the pre-spin above. Blocked by <a data-search=\"noreload\"><code>noreload</code></a> (the reload sound still plays).</p><h3 id=\"iron-sights\">Iron sights</h3><p>The chaingun's view model (<code>v_dual_chaingun.mdl</code>) has only two attachments, so the client never raises it to your eye. But the server still reads the button: while <a href=\"#/p/iron-sights\"><kbd>+ironsight</kbd></a> is held every round uses a <strong>1&deg;</strong> cone. Hold it while firing for free accuracy.</p><h3 id=\"single-hand\">One-handed</h3><p>Because of <code>ITEM_FLAG_SINGLE_HAND</code>, off-hand moves do not put the chaingun away: you can <a href=\"#/p/acrobatics\">punch and kick</a>, throw off-hand grenades and force-grab with the gun still up, and blast damage shows your free hand. See <a data-search=\"impulse 215\">force grab</a>.</p><h3 id=\"dual\">Dual chainguns and impulse 205</h3><p>Picking up a second chaingun while you carry one gives <code>weapon_dual_chaingun</code> and selects it (with the one-time \"impulse 205\" chat hint). <a data-search=\"impulse 205\"><kbd>impulse 205</kbd></a> swaps between one and two; the <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator also gives the pair. See <a href=\"#/p/weapon-dual-chaingun\">Dual Chainguns</a>.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the chaingun in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h3 id=\"ammo\">Ammo</h3><p>9mm: <a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a> (50), <a data-search=\"ammo_9mmbox\"><code>ammo_9mmbox</code></a> (200, the \"chain ammo\" box), <code>ammo_9mmclip</code> (17). A new chaingun comes with exactly one box.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 18 (from 0), followed by the dual chainguns at 19.</li><li><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: map chainguns become random dual weapons.</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> / <a href=\"#/p/mode-instagib\">Instagib</a>: not spawned.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per round.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>: rounds become slow tracers of 40 damage.</li><li><a data-search=\"dualwield\"><code>dualwield</code></a>: switches you to the dual chainguns.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: the chaingun is one of the \"timed burst\" weapons.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-357-bullet\"><td><code>sk_plr_357_bullet1/2/3</code></td><td>40</td><td>number</td><td>Chaingun round damage (also the Python and Desert Eagles).</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><p>View model <code>models/v_dual_chaingun.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_dual_chaingun.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. The single chaingun uses the dual chaingun's view model with its \"extra\" body group set to \"blank\" (the left gun hidden). Sequences: idle, idle2, spinup, spindown, fire, fire_both, draw_lowkey, draw, holster, reload. World body 19.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Fire <code>chaingun_fire.wav</code>, spin <code>chaingun_spinup.wav</code> / <code>chaingun_spindown.wav</code>, reload <code>chaingun_reload.wav</code>, empty <code>weapons/357_cock1.wav</code>.</li><li>Voice-overs: <code>chaingun_hellyeah.wav</code> during every spin-down (not in <code>sound/hev/</code>), and <code>dual_chaingun_selected.wav</code> on draw &mdash; which only exists in <code>sound/hev/</code>, so with the default empty <code>cl_voiceoverpath</code> the draw line is silent. <code>sound/chaingun_selected.wav</code> exists but nothing plays it. Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li></ul><h3 id=\"hud\">HUD list</h3><p><code>sprites/weapon_chaingun.txt</code>: pictures from <code>640hudof01</code>/<code>640hudof02</code> at 0,135, ammo <code>640hud7</code> 0,72 (9mm), crosshair 0,48. Kill feed <code>d_chaingun</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): <strong>priority 4</strong>, the bots' favourite single slot-3 weapon (only the dual USAS, 2, and dual chainguns, 3, rank higher), 0&ndash;786 units, holds the trigger (with short bursts and pauses beyond 350 units), 2.5 s reload. Bots do not use the pre-spin.</p><h3 id=\"code\">For modders</h3><p>Event <code>events/chaingun.sc</code> &rarr; <code>EV_FireChaingun</code>: <code>bparam1</code> = box now empty, <code>bparam2</code> = start the looping fire animation. The pre-spin uses the base-class fields <code>m_flSmashStart</code>, <code>m_chargeReady</code> and <code>m_flNextSmashCharge</code>; the constants are <code>CHAINGUN_PREREV_BONUS_TIME</code> (5 s) and <code>CHAINGUN_PREREV_IDLE_DELAY</code> (0.1 s).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The \"no ammo at all: retire weapon\" branch in <code>PrimaryAttack</code>/<code>SecondaryAttack</code> can never run (the empty-box check returns first).</li><li>Draw voice line points at <code>dual_chaingun_selected.wav</code>, missing from <code>sound/</code>.</li><li>The reload sound plays even when <code>DefaultReload</code> refuses (for example under <a data-search=\"noreload\"><code>noreload</code></a>).</li><li>+ironsight tightens the cone to 1&deg; although the model cannot show iron sights.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Before a fight, tap <kbd>+reload</kbd> on a full box: five seconds of instant 2&deg; fire.</li><li>Hold <kbd>+ironsight</kbd> while firing for a 1&deg; cone.</li><li>You crawl while firing &mdash; fire from cover, and stop to move.</li><li>Pick up a second one for the dual chainguns.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Chaingun: key numbers",
+     "summary": "Damage, rates, spin-up.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Chaingun: primary fire",
+     "summary": "Spin-up 0.4 s, up to 8 rounds/s of 40.",
+     "keywords": [
+      "fire",
+      "spin up"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Chaingun: secondary",
+     "summary": "Spin without firing.",
+     "keywords": [
+      "spin",
+      "alt fire"
+     ]
+    },
+    {
+     "anchor": "pre-spin",
+     "name": "Chaingun: pre-spin",
+     "summary": "Hold reload on a full box: 5 s of 2-degree instant fire.",
+     "keywords": [
+      "pre-spin",
+      "prerev",
+      "reload spin"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Chaingun: reload",
+     "summary": "2.5 s.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Chaingun: +ironsight",
+     "summary": "1-degree cone, no visual sights.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "single-hand",
+     "name": "Chaingun: one-handed",
+     "summary": "Off-hand moves keep the gun up.",
+     "keywords": [
+      "single hand",
+      "offhand"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Chaingun: dual version",
+     "summary": "Second pickup or impulse 205.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_chaingun"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Chaingun: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Chaingun: ammo",
+     "summary": "9mm boxes.",
+     "keywords": [
+      "ammo_9mmbox",
+      "9mm"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Chaingun in game modes",
+     "summary": "Gun Game, dualsonly.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Chaingun and mutators",
+     "summary": "Golden guns, dualwield.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Chaingun: cvars",
+     "summary": "sk_plr_357_bullet.",
+     "keywords": [
+      "sk_plr_357_bullet"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-357-bullet",
+     "name": "sk_plr_357_bullet (chaingun)",
+     "summary": "Round damage, 40.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Chaingun: models",
+     "summary": "v_dual_chaingun.mdl.",
+     "keywords": [
+      "model"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Chaingun: sounds",
+     "summary": "Spin sounds and hell yeah.",
+     "keywords": [
+      "sound",
+      "hellyeah"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Chaingun: HUD list",
+     "summary": "weapon_chaingun.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Chaingun: bots",
+     "summary": "Priority 4.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "Chaingun: events and code",
+     "summary": "chaingun.sc, pre-rev fields.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Chaingun: oddities",
+     "summary": "Dead branch, missing voice file.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Chaingun: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-freezegun",
+   "title": "Xero n2o Freeze Gun (weapon_freezegun)",
+   "category": "Weapons",
+   "section": "Slot 3: shotguns & rifles",
+   "order": 470,
+   "summary": "Ice-plasma gun that freezes and shatters targets, with a freeze laser that detonates plasma in mid-air; also explains the freeze mechanic.",
+   "keywords": [
+    "freeze gun",
+    "freezegun",
+    "weapon_freezegun",
+    "xero",
+    "n2o",
+    "plasma",
+    "ice plasma",
+    "plasma rifle",
+    "freeze",
+    "frozen",
+    "ice",
+    "ice shell",
+    "shatter",
+    "laser",
+    "freeze laser",
+    "CFreezeGun",
+    "CPlasma",
+    "freezegun.cpp",
+    "plasma.cpp",
+    "uranium",
+    "ammo_gaussclip",
+    "sk_plr_plasma",
+    "mp_icesprites",
+    "freezer",
+    "freeze grenade",
+    "snowbomb",
+    "slot 3"
+   ],
+   "icon": "weapon_freezegun",
+   "html": "<p>The <strong>Xero n2o Freeze Gun</strong> fires balls of ice plasma that explode on impact and <strong>freeze</strong> whoever is caught in the blast in a shell of ice. Hits stack: freeze someone hard enough, quickly enough, and they <strong>shatter</strong> into shards of ice. Its secondary fire is a hitscan freeze laser that can also detonate ice plasma in mid-air. This page also explains the freeze itself, which the freeze grenade and snow bombs share.</p><h3 id=\"facts\">Key numbers</h3><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_freezegun</code>; projectiles are <code>plasma</code> entities (<code>CPlasma</code>)</td></tr><tr><th>Class / source</th><td><code>CFreezeGun</code>, <code>dlls/freezegun.cpp</code> (compiled with <code>-DFREEZEGUN</code>); projectile <code>dlls/plasma.cpp</code></td></tr><tr><th>On-screen name</th><td>\"Xero n2o Freeze Gun\"; scoreboard/awards: \"Freeze Gun\"</td></tr><tr><th>HUD slot / position</th><td>slot 3 (code slot 2), position 7 &mdash; the last entry of slot 3</td></tr><tr><th>Weapon id / weight</th><td><code>WEAPON_FREEZEGUN</code> = 21 / <code>FREEZEGUN_WEIGHT</code> 27</td></tr><tr><th>Ammo</th><td><code>uranium</code>, max carry 250, shared with the gauss, egon, railguns and flamethrowers</td></tr><tr><th>Magazine</th><td>30 (<code>FREEZEGUN_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>100 (<code>FREEZEGUN_DEFAULT_GIVE</code>): 30 loaded + 70 spare</td></tr><tr><th>Plasma damage</th><td>direct hit 12.5 (half of <code>sk_plr_plasma</code>) + explosion 25 in a radius of 100, with freeze</td></tr><tr><th>Laser damage</th><td>25 (<code>sk_plr_plasma</code>), hitscan 8192 units, no freeze</td></tr><tr><th>Rate of fire</th><td>plasma every 0.5 s; laser every 0.35 s; the laser can follow a plasma shot at once</td></tr><tr><th>Plasma speed</th><td>1800&ndash;2200 units/s (random per shot), straight line</td></tr><tr><th>Ammo per shot</th><td>1 (both modes)</td></tr><tr><th>Reload</th><td>3.5 s</td></tr><tr><th>Underwater</th><td>cannot fire; plasma that explodes in water just disappears</td></tr><tr><th>Iron sights</th><td>no</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: ice plasma</h3><p><kbd>+attack</kbd> launches one plasma ball from the gun's muzzle (16 units forward, 8 right, 8 down) at a random 1800&ndash;2200 units/s. It flies straight, trailing ice particles, until it touches anything. Then: whatever it touched takes a direct hit of <strong>12.5</strong> (half of <code>sk_plr_plasma</code>), and the ball explodes: <strong>25 damage</strong> at the centre falling off to 0 at <strong>100 units</strong>, of type <code>DMG_FREEZE | DMG_PARALYZE | DMG_ENERGYBEAM</code>, which applies the freeze to every living thing in the blast that the explosion can see &mdash; except you (your own splash can hurt you, but never freezes you). A direct hit therefore costs the target about 37 health and 1.5 s of ice. The explosion leaves a scorch decal (paint with <a data-search=\"paintball\"><code>paintball</code></a>) and a coloured light. You can fire every 0.5 s. Plasma balls pass through <a href=\"#/p/weapon-ashpod\">Portal Gun</a> portals. Firing on an empty magazine starts a reload.</p><h3 id=\"secondary\">Secondary fire: freeze laser</h3><p><kbd>+attack2</kbd> fires an instant blue laser (8192 units) for one cell of ammo:</p><ul><li><strong>Plasma detonation.</strong> If the beam hits an ice plasma ball, or passes within <strong>28 units</strong> of one in flight that it can see (and that is closer than whatever the beam hit), that ball explodes on the spot (<code>CPlasma::DetonateByLaser</code>). The explosion is then <em>yours</em>: you become its owner, get the kill credit, and are the one player it cannot freeze. It works on anybody's plasma &mdash; you can blow up an enemy's ball in his face. In-game tip: \"Use ATTACK2 to blow up ice plasma\".</li><li><strong>Direct hit.</strong> Otherwise whatever the beam hits takes <strong>25 damage</strong> (hit-group multipliers apply: 75 to the head). The damage carries the freeze flag but does <strong>not</strong> freeze &mdash; only explosions freeze.</li></ul><p>The laser can be fired right after a plasma shot (primary leaves secondary ready immediately); after the laser both modes wait 0.35 s. Recoil &minus;4 to &minus;6 pitch.</p><h3 id=\"reload\">Reload</h3><p>3.5 s magazine reload from your uranium pool. Blocked by <a data-search=\"noreload\"><code>noreload</code></a>.</p><h3 id=\"iron-sights\">Iron sights</h3><p>None (the view model has one attachment); holding the button only stops the idle animation.</p><h3 id=\"dual\">Dual version</h3><p>None; <a data-search=\"impulse 205\"><code>impulse 205</code></a> does nothing with it.</p><h3 id=\"throw\">Throwing it</h3><p>The throw command <a data-search=\"impulse 216\"><kbd>impulse 216</kbd></a> hurls the freeze gun in your hands as a live explosive. It leaves your inventory, flies forward at 400&ndash;600 units/s from 32 units in front of you, bounces (gravity 0.5) and explodes <strong>2 seconds</strong> later for half of <code>sk_plr_vest</code> (200 / 2 = <strong>100</strong> damage, radius 250, it also burns and leaves napalm flames) (<code>CBasePlayerWeapon::ThrowWeapon</code> and <code>CThrowWeapon</code>, <code>dlls/weapons.cpp</code>). The thrown model is the weapon's own <code>w_weapons.mdl</code> body, and the kill feed shows the vest icon. The throw shares the 0.55-second off-hand cooldown with kicks and punches, is blocked by the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator, and is refused with \"Throw is disabled in this gamemode.\" where the mode forbids dropping weapons (Gun Game, for example). The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone do this at once.</p><h2 id=\"freeze\">The freeze (shared ice mechanic)</h2><p>Since v1.2 players and monsters share one freeze, implemented in <code>CBaseMonster::Freeze</code> and <code>IceExplode</code> in <code>dlls/combat.cpp</code>, with its constants in <code>dlls/basemonster.h</code>.</p><table class=\"facts\"><tr><th>Each freezing hit</th><td>+1.5 s (<code>FREEZE_HIT_TIME</code>), stacked on what is left</td></tr><tr><th>Maximum freeze</th><td>6.0 s (<code>FREEZE_MAX_TIME</code>)</td></tr><tr><th>Shatter</th><td>a hit that takes the freeze above 4.5 s (<code>FREEZE_SHATTER_TIME</code>)</td></tr><tr><th>Ice shell</th><td>glow shell colour 0,115,230; thickness = tenths of a second left, up to 60 (<code>FREEZE_SHELL_MAX</code>)</td></tr><tr><th>Tick</th><td>0.1 s (<code>FREEZE_TICK</code>)</td></tr></table><h3 id=\"freeze-sources\">What freezes</h3><table class=\"cmds\"><thead><tr><th>Source</th><th>How it freezes</th></tr></thead><tbody><tr><td>Freeze gun plasma explosion</td><td>Splash (radius 100): +1.5 s per explosion, can shatter.</td></tr><tr><td><a href=\"#/p/weapon-handgrenade\">Freeze grenade</a> (hand grenade <kbd>+reload</kbd>)</td><td>Splash (radius 128): +1.5 s, can shatter; then everyone visible in the radius, <em>including the thrower</em>, is topped up to at least 3 s.</td></tr><tr><td><a href=\"#/p/weapon-snowball\">Snow bomb</a></td><td>Splash (half its damage, radius 160): +1.5 s, can shatter.</td></tr><tr><td><a data-search=\"freezer\"><code>freezer</code></a> instant mutator</td><td>Half the players are frozen for the full 6 s (never shatters by itself; the next freezing hit does); the other half get a freeze gun.</td></tr><tr><td><a href=\"#/p/mode-shidden\">Shidden</a> fart</td><td>5 s with a thinner green shell; only the dealter's knife finishes a frozen smelter.</td></tr><tr><td><code>DMG_CONFUSE</code> hits</td><td>A short daze (1.8&ndash;2.5 s) using the same hold, without a shell.</td></tr></tbody></table><h3 id=\"shatter\">Shattering</h3><p>Every freezing splash adds 1.5 s. When a hit pushes the remaining time <strong>above 4.5 s</strong>, the target <strong>shatters</strong>: the hit becomes lethal (four times the larger of its health and maximum health), and the body breaks into 12 glass-like ice shards instead of a corpse or gibs (<code>IceShatterEffect</code>). From scratch that takes four quick hits; at the freeze gun's 0.5 s rate the fourth plasma lands right at 4.5 s, so it is usually the fifth (or a laser-detonated ball arriving early) that shatters. An already-frozen target also shatters instantly when hit by a melee finisher:</p><ul><li>the fists' shoryuken (<a href=\"#/p/weapon-fists\">Fists</a>)</li><li>a hit with the <a href=\"#/p/weapon-dual-wrench\">dual wrenches</a></li><li>the slide, the flips and the hurricane kick (<a href=\"#/p/acrobatics\">acrobatics</a>)</li></ul><h3 id=\"frozen-player\">Being frozen (players)</h3><ul><li>You cannot move (the player-movement code zeroes your input; you still fall), your model holds the frozen pose, and the off-hand action impulses 205&ndash;216 and 219 (kicks, slides, throws, holster...) are ignored.</li><li>A blue screen flash with every freezing hit, the <code>freezing.wav</code> sound when a fresh freeze starts, the HUD's cold damage icon, and a blue shell around you that thins as you thaw.</li><li>Client-side weapon prediction pauses while you are frozen.</li><li>The time left is mirrored in <code>pev-&gt;iuser4</code> (ticks), which Grave Bot reads; bots let go of the grappling hook when frozen.</li><li>Dying thaws you first; a shattered player leaves no body.</li></ul><h3 id=\"frozen-monster\">Frozen monsters</h3><p>A frozen monster stops thinking and moving and holds the animation frame it was on; flying and swimming monsters hang in place, others drop straight down. Monsters in a scripted sequence and monsters with their own think functions (turrets, the Apache, the Nihilanth, tentacles...) cannot be frozen.</p><h3 id=\"freeze-immune\">Who cannot be frozen</h3><ul><li>You, by your own splash (the freeze grenade is the exception: it tops up its thrower too).</li><li>Dead or non-damageable entities, god mode, invisible (no-draw) players.</li><li>Players the attacker cannot damage: teammates without friendly fire, spawn-protected players, JvS's Jesus (the armored man).</li></ul><h3 id=\"ammo\">Ammo</h3><p><a data-search=\"ammo_gaussclip\"><code>ammo_gaussclip</code></a> gives 20 uranium. The pool is shared with the <a href=\"#/p/weapon-gauss\">gauss</a>, <a href=\"#/p/weapon-egon\">egon</a>, <a href=\"#/p/weapon-railgun\">railgun</a> and <a href=\"#/p/weapon-flamethrower\">flamethrower</a>; the <a data-search=\"railguns\"><code>railguns</code></a> mutator gives 250 uranium, which fills the freeze gun too.</p><h3 id=\"modes\">In the game modes</h3><ul><li>Part of the \"long\" respawn group (see <a href=\"#/p/weapon-mp5/modes\">M16</a>).</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 22 (from 0), the last \"long\" weapon before the rocket launchers; levelling up removes your plasma balls still in flight.</li><li><a href=\"#/p/mode-jvs\">Jesus vs Santa</a>: Jesus spawns with it, along with his melee weapons and explosives.</li><li><a data-search=\"freezer\"><code>freezer</code></a> instant mutator (v1.3 index 12): hands it to half the players (not in Prop Hunt or Shidden, where the shell would give players away).</li><li><a href=\"#/p/mode-snowball\">Snowball fight</a> / <a href=\"#/p/mode-instagib\">Instagib</a>: not spawned.</li><li><a href=\"#/p/single-player\">Single player</a>: it freezes and shatters Half-Life's monsters.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: each new plasma ball does 900 (direct 450). The laser keeps the damage the gun had when it spawned.</li><li><a data-search=\"railguns\"><code>railguns</code></a>: refills your uranium.</li><li><a data-search=\"paintball\"><code>paintball</code></a>: plasma explosions leave paint.</li><li>Mutators that touch every gun apply here too: <a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> (all fire and reload delays &times;0.33) and <a data-search=\"slowweapons\"><code>slowweapons</code></a> (&times;3), <a data-search=\"triplebang\"><code>triplebang</code></a> (one trigger pull fires a burst of three), <a data-search=\"noreload\"><code>noreload</code></a> (no reloading at all), <a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (refills), <a data-search=\"firebullets\"><code>firebullets</code></a> (bullet hits set targets on fire), <a data-search=\"paintball\"><code>paintball</code></a> (paint decals), <a data-search=\"dontshoot\"><code>dontshoot</code></a> (firing hurts you), <a data-search=\"planted\"><code>planted</code></a> (you cannot move while firing), and <a data-search=\"rockets\"><code>rockets</code></a> / <a data-search=\"grenades\"><code>grenades</code></a> / <a data-search=\"snowballs\"><code>snowballs</code></a> (each new trigger pull has a 1-in-11 chance to also throw a rocket, grenade or snowball, but only while you are not zoomed). See the <a href=\"#/p/mutator-list\">mutator list</a> for the full list.</li></ul><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-plasma\"><td><code>sk_plr_plasma1/2/3</code></td><td>25</td><td>number</td><td>Plasma explosion and laser damage (direct plasma hit is half).</td></tr><tr id=\"cvar-mp-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0/1</td><td>1: ice-blue plasma, trail, muzzle flash and light; 0: the original green plasma.</td></tr></tbody></table><h3 id=\"models\">Models, sprites and skins</h3><p>View model <code>models/v_freezegun.mdl</code>, world model <code>models/w_weapons.mdl</code> (one body per weapon id), player model <code>models/p_weapons.mdl</code>. Every Cold Ice view model carries 30 skin families: six weapon finishes chosen by <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times five HEV sleeve colours chosen by <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold finish on view models. Steam's HD content folder <code>ice_v1_3_hd</code> ships its own <code>v_freezegun.mdl</code>, <code>w_weapons.mdl</code> and <code>p_weapons.mdl</code> that replace these when \"high definition models\" is on. Sequences: idle, reload, draw_lowkey, draw, holster, shoot1&ndash;3. The plasma ball is body 12 of <code>models/w_items.mdl</code>. Sprites: <code>ice_particles.spr</code>/<code>particles.spr</code> (glow), <code>ice_plasmatrail.spr</code>/<code>plasmatrail.spr</code> (trail), <code>ice_plasma5.spr</code>/<code>plasma5.spr</code> (explosion), <code>ice_muzzleflashplasma.spr</code>/<code>muzzleflashplasma.spr</code> (muzzle, shown to the shooter only), <code>xbeam1.spr</code> and <code>blueflare1.spr</code> (laser). World body 20. Code and model credits: Illya and Ku2zoff (plasma rifle code), CSO's Plasma Gun model.</p><h3 id=\"sounds\">Sounds</h3><ul><li>Plasma shot <code>freezegun_fire.wav</code>; explosion <code>plasma_hitwall.wav</code>; laser <code>railgun_fire2.wav</code>; victim <code>freezing.wav</code>.</li><li>Model: <code>freezegun_idle.wav</code> (idle loop), <code>freezegun_draw.wav</code>; voice-over <code>freezegun_deploy.wav</code> on draw (also in <code>sound/hev/</code>). Lines played by model event 5005 are the weapon's voice-over \"announcement\": the client plays them only while <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> is 1 (default), at most once per second, and looks for them in the folder named by <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (empty by default = <code>sound/</code>; <code>hev</code> picks the GoldSrc Saturday HEV-voice pack in <code>sound/hev/</code>) (<code>cl_dll/entity.cpp</code>, <code>HUD_StudioEvent</code>).</li><li>Unused: <code>freezegun_spin.wav</code> (precached, never played), <code>freezegun_reload.wav</code>, <code>freezegun_clipin1/2.wav</code>, <code>freezegun_clipout.wav</code>.</li></ul><h3 id=\"hud\">HUD list</h3><p><code>sprites/weapon_freezegun.txt</code> (8 entries, no autoaim crosshair): pictures from <code>640hudof03</code>/<code>640hudof04</code> at 0,45, ammo <code>640hud7</code> 0,96 (uranium), crosshair 48,48. Kill feed: <code>d_plasma</code> for plasma kills, <code>d_freezegun</code> for laser kills (same picture).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's source (a separate repository): priority 5, any range (0&ndash;9999), always primary (bots never use the laser), 3.5 s reload, picks up <code>ammo_gaussclip</code>, and leads moving targets assuming a projectile speed of 2000 units/s. Bots read the frozen state from <code>iuser4</code>.</p><h3 id=\"code\">For modders</h3><p>Events: <code>events/freezegun.sc</code> &rarr; <code>EV_FireFreezeGun</code> (random shoot animation; sound when <code>bparam2</code> is set) and <code>events/freezegun_laser.sc</code> &rarr; <code>EV_FireFreezeGunLaser</code> (client trace, two sine-noise beams and a glow at the end). <code>CPlasma::CreatePlasmaRocket(origin, direction, owner)</code> spawns a ball; <code>pev-&gt;angles</code> holds a direction vector, not Euler angles. Any <code>RadiusDamage</code> with <code>DMG_FREEZE</code> freezes through <code>IceExplode</code>; call <code>CBaseMonster::Freeze(duration, stack, colour, shellMax)</code> for a custom freeze. The fire-rate mutators scale the freeze gun's secondary delay separately (<code>m_iId == WEAPON_FREEZEGUN</code> in <code>ItemPostFrame</code>).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The laser's damage is the weapon's <code>pev-&gt;dmg</code>, copied from <code>sk_plr_plasma</code> when the gun spawned, so skill changes (and <a data-search=\"goldenguns\"><code>goldenguns</code></a>) do not reach guns already in the world.</li><li>Direct plasma hits and laser hits carry <code>DMG_FREEZE</code> but never freeze; only explosions do.</li><li><code>CPlasma::Spawn</code> sets <code>FlyThink</code> and then overwrites it with <code>IgniteThink</code>, which does not reschedule, so the in-water removal in <code>FlyThink</code> never runs; plasma is only removed when it explodes in water.</li><li><code>Deploy</code> passes <code>0.6</code> as the <code>skiplocal</code> argument of <code>DefaultDeploy</code> (an int), so it has no effect.</li><li><code>freezegun_spin.wav</code> is precached but never played.</li><li>The <code>m_iPlasmaSprite</code> index (<code>tsplasma.spr</code>) is sent with the fire event but the client ignores it.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Fire a ball, then laser it as it passes your target: an instant explosion without needing a direct hit.</li><li>Shoot the floor at an enemy's feet; the 100-unit splash freezes even when you miss.</li><li>Freeze, then finish with a slide or flip kick for an instant shatter.</li><li>Watch enemy plasma: one laser shot turns it against its owner.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Freeze Gun: key numbers",
+     "summary": "Damage, rates, ammo.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Freeze Gun: ice plasma",
+     "summary": "Plasma ball, 12.5 direct + 25 splash, freezes.",
+     "keywords": [
+      "plasma",
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Freeze Gun: freeze laser",
+     "summary": "Hitscan 25, detonates plasma within 28 units.",
+     "keywords": [
+      "laser",
+      "detonate",
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Freeze Gun: reload",
+     "summary": "3.5 s.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Freeze Gun: no iron sights",
+     "summary": "Not supported.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Freeze Gun: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Freeze Gun: throwing",
+     "summary": "impulse 216.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "freeze",
+     "name": "Freeze mechanic",
+     "summary": "Shared ice freeze: 1.5 s per hit, max 6 s, shatter above 4.5 s.",
+     "keywords": [
+      "freeze",
+      "frozen",
+      "ice",
+      "ice shell"
+     ]
+    },
+    {
+     "anchor": "freeze-sources",
+     "name": "What freezes",
+     "summary": "Freeze gun, freeze grenade, snow bomb, freezer, fart.",
+     "keywords": [
+      "freeze grenade",
+      "snowbomb",
+      "freezer"
+     ]
+    },
+    {
+     "anchor": "shatter",
+     "name": "Shattering frozen targets",
+     "summary": "Lethal ice shatter and melee finishers.",
+     "keywords": [
+      "shatter",
+      "ice shatter",
+      "finisher"
+     ]
+    },
+    {
+     "anchor": "frozen-player",
+     "name": "Being frozen",
+     "summary": "What a frozen player can and cannot do.",
+     "keywords": [
+      "fl_frozen",
+      "iuser4"
+     ]
+    },
+    {
+     "anchor": "frozen-monster",
+     "name": "Frozen monsters",
+     "summary": "How monsters freeze.",
+     "keywords": [
+      "monster"
+     ]
+    },
+    {
+     "anchor": "freeze-immune",
+     "name": "Freeze immunity",
+     "summary": "Who cannot be frozen.",
+     "keywords": [
+      "immune",
+      "god mode"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Freeze Gun: ammo",
+     "summary": "Uranium, ammo_gaussclip.",
+     "keywords": [
+      "uranium",
+      "ammo_gaussclip"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Freeze Gun in game modes",
+     "summary": "Gun Game, JvS, freezer.",
+     "keywords": [
+      "gungame",
+      "jvs"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Freeze Gun and mutators",
+     "summary": "Golden guns, railguns.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Freeze Gun: cvars",
+     "summary": "sk_plr_plasma, mp_icesprites.",
+     "keywords": [
+      "sk_plr_plasma",
+      "mp_icesprites"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-plasma",
+     "name": "sk_plr_plasma",
+     "summary": "Plasma and laser damage, 25.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-icesprites",
+     "name": "mp_icesprites (freeze gun)",
+     "summary": "Ice or green plasma.",
+     "keywords": [
+      "sprites"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Freeze Gun: models and sprites",
+     "summary": "v_freezegun.mdl, plasma sprites.",
+     "keywords": [
+      "model",
+      "sprite"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Freeze Gun: sounds",
+     "summary": "freezegun_fire, freezing.",
+     "keywords": [
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Freeze Gun: HUD list",
+     "summary": "weapon_freezegun.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Freeze Gun: bots",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bot"
+     ]
+    },
+    {
+     "anchor": "code",
+     "name": "Freeze Gun: events and code",
+     "summary": "freezegun.sc, CPlasma, Freeze().",
+     "keywords": [
+      "events",
+      "cplasma"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Freeze Gun: oddities",
+     "summary": "Laser damage snapshot and dead code.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Freeze Gun: tips",
+     "summary": "Using it well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  }
+ ]
+}

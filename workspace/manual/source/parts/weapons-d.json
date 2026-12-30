@@ -1,0 +1,1491 @@
+{
+ "part": "weapons-d",
+ "pages": [
+  {
+   "id": "weapon-rpg",
+   "title": "RPG (50-Pound Automatic LAW Rocket Launcher)",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 500,
+   "summary": "Laser-guided rocket launcher (weapon_rpg): 120-damage rockets, a five-rocket salvo on secondary fire, laser toggle on reload.",
+   "keywords": [
+    "rpg",
+    "weapon_rpg",
+    "rocket launcher",
+    "law",
+    "rocket",
+    "rockets",
+    "rpg_rocket",
+    "laser",
+    "laser_spot",
+    "laser guided",
+    "extreme salvo",
+    "heavy weapon",
+    "slot 4",
+    "sk_plr_rpg",
+    "rocketcrowbar",
+    "rocketjump",
+    "drunk rocket",
+    "ammo_rpgclip",
+    "dual rpg",
+    "CRpg",
+    "rocket jump",
+    "rpg.cpp"
+   ],
+   "icon": "weapon_rpg",
+   "html": "<p>The <strong>50-Pound Automatic LAW Rocket Launcher</strong> is Cold Ice&rsquo;s RPG: laser-guided rockets on primary fire, and an &ldquo;extreme&rdquo; five-rocket salvo on secondary fire that costs a single rocket. It keeps Half-Life&rsquo;s classname <code>weapon_rpg</code>, shares its rockets with the <a href=\"#/p/weapon-cannon\">Assault Cannon</a> and turns into the <a href=\"#/p/weapon-dual-rpg\">Dual RPGs</a> when you pick up a second one.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_rpg</code> (no alias)</td></tr><tr><th>Class / source</th><td><code>CRpg</code> in <code>dlls/rpg.cpp</code>; rocket <code>CRpgRocket</code> (<code>rpg_rocket</code>), laser dot <code>CLaserSpot</code> (<code>laser_spot</code>)</td></tr><tr><th>HUD slot / position</th><td>Slot 4, first position (<code>iSlot 3</code>, <code>iPosition 0</code>)</td></tr><tr><th>Weapon id</th><td>22 (<code>WEAPON_RPG</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;50-Pound Automatic LAW Rocket Launcher&rdquo; (scoreboard: &ldquo;RPG&rdquo;)</td></tr><tr><th>Ammo</th><td><code>rockets</code>, carry 20 (<code>ROCKET_MAX_CARRY</code>), shared with the Cannon and the Dual RPGs</td></tr><tr><th>Clip</th><td>5 (<code>RPG_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>10 in multiplayer (<code>RPG_DEFAULT_GIVE</code> &times; 2), 5 in single player</td></tr><tr><th>Ammo per shot</th><td>Primary: 1 from the clip. Secondary: 1 from the <em>reserve</em> (the clip is not touched)</td></tr><tr><th>Damage</th><td>120 per rocket (<code>sk_plr_rpg</code>), blast radius 300 units; secondary salvo up to 5 &times; 120</td></tr><tr><th>Rate of fire</th><td>Primary every 0.75 s; secondary every 3.5 s (both buttons locked)</td></tr><tr><th>Reload</th><td>2 s for a full clip of 5; automatic when the clip runs dry</td></tr><tr><th>Rocket speed</th><td>Starts at 0 and gains about 400 units/s every 0.1 s up to 2000 (300 under water), plus your own speed along the aim</td></tr><tr><th>Spread</th><td>None; rockets steer to laser dots</td></tr><tr><th>Auto-switch weight</th><td>31 (<code>RPG_WEIGHT</code>)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code>: off-hand punches and grenades happen without lowering the launcher</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-rpg\"><code>weapon_dual_rpg</code></a> (swap with <a data-search=\"impulse 205\"><code>impulse 205</code></a>)</td></tr><tr><th>Iron sights</th><td>No (the view model has no sight attachments)</td></tr></table><h3 id=\"primary\">Primary fire: guided rocket</h3><p>Fires one rocket from the clip, launched 32 units in front of your eyes, 8 to the right and 8 down. The rocket ignites at once, accelerates hard for one second and then cruises. Every 0.1 s it looks for a <code>laser_spot</code> it can see and turns toward the one closest to its nose &mdash; with your laser on, it goes where you point. It explodes on contact: 120 damage with falloff over 300 units (the standard 2.5&times; grenade radius), <code>DMG_BLAST | DMG_BURN</code>.</p><ul><li>The explosion sets the victims on fire for 1&ndash;3 extra seconds of burning and leaves small burning <a data-search=\"napalm_pool\">napalm pools</a> on the floor and walls (two for a rocket, at most 10 near one spot and 72 on the map).</li><li>Blasts do not cross the water surface: a rocket exploding in water does not hurt someone standing dry, and vice versa.</li><li>After the first second a rocket out of water that drops below 1500 units/s detonates by itself. Flying straight it loses only 0.2% per tick (about 15 s of flight); sharp turns toward a moving dot bleed speed much faster.</li><li>With an empty clip the trigger does nothing (the shared weapon code does not call the attack when there is no ammo to fire); with rockets in reserve the launcher reloads by itself as soon as you let go of the buttons.</li></ul><h3 id=\"secondary\">Secondary fire: extreme salvo</h3><p>Fires <strong>five rockets at once</strong> in a fan &mdash; two with blue trails 16 units left and right, and three with red trails in the middle and 24 units out (the colours apply with <a data-search=\"mp_icesprites\"><code>mp_icesprites 1</code></a>). They are normal guided <code>rpg_rocket</code>s: 120 damage each, so up to 600 for one rocket of ammo. The rocket is taken from your <em>reserve</em>, not from the clip, so you can salvo with an empty clip, and the salvo does nothing (not even a click) when the reserve is empty. Both buttons are locked for 3.5 s afterwards. The kick is bigger than the primary&rsquo;s (event <code>events/rpg_extreme.sc</code>).</p><div class=\"tip\">Keep one rocket in reserve: a full clip plus one spare rocket means five aimed shots <em>and</em> a 600-damage salvo.</div><h3 id=\"laser\">Laser designator (reload button)</h3><p>The laser is <strong>on every time you draw</strong> the launcher. A red dot (<code>sprites/laserdot.spr</code>, glow render) sits wherever you aim, up to 8192 units away, and every rocket in flight homes on the visible dot nearest its nose. Press <kbd>reload</kbd> with a <strong>full clip</strong> to switch the laser off or on (0.25 s between toggles); with fewer than 5 rockets in the clip the same key reloads instead, and the dot disappears for 2.1 s while you reload (the secondary is locked for that long too). Putting the launcher away removes the dot, and rockets already in the air then fly straight.</p><div class=\"warn\">Rockets home on <em>any</em> laser dot they can see, not just yours: an enemy RPG user standing nearby can drag your rockets onto his own dot. This is Half-Life&rsquo;s original behaviour, kept unchanged.</div><div class=\"note\">The tip shown on first draw (<code>CI_Tip_RPG_TIP</code>, &ldquo;Toggle the laser on/off with the RELOAD button&rdquo;) leaves out that the toggle only works with a full clip.</div><h3 id=\"dual\">Dual RPGs (impulse 205)</h3><p>Picking up a second <code>weapon_rpg</code> while you own one gives you its ammo and, if you don&rsquo;t have them yet, the <a href=\"#/p/weapon-dual-rpg\">Dual 50-Pound Automatic LAW Rocket Launchers</a>, selected at once, with the chat hint &ldquo;You picked up a dual weapon. Swap between dual and single using <code>impulse 205</code>&rdquo;. The duplicate counts only if you can take some of its rockets (you are below 20). Afterwards <a data-search=\"impulse 205\"><code>impulse 205</code></a> switches between the single and the dual launcher. Both draw from the same <code>rockets</code> pool.</p><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the RPG can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the RPG turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the RPG</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Rocket damage becomes 900.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your rockets is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 rockets per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-rocketcrowbar\"><td><a data-search=\"rocketcrowbar\">rocketcrowbar</a></td><td>Every RPG rocket is replaced by a <strong>drunk rocket</strong> (<code>CDrunkRocket</code>, <code>dlls/rocket_crowbar.cpp</code>): it wobbles, leaves a random red, green or blue trail and still does 120. Everyone also gets a <a href=\"#/p/weapon-rocketcrowbar\">Rocket Crowbar</a>.</td></tr><tr id=\"mut-rocketjump\"><td><a data-search=\"rocketjump\">rocketjump</a></td><td>Your own <code>rpg_rocket</code> blasts take at most 12 health from you, do not set you on fire, and add extra lift when they go off below you &mdash; classic rocket jumping.</td></tr><tr id=\"mut-chumxplode\"><td><a data-search=\"chumxplode\">chumxplode</a></td><td>Each rocket explosion releases a chumtoad.</td></tr><tr id=\"mut-paintball\"><td><a data-search=\"paintball\">paintball</a></td><td>Paint splats instead of scorch marks.</td></tr><tr id=\"mut-instant\"><td><a data-search=\"dryfire\">dryfire</a>, <a data-search=\"dualwield\">dualwield</a>, <a data-search=\"maxammo\">maxammo</a>, <a data-search=\"hotfingers\">hotfingers</a>, <a data-search=\"butterfingers\">butterfingers</a></td><td>Instant mutators: dryfire empties your clip, dualwield hands you the Dual RPGs, maxammo fills rockets to 20, hotfingers throws the launcher (as above), butterfingers drops it.</td></tr><tr id=\"mode-gungame-rpg\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 24 of 49 (the Dual RPGs are level 25).</td></tr><tr id=\"mode-dualsonly-rpg\"><td><a data-search=\"mp_dualsonly\"><code>mp_dualsonly 1</code></a></td><td>Single weapons are replaced by random dual weapons, so you meet the Dual RPGs instead.</td></tr><tr id=\"mode-emp-rpg\"><td><a href=\"#/p/weapon-gauss/emp\">Gauss EMP</a>, <a href=\"#/p/weapon-cannon/shockwave\">Cannon shockwave</a></td><td>An EMP pulse deletes rockets in its radius; the shockwave knocks them away.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-rpg\"><td><code>sk_plr_rpg1/2/3</code></td><td>120 (<code>skill.cfg</code>)</td><td>number</td><td>Rocket damage (also the Rocket Crowbar&rsquo;s drunk rockets).</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>Rocket trails: 1 = blue (salvo extras red), 0 = pale white-blue; also the ice or fire explosion sprite.</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited rockets (1 also refills the clip).</td></tr><tr id=\"cvar-dualsonly\"><td><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a></td><td>0</td><td>0, 1</td><td>Only dual weapons.</td></tr></tbody></table><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_dual_rpg.mdl</code> &mdash; the same model as the Dual RPGs, drawn with body 0 (one launcher); sequences <code>draw_left, draw_both_lowkey, draw_both, idle_both, fire_both, holster_both, reload_both</code>. An HD version ships in <code>ice_v1_3_hd</code>.</li><li>World model <code>models/w_weapons.mdl</code> body 21; player model <code>models/p_weapons.mdl</code> with the &ldquo;rpg&rdquo; animation set. The rocket uses <code>models/w_items.mdl</code> body 8.</li><li>The view model has 30 skin families: the six weapon skins of <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0&ndash;5) times the five glove colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>.</li><li>Fire: <code>weapons/rocketfire1.wav</code> and <code>weapons/glauncher.wav</code> (Half-Life&rsquo;s own files, from <code>valve</code>); rocket engine loop <code>sound/rocket1.wav</code> (pak0); draw <code>default_draw.wav</code>.</li><li>Voice-over cameo: the draw animation announces <code>dual_rpg_selected.wav</code> through the announcement channel (<a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a>, <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a>). That file exists only in <code>sound/hev/</code>, so with the default empty <code>cl_voiceoverpath</code> the single RPG is silent on draw, and with <code>cl_voiceoverpath hev</code> you hear the plural &ldquo;Rocket Launchers&rdquo; line. The pak0 root files <code>rpg_selected.wav</code> and <code>rpg_igotone.wav</code> are not used by v1.3.</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>HUD list <code>sprites/weapon_rpg.txt</code> (pak0): at 640 the weapon picture is <code>640hud2</code> (0, 45, 170&times;45) and the selected picture <code>640hud5</code> &mdash; neither sheet ships with Cold Ice, so these come from Half-Life&rsquo;s <code>valve</code> folder and show Half-Life&rsquo;s RPG art &mdash; the ammo icon <code>640hud7</code> (120, 72) for both ammo counters, the crosshair from <code>crosshairs</code> (24, 48). Kills show the <code>d_rpg_rocket</code> icon (<code>sprites/hud.txt</code>). Bind it with <code>use weapon_rpg</code> (the key list calls it &ldquo;50-lb Automatic LAW Rocket Launcher&rdquo;).</p><h3 id=\"bots\">How bots use it</h3><p>In Grave Bot&rsquo;s source (a separate repository, <code>bot_weapons_hldm.cpp</code>) the RPG has priority 4 (lower numbers are preferred), is used only between 300 and 9999 units, fires primary and secondary half the time each, may be used under water, and is aimed ahead of the target assuming a 2000 units/s projectile. Bots ignore the laser dot. When a bot has not seen an enemy for 5 seconds it taps reload, which with a full clip toggles its laser. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted on the client as <code>g_Rpg</code> in <code>cl_dll/hl/hl_weapons.cpp</code>; the laser state <code>m_fSpotActive</code> and <code>m_cActiveRockets</code> travel in <code>vuser2.y/.z</code> (<code>dlls/client.cpp:3898</code>).</li><li><code>events/rpg.sc</code> &rarr; <code>EV_FireRpg</code> (<code>cl_dll/ev_hldm.cpp</code>): sounds, <code>fire_both</code> animation, view punch pitch &minus;5&hellip;&minus;7, yaw &minus;2&hellip;&minus;4, roll 2&hellip;4.</li><li><code>events/rpg_extreme.sc</code> &rarr; <code>EV_FireRpgExtreme</code>: same, pitch &minus;7&hellip;&minus;10.</li><li>The class is compiled only with the <code>RPG</code> define (set in <code>linux/Makefile.hldll</code> and the VS2019 projects).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>m_cActiveRockets</code> is never counted (the lines that would do it are commented out, <code>rpg.cpp:119-120</code>), so the Half-Life rules &ldquo;cannot holster or reload while guiding a rocket&rdquo; never trigger: you can switch weapons or reload with rockets in the air.</li><li>The single RPG uses the dual model and the dual draw animation, hence the plural voice line described above.</li><li>The class carries <code>ITEM_FLAG_SINGLE_HAND</code> although it is a shoulder launcher; it only means off-hand punches and grenades do not lower it.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Leave the laser on and keep the dot on your target; dodging players are much easier to hit with a steered rocket than a straight one.</li><li>Turn the laser off (full clip, reload) when an enemy RPG user is around, and look away from your own rockets if his dot is nearer to them.</li><li>The salvo is the strongest single action of the slot short of the nuke: five rockets, 600 potential damage, one rocket of ammo.</li><li>With <a data-search=\"rocketjump\">rocketjump</a> on, a rocket fired at your feet while jumping costs at most 12 health.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "RPG: key numbers",
+     "summary": "Ammo, clip, damage, fire rate and ids of the RPG.",
+     "keywords": [
+      "stats",
+      "damage",
+      "ammo"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "RPG: primary fire (guided rocket)",
+     "summary": "One laser-guided rocket, 120 damage, 300-unit blast.",
+     "keywords": [
+      "rocket",
+      "rpg_rocket",
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "RPG: secondary fire (extreme salvo)",
+     "summary": "Five rockets for one reserve rocket.",
+     "keywords": [
+      "salvo",
+      "extreme",
+      "five rockets"
+     ]
+    },
+    {
+     "anchor": "laser",
+     "name": "RPG: laser designator",
+     "summary": "Toggle the laser dot with reload on a full clip; rockets home on any dot.",
+     "keywords": [
+      "laser",
+      "laser_spot",
+      "reload",
+      "toggle"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "RPG: Dual RPGs and impulse 205",
+     "summary": "Second pickup gives the dual launchers.",
+     "keywords": [
+      "dual",
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "RPG: throwing (impulse 216)",
+     "summary": "Thrown RPG explodes after 2 s for 100.",
+     "keywords": [
+      "throw",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "RPG: game modes and mutators",
+     "summary": "Respawn randomisation and mutators that touch the RPG.",
+     "keywords": [
+      "mutators",
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mut-rocketcrowbar",
+     "name": "RPG under the rocketcrowbar mutator",
+     "summary": "All RPG rockets become drunk rockets.",
+     "keywords": [
+      "rocketcrowbar",
+      "drunk rocket"
+     ]
+    },
+    {
+     "anchor": "mut-rocketjump",
+     "name": "RPG under the rocketjump mutator",
+     "summary": "Self-damage capped at 12, extra lift.",
+     "keywords": [
+      "rocketjump",
+      "rocket jump"
+     ]
+    },
+    {
+     "anchor": "mut-goldenguns",
+     "name": "RPG under goldenguns",
+     "summary": "Rockets do 900.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "mut-triplebang",
+     "name": "RPG under triplebang",
+     "summary": "Three shots per pull for one rocket.",
+     "keywords": [
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "RPG: cvars",
+     "summary": "sk_plr_rpg, mp_icesprites and others.",
+     "keywords": [
+      "sk_plr_rpg",
+      "mp_icesprites"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "RPG: models, skins and sounds",
+     "summary": "v_dual_rpg.mdl body 0, voice-over files.",
+     "keywords": [
+      "v_dual_rpg",
+      "model",
+      "sound",
+      "voice"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "RPG: HUD list and kill icon",
+     "summary": "weapon_rpg.txt and d_rpg_rocket.",
+     "keywords": [
+      "weapon_rpg.txt",
+      "hud",
+      "d_rpg_rocket"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "RPG: how bots use it",
+     "summary": "Grave Bot priorities and ranges.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "RPG: client prediction and events",
+     "summary": "g_Rpg, rpg.sc, rpg_extreme.sc.",
+     "keywords": [
+      "events",
+      "rpg.sc",
+      "prediction"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "RPG: bugs and oddities",
+     "summary": "Active rocket counter never used.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "RPG: tips",
+     "summary": "How to get the most out of the launcher.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-gauss",
+   "title": "Gauss",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 510,
+   "summary": "Tau cannon (weapon_gauss): 20-damage beams, charged shots up to 200 with the gauss jump, and an EMP pulse on reload that disarms mines and projectiles.",
+   "keywords": [
+    "gauss",
+    "weapon_gauss",
+    "tau cannon",
+    "gauss gun",
+    "gauss jump",
+    "charged shot",
+    "emp",
+    "emp pulse",
+    "disarm",
+    "uranium",
+    "ammo_gaussclip",
+    "sk_plr_gauss",
+    "reflect",
+    "wall punch",
+    "CGauss",
+    "gauss.cpp",
+    "heavy weapon",
+    "slot 4",
+    "overcharge"
+   ],
+   "icon": "weapon_gauss",
+   "html": "<p>The <strong>Gauss</strong> gun is Half-Life&rsquo;s tau cannon with a Cold Ice extra: a quick 20-damage beam on primary fire, a charged shot of up to 200 damage that throws you backwards (the &ldquo;gauss jump&rdquo;) on secondary fire, and a <strong>disarming EMP pulse</strong> on the reload button that wipes out mines, grenades, rockets and portals around you. It burns <code>uranium</code>, the ammo it shares with the <a href=\"#/p/weapon-egon\">Egon</a> and the <a href=\"#/p/weapon-railgun\">Railgun</a>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_gauss</code></td></tr><tr><th>Class / source</th><td><code>CGauss</code> in <code>dlls/gauss.cpp</code></td></tr><tr><th>HUD slot / position</th><td>Slot 4, second position (<code>iSlot 3</code>, <code>iPosition 1</code>)</td></tr><tr><th>Weapon id</th><td>23 (<code>WEAPON_GAUSS</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;Gauss&rdquo; (scoreboard &ldquo;Gauss&rdquo;)</td></tr><tr><th>Ammo</th><td><code>uranium</code>, carry 250 (<code>URANIUM_MAX_CARRY</code>), shared with Egon, Railgun and Dual Railguns</td></tr><tr><th>Clip</th><td>None</td></tr><tr><th>Default give</th><td>45 (<code>GAUSS_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>Primary 2; charged shot 1 + 1 every 0.1 s while charging (about 11 for a full charge); EMP 5 + 1 every 0.1 s held</td></tr><tr><th>Damage</th><td>Primary 20 (<code>sk_plr_gauss</code>); charged shot up to 200 (fixed in the code); EMP none</td></tr><tr><th>Rate of fire</th><td>Primary 5 shots per second (0.2 s); full charge in 1.5 s (4 s in single player)</td></tr><tr><th>Range</th><td>Hit-scan, 8192 units, at most 10 beam segments</td></tr><tr><th>Auto-switch weight</th><td>32 (<code>GAUSS_WEIGHT</code>)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Dual version</th><td>None (<code>impulse 205</code> does nothing)</td></tr><tr><th>Iron sights</th><td>No</td></tr></table><h3 id=\"primary\">Primary fire</h3><p>A hit-scan beam for 2 uranium and 20 damage, five times a second. It cannot go through walls, but surfaces it strikes at a glancing angle (within about 30&deg; of the surface) <strong>reflect</strong> it: each bounce makes a small blast at the bounce point (damage &times; the bounce factor, radius 2.5&times; that) and weakens the beam; it keeps going while it still carries more than 10 damage, up to 10 segments. The primary does not push you. It needs at least 2 uranium and does not work under water (both cases click).</p><h3 id=\"secondary\">Secondary fire: charged shot and gauss jump</h3><p>Hold the secondary button to spin the gun up. Starting costs 1 uranium; after the 0.5 s spin-up animation it eats 1 more every 0.1 s (0.3 s in single player) until fully charged after 1.5 s (4 s in single player), then stops eating ammo. The spin sound rises in pitch while you hold. When you let go (or run out of uranium) it fires a beam worth <strong>200 &times; charge time &divide; full charge time</strong>, at most 200. Even a tap waits for the spin-up and fires for about 67.</p><ul><li><strong>Recoil:</strong> the charged shot pushes you backwards by 5 &times; its damage in units/s (1000 at full charge), opposite to where you aim. In multiplayer this includes the vertical part, so firing at the floor launches you upward &mdash; the gauss jump. Single player keeps your vertical speed.</li><li><strong>Wall punch:</strong> the charged beam can pierce one wall. If the wall is thinner (in units) than the damage left, the damage drops by the thickness, a blast with the remaining damage goes off on the far side (radius 1.75&times; the damage in multiplayer, 2.5&times; in single player) and the beam continues. Glancing hits reflect as with the primary.</li><li><strong>Overcharge:</strong> holding a full charge for more than 10 seconds discharges it into you: 50 shock damage and an orange flash, no shot.</li><li>Under water a started charge fizzles with an electric crackle (no shot, no refund).</li></ul><h3 id=\"emp\">Reload: disarming EMP pulse</h3><p>Hold <kbd>reload</kbd> with at least 5 uranium. Starting costs 5, and the gun keeps eating 1 uranium every 0.1 s (0.3 s in single player) <em>for as long as you hold the key</em>. The pulse radius grows from 96 to 512 units over the same full-charge time as the charged shot (1.5 s, or 4 s in single player). Release the key to fire the pulse: rings and a glow around you (ice-blue with <a data-search=\"mp_icesprites\"><code>mp_icesprites 1</code></a>, orange otherwise), the gauss discharge sound, and everything in the radius is disrupted:</p><ul><li>proximity mines (<code>monster_proxmine</code> &mdash; including nuke packages and the grenade launcher&rsquo;s sticky mines), tripmines (<code>monster_tripmine</code>) and satchels (<code>monster_satchel</code>) are removed;</li><li>portals (<code>ent_portal</code>) are closed &mdash; the owner&rsquo;s portal pair is deactivated (<a href=\"#/p/weapon-ashpod\">Portal gun</a>);</li><li>projectiles are deleted: <code>grenade</code>, <code>freezegrenade</code>, <code>rpg_rocket</code>, <code>nuke_rocket</code>, <code>flak</code>, <code>flak_bomb</code>, <code>flameball</code>, <code>napalm_pool</code>, <code>snowbomb</code>, <code>plasma</code>, <code>monster_snark</code>, <code>monster_chumtoad</code>, <code>hornet</code>, <code>disc</code>, <code>kts_snowball</code>, <code>flying_crowbar</code>, <code>flying_wrench</code>, <code>flying_knife</code>;</li><li>any player in the radius holding a <a href=\"#/p/weapon-vest\">Vest</a> that is in proximity mode or counting down has it disarmed.</li></ul><p>The pulse does no damage, and it does not spare your own mines and projectiles &mdash; only you. A blip confirms that something was disrupted. After the pulse both attacks wait 0.65 s; a failed start (too little uranium, under water) costs 0.35 s.</p><div class=\"tip\">A short tap of reload is a cheap 96-unit pulse (5 uranium) that clears a satchel or proximity mine right in front of you. Don&rsquo;t hold longer than 1.5 s: the radius stops growing there, the uranium drain does not.</div><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Gauss can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Gauss turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Gauss</th></tr></thead><tbody><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Primary beams do 900; the charged shot stays at its fixed maximum of 200.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your uranium is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 uranium per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>Scale the EMP cooldowns and the shared weapon timers; the primary&rsquo;s 0.2 s delay is set on the player and is not scaled.</td></tr><tr id=\"mut-pushy\"><td><a data-search=\"pushy\">pushy</a></td><td>Also pushes you back on each attack, on top of the charged-shot recoil.</td></tr><tr id=\"mode-gungame-gauss\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 29 of 49.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-gauss\"><td><code>sk_plr_gauss1/2/3</code></td><td>20 (<code>skill.cfg</code>)</td><td>number</td><td>Primary beam damage. The charged maximum (200) is not a cvar.</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>EMP ring colour and glow sprite (<code>ice_hotglow.spr</code> or <code>hotglow.spr</code>).</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited uranium.</td></tr></tbody></table><h3 id=\"ammo\">Ammo pickups</h3><p><a data-search=\"ammo_gaussclip\"><code>ammo_gaussclip</code></a> (<code>models/w_gaussammo.mdl</code>) gives 20 uranium; the v1.3 maps place 188 of them. <code>ammo_egonclip</code> also gives 20 (see the <a href=\"#/p/weapon-egon/ammo\">Egon</a>).</p><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_gauss.mdl</code> (HD version in <code>ice_v1_3_hd</code>); sequences <code>idle, idle2, fidget, spinup, spin, fire, fire2, holster, draw_lowkey, draw</code>; 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> &times; <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>.</li><li>World model <code>models/w_weapons.mdl</code> body 22; player model <code>models/p_weapons.mdl</code>, &ldquo;gauss&rdquo; animation set.</li><li>Sounds from Half-Life (<code>valve</code>): <code>weapons/gauss2.wav</code> (shot, louder with more damage), <code>ambience/pulsemachine.wav</code> (spin), <code>weapons/electro4/5/6.wav</code> (after-shock crackle 0.3&ndash;0.8 s after a shot, overcharge), <code>weapons/357_cock1.wav</code>, <code>buttons/blip1.wav</code> (EMP hit).</li><li>Voice-over cameo on draw: <code>gauss_selected.wav</code> (pak0, also in <code>sound/hev/</code>).</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>The Gauss has no HUD list of its own in Cold Ice: it uses Half-Life&rsquo;s <code>weapon_gauss.txt</code> from <code>valve</code>, which points into <code>640hud2.spr</code>. Cold Ice does not ship that sheet, so the weapon menu shows Half-Life&rsquo;s own Gauss picture. Kills show <code>d_gauss</code>. Bind: <code>use weapon_gauss</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository) gives the Gauss priority 5, any distance, primary fire 75% of the time and a 0.8 s charge on secondary, never under water. A bot that has not seen an enemy for 5 s taps reload; on the Gauss that tap starts an EMP that fires at once with the minimum 96-unit radius and costs 5 uranium.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_Gauss</code> (<code>cl_dll/hl/hl_weapons.cpp</code>). The client predicts the charged-shot recoil through <code>g_flApplyVel</code> / <code>g_irunninggausspred</code>.</li><li><code>events/gauss.sc</code> &rarr; <code>EV_FireGauss</code>: draws the beams, reflections and impact glows, plays <code>fire2</code> and a &minus;2 pitch punch; a second, reliable copy stops the spin sound (<code>EV_StopPreviousGauss</code>).</li><li><code>events/gaussspin.sc</code> &rarr; <code>EV_SpinGauss</code>: the rising pulse-machine sound.</li><li>The client always assumes 20 damage for the primary beam (<code>#ifdef CLIENT_DLL flDamage = 20</code>, <code>gauss.cpp:702</code>), whatever <code>sk_plr_gauss</code> says, so its predicted reflections can differ from the server&rsquo;s if the cvar is changed.</li><li>The EMP state machine reuses <code>m_fInAttack</code> values 4 (spin-up) and 5 (charging) and <code>m_flStartThrow</code> as the start time.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Idle animations never play: <code>WeaponIdle</code> returns just before <code>SendWeaponAnim(iAnim)</code> (<code>gauss.cpp:987-988</code>).</li><li>The EMP keeps draining uranium while reload is held, even after the radius has reached 512.</li><li><code>goldenguns</code> does not boost the charged shot, whose 200 maximum is hard-coded.</li></ul><h3 id=\"single-player\">Single player differences</h3><p>In <a href=\"#/p/single-player\"><code>ice_v1_3_sp</code></a> the charge takes 4 s, charging and the EMP eat 1 uranium every 0.3 s, the wall-punch exit blast has a 2.5&times; radius, and the recoil never lifts you.</p><h3 id=\"tips\">Tips</h3><ul><li>Gauss jump: look down, charge fully, jump and release &mdash; 1000 units/s of push for about 11 uranium.</li><li>Bank primary beams off walls at shallow angles to reach players around corners.</li><li>Carry the Gauss into fights with satchel, tripmine and proximity-mine users: one pulse clears a doorway.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Gauss: key numbers",
+     "summary": "Ammo, damage, rates and ids of the Gauss.",
+     "keywords": [
+      "stats",
+      "damage"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Gauss: primary fire",
+     "summary": "20-damage hit-scan beam that reflects off glancing surfaces.",
+     "keywords": [
+      "beam",
+      "reflect"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Gauss: charged shot and gauss jump",
+     "summary": "Up to 200 damage, recoil, wall punch, overcharge.",
+     "keywords": [
+      "charge",
+      "gauss jump",
+      "recoil",
+      "overcharge"
+     ]
+    },
+    {
+     "anchor": "emp",
+     "name": "Gauss: EMP pulse (reload)",
+     "summary": "Disarms mines, deletes projectiles, closes portals.",
+     "keywords": [
+      "emp",
+      "disarm",
+      "reload",
+      "pulse"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Gauss: throwing (impulse 216)",
+     "summary": "Thrown Gauss explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Gauss: game modes and mutators",
+     "summary": "Mutators that touch the Gauss.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mut-goldenguns",
+     "name": "Gauss under goldenguns",
+     "summary": "Primary 900, charged shot unchanged.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Gauss: cvars",
+     "summary": "sk_plr_gauss, mp_icesprites.",
+     "keywords": [
+      "sk_plr_gauss"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Gauss: ammo pickups",
+     "summary": "ammo_gaussclip gives 20 uranium.",
+     "keywords": [
+      "ammo_gaussclip",
+      "uranium"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Gauss: models, skins and sounds",
+     "summary": "v_gauss.mdl, gauss sounds.",
+     "keywords": [
+      "v_gauss",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Gauss: HUD list and kill icon",
+     "summary": "Uses Half-Life weapon_gauss.txt.",
+     "keywords": [
+      "hud",
+      "d_gauss"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Gauss: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Gauss: client prediction and events",
+     "summary": "gauss.sc, gaussspin.sc.",
+     "keywords": [
+      "events",
+      "gauss.sc"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Gauss: bugs and oddities",
+     "summary": "Idle animations never play.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "single-player",
+     "name": "Gauss: single player differences",
+     "summary": "Slower charge, no vertical recoil.",
+     "keywords": [
+      "single player"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Gauss: tips",
+     "summary": "Gauss jump and EMP use.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-egon",
+   "title": "Egon",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 520,
+   "summary": "Egon Spengler's Egon (weapon_egon): wide or narrow gluon beam, a lightning nova ball on reload, and the Buster's weapon in Busters.",
+   "keywords": [
+    "egon",
+    "weapon_egon",
+    "gluon gun",
+    "gluon",
+    "beam",
+    "wide",
+    "narrow",
+    "nova",
+    "nova ball",
+    "egon_nova_ball",
+    "busters",
+    "buster",
+    "uranium",
+    "ammo_egonclip",
+    "sk_plr_egon_wide",
+    "sk_plr_egon_narrow",
+    "CEgon",
+    "egon.cpp",
+    "heavy weapon",
+    "slot 4",
+    "ghostbusters"
+   ],
+   "icon": "weapon_egon",
+   "html": "<p><strong>Egon Spengler&rsquo;s Egon</strong> is Half-Life&rsquo;s gluon gun: a continuous energy beam with a wide and a narrow mode, plus a Cold Ice addition on the reload button, the <strong>nova ball</strong> &mdash; a slow lightning orb that zaps everyone near it and ends in a big blast. In the <a href=\"#/p/mode-busters\">Busters</a> mode it is the Buster&rsquo;s weapon. It burns <code>uranium</code> like the <a href=\"#/p/weapon-gauss\">Gauss</a> and the <a href=\"#/p/weapon-railgun\">Railgun</a>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_egon</code></td></tr><tr><th>Class / source</th><td><code>CEgon</code> in <code>dlls/egon.cpp</code>; nova ball <code>CEgonNovaBall</code> (<code>egon_nova_ball</code>)</td></tr><tr><th>HUD slot / position</th><td>Slot 4, third position (<code>iSlot 3</code>, <code>iPosition 2</code>)</td></tr><tr><th>Weapon id</th><td>24 (<code>WEAPON_EGON</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;Egon Spengler&rsquo;s Egon&rdquo; (scoreboard &ldquo;Egon&rdquo;, key list &ldquo;Egon&rsquo;s Egon&rdquo;)</td></tr><tr><th>Ammo</th><td><code>uranium</code>, carry 250, shared with Gauss, Railgun and Dual Railguns</td></tr><tr><th>Clip</th><td>None</td></tr><tr><th>Default give</th><td>45 (<code>EGON_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo use</th><td>Multiplayer: wide 1 every 0.2 s (5/s), narrow 1 every 0.1 s (10/s). Nova ball 40</td></tr><tr><th>Damage</th><td>Wide 20 per 0.1 s tick (<code>sk_plr_egon_wide</code>) plus 5 splash in 128 units; narrow 10 per tick (<code>sk_plr_egon_narrow</code>); nova aura 24 every 0.25 s, nova blast 320</td></tr><tr><th>Range</th><td>Beam 2048 units</td></tr><tr><th>Auto-switch weight</th><td>33 (<code>EGON_WEIGHT</code>)</td></tr><tr><th>Flags</th><td>None (two-handed: off-hand punches lower it)</td></tr><tr><th>Dual version</th><td>None</td></tr><tr><th>Iron sights</th><td>No</td></tr></table><h3 id=\"primary\">Primary fire: the beam</h3><p>Hold the primary button to fire the beam in the current mode; release to stop. It starts with a wind-up sound and switches to the running loop after 2 s. Damage is applied every 0.1 s to whatever the beam touches; a flare shows at the impact point when it is hitting something that can be hurt. The beam does not work under water and stops when the uranium runs out (1 s pause).</p><table class=\"cmds\"><thead><tr><th>Mode</th><th>Damage per 0.1 s</th><th>Extra</th><th>Ammo (multiplayer)</th><th>Ammo (single player)</th></tr></thead><tbody><tr id=\"wide\"><td><strong>Wide</strong> (default)</td><td>20 to the target, <code>DMG_ENERGYBEAM | DMG_ALWAYSGIB</code></td><td>5 splash damage within 128 units of the impact (multiplayer only); screen shake at the impact every 1.5 s; victims gib</td><td>1 every 0.2 s</td><td>1 every 0.1 s</td></tr><tr id=\"narrow\"><td><strong>Narrow</strong></td><td>10 to the target only</td><td>Tighter, faster-scrolling beam</td><td>1 every 0.1 s</td><td>1 every 0.166 s</td></tr></tbody></table><div class=\"note\">In multiplayer the narrow beam uses ammo twice as fast as the wide one while doing half the damage and no splash &mdash; Half-Life&rsquo;s numbers, kept as they were. Wide is the better mode almost always.</div><h3 id=\"secondary\">Secondary fire: switch mode</h3><p>Toggles between wide and narrow, playing the fidget animation (with the <code>egon_switch.wav</code> clip), and locks the gun for 2.5 s. Nothing on screen tells you the current mode; remember that it goes back to <strong>wide</strong> every time you draw the Egon.</p><h3 id=\"nova\">Reload: nova ball</h3><p>Hold <kbd>reload</kbd> with at least 40 uranium. The gun winds up for <strong>3 seconds</strong> (rising whine, shaking view); let go early and the charge is cancelled for free. At full charge it fires on its own and takes the 40 uranium:</p><ul><li>The ball (<code>sprites/nhth1.spr</code>, blue trail) flies straight at 350 units/s plus 35% of your own speed, ignoring gravity.</li><li><strong>Aura:</strong> every 0.25 s it hits each enemy player or monster within 280 units that it can see for 24 damage (<code>DMG_ENERGYBEAM</code>, never gibs), drawing a lightning bolt to each.</li><li><strong>Supernova:</strong> it bursts when it touches anything other than you, enters water, or after 5 s &mdash; nuke sound, rings and a large flash, then 320 damage at the centre falling off to 0 at 380 units (<code>DMG_ENERGYBEAM | DMG_BLAST | DMG_ALWAYSGIB</code>) to enemy players and monsters it can see, and to <code>func_breakable</code>, <code>func_pushable</code> and <code>monster_barrel</code>.</li><li>The ball never hurts you or your teammates. After firing, the gun waits 2 s. Kills show the <code>d_egon_nova_ball</code> icon.</li></ul><div class=\"tip\">Fire the nova ball down a corridor or into a room: the aura keeps zapping everyone it passes for five seconds before the blast.</div><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Egon can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. In Busters the Buster cannot throw (or put away) the Egon.</p><h3 id=\"busters\">In the Busters mode</h3><p>In <a href=\"#/p/mode-busters\">Busters</a> the Egon marks the Buster (a blue-shelled player): the player with the fewest frags is handed one after 10 seconds, the number of Egons follows the player count, and the Busters&rsquo; rules change the gun:</p><ul><li>It uses <strong>no ammo</strong> &mdash; beam and nova ball are free (the code skips <code>UseAmmo</code> in Busters), and picking it up sets uranium to 100, so the nova never runs dry.</li><li>It cannot be put away (<code>CanHolster</code> is false) or thrown, and the Buster cannot pick up other weapons or ammo.</li><li>Picking an Egon up sets off a purge around the new Buster: 999 damage that gibs every other player within 256 units, then full health, 100 armour, a blue glow shell and the <code>frost</code> player model.</li><li>Egons placed on the map are removed, map weapons never respawn as an Egon, and the Egon itself never respawns; a dead Buster drops his Egon in a weapon box that glows blue.</li></ul><p>The <a data-search=\"busters\">busters</a> <em>mutator</em> is different: it simply gives everyone an Egon, with normal ammo rules.</p><h3 id=\"modes\">Other modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Egon turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Egon</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>No effect: this weapon is on the triplebang skip list.</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Wide and narrow beam damage become 900 per tick (the nova numbers are fixed).</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your uranium is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 uranium per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-busters\"><td><a data-search=\"busters\">busters</a></td><td>Everyone spawns with the Egon.</td></tr><tr id=\"mut-rockets-egon\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a></td><td>No random extra throws while the beam is running (the check skips a firing Egon).</td></tr><tr id=\"mode-gungame-egon\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 30 of 49.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-wide\"><td><code>sk_plr_egon_wide1/2/3</code></td><td>20</td><td>number</td><td>Wide beam damage per tick; a quarter of it is the multiplayer splash.</td></tr><tr id=\"cvar-narrow\"><td><code>sk_plr_egon_narrow1/2/3</code></td><td>10</td><td>number</td><td>Narrow beam damage per tick.</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>Nova ball trail and blast colours and sprite (<code>ice_plasmatrail.spr</code>/<code>ice_nuke2.spr</code> or <code>xbeam1.spr</code>/<code>nuke2.spr</code>).</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited uranium.</td></tr></tbody></table><h3 id=\"ammo\">Ammo pickups</h3><p><a data-search=\"ammo_gaussclip\"><code>ammo_gaussclip</code></a> gives 20 uranium. The code also has <code>ammo_egonclip</code> (<code>CEgonAmmo</code>, 20 uranium, model <code>models/w_chainammo.mdl</code>, which comes from Half-Life&rsquo;s <code>valve</code> folder), but it is not in the FGD and no v1.3 map places it. Mappers can still use it by typing the classname.</p><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_egon.mdl</code> (HD version in <code>ice_v1_3_hd</code>); sequences <code>idle1, fidget1, altfireon, altfirecycle, altfireoff, fire1-4, draw_lowkey, draw, holster</code>; 30 skin families (<a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> &times; sleeves).</li><li>World model <code>models/w_weapons.mdl</code> body 23; player model <code>models/p_weapons.mdl</code>, &ldquo;egon&rdquo; animation set. Beam sprite <code>sprites/xbeam1.spr</code>, flare <code>sprites/XSpark1.spr</code>.</li><li>Half-Life sounds: <code>weapons/egon_windup2.wav</code> (start, nova charge), <code>weapons/egon_run3.wav</code> (loop), <code>weapons/egon_off1.wav</code> (stop). The supernova uses Cold Ice&rsquo;s <code>nuke_explosion.wav</code>.</li><li>Voice-over cameo on draw: <code>egon_selected.wav</code> (pak0, also in <code>sound/hev/</code>). The mode-switch clip <code>egon_switch.wav</code> is played through the same announcement channel, so it follows <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (it is missing from <code>sound/hev/</code>).</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>Uses Half-Life&rsquo;s <code>weapon_egon.txt</code> from <code>valve</code>, which points into <code>640hud2.spr</code> &mdash; a sheet Cold Ice does not ship &mdash; so the menu shows Half-Life&rsquo;s own Egon picture. Kill icons <code>d_egon</code> and <code>d_egon_nova_ball</code>. Bind: <code>use weapon_egon</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository) gives the Egon priority 5, a range of 32&ndash;1024 units, primary fire only (held down; bots never switch modes) and no use under water. In Busters, bot ghosts race to a loose Egon weapon box and a bot Buster hunts the nearest ghost. A reload tap after 5 s without an enemy starts a nova charge that is cancelled at once.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_Egon</code> (<code>cl_dll/hl/hl_weapons.cpp</code>).</li><li><code>events/egon_fire.sc</code> &rarr; <code>EV_EgonFire</code>: start/run sounds (pitch 125 wide, 100 narrow), fire animations, and &mdash; with <code>cl_lw 1</code> &mdash; the local player&rsquo;s own client-side beams.</li><li><code>events/egon_stop.sc</code> &rarr; <code>EV_EgonStop</code>: stops the loop, plays the off sound, removes the client beams.</li><li>The nova charge uses <code>m_fInAttack = 1</code>; while it is 1, primary and secondary only continue (reload still held) or cancel the charge.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Narrow mode is worse than wide in multiplayer (see the note above).</li><li><code>CEgon::Precache</code> still loads <code>models/w_9mmclip.mdl</code>, which the Egon never uses.</li><li>Busters Egons are free to fire, including the 40-uranium nova ball.</li></ul><h3 id=\"single-player\">Single player differences</h3><p>In single player the wide beam has no splash and costs 1 uranium every 0.1 s, the narrow beam 1 every 0.166 s.</p><h3 id=\"tips\">Tips</h3><ul><li>Stay in wide mode; sweep the beam across groups for the splash.</li><li>Start the nova charge behind cover &mdash; you can&rsquo;t fire the beam during the 3 s wind-up.</li><li>As the Buster, the beam and nova are free: spam them.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Egon: key numbers",
+     "summary": "Ammo, damage and ids of the Egon.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Egon: primary fire (beam)",
+     "summary": "Continuous beam; wide and narrow damage and ammo use.",
+     "keywords": [
+      "beam",
+      "gluon"
+     ]
+    },
+    {
+     "anchor": "wide",
+     "name": "Egon: wide mode",
+     "summary": "20 per tick plus splash, 5 uranium/s.",
+     "keywords": [
+      "wide"
+     ]
+    },
+    {
+     "anchor": "narrow",
+     "name": "Egon: narrow mode",
+     "summary": "10 per tick, 10 uranium/s.",
+     "keywords": [
+      "narrow"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Egon: switch mode (secondary)",
+     "summary": "Toggle wide/narrow, 2.5 s.",
+     "keywords": [
+      "mode",
+      "switch"
+     ]
+    },
+    {
+     "anchor": "nova",
+     "name": "Egon: nova ball (reload)",
+     "summary": "3 s charge, 40 uranium, aura and 320 blast.",
+     "keywords": [
+      "nova",
+      "nova ball",
+      "egon_nova_ball",
+      "reload"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Egon: throwing (impulse 216)",
+     "summary": "Thrown Egon explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "busters",
+     "name": "Egon in the Busters mode",
+     "summary": "Free ammo, cannot holster, Buster rules.",
+     "keywords": [
+      "busters",
+      "buster"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Egon: other modes and mutators",
+     "summary": "Mutators that touch the Egon.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mut-busters",
+     "name": "Egon: busters mutator",
+     "summary": "Everyone spawns with the Egon.",
+     "keywords": [
+      "busters mutator"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Egon: cvars",
+     "summary": "sk_plr_egon_wide, sk_plr_egon_narrow.",
+     "keywords": [
+      "sk_plr_egon_wide",
+      "sk_plr_egon_narrow"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Egon: ammo pickups",
+     "summary": "ammo_gaussclip and ammo_egonclip.",
+     "keywords": [
+      "ammo_egonclip",
+      "ammo_gaussclip"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Egon: models, skins and sounds",
+     "summary": "v_egon.mdl and sounds.",
+     "keywords": [
+      "v_egon",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Egon: HUD and kill icons",
+     "summary": "weapon_egon.txt from Half-Life.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Egon: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Egon: client prediction and events",
+     "summary": "egon_fire.sc, egon_stop.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Egon: bugs and oddities",
+     "summary": "Narrow mode, unused precache.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "single-player",
+     "name": "Egon: single player differences",
+     "summary": "No splash, different ammo use.",
+     "keywords": [
+      "single player"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Egon: tips",
+     "summary": "How to use the Egon well.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-hornetgun",
+   "title": "Hivehand (Hornet Gun)",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 530,
+   "summary": "The Hivehand (weapon_hornetgun): self-recharging alien gun with homing hornets and fast darts; reload recharges faster; 9999-damage hornets in Instagib.",
+   "keywords": [
+    "hivehand",
+    "hornet gun",
+    "hornetgun",
+    "weapon_hornetgun",
+    "hgun",
+    "hornet",
+    "hornets",
+    "darts",
+    "homing",
+    "recharge",
+    "sk_hornet_dmg",
+    "rocketbees",
+    "notthebees",
+    "instagib",
+    "rune_hornet",
+    "CHgun",
+    "hornetgun.cpp",
+    "hornet.cpp",
+    "heavy weapon",
+    "slot 4",
+    "alien"
+   ],
+   "icon": "weapon_hornetgun",
+   "html": "<p>The <strong>Hivehand</strong> (<code>weapon_hornetgun</code>) is Half-Life&rsquo;s living alien gun. It never needs ammo pickups: its eight hornets grow back on their own, and holding <kbd>reload</kbd> grows them back twice as fast. Primary fire sends homing hornets, secondary sprays fast straight darts. In <a href=\"#/p/mode-instagib\">Instagib</a> every hornet kills, and a second one makes the <a href=\"#/p/weapon-dual-hornetgun\">Dual Hivehands</a>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_hornetgun</code></td></tr><tr><th>Class / source</th><td><code>CHgun</code> in <code>dlls/hornetgun.cpp</code>; projectile <code>CHornet</code> (<code>hornet</code>) in <code>dlls/hornet.cpp</code></td></tr><tr><th>HUD slot / position</th><td>Slot 4, fourth position (<code>iSlot 3</code>, <code>iPosition 3</code>)</td></tr><tr><th>Weapon id</th><td>25 (<code>WEAPON_HORNETGUN</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;Hivehand&rdquo; (scoreboard &ldquo;Hivehand&rdquo;)</td></tr><tr><th>Ammo</th><td><code>Hornets</code>, carry 8 (<code>HORNET_MAX_CARRY</code>); no ammo entity exists</td></tr><tr><th>Recharge</th><td>+1 hornet every 0.5 s, starting 0.5 s after your last shot; +1 every 0.25 s while you hold reload</td></tr><tr><th>Default give</th><td>8; in multiplayer the gun always comes full</td></tr><tr><th>Ammo per shot</th><td>1 hornet</td></tr><tr><th>Damage</th><td>10 per hornet (<code>sk_hornet_dmg</code>), <code>DMG_BULLET</code>; 9999 in Instagib</td></tr><tr><th>Rate of fire</th><td>Primary 4 per second (0.25 s), secondary 10 per second (0.1 s); 1 s pause after the last hornet</td></tr><tr><th>Hornet speed</th><td>Homing: 600 (red) or 800 (orange) units/s; darts 1200 units/s plus your speed</td></tr><tr><th>Auto-switch weight</th><td>34 (<code>HORNETGUN_WEIGHT</code>)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_NOAUTOSWITCHEMPTY | ITEM_FLAG_NOAUTORELOAD | ITEM_FLAG_SINGLE_HAND</code>; always counts as usable, even empty</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-hornetgun\"><code>weapon_dual_hornetgun</code></a> (<a data-search=\"impulse 205\"><code>impulse 205</code></a>)</td></tr><tr><th>Iron sights</th><td>No</td></tr></table><h3 id=\"primary\">Primary fire: homing hornets</h3><p>Each shot releases one hornet at 300 units/s plus 15% of your own velocity (so strafing nudges it rather than throwing it sideways). It then hunts: two in five are <em>red</em> (600 units/s, slow down in tight turns, re-aim every 0.1&ndash;0.3 s), the rest <em>orange</em> (800 units/s, re-aim every 0.1 s). A hornet picks the best enemy it can see within 512 units and lives 3.5 s in multiplayer (5 s in single player). It deals 10 damage on contact and buzzes when it plugs someone. Primary fire is quiet.</p><p>Hornets ignore: their owner, other hornets, anything that cannot take damage (spectators, the loose Capture-the-Chumtoad toad), teammates and anyone the game rules would not let you auto-aim at, and <strong>invisible players</strong> &mdash; fully hidden ones and those rendered below 50% alpha (cloak rune, invisible mutator, Shidden dealters) unless an attack reveals them. A hornet that bumps into something it does not want to hurt turns around.</p><h3 id=\"secondary\">Secondary fire: darts</h3><p>Fast straight darts at 1200 units/s plus your full velocity, ten per second, cycling through eight launch points around the muzzle. Darts fly straight and expire after 4 s. Eight hornets last 0.8 s on secondary.</p><h3 id=\"recharge\">Reload: fast recharge</h3><p>Hornets grow back passively at one every 0.5 s. Holding <kbd>reload</kbd> doubles the rate to one every 0.25 s and plays the health-charger loop (<code>items/medcharge4.wav</code>); a deny chime (<code>items/medshotno1.wav</code>) sounds when the gun is full. You cannot fire while reload is held. If you put the Hivehand away completely empty, it gets one hornet back immediately (an old Half-Life hack kept so the gun is never unselectable).</p><h3 id=\"hornet\">The hornet projectile</h3><ul><li>Classname <code>hornet</code>, a tiny monster with 1 health: you can shoot hornets down. They never gib and bleed yellow alien blood.</li><li>Model <code>models/w_items.mdl</code> body 11; trail <code>sprites/laserbeam.spr</code> in blue tones.</li><li>Monsters (alien grunts) fire the same entity; their damage comes from the same cvar, <code>sk_hornet_dmg</code>.</li><li>Bots never shoot at hornets.</li></ul><h3 id=\"dual\">Dual Hivehands (impulse 205)</h3><p>Picking up a second Hivehand gives you the <a href=\"#/p/weapon-dual-hornetgun\">Dual Hivehands</a> &mdash; but only if you can take some of its hornets: since the gun is full most of the time, fire at least one hornet before walking over the second gun. <a data-search=\"impulse 205\"><code>impulse 205</code></a> then switches between single and dual. The chat hint about dual weapons never appears for the Hivehand (see the bugs below).</p><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Hivehand can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Hivehand turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Hivehand</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Hornet damage becomes 900.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your hornets is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 hornets per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mode-instagib-hgun\"><td><a href=\"#/p/mode-instagib\">Instagib</a> (mode)</td><td>Only fists, the Zapper and the Hivehand are allowed; Hivehands placed on the map still spawn; the ammo rune gives a Hivehand (status icon <code>rune_hornet</code>) and takes it away again when the rune is lost. Every hornet does 9999.</td></tr><tr id=\"mut-instagib\"><td><a data-search=\"instagib\">instagib</a> (mutator)</td><td>Hornets do 9999 (everyone also gets a Zapper).</td></tr><tr id=\"mut-rocketbees\"><td><a data-search=\"rocketbees\">rocketbees</a></td><td>Everyone gets a Hivehand. When a hornet hits, it explodes one time in three (30 damage = 3 &times; <code>sk_hornet_dmg</code>, 32-unit radius, small fireball); the other two times it does <strong>no damage at all</strong>.</td></tr><tr id=\"mut-notthebees\"><td><a data-search=\"notthebees\">notthebees</a></td><td>Hornets burst out of killed players and monsters.</td></tr><tr id=\"mut-instant-hgun\"><td><a data-search=\"dualwield\">dualwield</a>, <a data-search=\"hotfingers\">hotfingers</a>, <a data-search=\"butterfingers\">butterfingers</a></td><td>Instant mutators: dualwield gives the Dual Hivehands; hotfingers throws, butterfingers drops the gun.</td></tr><tr id=\"mode-gungame-hgun\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 31 of 49 (Dual Hivehands 32).</td></tr><tr id=\"mode-emp-hgun\"><td><a href=\"#/p/weapon-gauss/emp\">Gauss EMP</a>, <a href=\"#/p/weapon-cannon/shockwave\">Cannon shockwave</a></td><td>The EMP deletes hornets in its radius; the shockwave swats them away.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-hornet\"><td><code>sk_hornet_dmg1/2/3</code></td><td>10</td><td>number</td><td>Damage of every hornet, player or monster.</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Hornets stay at 8.</td></tr></tbody></table><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_dual_hgun.mdl</code> with body 0 (one hand; the dual uses body 1), sequences <code>idle1, fidgetSway, fidgetShake, down, draw_lowkey, draw, Shoot</code>; HD version in <code>ice_v1_3_hd</code>; 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>.</li><li>World model <code>models/w_weapons.mdl</code> body 24; player model <code>models/p_weapons.mdl</code>, &ldquo;hive&rdquo; animation set.</li><li>Half-Life sounds: <code>agrunt/ag_fire1-3.wav</code> (shot), <code>hornet/ag_buzz1-3.wav</code>, <code>hornet/ag_hornethit1-3.wav</code>, <code>items/medcharge4.wav</code>, <code>items/medshotno1.wav</code>.</li><li>Voice-over cameo: the draw animation names <code>dual_hivehand_selected.wav</code>, which only exists in <code>sound/hev/</code> &mdash; silent with the default <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a>, the dual line with <code>cl_voiceoverpath hev</code>. The root <code>hgun_selected.wav</code> is unused.</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>Uses Half-Life&rsquo;s <code>weapon_hornetgun.txt</code> from <code>valve</code>, which points into <code>640hud2.spr</code> &mdash; not shipped by Cold Ice &mdash; so the menu shows Half-Life&rsquo;s own Hivehand picture. Kills show <code>d_hornet</code>. Bind: <code>use weapon_hornetgun</code> (&ldquo;Hivehand&rdquo;).</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository): priority 5, range 30&ndash;1000 units, primary fire 90% of the time, secondary held down and only with at least 4 hornets, usable under water.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_HGun</code> (<code>cl_dll/hl/hl_weapons.cpp</code>); hornets themselves are server entities.</li><li><code>events/firehornet.sc</code> &rarr; <code>EV_HornetGunFire</code>: <code>Shoot</code> animation, view punch, random <code>ag_fire</code> sound; <code>iparam1</code> is the fire mode (0 track, 1 fast).</li><li>The recharge timer is scaled by the weapon multiplier, so fastweapons and slowweapons also speed up or slow down regeneration.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The &ldquo;You picked up a dual weapon&rdquo; hint checks for <code>weapon_hgun</code> instead of <code>weapon_hornetgun</code> (<code>dlls/weapons.cpp:3857</code>), so it never shows for the Hivehand.</li><li>Under <code>rocketbees</code> two hornet hits out of three do nothing (<code>hornet.cpp:465-490</code>); only the exploding third one hurts.</li><li>The single gun plays the dual voice line (see above).</li></ul><h3 id=\"single-player\">Single player differences</h3><p>In single player hornets live 5 s instead of 3.5 s, and a homing hornet that gets within 300 units of its target with a good angle jets straight at double speed for a second.</p><h3 id=\"tips\">Tips</h3><ul><li>Homing hornets are great around corners and against players who hide; darts are for close range bursts.</li><li>Tap reload between fights to refill twice as fast.</li><li>In Instagib, the ammo rune turns into a one-shot-kill hornet gun &mdash; grab it.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Hivehand: key numbers",
+     "summary": "Ammo, recharge, damage and ids.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Hivehand: homing hornets (primary)",
+     "summary": "Tracking hornets, 10 damage.",
+     "keywords": [
+      "homing",
+      "tracking"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Hivehand: darts (secondary)",
+     "summary": "Fast straight hornets, 10 per second.",
+     "keywords": [
+      "darts",
+      "fast hornets"
+     ]
+    },
+    {
+     "anchor": "recharge",
+     "name": "Hivehand: fast recharge (reload)",
+     "summary": "Hold reload to regrow hornets twice as fast.",
+     "keywords": [
+      "recharge",
+      "reload",
+      "regenerate"
+     ]
+    },
+    {
+     "anchor": "hornet",
+     "name": "Hivehand: the hornet projectile",
+     "summary": "hornet entity facts.",
+     "keywords": [
+      "hornet"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Hivehand: Dual Hivehands",
+     "summary": "How to get the dual version.",
+     "keywords": [
+      "dual",
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Hivehand: throwing (impulse 216)",
+     "summary": "Thrown Hivehand explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Hivehand: game modes and mutators",
+     "summary": "Instagib, rocketbees and more.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mode-instagib-hgun",
+     "name": "Hivehand in Instagib",
+     "summary": "Ammo rune hornet gun, 9999 damage.",
+     "keywords": [
+      "instagib",
+      "rune_hornet"
+     ]
+    },
+    {
+     "anchor": "mut-rocketbees",
+     "name": "Hivehand: rocketbees mutator",
+     "summary": "Explosive hornets, one in three.",
+     "keywords": [
+      "rocketbees"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Hivehand: cvars",
+     "summary": "sk_hornet_dmg.",
+     "keywords": [
+      "sk_hornet_dmg"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Hivehand: models, skins and sounds",
+     "summary": "v_dual_hgun.mdl body 0.",
+     "keywords": [
+      "v_dual_hgun",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Hivehand: HUD and kill icon",
+     "summary": "weapon_hornetgun.txt, d_hornet.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Hivehand: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Hivehand: client prediction and events",
+     "summary": "firehornet.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Hivehand: bugs and oddities",
+     "summary": "weapon_hgun typo, rocketbees.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "single-player",
+     "name": "Hivehand: single player differences",
+     "summary": "Longer hornet life, jetting.",
+     "keywords": [
+      "single player"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Hivehand: tips",
+     "summary": "Using the Hivehand.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-railgun",
+   "title": "Railgun",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 540,
+   "summary": "Quake II Railgun (weapon_railgun): 100-damage piercing slug that bounces and punches through walls, with a self-firing nova rail on reload.",
+   "keywords": [
+    "railgun",
+    "weapon_railgun",
+    "quake",
+    "quake ii",
+    "rail",
+    "slug",
+    "nova",
+    "nova rail",
+    "uranium",
+    "sk_plr_railgun",
+    "railguns",
+    "pierce",
+    "iron sights",
+    "rail jump",
+    "CRailgun",
+    "railgun.cpp",
+    "heavy weapon",
+    "slot 4",
+    "beam",
+    "dual railgun"
+   ],
+   "icon": "weapon_railgun",
+   "html": "<p>The <strong>Quake II Railgun</strong> fires an instant slug that passes through everyone standing in line, bounces off surfaces it grazes and even carries on behind walls. Holding <kbd>reload</kbd> charges a <strong>nova rail</strong> that adds a 220-damage blast where the slug lands. It uses <code>uranium</code> like the <a href=\"#/p/weapon-gauss\">Gauss</a> and <a href=\"#/p/weapon-egon\">Egon</a>, and a second one makes the <a href=\"#/p/weapon-dual-railgun\">Dual Railguns</a> &mdash; the weapon the <a data-search=\"railguns\">railguns</a> mutator hands to everyone.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_railgun</code> (Spawn forces this classname)</td></tr><tr><th>Class / source</th><td><code>CRailgun</code> in <code>dlls/railgun.cpp</code></td></tr><tr><th>HUD slot / position</th><td>Slot 4, fifth position (<code>iSlot 3</code>, <code>iPosition 4</code>)</td></tr><tr><th>Weapon id</th><td>26 (<code>WEAPON_RAILGUN</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;Quake II Railgun&rdquo; (scoreboard &ldquo;Railgun&rdquo;)</td></tr><tr><th>Ammo</th><td><code>uranium</code>, carry 250, shared with Gauss, Egon and Dual Railguns</td></tr><tr><th>Clip</th><td>None</td></tr><tr><th>Default give</th><td>45 (<code>RAILGUN_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>2; nova rail 40</td></tr><tr><th>Damage</th><td>100 to every player or monster on the line (<code>sk_plr_railgun</code>), <code>DMG_ENERGYBEAM | DMG_ALWAYSGIB</code>; nova blast 220 within 280 units</td></tr><tr><th>Rate of fire</th><td>Primary every 1.0 s, secondary every 0.5 s; 2 s after a nova rail</td></tr><tr><th>Range</th><td>4096 units for the first segment, 8192 after a bounce; up to 3 solid surfaces</td></tr><tr><th>Auto-switch weight</th><td>35 (<code>RAILGUN_WEIGHT</code>)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-railgun\"><code>weapon_dual_railgun</code></a> (<a data-search=\"impulse 205\"><code>impulse 205</code></a>)</td></tr><tr><th>Iron sights</th><td>Yes &mdash; the view model has sight attachments (<a href=\"#/p/iron-sights\">+ironsight</a>)</td></tr></table><h3 id=\"primary\">Primary and secondary fire: the rail</h3><p>Both buttons fire the <strong>same</strong> 2-uranium shot; the only difference is the wait afterwards: 1.0 s after primary, 0.5 s after secondary. The shot is an instant beam from just right of and below your eye:</p><ul><li>Every player and monster on the line takes the full 100 damage and the beam goes on through them.</li><li>A surface struck at a glancing angle (within about 30&deg; of the surface) <strong>reflects</strong> the beam.</li><li>A surface struck more head-on does not stop it either: the beam continues from just inside the surface and comes out behind it, so you can hit people on the other side of walls. Each solid surface costs one of three &ldquo;punch-throughs&rdquo;; after the third the beam ends. The server leaves a bullet decal at each (paint splats under <a data-search=\"paintball\">paintball</a>).</li><li>Fired in mid-air, each shot pushes you 500 units/s backwards (rail jumping and air control). The view kicks up 5&ndash;8&deg;.</li><li>It does not work under water, nor with fewer than 2 uranium.</li></ul><div class=\"note\">Secondary is strictly better than primary: same shot, half the wait. Bind your main fire to secondary if you use the Railgun a lot.</div><h3 id=\"nova\">Reload: nova rail</h3><p>Hold <kbd>reload</kbd> with at least 40 uranium. The gun spins up for <strong>3 seconds</strong> with a rising whine and a shaking view. <strong>At full charge it fires by itself</strong> &mdash; you do not release anything &mdash; taking 40 uranium: a normal rail shot plus a nova explosion at the first thing the beam hits (wall or player): 220 damage with falloff over 280 units (<code>DMG_RADIATION | DMG_BLAST | DMG_ALWAYSGIB</code>), rings, a nuke-style flash and a screen shake. The blast never hurts you. Letting go of reload before the 3 s cancels the charge for free (with the Egon&rsquo;s power-down sound). Both attacks then wait 2 s.</p><div class=\"warn\">The v1.1 changelog (&ldquo;Hold reload to charge, then release to fire a nova beam&rdquo;) describes it the other way round: in v1.3 releasing early <em>cancels</em>, and the shot goes off automatically at full charge.</div><h3 id=\"beams\">Railgun beams (what you see)</h3><p>The beam is drawn on the client (<code>EV_RailgunCommon</code> in <code>cl_dll/ev_hldm.cpp</code>) with the same punch-through and bounce rules as the server: for every segment three beams of <code>sprites/xbeam1.spr</code> live for 0.25 s &mdash; an ice-blue outer beam (0, 113, 230) with sine noise and two white inner and core beams. Each solid surface hit gets a decal, a blue flare (<code>sprites/blueflare1.spr</code>) and a short spray of sparks. The beam starts 12 units right and 12 down of your eye (the Dual Railguns use &minus;12 left and +16 right).</p><h3 id=\"dual\">Dual Railguns (impulse 205)</h3><p>Picking up a second Railgun while you have less than 250 uranium gives its ammo and the <a href=\"#/p/weapon-dual-railgun\">Dual Railguns</a> (selected automatically). <a data-search=\"impulse 205\"><code>impulse 205</code></a> switches between single and dual. No chat hint is shown (the Railgun is missing from the hint&rsquo;s list in <code>dlls/weapons.cpp:3849</code>).</p><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Railgun can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Railgun turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Railgun</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Rail damage becomes 900 (the nova blast stays 220).</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your uranium is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 uranium per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-railguns\"><td><a data-search=\"railguns\">railguns</a></td><td>Everyone spawns with the Dual Railguns and a full 250 uranium. Not allowed in <a href=\"#/p/mode-instagib\">Instagib</a> or <a href=\"#/p/mode-gungame\">GunGame</a>.</td></tr><tr id=\"mut-paintball\"><td><a data-search=\"paintball\">paintball</a></td><td>Paint decals where the beam hits walls.</td></tr><tr id=\"mut-instant-rail\"><td><a data-search=\"dualwield\">dualwield</a>, <a data-search=\"hotfingers\">hotfingers</a>, <a data-search=\"butterfingers\">butterfingers</a></td><td>Instant mutators: dualwield gives the Dual Railguns; hotfingers throws, butterfingers drops the gun.</td></tr><tr id=\"mode-gungame-rail\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 26 of 49 (Dual Railguns 27).</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-railgun\"><td><code>sk_plr_railgun1/2/3</code></td><td>100</td><td>number</td><td>Damage per target per shot (also the Dual Railguns). The nova 220/280 is fixed in the code.</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>Nova explosion colours and sprite (<code>ice_nuke2.spr</code> or <code>nuke2.spr</code>).</td></tr><tr id=\"cvar-glowmodels\"><td><a data-search=\"cl_glowmodels\"><code>cl_glowmodels</code></a></td><td>1</td><td>0, 1</td><td>Client: draw the fullbright <code>_light</code> layer of models that have one (see below).</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited uranium.</td></tr></tbody></table><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_railgun.mdl</code> (sequences <code>idle, idle2, fidget, spinup, spin, fire, fire2, holster, draw_lowkey, draw</code>, 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>). There is <strong>no HD version</strong> in <code>ice_v1_3_hd</code>.</li><li>A fullbright overlay <code>models/v_railgun_light.mdl</code> is meant to be merged on top by the glow-model code (<code>cl_glowmodels 1</code>, Windows, not under Xash).</li><li>World model <code>models/w_weapons.mdl</code> body 25; player model <code>models/p_weapons.mdl</code>, using the &ldquo;gauss&rdquo; animation set.</li><li>Shot: <code>railgun_fire2.wav</code> (pak0; credited to Thrashstalker). Nova: <code>weapons/egon_windup2.wav</code> charge, <code>nuke_explosion.wav</code> blast, <code>weapons/egon_off1.wav</code> cancel. <code>railgun_fire.wav</code> is in pak0 but unused.</li><li>Voice-over cameo on draw: <code>railgun_selected.wav</code> (pak0, also in <code>sound/hev/</code>).</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>HUD list <code>sprites/weapon_railgun.txt</code>: at 640 the picture is <code>640hudof07</code> (0, 135, 170&times;45), selected <code>640hudof08</code>, ammo icon <code>640hud7</code> (0, 96), crosshair <code>crosshairs</code> (48, 48). Kill icon <code>d_railgun</code>. Bind: <code>use weapon_railgun</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository): priority 4, any distance, primary fire only, needs 2 uranium, not under water. A bot&rsquo;s idle reload tap starts a nova charge that is cancelled the next moment.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_Railgun</code> (<code>cl_dll/hl/hl_weapons.cpp</code>); firing became client-predicted in v1.1.</li><li><code>events/railgun.sc</code> &rarr; <code>EV_FireRailgun</code> &rarr; <code>EV_RailgunCommon(args, 12.0)</code> (beams, impacts, sound). The Dual Railguns use <code>events/dual_railgun.sc</code>.</li><li>Damage and decals stay on the server (<code>CRailgun::Fire</code>); the nova uses <code>RadiusDamage(..., ignoreAttacker = TRUE)</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Primary and secondary are the same shot with different delays (1.0 s vs 0.5 s).</li><li>The nova explosion sound is played from the shooter, not from the impact point (<code>railgun.cpp:71</code>).</li><li>The glow layer <code>v_railgun_light.mdl</code> is looked up with a plain <code>fopen</code> on <code>&lt;gamedir&gt;/models/</code> (<code>StudioModelRenderer.cpp:1718</code>), which cannot see files inside <code>pak0.pak</code> &mdash; and v1.3 ships it only inside pak0, so the overlay is probably never drawn.</li><li>Changelog wording about releasing to fire the nova (above).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Line people up: in a corridor one slug can kill several.</li><li>Shoot through walls and doors where you heard footsteps.</li><li>Graze a wall to bounce a slug around a corner.</li><li>Jump and fire behind you for a quick boost.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Railgun: key numbers",
+     "summary": "Ammo, damage, rates and ids.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Railgun: primary and secondary fire",
+     "summary": "Same 100-damage piercing shot, 1.0 s or 0.5 s.",
+     "keywords": [
+      "rail",
+      "slug",
+      "pierce",
+      "secondary"
+     ]
+    },
+    {
+     "anchor": "nova",
+     "name": "Railgun: nova rail (reload)",
+     "summary": "3 s charge, fires itself, 220-damage blast.",
+     "keywords": [
+      "nova",
+      "reload",
+      "charge"
+     ]
+    },
+    {
+     "anchor": "beams",
+     "name": "Railgun beams",
+     "summary": "How the beam is drawn on the client.",
+     "keywords": [
+      "beam",
+      "railgun beams",
+      "trail"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Railgun: Dual Railguns",
+     "summary": "Second pickup gives the dual version.",
+     "keywords": [
+      "dual"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Railgun: throwing (impulse 216)",
+     "summary": "Thrown Railgun explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Railgun: game modes and mutators",
+     "summary": "railguns mutator and more.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mut-railguns",
+     "name": "Railgun: railguns mutator",
+     "summary": "Everyone gets Dual Railguns.",
+     "keywords": [
+      "railguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Railgun: cvars",
+     "summary": "sk_plr_railgun, cl_glowmodels.",
+     "keywords": [
+      "sk_plr_railgun",
+      "cl_glowmodels"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Railgun: models, skins and sounds",
+     "summary": "v_railgun.mdl, no HD model.",
+     "keywords": [
+      "v_railgun",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Railgun: HUD and kill icon",
+     "summary": "weapon_railgun.txt, d_railgun.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Railgun: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Railgun: client prediction and events",
+     "summary": "railgun.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Railgun: bugs and oddities",
+     "summary": "Delays, nova sound, glow layer.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Railgun: tips",
+     "summary": "Using the Railgun.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-glauncher",
+   "title": "Grenade Launcher",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 550,
+   "summary": "120-Pound Grenade Launcher (weapon_glauncher): six selectable grenade types including freeze and sticky mines, cluster bombs on secondary, and the snowball launcher in Snowball mode.",
+   "keywords": [
+    "grenade launcher",
+    "glauncher",
+    "weapon_glauncher",
+    "launcher",
+    "grenades",
+    "ARgrenades",
+    "contact",
+    "bounce",
+    "cluster",
+    "freeze",
+    "sticky",
+    "proximity mine",
+    "drug mine",
+    "launcher mode",
+    "snowball launcher",
+    "snowbomb",
+    "rune_slauncher",
+    "CGrenadeLauncher",
+    "glauncher.cpp",
+    "heavy weapon",
+    "slot 4",
+    "ammo_ARgrenades"
+   ],
+   "icon": "weapon_glauncher",
+   "html": "<p>The <strong>120-Pound Grenade Launcher</strong> lobs grenades from a five-round clip. Its primary fire uses a <strong>selectable grenade type</strong> &mdash; contact, bounce, cluster, freeze, sticky proximity or sticky drug &mdash; that you cycle with <kbd>reload</kbd> on a full clip; secondary fire always launches a cluster bomb. In <a href=\"#/p/mode-snowball\">Snowball</a> mode (and under the <a data-search=\"snowballs\">snowballs</a> mutator) it becomes the <strong>snowball launcher</strong>. It shares <code>ARgrenades</code> with the <a href=\"#/p/weapon-mp5\">MP5</a>&rsquo;s grenade launcher. The classname is Cold Ice&rsquo;s own: <code>weapon_glauncher</code>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_glauncher</code></td></tr><tr><th>Class / source</th><td><code>CGrenadeLauncher</code> in <code>dlls/glauncher.cpp</code></td></tr><tr><th>HUD slot / position</th><td>Slot 4, sixth position (<code>iSlot 3</code>, <code>iPosition 5</code>)</td></tr><tr><th>Weapon id</th><td>27 (<code>WEAPON_GLAUNCHER</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;120-Pound Grenade Launcher&rdquo; (scoreboard &ldquo;Grenade Launcher&rdquo;)</td></tr><tr><th>Ammo</th><td><code>ARgrenades</code>, carry 20 (<code>M203_GRENADE_MAX_CARRY</code>), shared with the MP5</td></tr><tr><th>Clip</th><td>5 (<code>GLAUNCHER_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>10 (<code>GLAUNCHER_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>1 from the clip (none in snowball mode)</td></tr><tr><th>Damage</th><td>Contact 100 (<code>sk_plr_9mmAR_grenade</code>), bounce 100 (<code>sk_plr_hand_grenade</code>), cluster 100 (<code>sk_plr_cgrenade</code>) + 6 &times; 100, freeze 12 + freeze, sticky mines see below; radius 250 for the 100-damage blasts</td></tr><tr><th>Muzzle speed</th><td>800 units/s (snowballs 1500, snow bomb 1000)</td></tr><tr><th>Rate of fire</th><td>Every 1.3 s (snowball mode primary every 0.3 s)</td></tr><tr><th>Reload</th><td>1.5 s; automatic when the clip is empty</td></tr><tr><th>Auto-switch weight</th><td>36 (<code>GLAUNCHER_WEIGHT</code>)</td></tr><tr><th>Flags</th><td>None (two-handed)</td></tr><tr><th>Dual version</th><td>None</td></tr><tr><th>Iron sights</th><td>Yes &mdash; the view model has sight attachments (<a href=\"#/p/iron-sights\">+ironsight</a>)</td></tr></table><h3 id=\"primary\">Primary fire: selected grenade type</h3><p>Fires one grenade of the current type from the clip, 16 units in front of your eyes at 800 units/s. Grenades fly with half gravity. The launcher does not fire under water.</p><table class=\"cmds\"><thead><tr><th>Type</th><th>Behaviour</th><th>Damage</th></tr></thead><tbody><tr id=\"mode-contact\"><td><strong>Contact</strong> (default)</td><td>Explodes on touching anything.</td><td>100 (<code>sk_plr_9mmAR_grenade</code>), radius 250, <code>DMG_BLAST | DMG_BURN</code></td></tr><tr id=\"mode-bounce\"><td><strong>Bounce</strong></td><td>Bounces around and explodes after 3 s (bounces off players too).</td><td>100 (<code>sk_plr_hand_grenade</code>), radius 250</td></tr><tr id=\"mode-cluster\"><td><strong>Cluster</strong></td><td>Bouncing bomb with a 6 s fuse; its blast throws out six small grenades that explode 0.5&ndash;2.5 s later.</td><td>100 (<code>sk_plr_cgrenade</code>) + 6 &times; 100 (<code>sk_plr_hand_grenade</code>)</td></tr><tr id=\"mode-freeze\"><td><strong>Freeze</strong></td><td>A <code>freezegrenade</code>: 3 s fuse, or bursts at once on touching a living player or monster.</td><td>12 in 128 units, and everyone visible in that radius &mdash; you included &mdash; is frozen for at least 3 s in an ice shell</td></tr><tr id=\"mode-sticky-prox\"><td><strong>Sticky Proximity</strong></td><td>A package that sticks to the first surface or body it hits and becomes a <code>monster_proxmine</code>: arms after 2.5 s, then blows when an enemy comes within 200 units in sight.</td><td>Tripmine blast (<code>sk_plr_tripmine</code>, 150) &mdash; see <a href=\"#/p/weapon-tripmine\">Tripmine</a></td></tr><tr id=\"mode-sticky-drug\"><td><strong>Sticky Drug</strong></td><td>Same, but a drug mine: triggers at 160 units and releases a drug cloud.</td><td>6 damage every 0.25 s for 1.5 s within 150 units, plus the drug effect</td></tr></tbody></table><p>The explosions are standard Cold Ice grenade blasts: they set victims burning for 1&ndash;3 s and leave <a data-search=\"napalm_pool\">napalm pools</a>. When the last grenade is gone the HEV suit says so.</p><h3 id=\"mode-select\">Reload: choose the grenade type</h3><p>With a <strong>full clip</strong> (5), pressing <kbd>reload</kbd> cycles Contact &rarr; Bounce &rarr; Cluster &rarr; Freeze &rarr; Sticky Proximity &rarr; Sticky Drug &rarr; Contact, with a click and the centre message &ldquo;Launcher Mode: <em>name</em>&rdquo; (<code>CI_LauncherMode</code>). The current type is also printed every time you draw the launcher. With fewer than 5 in the clip, reload reloads (1.5 s). Every newly picked-up launcher starts on Contact.</p><div class=\"tip\">Top up the clip first: the type can only be changed with all five grenades loaded.</div><h3 id=\"secondary\">Secondary fire: cluster bomb</h3><p>Always a cluster bomb (6 s fuse, 100 + six 100-damage bomblets), whatever type is selected, for one grenade from the clip; one time in three it plays the <code>glauncher_bad.wav</code> clip. 1.3 s between shots.</p><h3 id=\"snowball\">Snowball launcher (snowball mode)</h3><p>In <a href=\"#/p/mode-snowball\">Snowball</a> mode, or whenever the <a data-search=\"snowballs\">snowballs</a> mutator is on, the launcher fires snow instead and <strong>uses no ammo</strong> (it still needs at least one grenade in the clip):</p><ul><li>Primary: a <code>flying_snowball</code> at 1500 units/s every 0.3 s, which bends slightly toward the player it is aimed at; damage <code>sk_plr_snowball</code> (20), or 250 in Snowball mode.</li><li>Secondary: a big <code>snowbomb</code> (snowball model at three times the size) at 1000 units/s that bounces and bursts after 1.5 s or on touching a living target: freezing radius damage equal to one snowball (20, or 250 in Snowball mode) within 160 units.</li></ul><p>In Snowball mode you get the launcher from the <a href=\"#/p/runes\">ammo rune</a> (<code>rune_ammo</code>, status icon <code>rune_slauncher</code>), which replaces about one map weapon in nine; losing the rune takes the launcher away again. The launcher, fists, snowballs and the vice are the only items allowed there.</p><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Grenade Launcher can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Grenade Launcher turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Grenade Launcher</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Contact grenades, cluster bombs and bomblets do 900.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your grenades is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 grenades per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-snowballs\"><td><a data-search=\"snowballs\">snowballs</a></td><td>The launcher becomes the snowball launcher (above).</td></tr><tr id=\"mut-chumxplode\"><td><a data-search=\"chumxplode\">chumxplode</a></td><td>Each explosion releases a chumtoad.</td></tr><tr id=\"mut-paintball\"><td><a data-search=\"paintball\">paintball</a></td><td>Paint decals instead of scorch marks.</td></tr><tr id=\"mut-instant-gl\"><td><a data-search=\"dryfire\">dryfire</a>, <a data-search=\"maxammo\">maxammo</a>, <a data-search=\"hotfingers\">hotfingers</a>, <a data-search=\"butterfingers\">butterfingers</a></td><td>Instant mutators: dryfire empties the clip, maxammo fills grenades to 20, hotfingers throws, butterfingers drops it.</td></tr><tr id=\"mode-gungame-gl\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 33 of 49.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-ar-grenade\"><td><code>sk_plr_9mmAR_grenade1/2/3</code></td><td>100</td><td>number</td><td>Contact grenade damage (also the MP5 grenade).</td></tr><tr id=\"cvar-hand-grenade\"><td><code>sk_plr_hand_grenade1/2/3</code></td><td>100</td><td>number</td><td>Bounce grenades and cluster bomblets.</td></tr><tr id=\"cvar-cgrenade\"><td><code>sk_plr_cgrenade1/2/3</code></td><td>100</td><td>number</td><td>Main cluster blast.</td></tr><tr id=\"cvar-tripmine\"><td><code>sk_plr_tripmine1/2/3</code></td><td>150</td><td>number</td><td>Sticky proximity mine blast.</td></tr><tr id=\"cvar-snowball\"><td><code>sk_plr_snowball1/2/3</code></td><td>20</td><td>number</td><td>Snowball launcher damage (forced to 250 in Snowball mode).</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited grenades (1 also keeps the clip full).</td></tr></tbody></table><h3 id=\"ammo\">Ammo pickups</h3><p><a data-search=\"ammo_ARgrenades\"><code>ammo_ARgrenades</code></a> (alias <code>ammo_mp5grenades</code>) gives 2 grenades; 165 are placed on the v1.3 maps.</p><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_glauncher.mdl</code> (HD version in <code>ice_v1_3_hd</code>); sequences <code>gidle1, gidle2, draw_lowkey, draw, gholster, greload3, gfire, gfire2</code>; 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>.</li><li>World model <code>models/w_weapons.mdl</code> body 26; player model <code>models/p_weapons.mdl</code>, &ldquo;mp5&rdquo; animation set; timed grenades use <code>models/w_grenade.mdl</code>, contact grenades <code>models/w_items.mdl</code>.</li><li>Fire: <code>weapons/glauncher.wav</code> / <code>weapons/glauncher2.wav</code> (Half-Life); snowball fire <code>m16_glauncher.wav</code> / <code>m16_glauncher2.wav</code>; reload <code>glauncher_reload.wav</code>; <code>glauncher_bad.wav</code> on secondary.</li><li>Voice-over cameo on draw: <code>glauncher_selected.wav</code> (pak0, also in <code>sound/hev/</code>).</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>HUD list <code>sprites/weapon_glauncher.txt</code>: at 640 the picture is <code>640hudof07</code> (0, 90, 170&times;45), selected <code>640hudof08</code>, ammo icon <code>640hud7</code> (48, 96). Grenade kills show <code>d_grenade</code>. Bind: <code>use weapon_glauncher</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository): priority 4, primary at 300&ndash;600 units and secondary at 300&ndash;786, half and half, reload delay 1.5 s, not under water; aimed ahead for an 800 units/s projectile. A bot&rsquo;s idle reload tap with a full clip cycles its grenade type.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_GrenadeLauncher</code> (<code>cl_dll/hl/hl_weapons.cpp</code>). On the client the freeze type is stood in by a plain grenade, just to keep the timing.</li><li><code>events/glauncher.sc</code> &rarr; <code>EV_FireGrenadeLauncher</code>: <code>bparam1</code> = snowball fire (<code>gfire2</code>, &minus;5 punch, m16 sounds) or normal (<code>gfire</code>, &minus;10 punch).</li><li>Grenade types are <code>glauncher_primary_mode_e</code> (<code>GLAUNCHER_PRIMARY_CONTACT</code> &hellip; <code>GLAUNCHER_PRIMARY_STICKY_DRUG</code>), names in <code>GLauncherPrimaryModeName</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The comment in <code>glauncher.cpp:355</code> says the snow bomb &ldquo;explodes into 6 snowballs&rdquo;, but that part of <code>CSnowbomb::BlowUp</code> is commented out (<code>snowbomb.cpp:133-149</code>): it only does radius damage.</li><li>The primary fire event is sent with <code>FEV_RELIABLE</code> but without <code>FEV_NOTHOST</code> (<code>glauncher.cpp:309</code>), unlike the secondary, so the shooter can get the fire animation and sound twice (predicted and from the server).</li><li>In snowball fire the clip is never used up, but an empty clip still blocks firing.</li><li>The changelog speaks of a 12% chance for the snowball-mode ammo rune; the code uses one in nine (about 11%).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Contact for direct hits, Bounce for rooms and corners, Cluster for area denial, Freeze to set up a kill.</li><li>Sticky Proximity on a doorway frame makes a trap; remember a Gauss EMP clears it.</li><li>Don&rsquo;t freeze yourself: the freeze grenade catches its thrower too.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Grenade Launcher: key numbers",
+     "summary": "Ammo, clip, damage and ids.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Grenade Launcher: primary fire",
+     "summary": "Fires the selected grenade type.",
+     "keywords": [
+      "grenade",
+      "primary"
+     ]
+    },
+    {
+     "anchor": "mode-contact",
+     "name": "Grenade Launcher: Contact grenade",
+     "summary": "Explodes on impact, 100.",
+     "keywords": [
+      "contact"
+     ]
+    },
+    {
+     "anchor": "mode-bounce",
+     "name": "Grenade Launcher: Bounce grenade",
+     "summary": "3 s fuse.",
+     "keywords": [
+      "bounce"
+     ]
+    },
+    {
+     "anchor": "mode-cluster",
+     "name": "Grenade Launcher: Cluster grenade",
+     "summary": "6 s fuse, six bomblets.",
+     "keywords": [
+      "cluster"
+     ]
+    },
+    {
+     "anchor": "mode-freeze",
+     "name": "Grenade Launcher: Freeze grenade",
+     "summary": "Freezes everyone nearby.",
+     "keywords": [
+      "freeze",
+      "freezegrenade"
+     ]
+    },
+    {
+     "anchor": "mode-sticky-prox",
+     "name": "Grenade Launcher: Sticky Proximity",
+     "summary": "Sticks and becomes a proximity mine.",
+     "keywords": [
+      "sticky",
+      "proximity",
+      "monster_proxmine"
+     ]
+    },
+    {
+     "anchor": "mode-sticky-drug",
+     "name": "Grenade Launcher: Sticky Drug",
+     "summary": "Sticks and becomes a drug mine.",
+     "keywords": [
+      "drug",
+      "sticky drug"
+     ]
+    },
+    {
+     "anchor": "mode-select",
+     "name": "Grenade Launcher: choose grenade type (reload)",
+     "summary": "Reload on a full clip cycles the type.",
+     "keywords": [
+      "launcher mode",
+      "reload",
+      "CI_LauncherMode"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Grenade Launcher: secondary fire",
+     "summary": "Always a cluster bomb.",
+     "keywords": [
+      "cluster",
+      "secondary"
+     ]
+    },
+    {
+     "anchor": "snowball",
+     "name": "Snowball launcher",
+     "summary": "Snowballs and snow bombs in snowball mode.",
+     "keywords": [
+      "snowball launcher",
+      "snowbomb",
+      "rune_slauncher"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Grenade Launcher: throwing (impulse 216)",
+     "summary": "Thrown launcher explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Grenade Launcher: game modes and mutators",
+     "summary": "snowballs and more.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Grenade Launcher: cvars",
+     "summary": "Skill cvars used by each grenade.",
+     "keywords": [
+      "sk_plr_9mmAR_grenade",
+      "sk_plr_cgrenade"
+     ]
+    },
+    {
+     "anchor": "ammo",
+     "name": "Grenade Launcher: ammo pickups",
+     "summary": "ammo_ARgrenades gives 2.",
+     "keywords": [
+      "ammo_ARgrenades"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Grenade Launcher: models, skins and sounds",
+     "summary": "v_glauncher.mdl.",
+     "keywords": [
+      "v_glauncher",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Grenade Launcher: HUD and kill icon",
+     "summary": "weapon_glauncher.txt.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Grenade Launcher: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Grenade Launcher: client prediction and events",
+     "summary": "glauncher.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Grenade Launcher: bugs and oddities",
+     "summary": "Snow bomb comment, double event.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Grenade Launcher: tips",
+     "summary": "Picking a grenade type.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-cannon",
+   "title": "Assault Cannon (Flak Cannon)",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 560,
+   "summary": "30-Pound Automatic Assault Cannon (weapon_cannon): five bouncing flak shards, a flak bomb on secondary, and a knock-back shockwave on reload.",
+   "keywords": [
+    "cannon",
+    "weapon_cannon",
+    "assault cannon",
+    "flak",
+    "flak cannon",
+    "flak bomb",
+    "flak_bomb",
+    "shockwave",
+    "vent blast",
+    "rockets",
+    "sk_plr_flak",
+    "sk_plr_flakbomb",
+    "CCannon",
+    "cannon.cpp",
+    "heavy weapon",
+    "slot 4",
+    "knockback",
+    "shards"
+   ],
+   "icon": "weapon_cannon",
+   "html": "<p>The <strong>30-Pound Automatic Assault Cannon</strong> is a flak cannon (the model comes from the Half-Life Weapon Edition mod). Primary fire blasts five bouncing hot flak shards, secondary fire launches a flak bomb that bursts into more shards, and <kbd>reload</kbd> vents a close-range <strong>shockwave</strong> that hurls players and projectiles away from you. It eats <code>rockets</code>, the same ammo as the <a href=\"#/p/weapon-rpg\">RPG</a>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_cannon</code></td></tr><tr><th>Class / source</th><td><code>CCannon</code> in <code>dlls/cannon.cpp</code>; shards <code>CFlak</code> (<code>flak</code>), bomb <code>CFlakBomb</code> (<code>flak_bomb</code>)</td></tr><tr><th>HUD slot / position</th><td>Slot 4, seventh position (<code>iSlot 3</code>, <code>iPosition 6</code>)</td></tr><tr><th>Weapon id</th><td>28 (<code>WEAPON_CANNON</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;30-Pound Automatic Assault Cannon&rdquo; (scoreboard &ldquo;Assault Cannon&rdquo;)</td></tr><tr><th>Ammo</th><td><code>rockets</code>, carry 20, shared with the RPG and Dual RPGs</td></tr><tr><th>Clip</th><td>None</td></tr><tr><th>Default give</th><td>24 in multiplayer (<code>CANNON_DEFAULT_GIVE</code> &times; 2), 12 in single player</td></tr><tr><th>Ammo per shot</th><td>Primary 1, secondary 1, shockwave 2</td></tr><tr><th>Damage</th><td>Flak shard 50 (<code>sk_plr_flak</code>), up to 5 per shot; flak bomb 100 (<code>sk_plr_flakbomb</code>) in 250 units + 6 shards; shockwave 6</td></tr><tr><th>Rate of fire</th><td>Every 0.75 s (both buttons); shockwave every 4.5 s</td></tr><tr><th>Auto-switch weight</th><td>37 (<code>CANNON_WEIGHT</code>)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Dual version</th><td>None</td></tr><tr><th>Iron sights</th><td>Yes &mdash; the view model has sight attachments (<a href=\"#/p/iron-sights\">+ironsight</a>)</td></tr></table><h3 id=\"primary\">Primary fire: flak</h3><p>One rocket of ammo fires <strong>five flak shards</strong> (<code>models/cindergibs.mdl</code>, a glowing spark on each). Each leaves from a random point up to 18 units around the muzzle at 1200&ndash;1800 units/s with half gravity, so they spread naturally. A shard bounces off walls keeping 70% of its speed and fades after 5 s. When it touches anything that can be hurt it deals 50 damage (never gibs) and disappears &mdash; one hit per shard, so 250 at point-blank range. It does not fire under water.</p><div class=\"tip\">Flak rewards close range and bank shots: bounce it around corners and into rooms.</div><h3 id=\"secondary\">Secondary fire: flak bomb</h3><p>Launches a flak bomb (a rocket model with a glowing trail) at 700&ndash;900 units/s, half gravity. It bounces (keeping 80% speed) and bursts after 1 s, or at once when it touches a living player or monster: a 100-damage explosion (<code>sk_plr_flakbomb</code>, radius 250, burning and <a data-search=\"napalm_pool\">napalm pools</a> like other explosions) plus <strong>six flak shards</strong> thrown in random directions. Unlike primary fire, it also works under water.</p><h3 id=\"shockwave\">Reload: shockwave (vent blast)</h3><p>Press <kbd>reload</kbd> with at least 2 rockets. The cannon vents a blast centred 36 units above your origin: everything within <strong>180 units</strong> that you can see is thrown straight away from you &mdash; 900 to 1450 units/s outward and 150 to 280 upward, stronger the closer it is, plus 30% of your own velocity. Players and monsters also take 6 sonic damage. Projectiles are swatted the same way: grenades, freeze grenades, rockets and nuke rockets, flak, flame balls, snow bombs, plasma, snarks, chumtoads, hornets, discs, thrown crowbars, wrenches and knives, the Kick-the-Snowball ball, and any other loose bouncing or flying object (weapons, ammo and items are left alone).</p><p>It costs 2 rockets and both attacks then wait <strong>4.5 s</strong> (scaled by the weapon-speed mutators). It is edge-triggered (holding reload does not repeat it). Under water it fails with a deny sound (0.45 s). Firing it ends your spawn protection.</p><div class=\"tip\">Use the shockwave to knock an incoming rocket, grenade or nuke rocket back out of the way, or to blast an enemy off a ledge.</div><h3 id=\"throw\">Throwing it (impulse 216)</h3><p>Like most Cold Ice weapons, the Cannon can be thrown with <a data-search=\"impulse 216\"><code>impulse 216</code></a>. The weapon leaves your inventory and flies forward as a <code>monster_throwweapon</code> (400&ndash;600 units/s, half gravity, model <code>models/w_weapons.mdl</code> with this weapon&rsquo;s body). Two seconds later it blows up like a small vest charge: 100 damage (half of <code>sk_plr_vest</code>) with the usual 2.5&times; radius, so 250 units. The throw is refused with &ldquo;Throw is disabled in this gamemode.&rdquo; where dropping is not allowed (<a href=\"#/p/mode-snowball\">Snowball</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a> before the round starts, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> for props, the Buster in <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and single player), and silently while the <a data-search=\"ricochet\">ricochet</a> mutator is on. </p><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Cannon turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Cannon</th></tr></thead><tbody><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>All fire, reload and cooldown delays are multiplied by 0.33 (fastweapons, sildenafil) or 3 (slowweapons) &mdash; the general weapon multiplier (<code>WeaponMultipler()</code>, <code>dlls/multiplay_gamerules.cpp:2209</code>).</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>Each pull of the trigger fires three times, 0.15 s apart, for the ammo of one shot (primary and secondary).</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Flak shards and flak bombs do 900.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>Your rockets is topped up to the maximum every frame (with <code>sv_infiniteammo 1</code> the clip is refilled too).</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also damages <em>you</em> by the weapon&rsquo;s stored damage value (<code>pev-&gt;dmg</code>, set from the skill cvar when the weapon spawned) &mdash; the shot still goes off.</td></tr><tr id=\"mut-ammoregen\"><td><a data-search=\"ammoregen\">ammoregen</a> / <a data-search=\"rune_ammo\">ammo rune</a></td><td>+1 rockets per second while this weapon is in your hands, up to the maximum.</td></tr><tr id=\"mut-rockets\"><td><a data-search=\"rockets\">rockets</a>, <a data-search=\"grenades\">grenades</a>, <a data-search=\"snowballs\">snowballs</a>, <a data-search=\"pushy\">pushy</a></td><td>Roughly one attack in eleven also throws a rocket, grenade or snowball; pushy shoves you backwards on every attack.</td></tr><tr id=\"mut-chumxplode\"><td><a data-search=\"chumxplode\">chumxplode</a></td><td>Each flak bomb explosion releases a chumtoad.</td></tr><tr id=\"mut-instant-cannon\"><td><a data-search=\"maxammo\">maxammo</a>, <a data-search=\"hotfingers\">hotfingers</a>, <a data-search=\"butterfingers\">butterfingers</a></td><td>Instant mutators: maxammo fills rockets to 20, hotfingers throws, butterfingers drops the cannon.</td></tr><tr id=\"mode-gungame-cannon\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Level 28 of 49.</td></tr><tr id=\"mode-emp-cannon\"><td><a href=\"#/p/weapon-gauss/emp\">Gauss EMP</a></td><td>Deletes flak shards and flak bombs in its radius.</td></tr></tbody></table><div class=\"note\">The server-command list describes the <a data-search=\"cowboy\">cowboy</a> mutator as &ldquo;cowboy hats with dual cannons!&rdquo;, but the code gives Dual Sawed-offs, not this weapon.</div><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-flak\"><td><code>sk_plr_flak1/2/3</code></td><td>50</td><td>number</td><td>Damage of each flak shard.</td></tr><tr id=\"cvar-flakbomb\"><td><code>sk_plr_flakbomb1/2/3</code></td><td>100</td><td>number</td><td>Flak bomb explosion (radius 2.5&times;).</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>Shard glow (<code>ice_xspark4.spr</code> or <code>xspark4.spr</code>) and shockwave colours.</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Unlimited rockets.</td></tr></tbody></table><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_cannon.mdl</code> (HD version in <code>ice_v1_3_hd</code>); sequences <code>idle, idle2, fidget, spinup, spin, fire (bomb), fire2 (flak), holster, draw_lowkey, draw</code>; 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>.</li><li>World model <code>models/w_weapons.mdl</code> body 27; player model <code>models/p_weapons.mdl</code>, &ldquo;rpg&rdquo; animation set.</li><li>Flak bomb: <code>cannon_fire.wav</code> (pak0). Flak: <code>weapons/rocketfire1.wav</code> + <code>weapons/glauncher.wav</code> (Half-Life), and the flak animation plays <code>cannon_burn.wav</code>. Bouncing shards: <code>debris/concrete2.wav</code> (rate-limited). Shockwave: <code>weapons/rocketfire1.wav</code>. Bomb in flight: <code>rocket1.wav</code>.</li><li>Voice-over cameo on draw: <code>cannon_selected.wav</code> (pak0, also in <code>sound/hev/</code>). <code>cannon_pump.wav</code> and <code>cannon_loadammo.wav</code> are in pak0 but unused.</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>HUD list <code>sprites/weapon_cannon.txt</code>: at 640 the picture is <code>640hudof07</code> (0, 45, 170&times;45), selected <code>640hudof08</code>, ammo icon <code>640hud7</code> (120, 72). Kill icons <code>d_flak</code>, <code>d_flak_bomb</code> and <code>d_cannon</code> (shockwave). Bind: <code>use weapon_cannon</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository): priority 4, primary from 150 units, secondary from 300, half and half, not under water, aimed ahead for a 1500 units/s projectile. Its ammo table names <code>ammo_flak</code>, an entity that does not exist in Cold Ice, so bots do not go looking for <code>ammo_rpgclip</code> for it. A bot&rsquo;s idle reload tap fires a shockwave (2 rockets) if it has the ammo.</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_Cannon</code> (<code>cl_dll/hl/hl_weapons.cpp</code>); the client predicts the shockwave cooldown and the 2-rocket cost.</li><li><code>events/cannon_flak.sc</code> &rarr; <code>EV_FireCannonFlak</code> (primary): sounds, <code>fire2</code>, yaw/roll punch.</li><li><code>events/cannon.sc</code> &rarr; <code>EV_FireCannon</code> (secondary): <code>cannon_fire.wav</code>, <code>fire</code>, pitch &minus;5&hellip;&minus;7 punch.</li><li>Shards ignore each other (<code>CFlak::ShouldCollide</code> compares model indexes).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The flak burn sound comes from a model event of type 5005 (the voice-over announcement channel), so it is silent with <a data-search=\"cl_announcehumor\"><code>cl_announcehumor 0</code></a>, is looked for under <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> (missing from <code>sound/hev/</code>), and is skipped within a second of a draw announcement.</li><li>Secondary fire has no under-water check, primary has.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Point-blank flak is up to 250 damage per rocket: get close.</li><li>Fire the bomb at a player&rsquo;s feet: it bursts on contact.</li><li>Keep 2 rockets spare for the shockwave &mdash; it is your best defence against rockets and grenades.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Cannon: key numbers",
+     "summary": "Ammo, damage, rates and ids.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Cannon: flak (primary)",
+     "summary": "Five bouncing 50-damage shards.",
+     "keywords": [
+      "flak",
+      "shards"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Cannon: flak bomb (secondary)",
+     "summary": "100-damage bomb plus six shards.",
+     "keywords": [
+      "flak bomb",
+      "flak_bomb"
+     ]
+    },
+    {
+     "anchor": "shockwave",
+     "name": "Cannon: shockwave (reload)",
+     "summary": "180-unit knock-back blast, 2 rockets.",
+     "keywords": [
+      "shockwave",
+      "vent blast",
+      "reload",
+      "knockback"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Cannon: throwing (impulse 216)",
+     "summary": "Thrown cannon explodes after 2 s.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Cannon: game modes and mutators",
+     "summary": "Mutators that touch the cannon.",
+     "keywords": [
+      "mutators",
+      "cowboy"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Cannon: cvars",
+     "summary": "sk_plr_flak, sk_plr_flakbomb.",
+     "keywords": [
+      "sk_plr_flak",
+      "sk_plr_flakbomb"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Cannon: models, skins and sounds",
+     "summary": "v_cannon.mdl and sounds.",
+     "keywords": [
+      "v_cannon",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Cannon: HUD and kill icons",
+     "summary": "weapon_cannon.txt, d_flak.",
+     "keywords": [
+      "hud",
+      "d_flak"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Cannon: how bots use it",
+     "summary": "Grave Bot settings.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Cannon: client prediction and events",
+     "summary": "cannon.sc, cannon_flak.sc.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Cannon: bugs and oddities",
+     "summary": "Burn sound on the announcement channel.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Cannon: tips",
+     "summary": "Using the cannon.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-nuke",
+   "title": "Tactical Nuke Launcher",
+   "category": "Weapons",
+   "section": "Slot 4: heavy weapons",
+   "order": 570,
+   "summary": "Tactical Nuke Launcher (weapon_nuke): one nuclear rocket that by default (mp_nukemode 2) kills every enemy on the map, with a camera rocket and a nuclear proximity mine.",
+   "keywords": [
+    "nuke",
+    "weapon_nuke",
+    "tactical nuke",
+    "nuke launcher",
+    "mp_nukemode",
+    "nuke mode",
+    "nuke_rocket",
+    "camera",
+    "shart",
+    "nuclear",
+    "proximity mine",
+    "nuke package",
+    "nukeparty",
+    "sk_plr_nuke",
+    "CNuke",
+    "nuke.cpp",
+    "heavy weapon",
+    "slot 4",
+    "kills all",
+    "map wipe"
+   ],
+   "icon": "weapon_nuke",
+   "html": "<p>The <strong>Tactical Nuke Launcher</strong> carries a single nuclear rocket. With the server default <code>mp_nukemode 2</code> it kills <strong>every enemy on the map</strong> when it goes off; secondary fire lets you ride the rocket in a camera view and steer it, and <kbd>reload</kbd> throws a sticky nuclear proximity mine instead. Servers can tame it to an ordinary big explosion or turn it into a harmless fart with <code>mp_nukemode</code>. It is Cold Ice&rsquo;s own weapon (<code>weapon_nuke</code>).</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_nuke</code></td></tr><tr><th>Class / source</th><td><code>CNuke</code> in <code>dlls/nuke.cpp</code>; rocket <code>CNukeRocket</code> (<code>nuke_rocket</code>)</td></tr><tr><th>HUD slot / position</th><td>Slot 4, eighth position (<code>iSlot 3</code>, <code>iPosition 7</code>)</td></tr><tr><th>Weapon id</th><td>29 (<code>WEAPON_NUKE</code>)</td></tr><tr><th>On-screen name</th><td>&ldquo;Tactical Nuke Launcher&rdquo; (scoreboard &ldquo;Tactical Nuke&rdquo;)</td></tr><tr><th>Ammo</th><td><code>nuke</code>, carry 1 (<code>NUKE_MAX_CARRY</code>); there is no nuke ammo entity</td></tr><tr><th>Clip</th><td>None</td></tr><tr><th>Default give</th><td>1</td></tr><tr><th>Ammo per shot</th><td>1 (rocket, camera rocket, package or shart)</td></tr><tr><th>Damage</th><td><code>mp_nukemode 2</code>: kills every enemy on the map; <code>mp_nukemode 1</code>: 250 (<code>sk_plr_nuke</code>) with falloff over 625 units; <code>mp_nukemode 0</code>: none</td></tr><tr><th>Rocket</th><td>1200&ndash;1600 units/s at launch, up to 2000; camera rocket 1200; explodes on contact or after 3 s</td></tr><tr><th>Rate of fire</th><td>3 s between shots (1.5 s after a shart, 1 s after a package)</td></tr><tr><th>Auto-switch weight</th><td>38 (<code>NUKE_WEIGHT</code>), the highest in slot 4</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_NODROP</code>: cannot be dropped or thrown, not packed in the death weapon box</td></tr><tr><th>Dual version</th><td>None</td></tr><tr><th>Iron sights</th><td>No</td></tr></table><h3 id=\"mp-nukemode\">mp_nukemode: how the nuke plays</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-mp-nukemode\"><td><code>mp_nukemode</code></td><td>2</td><td>0, 1, 2</td><td>Server cvar (<code>dlls/game.cpp:65</code>); also offered in the Create Server dialog as &ldquo;Nuke Mode&rdquo; (Shart / Radius / All).</td></tr></tbody></table><table class=\"cmds\"><thead><tr><th>Value</th><th>Name</th><th>Effect</th></tr></thead><tbody><tr id=\"nukemode-0\"><td>0</td><td>Shart</td><td>Every button (primary, secondary, reload) just farts: <code>shart.wav</code>, a stream of bubbles and the centre message &ldquo;Nuke does nothing on this server!&rdquo;. It still uses up the nuke.</td></tr><tr id=\"nukemode-1\"><td>1</td><td>Radius</td><td>The rocket explodes like a giant grenade: 250 damage (<code>sk_plr_nuke</code>) falling off over 625 units, <code>DMG_RADIATION</code>. Ordinary radius damage, so it can also hurt you. The screen shakes within 256 units.</td></tr><tr id=\"nukemode-2\"><td>2</td><td>All (default)</td><td>When the rocket goes off, every player and monster <strong>anywhere on the map</strong> gets a white flash, and everyone who is not you, not a teammate, not in god mode and not a spectator dies on the spot (credited to you). The screen shake reaches the whole map.</td></tr></tbody></table><p>Whatever the mode, the explosion shows the nuke rings, a huge <code>nuke2.spr</code> fireball (<code>ice_nuke2.spr</code> with <a data-search=\"mp_icesprites\"><code>mp_icesprites 1</code></a>) and plays <code>nuke_explosion.wav</code>.</p><pre>// make the nuke a normal (big) rocket\nmp_nukemode 1\n// or switch it off entirely\nmp_nukemode 0</pre><h3 id=\"primary\">Primary fire: nuke rocket</h3><p>Fires the rocket straight ahead at 1200&ndash;1600 units/s; it speeds up to 2000 in its first second (300 under water). It explodes when it touches anything or after <strong>3 seconds</strong> of flight. The kick is huge. The launcher then waits 3 s.</p><h3 id=\"secondary\">Secondary fire: camera rocket</h3><p>Fires the same rocket, but your view <strong>moves into the rocket</strong>: the screen is covered by a flickering static overlay in your HUD colour (<code>sprites/nuke_flicker.spr</code>), your field of view becomes 70, and the rocket flies at a steady 1200 units/s, turning toward wherever you look (it turns at three times the angle difference per second). It still explodes on contact or after 3 s, and your view snaps back (also if the rocket is removed some other way). Bots fire it too but get no camera.</p><div class=\"warn\">Your body stays where you fired from while you steer &mdash; and in mode 2 it is safe from the blast, but not from everyone else.</div><h3 id=\"package\">Reload: nuclear proximity mine</h3><p>Press <kbd>reload</kbd> to toss a nuke package (a satchel thrown at 460 units/s plus your velocity). It sticks to the first surface or body it touches and becomes a <strong>nuclear proximity mine</strong> (<code>monster_proxmine</code> with a blue indicator light): it arms after 2.5 s and then goes off when any player or monster other than you comes within 220 units in its line of sight &mdash; teammates set it off too. The blast is always the <strong>map-wide kill</strong> of mode 2 (sparing you, your teammates, god mode and spectators), even on servers set to <code>mp_nukemode 1</code>; only mode 0 prevents it (the reload sharts instead). Shooting the package sets it off at once (still credited to the placer and still sparing his team); a <a href=\"#/p/weapon-gauss/emp\">Gauss EMP</a> removes it harmlessly at any time. See also <a href=\"#/p/weapon-tripmine\">Tripmine</a> for proximity mines in general.</p><h3 id=\"restrictions\">What you cannot do with it</h3><ul><li>Drop it (&ldquo;Weapon cannot be dropped!&rdquo;) or throw it with <a data-search=\"impulse 216\"><code>impulse 216</code></a>; it is not packed into the weapon box when you die.</li><li>Kick or punch while it is in your hands (the nuke refuses both).</li><li>Get more nukes from <a data-search=\"maxammo\">maxammo</a>, <a data-search=\"ammoregen\">ammoregen</a> or the <a href=\"#/p/runes\">ammo rune</a> &mdash; they all skip the nuke. Instant mutators that hand out weapons (<a data-search=\"randomweapon\">randomweapon</a>, <a data-search=\"roulette\">roulette</a>, <a data-search=\"allguns\">allguns</a>) never give it.</li></ul><h3 id=\"modes\">Game modes and mutators</h3><p>Weapons placed by the mapper appear as placed, but once picked up, a heavy weapon respawns as a <strong>random weapon of the &ldquo;heavy&rdquo; group</strong> (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp:863</code>): RPG, Dual RPGs, Railgun, Dual Railguns, Cannon, Gauss, Egon, Hivehand, Dual Hivehands, Grenade Launcher and Nuke, minus anything the mode refuses (<code>CanRandomizeWeapon</code>). That is how the Nuke turns up on maps that only place Half-Life classnames.</p><table class=\"cmds\"><thead><tr><th>Mode / mutator</th><th>Effect on the Nuke</th></tr></thead><tbody><tr id=\"mode-refuse\"><td><a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-horde\">Horde</a>, <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td><td>Refuse the nuke completely (no pickup, no give, no respawn as a nuke); the <a data-search=\"nukeparty\">nukeparty</a> instant mutator is refused there too.</td></tr><tr id=\"mode-gungame-nuke\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td>Not a GunGame level; the nuke cannot be picked up or rolled.</td></tr><tr id=\"mode-random-nuke\"><td><a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-prophunt\">Prop Hunt</a></td><td>Their random weapon gifts skip the nuke.</td></tr><tr id=\"mode-randomweapon\"><td><a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a></td><td>In modes that allow it, the random spawn weapon can be a nuke, and start-with-all includes it.</td></tr><tr id=\"mode-dualsonly-nuke\"><td><a data-search=\"mp_dualsonly\"><code>mp_dualsonly 1</code></a></td><td>Only dual weapons: the nuke is replaced.</td></tr><tr id=\"mut-nukeparty\"><td><a data-search=\"nukeparty\">nukeparty</a></td><td>Instant mutator: an armed nuclear proximity mine drops at everyone&rsquo;s feet (2.5 s to run). Unlike a placed package, a party mine also catches its own placer.</td></tr><tr id=\"mut-goldenguns\"><td><a data-search=\"goldenguns\">goldenguns</a></td><td>Mode 1 damage becomes 900.</td></tr><tr id=\"mut-infiniteammo\"><td><a data-search=\"infiniteammo\">infiniteammo</a> / <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td><strong>Refills the nuke</strong> every frame, like any other ammo: one nuke every 3 s.</td></tr><tr id=\"mut-dontshoot\"><td><a data-search=\"dontshoot\">dontshoot</a></td><td>Every shot also hits you for the weapon&rsquo;s stored damage (250) &mdash; usually fatal.</td></tr><tr id=\"mut-triplebang\"><td><a data-search=\"triplebang\">triplebang</a></td><td>No effect (the nuke is on the skip list).</td></tr><tr id=\"mut-fastweapons\"><td><a data-search=\"fastweapons\">fastweapons</a>, <a data-search=\"sildenafil\">sildenafil</a>, <a data-search=\"slowweapons\">slowweapons</a></td><td>Scale the 3 s wait.</td></tr><tr id=\"mode-emp-nuke\"><td><a href=\"#/p/weapon-gauss/emp\">Gauss EMP</a>, <a href=\"#/p/weapon-cannon/shockwave\">Cannon shockwave</a></td><td>The EMP deletes a nuke rocket in flight (and nuke packages); the shockwave knocks the rocket away.</td></tr></tbody></table><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-nukemode\"><td><code>mp_nukemode</code></td><td>2</td><td>0, 1, 2</td><td>See above.</td></tr><tr id=\"cvar-sk-nuke\"><td><code>sk_plr_nuke1/2/3</code></td><td>250</td><td>number</td><td>Mode 1 blast damage (radius 2.5&times;); also the stored damage used by dontshoot.</td></tr><tr id=\"cvar-icesprites\"><td><a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a></td><td>1</td><td>0, 1</td><td>Explosion ring colour and fireball sprite.</td></tr><tr id=\"cvar-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0, 1, 2</td><td>Refills the nuke.</td></tr></tbody></table><h3 id=\"models\">Models, skins and sounds</h3><ul><li>View model <code>models/v_nuke.mdl</code> (HD version in <code>ice_v1_3_hd</code>); sequences <code>idle, fidget, reload, fire, fire2, holster1, draw_lowkey, draw, holster2, draw2, idle2, fidget2</code>; 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>.</li><li>World model <code>models/w_weapons.mdl</code> body 28; player model <code>models/p_weapons.mdl</code>, &ldquo;rpg&rdquo; animation set; the rocket uses <code>models/w_items.mdl</code> body 8 with a thin white trail.</li><li>Sounds: <code>nuke_draw.wav</code> and the voice-over cameo <code>nuke_selected.wav</code> on draw (both pak0; the cameo also in <code>sound/hev/</code>), <code>weapons/rocketfire1.wav</code> + <code>weapons/glauncher.wav</code> on fire, <code>rocket1.wav</code> in flight, <code>nuke_explosion.wav</code>, <code>shart.wav</code> (mode 0).</li></ul><h3 id=\"hud\">HUD and kill feed</h3><p>HUD list <code>sprites/weapon_nuke.txt</code>: at 640 the picture is <code>640hudof01</code> (0, 180, 170&times;45), selected <code>640hudof02</code>, ammo icon <code>640hud7</code> (120, 72), and zoom entries pointing to <code>nuke_crosshair</code>. The camera overlay is drawn by <code>CHudNukeCrosshair</code> (<code>cl_dll/nukecrosshair.cpp</code>, message <code>NukeCross</code>); its crosshair drawing is commented out, only the static remains. Kills show <code>d_nuke_rocket</code>. Bind: <code>use weapon_nuke</code>.</p><h3 id=\"bots\">How bots use it</h3><p>Grave Bot&rsquo;s source (a separate repository) gives the nuke priority 1 &mdash; the most wanted weapon in its table &mdash; for targets 300 units and farther, primary or secondary half the time each, usable under water, aimed ahead for a 2000 units/s projectile. Its ammo entry names <code>ammo_rpgclip</code>, which cannot refill a nuke. A bot that has not seen an enemy for 5 s taps reload, which on the nuke throws a nuclear proximity mine (or sharts in mode 0).</p><h3 id=\"client\">Client prediction and events (modding)</h3><ul><li>Predicted as <code>g_Nuke</code> (<code>cl_dll/hl/hl_weapons.cpp</code>); the modes are server-side, so the shart branch runs only on the server.</li><li><code>events/nuke1.sc</code> &rarr; <code>EV_FireNuke</code>: sounds, <code>fire2</code>, punch pitch &minus;10&hellip;&minus;15, yaw &minus;7&hellip;&minus;10, roll 7&hellip;10.</li><li>The camera uses <code>SET_VIEW</code> on the rocket and the <code>NukeCross</code> user message (1 = on, 0 = off and FOV reset); <code>CNukeRocket::UpdateOnRemove</code> restores the view if the rocket is removed early.</li><li>The package is a <code>monster_satchel</code> with <code>SF_SATCHEL_NUKE_PACKAGE</code> (0x10), which turns into a <code>monster_proxmine</code> with <code>SF_PROXMINE_NUCLEAR</code> (0x20) through <code>DeployProxMineAt</code> (<code>dlls/tripmine.cpp</code>).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Pressing primary during a camera flight was meant to detonate the rocket early (<code>nuke.cpp:613-619</code>), but <code>pNukeRocket</code> is never assigned when the rocket is created (<code>nuke.cpp:551</code>), so that code never runs. The Beta 4 changelog line &ldquo;Nuke explodes on command in new static camera mode&rdquo; therefore does not hold in v1.3.</li><li>The nuclear proximity mine ignores <code>mp_nukemode 1</code> and always kills map-wide (<code>tripmine.cpp</code>, <code>CProxMine::DelayDeathThink</code>).</li><li>In mode 1 the blast is plain radius damage that does not exclude the shooter; the old changelog line &ldquo;Nuke doesn&rsquo;t kill player who fired it&rdquo; is only guaranteed in mode 2.</li><li><code>CNuke::Shart</code> does not check the ammo count (<code>nuke.cpp:597</code>): in mode 0, holding secondary after the nuke is spent keeps sharting and drives the count below zero, after which the launcher counts as loaded.</li><li>Secondary fire sets the field of view to 70 before checking for ammo, so pressing it with an empty launcher leaves you zoomed until you put it away.</li><li><code>sv_infiniteammo</code> refills the nuke although every other ammo source deliberately skips it.</li></ul><h3 id=\"single-player\">Single player</h3><p>The nuke is not placed in Half-Life&rsquo;s campaign; in <a href=\"#/p/single-player\"><code>ice_v1_3_sp</code></a> it only comes from cheats such as <code>impulse 101</code>. <code>mp_nukemode</code> still applies, and in mode 2 the blast kills every monster in the level &mdash; friendly scientists and guards included.</p><h3 id=\"tips\">Tips</h3><ul><li>In mode 2 aim does not matter: anywhere the rocket explodes, every enemy dies. Fire it as soon as you have it, before someone kills you for it &mdash; it is not dropped on death, so it is lost.</li><li>In mode 1 use the camera rocket to fly it around corners into a crowded room.</li><li>A package in a busy corridor is a delayed map wipe; remember your teammates can trigger it.</li><li>Carry a Gauss: its EMP removes nuke rockets and packages.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Nuke: key numbers",
+     "summary": "Ammo, damage and ids of the nuke.",
+     "keywords": [
+      "stats"
+     ]
+    },
+    {
+     "anchor": "mp-nukemode",
+     "name": "mp_nukemode",
+     "summary": "Server cvar: 0 shart, 1 radius damage, 2 kills everyone (default).",
+     "keywords": [
+      "mp_nukemode",
+      "nuke mode",
+      "shart",
+      "radius",
+      "all"
+     ]
+    },
+    {
+     "anchor": "nukemode-0",
+     "name": "mp_nukemode 0 (Shart)",
+     "summary": "The nuke only farts.",
+     "keywords": [
+      "shart",
+      "fart"
+     ]
+    },
+    {
+     "anchor": "nukemode-1",
+     "name": "mp_nukemode 1 (Radius)",
+     "summary": "250 damage over 625 units.",
+     "keywords": [
+      "radius"
+     ]
+    },
+    {
+     "anchor": "nukemode-2",
+     "name": "mp_nukemode 2 (All)",
+     "summary": "Kills every enemy on the map.",
+     "keywords": [
+      "kills all",
+      "map wide"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Nuke: primary fire",
+     "summary": "Nuke rocket, 3 s fuse.",
+     "keywords": [
+      "nuke_rocket",
+      "rocket"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Nuke: camera rocket (secondary)",
+     "summary": "Ride and steer the rocket.",
+     "keywords": [
+      "camera",
+      "guided",
+      "nuke_flicker"
+     ]
+    },
+    {
+     "anchor": "package",
+     "name": "Nuke: nuclear proximity mine (reload)",
+     "summary": "Sticky package, map-wide kill.",
+     "keywords": [
+      "package",
+      "proximity",
+      "proxmine",
+      "reload"
+     ]
+    },
+    {
+     "anchor": "restrictions",
+     "name": "Nuke: restrictions",
+     "summary": "Cannot drop, throw, kick or regenerate.",
+     "keywords": [
+      "drop",
+      "throw",
+      "nodrop"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Nuke: game modes and mutators",
+     "summary": "Modes that refuse the nuke, nukeparty.",
+     "keywords": [
+      "mutators",
+      "nukeparty"
+     ]
+    },
+    {
+     "anchor": "mut-nukeparty",
+     "name": "Nuke: nukeparty instant mutator",
+     "summary": "Armed nuclear mine at everyone's feet.",
+     "keywords": [
+      "nukeparty"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Nuke: cvars",
+     "summary": "mp_nukemode, sk_plr_nuke.",
+     "keywords": [
+      "sk_plr_nuke"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Nuke: models, skins and sounds",
+     "summary": "v_nuke.mdl and sounds.",
+     "keywords": [
+      "v_nuke",
+      "sound"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Nuke: HUD and camera overlay",
+     "summary": "weapon_nuke.txt, NukeCross.",
+     "keywords": [
+      "hud",
+      "nuke_crosshair",
+      "NukeCross"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Nuke: how bots use it",
+     "summary": "Priority 1 in Grave Bot.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "client",
+     "name": "Nuke: client prediction and events",
+     "summary": "nuke1.sc, camera.",
+     "keywords": [
+      "events"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Nuke: bugs and oddities",
+     "summary": "Dead early-detonation code and more.",
+     "keywords": [
+      "bugs"
+     ]
+    },
+    {
+     "anchor": "single-player",
+     "name": "Nuke: single player",
+     "summary": "Cheat-only; kills all monsters in mode 2.",
+     "keywords": [
+      "single player"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Nuke: tips",
+     "summary": "Using the nuke.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  }
+ ]
+}

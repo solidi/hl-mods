@@ -6,7 +6,7 @@ description: >-
   mode's context doc and server gamerules, finds root causes and patches them,
   then reviews Grave Bot against the change (the increment first, then a quick
   scan of the mode's bot AI against the current rules) and patches what is
-  broken, builds, updates the mode doc and the readme's Gameplay
+  broken, builds, updates the mode doc, the game manual and the readme's Gameplay
   Improvements notes, then commits the round on one same-named branch per
   repo (submodules first, then the parent) and asks the user to test; repeats
   until the user is done. Never pushes.
@@ -209,6 +209,14 @@ record it in the bot docs.
   player-visible change (8-space indent, `- `). Create the `<Mode>` sub-list,
   or the `Gameplay Improvements` heading, if missing. Don't duplicate a bullet
   that is already there.
+- **Manual**: in lockstep with the readme (`workspace/ai/manual.md`). Update
+  the mode's page `mode-<mode>` (`workspace/manual/source/parts/modes-a.json`
+  or `modes-b.json`: rules, numbers, messages, tips), any other page that
+  states the changed rule (grep the parts for the mode name, cvars and
+  constants: `mapci-*` map requirements, `bot-game-modes`, `sdk-gamerules`,
+  `cvar-list`), and add the readme bullet's details to the current
+  `start-whats-new-vXY` page (`start.json`). Rebuild with `Build-Manual`
+  (0 warnings).
 
 ## 7. Commit the round
 
@@ -252,6 +260,9 @@ all repos and stop: the user pushes and files the PR.
   reason it was left alone or deferred.
 - Server and bot both build. `Test-Localization` passes if any text changed.
 - Bot passes A and B are done, and their findings are fixed or reported.
+- The manual pages for the mode (and its `start-whats-new-vXY` bullets) match
+  the new behavior, `Build-Manual` gives 0 warnings, and the edited parts are
+  in the commit (the HTML is gitignored; the package build makes it).
 - The mode doc, any bot doc touched, the readme bullets, and the briefing /
   `titles.txt` copies in all four languages match the new behavior.
 - Every touched repo is on the same-named branch, the round is committed

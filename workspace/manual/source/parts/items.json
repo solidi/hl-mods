@@ -1,0 +1,1424 @@
+{
+ "part": "items",
+ "pages": [
+  {
+   "id": "item-overview",
+   "title": "Everything you can pick up",
+   "section": "Pickups overview",
+   "order": 100,
+   "summary": "A map of every pickup in Cold Ice Remastered: weapons, ammo, health, armour, the long jump, runes, weapon boxes, game-mode objects and things you can carry or kick.",
+   "keywords": [
+    "pickup",
+    "pickups",
+    "items",
+    "item",
+    "pick up",
+    "powerup",
+    "power-up",
+    "health",
+    "armor",
+    "armour",
+    "rune",
+    "weaponbox",
+    "weapon box",
+    "ammo",
+    "long jump",
+    "force grab",
+    "what can i pick up",
+    "loot",
+    "collect",
+    "respawn"
+   ],
+   "html": "\n<p>Cold Ice Remastered keeps Half-Life's pickups and adds a few of its own. Most work the old way: walk over them. Some\nyou carry or kick, and some you can pull towards you from a distance. This page lists them all and links to the page for each.</p>\n\n<h3 id=\"walk-over\">Walk over to pick up</h3>\n<table class=\"cmds\"><thead><tr><th>Pickup</th><th>Classname</th><th>What it gives</th></tr></thead><tbody>\n<tr id=\"pickup-weapons\"><td>Weapons</td><td><code>weapon_*</code></td><td>The weapon plus some ammo. See <a href=\"#/p/weapon-list-all\">every weapon</a>.</td></tr>\n<tr id=\"pickup-ammo\"><td>Ammo</td><td><code>ammo_*</code></td><td>Reserve ammo for one ammo type (<a data-search=\"ammo_9mmclip\">ammo pickups</a>).</td></tr>\n<tr id=\"pickup-healthkit\"><td>Health kit</td><td><code>item_healthkit</code></td><td>Health (15 at the usual skill 1). <a href=\"#/p/item-healthkit\">Health kit</a></td></tr>\n<tr id=\"pickup-battery\"><td>Battery</td><td><code>item_battery</code></td><td>Armour (15 at skill 1). <a href=\"#/p/item-battery\">Battery</a></td></tr>\n<tr id=\"pickup-longjump\"><td>Long jump module</td><td><code>item_longjump</code></td><td>Crouch-jump launches you far, until you die. <a href=\"#/p/item-longjump\">Long jump</a></td></tr>\n<tr id=\"pickup-runes\"><td>Runes</td><td><code>rune_*</code></td><td>One power-up at a time, kept until you die or drop it. <a href=\"#/p/runes\">Runes</a></td></tr>\n<tr id=\"pickup-weaponbox\"><td>Weapon box</td><td><code>weaponbox</code></td><td>What a fragged (or dropping) player left behind. <a href=\"#/p/item-death-drops\">Death drops</a></td></tr>\n<tr id=\"pickup-hl\"><td>Half-Life leftovers</td><td><code>item_suit</code>, <code>item_antidote</code>, <code>item_security</code>, <code>item_airtank</code>, <code>item_sodacan</code></td><td>Mostly useful in the single-player campaign. <a href=\"#/p/item-hl-leftovers\">Other Half-Life items</a></td></tr>\n</tbody></table>\n\n<h3 id=\"use-to-charge\">Hold +use to charge</h3>\n<p>Wall chargers fill you up while you hold <kbd>+use</kbd>: the <a href=\"#/p/item-health-charger\">health charger</a>\n(<code>func_healthcharger</code>) and the <a href=\"#/p/item-hev-charger\">HEV charger</a> (<code>func_recharge</code>).</p>\n\n<h3 id=\"carry-and-kick\">Carry, kick and throw back</h3>\n<p>Live grenades, satchels, chumtoads, snarks, barrels, gibs and the Kick the Snowball ball are\n<a href=\"#/p/item-interactive\">interactive items</a>: press <kbd>+use</kbd> to carry one, kick or punch it away, or throw\nit back at its owner. The server decides which classnames count with <code>mp_interactiveitems</code>.</p>\n\n<h3 id=\"force-grab\">Pull it to you</h3>\n<p>Force grab (<a data-search=\"impulse 215\">impulse 215</a>) pulls a weapon, item, rune, ammo pickup or weapon box towards you\nfrom a distance. It looks for those same five kinds of entity (<code>weapon_*</code>, <code>item_*</code>,\n<code>rune_*</code>, <code>ammo_*</code>, <code>weaponbox</code>).</p>\n\n<h3 id=\"mode-objects\">Game-mode objects</h3>\n<p>Several modes add objects that you pick up by touching them. Each one belongs to its mode's page:</p>\n<ul>\n<li>Flags in <a href=\"#/p/mode-ctf\">Capture the Flag</a> (<a data-search=\"flag\">flag</a>).</li>\n<li>Skulls in <a href=\"#/p/mode-coldskull\">Cold Skull</a> (<a data-search=\"skull\">skull</a>; they use a body of <code>w_runes.mdl</code>).</li>\n<li>The chumtoad in <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>.</li>\n<li>The loot and its crates in <a href=\"#/p/mode-loot\">Loot</a> (see also <a href=\"#/p/item-loot-crate\">loot crate</a>).</li>\n<li>The ball in <a href=\"#/p/mode-kts\">Kick the Snowball</a> (<a data-search=\"kts_snowball\">kts_snowball</a>).</li>\n</ul>\n\n<h3 id=\"hazards\">Things that shoot or explode</h3>\n<p>The <a href=\"#/p/item-barrel\">explosive barrel</a> (<code>monster_barrel</code>) and the\n<a href=\"#/p/item-sentry\">sentry gun</a> (<code>monster_sentry</code>) come with the <em>barrels</em> and <em>turrets</em> mutators.\nUnder the <a data-search=\"itemsexplode\">itemsexplode</a> mutator, pickups lying on the floor blow up when they are shot\n(see <a href=\"#/p/item-respawn-rules/shootable\">shootable items</a>).</p>\n\n<h3 id=\"hud-feedback\">How the HUD tells you</h3>\n<ul>\n<li>Health kits, batteries and the long jump appear in the pickup list on the right (icons <code>item_healthkit</code>,\n<code>item_battery</code>, <code>item_longjump</code> in <code>sprites/hud.txt</code>, sheet <code>640hud2</code>).</li>\n<li>Runes don't go into that list. Instead their icon sits at the bottom centre of the screen, and the first time you pick one up\na tip tells you how to drop it.</li>\n<li><a data-search=\"cl_flashonpickup\">cl_flashonpickup</a> flashes the HUD when you pick something up.</li>\n</ul>\n",
+   "entries": [
+    {
+     "anchor": "walk-over",
+     "name": "Pickups you walk over",
+     "summary": "Weapons, ammo, health kits, batteries, long jump, runes, weapon boxes.",
+     "keywords": [
+      "touch",
+      "walk over"
+     ]
+    },
+    {
+     "anchor": "pickup-weaponbox",
+     "name": "Weapon box (weaponbox)",
+     "summary": "Dropped by fragged players.",
+     "keywords": [
+      "weaponbox",
+      "backpack"
+     ]
+    },
+    {
+     "anchor": "use-to-charge",
+     "name": "Wall chargers",
+     "summary": "Health and HEV chargers work while you hold +use.",
+     "keywords": [
+      "func_healthcharger",
+      "func_recharge",
+      "charger"
+     ]
+    },
+    {
+     "anchor": "carry-and-kick",
+     "name": "Interactive items",
+     "summary": "Carry, kick or throw back grenades, satchels, snarks and more.",
+     "keywords": [
+      "mp_interactiveitems",
+      "kick grenade"
+     ]
+    },
+    {
+     "anchor": "force-grab",
+     "name": "Force grab and pickups",
+     "summary": "impulse 215 pulls weapons, items, runes, ammo and weapon boxes to you.",
+     "keywords": [
+      "impulse 215",
+      "force grab"
+     ]
+    },
+    {
+     "anchor": "mode-objects",
+     "name": "Game-mode pickups",
+     "summary": "Flags, skulls, chumtoad, loot and the KTS ball.",
+     "keywords": [
+      "flag",
+      "skull",
+      "loot",
+      "chumtoad"
+     ]
+    },
+    {
+     "anchor": "hazards",
+     "name": "Barrels and sentries",
+     "summary": "Hazards spawned by mutators.",
+     "keywords": [
+      "monster_barrel",
+      "monster_sentry"
+     ]
+    },
+    {
+     "anchor": "hud-feedback",
+     "name": "Pickup HUD feedback",
+     "summary": "Pickup list icons, rune icon and pickup flash.",
+     "keywords": [
+      "item history",
+      "pickup icon"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-respawn-rules",
+   "title": "Item spawning, respawning and server switches",
+   "section": "Pickups overview",
+   "order": 105,
+   "summary": "When items respawn (30 seconds), how mp_spawnitems and sv_disallowlist remove pickups, what game modes do to map pickups, and which items can be shot.",
+   "keywords": [
+    "mp_spawnitems",
+    "sv_disallowlist",
+    "respawn",
+    "respawn time",
+    "item respawn",
+    "30 seconds",
+    "no items",
+    "disable items",
+    "SF_NORESPAWN",
+    "itemsexplode",
+    "shootable items",
+    "prop hunt items",
+    "kick the snowball items",
+    "spawnitems",
+    "disallow",
+    "remove items"
+   ],
+   "html": "\n<p>Pickups that a map places come back after a while in multiplayer. Hosts can remove them altogether or block single\nclassnames, and some game modes swap them for something else. This page covers all of that. For weapon and ammo\nrespawn details see the weapon pages; the numbers below come from <code>dlls/multiplay_gamerules.cpp</code>.</p>\n\n<h3 id=\"respawn-times\">Respawn times</h3>\n<table class=\"facts\"><tr><th>Items (<code>item_*</code>)</th><td>30 seconds after pickup (<code>ITEM_RESPAWN_TIME</code>)</td></tr><tr><th>Weapons</th><td>20 seconds (<code>WEAPON_RESPAWN_TIME</code>)</td></tr><tr><th>Ammo</th><td>20 seconds (<code>AMMO_RESPAWN_TIME</code>)</td></tr><tr><th>Health charger</th><td>refills 60 seconds after it runs dry</td></tr><tr><th>HEV charger</th><td>refills 30 seconds after it runs dry</td></tr><tr><th>Single player</th><td>nothing respawns and chargers never refill</td></tr></table>\n<p>A respawning item comes back at the same spot, with a high-pitched charger chime (<code>items/suitchargeok1.wav</code>)\nand a muzzle-flash glint. Pickups handed out by the game (cheats, instant mutators) and weapons packed into a weapon box carry the\n<em>no respawn</em> flag (the <code>SF_NORESPAWN</code> bit, <code>1&lt;&lt;30</code>) and are gone for good once taken.</p>\n\n<h3 id=\"mp-spawnitems\">mp_spawnitems</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-spawnitems\"><td><code>mp_spawnitems</code></td><td>1</td><td>0 / 1</td><td>0 stops every entity whose classname starts with <code>item_</code> from spawning: health kits, batteries, long jumps and the Half-Life leftovers. Runes, weapons and chargers are not affected.</td></tr><tr id=\"cvar-disallowlist\"><td><code>sv_disallowlist</code></td><td>(empty)</td><td>text</td><td>Any entity whose classname appears in this text is refused when it spawns. Works for every classname, runes included.</td></tr></tbody></table>\n<p>Both are checked when an entity spawns (<code>IsAllowedToSpawn</code>, called from <code>DispatchSpawn</code>). That covers\nmap entities at map start and things the game creates later, such as runes and the items Kick the Snowball puts in place of\nweapons. Items that already exist keep respawning, so a change only applies fully from the next map. Items handed\nstraight to a player (cheats, the <em>randomitem</em> and <em>longjump</em> instant mutators) are not filtered. Runes handed out\nby the rune instant mutators are, because those runes are created in the world first.</p>\n<pre>// no health kits or batteries, keep everything else\nsv_disallowlist \"item_healthkit;item_battery\"\n// no cloak or frag runes\nsv_disallowlist \"rune_cloak;rune_frag\"\n// a pure-weapons server\nmp_spawnitems 0</pre>\n<div class=\"warn\">The disallow list uses a plain text search: a classname is blocked if it appears <em>anywhere</em> in the\ntext. Separators don't matter, but a short classname that happens to be part of a longer one in your list gets blocked too.</div>\n\n<h3 id=\"mode-changes\">What game modes do to map pickups</h3>\n<table class=\"cmds\"><thead><tr><th>Mode</th><th>Change</th></tr></thead><tbody>\n<tr id=\"mode-kts\"><td><a href=\"#/p/mode-kts\">Kick the Snowball</a></td><td>Every map weapon and ammo pickup is replaced by a random health kit, battery or long jump module.</td></tr>\n<tr id=\"mode-snowball\"><td><a href=\"#/p/mode-snowball\">Snowball fight</a></td><td>Map weapons and ammo become snowballs, or, 1 time in 9, an <a href=\"#/p/item-rune-ammo\">ammo rune</a> (snowball launcher).</td></tr>\n<tr id=\"mode-gungame\"><td><a href=\"#/p/mode-gungame\">Gun game</a></td><td>Map weapons become random ammo pickups.</td></tr>\n<tr id=\"mode-instagib\"><td><a href=\"#/p/mode-instagib\">Instagib</a></td><td>Map weapons and ammo are removed (the hornet gun stays). Items are kept.</td></tr>\n<tr id=\"mode-shidden\"><td><a href=\"#/p/mode-shidden\">Shidden</a></td><td>Dealters can't pick up items at all.</td></tr>\n<tr id=\"mode-busters\"><td><a href=\"#/p/mode-busters\">Busters</a></td><td>The buster can't take weapons or ammo, but can take items.</td></tr>\n<tr id=\"mode-prophunt\"><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td><td>Items become solid, person-sized and shootable. A hunter who shoots one loses a frag (\"decoy destroyed\"). Map pickups survive <code>trigger_hurt</code>.</td></tr>\n<tr id=\"mode-rounds\"><td>Round-based modes</td><td>Between rounds, arena, chilldemic, horde, Jesus vs Santa, LMS, loot, Prop Hunt and Shidden clear dropped and thrown things (weapon boxes, grenades, satchels, snarks, chumtoads, barrels, sentries, gibs and runes except <code>rune_ammo</code>) and refill every wall charger.</td></tr>\n</tbody></table>\n\n<h3 id=\"shootable\">Shootable items (itemsexplode)</h3>\n<p>While the <a data-search=\"itemsexplode\">itemsexplode</a> mutator runs, every health kit, battery, long jump, weapon,\nammo pickup and weapon box on the floor has 1 health point. When one is hit it explodes for a random 50–100 damage (burn\ndamage, so it can set players alight) in a radius of 2.5 times that, leaves a scorch mark (paint splats with\n<em>paintball</em>), and then respawns as if it had been picked up. A weapon box is simply destroyed, along with its contents. <code>itemsexplode</code> is in the default\n<code>sv_chaosfilter</code>, so chaos mode skips it.</p>\n",
+   "entries": [
+    {
+     "anchor": "respawn-times",
+     "name": "Item respawn times",
+     "summary": "Items 30 s, weapons and ammo 20 s, chargers 60/30 s.",
+     "keywords": [
+      "ITEM_RESPAWN_TIME",
+      "respawn delay"
+     ]
+    },
+    {
+     "anchor": "cvar-spawnitems",
+     "name": "mp_spawnitems",
+     "summary": "0 removes all item_* pickups.",
+     "keywords": [
+      "mp_spawnitems",
+      "no items"
+     ]
+    },
+    {
+     "anchor": "cvar-disallowlist",
+     "name": "sv_disallowlist",
+     "summary": "Blocks any classname from spawning, runes included.",
+     "keywords": [
+      "sv_disallowlist",
+      "block entity"
+     ]
+    },
+    {
+     "anchor": "mode-changes",
+     "name": "Mode changes to map pickups",
+     "summary": "KTS, snowball, gun game, instagib, Shidden, Busters, Prop Hunt, round resets.",
+     "keywords": [
+      "RemoveAndFillItems",
+      "round reset"
+     ]
+    },
+    {
+     "anchor": "mode-prophunt",
+     "name": "Items in Prop Hunt",
+     "summary": "Shooting an item costs a hunter one frag.",
+     "keywords": [
+      "prop hunt",
+      "decoy"
+     ]
+    },
+    {
+     "anchor": "shootable",
+     "name": "itemsexplode: shootable items",
+     "summary": "Items explode for 50-100 damage when shot.",
+     "keywords": [
+      "itemsexplode",
+      "exploding items"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-floating-glow",
+   "title": "Floating items and item glow",
+   "section": "Pickups overview",
+   "order": 110,
+   "summary": "mp_floatingweapons makes pickups hover and spin; cl_weaponglow and cl_glowmodels light them up so they are easy to spot.",
+   "keywords": [
+    "mp_floatingweapons",
+    "floating weapons",
+    "floating items",
+    "spin",
+    "quake",
+    "cl_weaponglow",
+    "weapon glow",
+    "item glow",
+    "cl_glowmodels",
+    "glow model",
+    "_light.mdl",
+    "starburst",
+    "glow shell",
+    "battery light",
+    "hover"
+   ],
+   "html": "\n<p>Pickups in Cold Ice Remastered can float and spin like in Quake, and weapons lying around glow in your HUD colour.\nOne switch is the server's, the others are yours.</p>\n\n<h3 id=\"floating\">mp_floatingweapons (server)</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-floatingweapons\"><td><code>mp_floatingweapons</code></td><td>1</td><td>0 / 1</td><td>1 plays the floating/spinning animation on world weapons, weapon boxes, health kits, batteries and long jumps; 0 leaves them lying flat.</td></tr></tbody></table>\n<p>The models carry both versions: <code>w_medkit.mdl</code> and <code>w_battery.mdl</code> have <code>idle</code> (0) and\n<code>spin</code> (1), and the long jump in <code>w_items.mdl</code> has <code>longjump_idle</code> (4) and\n<code>longjump_spin</code> (5). The cvar picks the sequence when the pickup spawns, so a change shows on pickups that spawn\nafterwards. Items use the cvar's number directly as the sequence, so stick to 0 and 1 as <code>server_commands.txt</code> says.\nRunes always spin (their only sequence).</p>\n\n<h3 id=\"weaponglow\">cl_weaponglow (client)</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-weaponglow\"><td><code>cl_weaponglow</code></td><td>1</td><td>0 / 1</td><td>Lights up weapons lying in the world so pickups are easy to spot. 0 turns all of it off.</td></tr></tbody></table>\n<p>This is drawn only on your screen (<code>cl_dll/weapon_glow.cpp</code>; nothing is sent over the network). Every weapon\nlying on the floor, whether map-spawned or in a dropped weapon box, gets:</p>\n<ul>\n<li>a lighting floor so it never sits in the dark (ambient light at least 112, shade 96);</li>\n<li>a small dynamic light (radius 72) for pickups within 512 units, up to 8 at a time so muzzle flashes still have slots;</li>\n<li>a slowly turning, spiky starburst behind it (radius 10–36 units, depending on the model's size). It fades out when you are\ncloser than 96 units (gone at 32) and between 1024 and 1536 units away.</li>\n</ul>\n<p>The colour follows your HUD colour: gold for the yellow HUD, and red, green, blue, orange, purple, magenta or white for\nthe others. Only weapon models count (<code>w_weapons.mdl</code>, <code>w_satchel.mdl</code>, <code>v_tripmine.mdl</code>,\n<code>w_grenade.mdl</code>, <code>w_portalgun.mdl</code>) and only while they lie still as pickups, not while they are thrown or\ngrabbed. Health kits, batteries and runes don't glow this way. It is switched off in <a href=\"#/p/mode-prophunt\">Prop Hunt</a>,\nwhere props disguise themselves as weapons.</p>\n\n<h3 id=\"glowmodels\">cl_glowmodels (client)</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-glowmodels\"><td><code>cl_glowmodels</code></td><td>1</td><td>0 / 1</td><td>Draws full-bright \"glow models\" on top of models that have one, and the battery's small light.</td></tr></tbody></table>\n<ul>\n<li><strong>Battery light:</strong> a battery lying in the world gives off a small teal light (radius 20, colour 0 91 91).</li>\n<li><strong>Glow models:</strong> for a model <code>models/NAME.mdl</code> the client looks for <code>models/NAME_light.mdl</code>\nand draws it on top, full-bright and additive (Windows only, not under Xash). The pak ships <code>w_medkit_light.mdl</code>,\n<code>w_battery_light.mdl</code>, <code>w_gaussammo_light.mdl</code>, <code>v_vice_light.mdl</code>,\n<code>v_railgun_light.mdl</code> and <code>v_dual_railgun_light.mdl</code>.</li>\n</ul>\n<div class=\"note\">The client opens the <code>_light.mdl</code> file directly from the game folder on disk\n(<code>fopen</code> on <code>&lt;game folder&gt;/models/…</code>), and that can't see inside <code>pak0.pak</code>. In the v1.3\ninstall these models are only in the pak, so the overlays probably never show unless you extract them to\n<code>ice_v1_3/models/</code>.</div>\n\n<h3 id=\"glowshells\">Glow shells</h3>\n<p>Coloured shells (Half-Life's <em>glow shell</em> render effect) are how the game marks special things:</p>\n<ul>\n<li>runes on the floor and players holding one, in the rune's colour (see <a href=\"#/p/runes/colours\">rune colours</a>);</li>\n<li>the egon box a fragged buster drops in <a href=\"#/p/mode-busters\">Busters</a> (blue);</li>\n<li>carriers in some modes (chumtoad holder green, loot holder orange). Those are skipped if the carrier already has a rune shell.</li>\n</ul>\n",
+   "entries": [
+    {
+     "anchor": "cvar-floatingweapons",
+     "name": "mp_floatingweapons",
+     "summary": "Floating, spinning world pickups (default 1).",
+     "keywords": [
+      "mp_floatingweapons",
+      "floating"
+     ]
+    },
+    {
+     "anchor": "cvar-weaponglow",
+     "name": "cl_weaponglow",
+     "summary": "Glow, light and starburst on weapons lying in the world.",
+     "keywords": [
+      "cl_weaponglow",
+      "starburst"
+     ]
+    },
+    {
+     "anchor": "cvar-glowmodels",
+     "name": "cl_glowmodels",
+     "summary": "Full-bright _light.mdl overlays and the battery light.",
+     "keywords": [
+      "cl_glowmodels",
+      "_light.mdl"
+     ]
+    },
+    {
+     "anchor": "glowshells",
+     "name": "Glow shells on items and players",
+     "summary": "Coloured shells for runes, rune holders and mode carriers.",
+     "keywords": [
+      "glowshell",
+      "kRenderFxGlowShell"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "runes",
+   "title": "Runes (power-ups)",
+   "section": "Runes",
+   "order": 120,
+   "summary": "How Cold Ice's nine power-up runes spawn, how you pick up, hold and drop them (drop_rune), mp_allowrunes 0/1/2+, the HUD icon and which modes leave which runes out.",
+   "keywords": [
+    "rune",
+    "runes",
+    "powerup",
+    "power-up",
+    "power up",
+    "mp_allowrunes",
+    "drop_rune",
+    "drop rune",
+    "w_runes.mdl",
+    "640hudrunes.spr",
+    "rune_pickup.wav",
+    "rune icon",
+    "unique runes",
+    "duplicate runes",
+    "randomrune",
+    "runeburst",
+    "runeshuffle",
+    "CWorldRunes",
+    "rune spawn",
+    "quake runes",
+    "ctf runes",
+    "rune_"
+   ],
+   "html": "\n<p>Runes are glowing, spinning power-ups in the style of Quake's CTF runes. You carry <strong>one at a time</strong>, and it\nworks for as long as you hold it: until you die, drop it, or the match ends. There are nine:</p>\n\n<table class=\"cmds\" id=\"rune-table\"><thead><tr><th>Rune</th><th>Classname</th><th>Colour</th><th>Effect (short)</th></tr></thead><tbody>\n<tr id=\"list-frag\"><td><a href=\"#/p/item-rune-frag\">Frag</a></td><td><code>rune_frag</code></td><td>purple</td><td>2 frags per kill</td></tr>\n<tr id=\"list-vampire\"><td><a href=\"#/p/item-rune-vampire\">Vampire</a></td><td><code>rune_vampire</code></td><td>red</td><td>heals you by half the health you take from others</td></tr>\n<tr id=\"list-protect\"><td><a href=\"#/p/item-rune-protect\">Protect</a></td><td><code>rune_protect</code></td><td>green</td><td>half damage from hits</td></tr>\n<tr id=\"list-regen\"><td><a href=\"#/p/item-rune-regen\">Regen</a></td><td><code>rune_regen</code></td><td>magenta</td><td>+1 health per second, then +1 armour</td></tr>\n<tr id=\"list-haste\"><td><a href=\"#/p/item-rune-haste\">Haste</a></td><td><code>rune_haste</code></td><td>orange</td><td>run 1.5 times as fast</td></tr>\n<tr id=\"list-gravity\"><td><a href=\"#/p/item-rune-gravity\">Gravity</a></td><td><code>rune_gravity</code></td><td>blue</td><td>60% gravity: high, floaty jumps</td></tr>\n<tr id=\"list-strength\"><td><a href=\"#/p/item-rune-strength\">Strength</a></td><td><code>rune_strength</code></td><td>purple</td><td>1.5 times damage to players</td></tr>\n<tr id=\"list-cloak\"><td><a href=\"#/p/item-rune-cloak\">Cloak</a></td><td><code>rune_cloak</code></td><td>white (no shell)</td><td>almost invisible until you attack</td></tr>\n<tr id=\"list-ammo\"><td><a href=\"#/p/item-rune-ammo\">Ammo</a></td><td><code>rune_ammo</code></td><td>yellow</td><td>+1 round per second; hornet gun in Instagib, snowball launcher in Snowball fight</td></tr>\n</tbody></table>\n\n<h3 id=\"mp-allowrunes\">mp_allowrunes</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-allowrunes\"><td><code>mp_allowrunes</code></td><td>1</td><td>0, 1, 2 or more</td><td>0: no runes. 1: runes on, <strong>at most one of each type</strong> in play (on the floor or held). Above 1: runes on, duplicates allowed.</td></tr></tbody></table>\n<p>The rune spawner is created when the map starts, and only if <code>mp_allowrunes</code> is non-zero at that moment. So:</p>\n<ul>\n<li>Turning runes <strong>on</strong> in the middle of a map does nothing until the next map.</li>\n<li>Turning them <strong>off</strong> in the middle of a map doesn't stop the spawner. Runes keep appearing until the map changes,\nand because the one-of-each rule only applies while the value is between 0 and 1, they can even come in duplicates.</li>\n<li>Switching between 1 and 2 takes effect at the next spawn wave.</li>\n</ul>\n<p>The value can also be voted on (the \"Runes\" server option, Off/On; see <a href=\"#/p/voting\">voting</a>) and set in Create\nServer (\"Powerup Runes\"). Both only offer 0 and 1; type <code>mp_allowrunes 2</code> in the console for duplicates.</p>\n<pre>// classic: one of each rune\nmp_allowrunes 1\n// rune party: duplicates allowed\nmp_allowrunes 2\n// no cloak runes on this server\nsv_disallowlist \"rune_cloak\"</pre>\n\n<h3 id=\"spawning\">How runes spawn</h3>\n<ul>\n<li>The first wave comes <strong>5 seconds</strong> after the map starts, then one wave every <strong>30 seconds</strong>.</li>\n<li>Each wave tries <strong>(players ÷ 2, rounded down) + 1</strong> runes, at most 9. Bots and spectators count as players:\n1 player gives 1 rune, 2–3 give 2, 4–5 give 3, and 16 or more give 9.</li>\n<li>Each attempt picks one of the nine types at random. With <code>mp_allowrunes 1</code> it is skipped if that type is already\non the floor or held by someone. The game mode can refuse a type (table below), and <code>sv_disallowlist</code> can block one.</li>\n<li>The rune appears at a random <code>info_player_deathmatch</code> (one of the first eight in the map) and is tossed in a\nrandom direction (up to 300 units/s sideways and 0–300 upwards) with a burst of coloured particles.</li>\n<li>It can be picked up 0.25 seconds after it appears and only once it has landed. <strong>25 seconds</strong> later it starts\nto fade out and is removed.</li>\n<li>No runes in single player (<code>deathmatch 0</code>).</li>\n</ul>\n<div class=\"note\">The spawn-point search counts through the map's deathmatch starts a random 1–8 times. On a map with fewer\nthan eight <code>info_player_deathmatch</code> entities some of those searches run off the end and find nothing, and that\nrune is skipped for the wave (developer console: \"Error creating rune. Spawn point not found.\").</div>\n\n<h3 id=\"pickup\">Picking up</h3>\n<p>Walk over a rune that is lying on the ground. You must be alive and not already holding a rune. On pickup:</p>\n<ul>\n<li>you hear <code>rune_pickup.wav</code>, a burst of particles goes off and your screen flashes in the rune's colour;</li>\n<li>you get a coloured glow shell (the cloak instead makes you see-through);</li>\n<li>the rune's icon appears on your HUD, and the first time you take a rune a tip says\n<em>\"Drop a rune, press J or bind \"drop_rune\"\"</em>.</li>\n</ul>\n<p>Runes are not listed in the pickup history on the right. <a data-search=\"impulse 215\">Force grab</a> can pull a rune towards you.</p>\n\n<h3 id=\"hud-icon\">The rune icon</h3>\n<p>The held rune's icon is drawn at the <strong>bottom centre</strong> of the screen, on the same line as the health and ammo\nnumbers, with a short label under it (<em>frag</em>, <em>haste</em>…). Unlike the rest of the HUD it keeps a fixed colour that\nmatches the rune's shell. The icons are 64×64 cells of <code>sprites/640hudrunes.spr</code>, listed in <code>sprites/hud.txt</code>:</p>\n<table class=\"cmds\"><thead><tr><th>hud.txt name</th><th>Sheet</th><th>x, y (64×64)</th></tr></thead><tbody>\n<tr><td><code>rune_frag</code></td><td>640hudrunes</td><td>0, 0</td></tr>\n<tr><td><code>rune_vampire</code></td><td>640hudrunes</td><td>64, 0</td></tr>\n<tr><td><code>rune_protect</code></td><td>640hudrunes</td><td>128, 0</td></tr>\n<tr><td><code>rune_regen</code></td><td>640hudrunes</td><td>192, 0</td></tr>\n<tr><td><code>rune_haste</code></td><td>640hudrunes</td><td>0, 64</td></tr>\n<tr><td><code>rune_gravity</code></td><td>640hudrunes</td><td>64, 64</td></tr>\n<tr><td><code>rune_strength</code></td><td>640hudrunes</td><td>128, 64</td></tr>\n<tr><td><code>rune_cloak</code></td><td>640hudrunes</td><td>192, 64</td></tr>\n<tr><td><code>rune_ammo</code></td><td>640hudrunes</td><td>0, 128</td></tr>\n<tr><td><code>rune_hornet</code></td><td>gameicons3</td><td>0, 0</td></tr>\n<tr><td><code>rune_slauncher</code></td><td>gameicons2</td><td>128, 128</td></tr>\n</tbody></table>\n<p>The <em>vampire</em>, <em>regen</em> and <em>ammoregen</em> mutator icons reuse the vampire, regen and ammo cells of the\nsame sheet. Bots get no icon messages.</p>\n\n<h3 id=\"colours\">Colours</h3>\n<table class=\"facts\"><tr><th>Frag</th><td>shell 106 13 173 (purple)</td></tr><tr><th>Vampire</th><td>shell 200 0 0 (red)</td></tr><tr><th>Protect</th><td>shell 0 200 0 (green)</td></tr><tr><th>Regen</th><td>shell 200 0 200 (magenta)</td></tr><tr><th>Haste</th><td>shell 200 128 0 (orange)</td></tr><tr><th>Gravity</th><td>shell 0 115 230 (blue)</td></tr><tr><th>Strength</th><td>shell 106 13 173 (purple, same as frag)</td></tr><tr><th>Cloak</th><td>no shell; white flash 200 200 200 on pickup</td></tr><tr><th>Ammo</th><td>shell 200 200 0 (yellow)</td></tr></table>\n<p>Your own screen flashes in the same colour each time the rune does something: a hit you dealt with Strength, a hit\nProtect absorbed, a point of health from Regen, and so on.</p>\n\n<h3 id=\"drop-rune\">Dropping a rune: drop_rune</h3>\n<table class=\"cmds\"><thead><tr><th>Command</th><th>Default key</th><th>What it does</th></tr></thead><tbody><tr id=\"cmd-drop-rune\"><td><code>drop_rune</code></td><td><kbd>J</kbd></td><td>Throws your rune forward (400 units/s, from 32 units in front of your eyes) and prints <em>Discarded Rune</em>. The rune lands, can be picked up again, and fades after 25 seconds like any rune.</td></tr></tbody></table>\n<p>It is also under <em>Combat → Drop Rune</em> in the command menu and in the keyboard options (\"Drop Rune\").\nDrop a rune to swap it for a better one lying nearby, or to hand it to a teammate.</p>\n<pre>bind j drop_rune</pre>\n\n<h3 id=\"death\">When you die</h3>\n<p>Your rune drops where you died, unless another rune is already lying within 256 units. In that case it simply\ndisappears, so fights don't leave piles of runes. Losing a rune removes its effect at once: the shell, haste, the cloak and\nthe low gravity go, and an ammo rune takes back the hornet gun or snowball launcher it gave you.</p>\n<p>At intermission everyone's rune is cleared. In round-based modes the runes lying on the floor are removed between rounds,\nexcept ammo runes (<code>rune_ammo</code> is missing from the clean-up list).</p>\n\n<h3 id=\"modes\">Runes and game modes</h3>\n<table class=\"cmds\"><thead><tr><th>Mode</th><th>Runes left out</th></tr></thead><tbody>\n<tr id=\"mode-ctc\"><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a></td><td>frag, ammo</td></tr>\n<tr id=\"mode-instagib\"><td><a href=\"#/p/mode-instagib\">Instagib</a></td><td>strength, protect, vampire, regen (the ammo rune gives a hornet gun)</td></tr>\n<tr id=\"mode-kts\"><td><a href=\"#/p/mode-kts\">Kick the Snowball</a></td><td>ammo</td></tr>\n<tr id=\"mode-lms\"><td><a href=\"#/p/mode-lms\">Last Man Standing</a></td><td>frag</td></tr>\n<tr id=\"mode-loot\"><td><a href=\"#/p/mode-loot\">Loot</a></td><td>frag, ammo</td></tr>\n<tr id=\"mode-shidden\"><td><a href=\"#/p/mode-shidden\">Shidden</a></td><td>cloak</td></tr>\n<tr id=\"mode-prophunt\"><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td><td>all of them</td></tr>\n<tr id=\"mode-jvs\"><td><a href=\"#/p/mode-jvs\">Jesus vs Santa</a></td><td>none, but Jesus spawns holding a cloak rune that he can't drop; it vanishes when he dies</td></tr>\n<tr id=\"mode-snowball\"><td><a href=\"#/p/mode-snowball\">Snowball fight</a></td><td>none; the ammo rune becomes the snowball launcher and also replaces 1 in 9 map weapons</td></tr>\n<tr id=\"mode-sp\"><td><a href=\"#/p/single-player\">Single player</a></td><td>all of them</td></tr>\n</tbody></table>\n<p>All other modes allow every rune. Several modes skip their carrier glow (chumtoad, loot, egon buster) when the carrier\nalready wears a rune shell.</p>\n\n<h3 id=\"instant-mutators\">Rune instant mutators</h3>\n<p>Three <a href=\"#/p/instant-mutators\">instant mutators</a> act on runes. They are listed by name; the v1.3 index is shown for\n<code>sv_addinstantmutator</code>.</p>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>v1.3 index</th><th>What happens</th></tr></thead><tbody><tr id=\"inst-randomrune\"><td><code>randomrune</code></td><td>33</td><td>Everyone gets the same random rune (one the mode allows), replacing the one they held. Nothing happens if <code>mp_allowrunes</code> is 0.</td></tr><tr id=\"inst-runeburst\"><td><code>runeburst</code></td><td>38</td><td>Everyone holding a rune drops it at once.</td></tr><tr id=\"inst-runeshuffle\"><td><code>runeshuffle</code></td><td>39</td><td>Held runes move on to the next rune holder (needs at least two holders).</td></tr></tbody></table>\n<p>Jesus in Jesus vs Santa is left out of all three.</p>\n\n<h3 id=\"bots\">Bots and runes</h3>\n<p>Grave Bot's source (a separate repository) gives every rune a score and makes bots pick up the best one in reach:\nstrength 90, haste 85, vampire 80, protect 80, regen 70, frag 65, cloak 60, ammo 55, gravity 50, plus bonuses when they fit\nthe moment (regen when hurt, protect in a fight, ammo when low on ammo, haste for a flag carrier, frag in free-for-all). A bot\nalready holding a rune drops it just before reaching one that scores at least 8 points more. Bots can't see a cloaked player\nwho isn't attacking (how faint counts as invisible depends on bot skill). See <a href=\"#/p/bots-overview\">bots</a>.</p>\n\n<h3 id=\"files\">Files</h3>\n<table class=\"facts\"><tr><th>World model</th><td><code>models/w_runes.mdl</code> — one <code>spin</code> sequence (30 frames, 12 fps); bodies 0 frag, 1 vampire, 2 protection, 3 regeneration, 4 haste, 5 gravity, 6 power (strength), 7 cloak, 8 ammo, 9 cir (unused), 10 skull (Cold Skull's skulls), 11 hornet, 12 slauncher</td></tr><tr><th>HUD sprite</th><td><code>sprites/640hudrunes.spr</code> (+ <code>gameicons2</code>/<code>gameicons3</code> for the hornet and launcher icons)</td></tr><tr><th>Sound</th><td><code>sound/rune_pickup.wav</code> (also used by Cold Skull and CTF pickups)</td></tr><tr><th>Code</th><td><code>dlls/items.cpp</code> (<code>CRune</code>, <code>CWorldRunes</code>), <code>dlls/items.h</code> (<code>RUNE_*</code> ids 1–13)</td></tr></table>\n<div class=\"note\">Runes are not map entities: they are not in the FGD, and the spawner places them at deathmatch starts.\nA <code>rune_*</code> entity placed in a map by hand would fade 25 seconds after the map starts and never come back.</div>\n",
+   "entries": [
+    {
+     "anchor": "rune-table",
+     "name": "List of runes",
+     "summary": "All nine runes with colour and effect.",
+     "keywords": [
+      "rune list"
+     ]
+    },
+    {
+     "anchor": "cvar-allowrunes",
+     "name": "mp_allowrunes",
+     "summary": "0 off, 1 one of each, 2+ duplicates.",
+     "keywords": [
+      "mp_allowrunes",
+      "duplicate runes",
+      "unique runes"
+     ]
+    },
+    {
+     "anchor": "spawning",
+     "name": "Rune spawning",
+     "summary": "First wave after 5 s, then every 30 s; players/2+1 runes; 25 s lifetime.",
+     "keywords": [
+      "rune spawn",
+      "rune timer"
+     ]
+    },
+    {
+     "anchor": "pickup",
+     "name": "Picking up a rune",
+     "summary": "Must be on the ground; one rune at a time.",
+     "keywords": [
+      "rune pickup"
+     ]
+    },
+    {
+     "anchor": "hud-icon",
+     "name": "Rune HUD icon",
+     "summary": "Bottom-centre icon from 640hudrunes.spr.",
+     "keywords": [
+      "640hudrunes.spr",
+      "rune icon",
+      "hud.txt"
+     ]
+    },
+    {
+     "anchor": "colours",
+     "name": "Rune colours",
+     "summary": "Shell colour of each rune.",
+     "keywords": [
+      "rune color",
+      "glow shell"
+     ]
+    },
+    {
+     "anchor": "cmd-drop-rune",
+     "name": "drop_rune",
+     "summary": "Throw your rune away (default key J).",
+     "keywords": [
+      "drop_rune",
+      "drop rune",
+      "J key"
+     ]
+    },
+    {
+     "anchor": "death",
+     "name": "Runes when you die",
+     "summary": "Dropped unless another rune lies within 256 units.",
+     "keywords": [
+      "rune drop on death"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Runes per game mode",
+     "summary": "Which modes leave out which runes.",
+     "keywords": [
+      "AllowRuneSpawn"
+     ]
+    },
+    {
+     "anchor": "inst-randomrune",
+     "name": "randomrune (instant mutator)",
+     "summary": "Everyone gets the same random rune.",
+     "keywords": [
+      "randomrune"
+     ]
+    },
+    {
+     "anchor": "inst-runeburst",
+     "name": "runeburst (instant mutator)",
+     "summary": "Everyone drops their rune.",
+     "keywords": [
+      "runeburst"
+     ]
+    },
+    {
+     "anchor": "inst-runeshuffle",
+     "name": "runeshuffle (instant mutator)",
+     "summary": "Held runes rotate between holders.",
+     "keywords": [
+      "runeshuffle"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and runes",
+     "summary": "Grave Bot's rune scores and swapping.",
+     "keywords": [
+      "grave bot runes"
+     ]
+    },
+    {
+     "anchor": "files",
+     "name": "Rune files",
+     "summary": "w_runes.mdl, 640hudrunes.spr, rune_pickup.wav.",
+     "keywords": [
+      "w_runes.mdl",
+      "rune_pickup.wav"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-frag",
+   "title": "Frag rune",
+   "section": "Runes",
+   "order": 121,
+   "summary": "The frag rune doubles the frags you score for each kill.",
+   "keywords": [
+    "frag rune",
+    "rune_frag",
+    "double frags",
+    "2 points",
+    "frags",
+    "score",
+    "rune",
+    "purple rune",
+    "IPointsForKill"
+   ],
+   "html": "<p>Every player you frag while holding this purple rune is worth <strong>2 frags</strong> instead of 1.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_frag</code></td></tr><tr><th>Colour</th><td>purple (106 13 173)</td></tr><tr><th>HUD icon</th><td><code>rune_frag</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 0</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>Normal kills give 2 frags. So do the extra frags Cold Ice hands out for first blood and for every third assist, since they go through the same calculation.</li>\n<li>In <a href=\"#/p/mode-teamplay\">teamplay</a>, killing a teammate still costs 1 frag; the rune doesn't change that.</li>\n<li>Modes with their own scoring ignore it: <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-gungame\">gun game</a>\nand <a href=\"#/p/mode-lms\">Last Man Standing</a> (no frags at all). In <a href=\"#/p/mode-jvs\">Jesus vs Santa</a> it only counts\nfor kills between Jesus and a Santa.</li>\n</ul>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Capture the Chumtoad, Last Man Standing, Loot and Prop Hunt.</p>\n<div class=\"tip\">Frag is a leaderboard rune. When you are ahead and want to stay there, Protect or Regen will often do more.</div>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Frag rune effect",
+     "summary": "2 frags per kill, also for first blood and assist bonuses.",
+     "keywords": [
+      "double frags"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Frag rune: modes without it",
+     "summary": "CtC, LMS, Loot, Prop Hunt.",
+     "keywords": [
+      "frag rune modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-vampire",
+   "title": "Vampire rune",
+   "section": "Runes",
+   "order": 122,
+   "summary": "The vampire rune heals you by half of the health you take from players and monsters.",
+   "keywords": [
+    "vampire rune",
+    "rune_vampire",
+    "lifesteal",
+    "life steal",
+    "drain",
+    "heal on hit",
+    "vampire",
+    "red rune",
+    "leech",
+    "rune"
+   ],
+   "html": "<p>Hurt someone and you heal: the red vampire rune gives you back <strong>half of the health your victim actually lost</strong>.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_vampire</code></td></tr><tr><th>Colour</th><td>red (200 0 0)</td></tr><tr><th>HUD icon</th><td><code>rune_vampire</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 1</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>The amount is half of the health removed from the victim, counted after armour and capped by what the victim had left.\nDamage blocked by armour, absorbed, or beyond the killing blow heals nothing.</li>\n<li>Works on players and monsters, but not on yourself.</li>\n<li>The healing is added on your next frame, never above your maximum health (100, or 999 with the <em>999</em> mutator),\nwith a short red flash.</li>\n<li>Armour is not refilled.</li>\n</ul>\n<p>The <a data-search=\"vampire\">vampire</a> mutator gives everyone the same effect. Holding the rune while it runs doesn't double it.</p>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Instagib (one hit kills, so there is nothing to drain) and Prop Hunt.</p>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Vampire rune effect",
+     "summary": "Heal 50% of health removed from victims.",
+     "keywords": [
+      "lifesteal"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Vampire rune: modes without it",
+     "summary": "Instagib, Prop Hunt.",
+     "keywords": [
+      "vampire modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-protect",
+   "title": "Protect rune",
+   "section": "Runes",
+   "order": 123,
+   "summary": "The protect rune halves the damage of hits you take.",
+   "keywords": [
+    "protect rune",
+    "protection rune",
+    "rune_protect",
+    "half damage",
+    "damage reduction",
+    "resistance",
+    "green rune",
+    "defense",
+    "defence",
+    "rune"
+   ],
+   "html": "<p>The green protect rune <strong>halves</strong> the damage of every hit that lands on you.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_protect</code></td></tr><tr><th>Colour</th><td>green (0 200 0)</td></tr><tr><th>HUD icon</th><td><code>rune_protect</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 2 (\"protection\")</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>It works on hits that the game traces to your body: bullets, melee, beams, and explosions that strike you (the usual\ncase for splash damage). Damage that isn't a hit, such as burning, falling, drowning or <code>trigger_hurt</code>, is not reduced.</li>\n<li>The halving happens before armour, so armour soaks up half of an already halved hit.</li>\n<li>Each reduced hit gives a short green flash.</li>\n</ul>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Instagib (one-shot kills ignore it anyway) and Prop Hunt.</p>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Protect rune effect",
+     "summary": "Halves traced hit damage, before armour.",
+     "keywords": [
+      "half damage"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Protect rune: modes without it",
+     "summary": "Instagib, Prop Hunt.",
+     "keywords": [
+      "protect modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-regen",
+   "title": "Regen rune",
+   "section": "Runes",
+   "order": 124,
+   "summary": "The regen rune gives you 1 health per second up to full, then 1 armour per second.",
+   "keywords": [
+    "regen rune",
+    "regeneration rune",
+    "rune_regen",
+    "regenerate",
+    "health regen",
+    "armor regen",
+    "heal over time",
+    "magenta rune",
+    "pink rune",
+    "rune"
+   ],
+   "html": "<p>While you hold the magenta regen rune you heal by yourself.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_regen</code></td></tr><tr><th>Colour</th><td>magenta (200 0 200)</td></tr><tr><th>HUD icon</th><td><code>rune_regen</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 3 (\"regeneration\")</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<table class=\"facts\"><tr><th>Health</th><td>+1 per second, up to your maximum health</td></tr><tr><th>Then armour</th><td>+1 per second once health is full, up to the same limit as your maximum health (normally 100)</td></tr><tr><th>Feedback</th><td>a faint magenta flash with each point</td></tr></table>\n<p>A full 0-to-100 refill takes 100 seconds, so think of it as topping up between fights. The\n<a data-search=\"regen\">regen</a> mutator gives everyone the same pulse; holding the rune while it runs doesn't add a second one.</p>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Instagib (you die in one hit) and Prop Hunt.</p>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Regen rune effect",
+     "summary": "+1 health/s, then +1 armour/s.",
+     "keywords": [
+      "regeneration"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Regen rune: modes without it",
+     "summary": "Instagib, Prop Hunt.",
+     "keywords": [
+      "regen modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-haste",
+   "title": "Haste rune",
+   "section": "Runes",
+   "order": 125,
+   "summary": "The haste rune makes you run 1.5 times as fast.",
+   "keywords": [
+    "haste rune",
+    "rune_haste",
+    "speed",
+    "fast",
+    "run faster",
+    "speed boost",
+    "movement speed",
+    "orange rune",
+    "sprint",
+    "rune"
+   ],
+   "html": "<p>The orange haste rune makes you run <strong>1.5 times as fast</strong> on the ground.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_haste</code></td></tr><tr><th>Colour</th><td>orange (200 128 0)</td></tr><tr><th>HUD icon</th><td><code>rune_haste</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 4</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>Ground movement is set to 1.5 × your maximum speed. Air control is normal, but you keep the extra speed you had when you jumped.</li>\n<li>It also speeds up flying under the fly mutator.</li>\n<li>It doesn't change how fast your weapons fire.</li>\n</ul>\n<p>The same \"haste\" movement flag is used by the <a data-search=\"megaspeed\">megaspeed</a> mutator, by Jesus in\n<a href=\"#/p/mode-jvs\">Jesus vs Santa</a> and by skeletons in Shidden. Losing the rune doesn't take their speed away.</p>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Prop Hunt only.</p>\n<div class=\"tip\">Haste and the <a href=\"#/p/grappling-hook\">grappling hook</a> make a flag carrier very hard to catch.</div>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Haste rune effect",
+     "summary": "1.5x ground speed, fire rate unchanged.",
+     "keywords": [
+      "speed"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Haste rune: modes without it",
+     "summary": "Prop Hunt.",
+     "keywords": [
+      "haste modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-gravity",
+   "title": "Gravity rune",
+   "section": "Runes",
+   "order": 126,
+   "summary": "The gravity rune sets your gravity to 60%, for higher, floatier jumps.",
+   "keywords": [
+    "gravity rune",
+    "rune_gravity",
+    "low gravity",
+    "jump higher",
+    "moon jump",
+    "float",
+    "blue rune",
+    "high jump",
+    "rune",
+    "trigger_gravity"
+   ],
+   "html": "<p>The blue gravity rune sets your personal gravity to <strong>0.6</strong> (60%). You jump about two-thirds higher and\nfall more slowly.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_gravity</code></td></tr><tr><th>Colour</th><td>blue (0 115 230)</td></tr><tr><th>HUD icon</th><td><code>rune_gravity</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 5</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>Your gravity goes back to normal (1) when you lose the rune.</li>\n<li>Maps with <a data-search=\"trigger_gravity\">trigger_gravity</a> zones: a zone that sets gravity to 1 keeps a rune\nholder at 0.6. Zones with any other value apply that value.</li>\n</ul>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Prop Hunt only.</p>\n<div class=\"tip\">With the gravity rune you can reach ledges you normally need the hook for, and you make an awkward, floating\ntarget. You also fall slowly, so you are easy to track on the way down.</div>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Gravity rune effect",
+     "summary": "Gravity 0.6 while held; trigger_gravity interaction.",
+     "keywords": [
+      "low gravity"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Gravity rune: modes without it",
+     "summary": "Prop Hunt.",
+     "keywords": [
+      "gravity modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-strength",
+   "title": "Strength rune",
+   "section": "Runes",
+   "order": 127,
+   "summary": "The strength rune multiplies the damage of your hits on other players by 1.5.",
+   "keywords": [
+    "strength rune",
+    "power rune",
+    "rune_strength",
+    "damage boost",
+    "quad",
+    "1.5x damage",
+    "more damage",
+    "purple rune",
+    "rune",
+    "power"
+   ],
+   "html": "<p>The purple strength rune (the model calls it \"power\") makes your hits on other players do <strong>150%</strong> damage.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_strength</code></td></tr><tr><th>Colour</th><td>purple (106 13 173)</td></tr><tr><th>HUD icon</th><td><code>rune_strength</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 6 (\"power\")</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>It counts when a hit is credited straight to you: bullets, melee swings, beams and other direct hits. Explosion splash\nis credited to the rocket or grenade, so it is normally not boosted.</li>\n<li>Only hits on players are boosted, not hits on monsters, and never damage to yourself.</li>\n<li>Each boosted hit gives you a short yellow flash.</li>\n</ul>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Instagib (one hit already kills) and Prop Hunt.</p>\n<div class=\"note\">Strength and frag share the same purple shell and HUD colour; the HUD label tells them apart.</div>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Strength rune effect",
+     "summary": "1.5x damage on direct hits against players.",
+     "keywords": [
+      "damage boost"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Strength rune: modes without it",
+     "summary": "Instagib, Prop Hunt.",
+     "keywords": [
+      "strength modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-cloak",
+   "title": "Cloak rune",
+   "section": "Runes",
+   "order": 128,
+   "summary": "The cloak rune makes you almost invisible until you attack.",
+   "keywords": [
+    "cloak rune",
+    "rune_cloak",
+    "invisible",
+    "invisibility",
+    "stealth",
+    "transparent",
+    "see-through",
+    "white rune",
+    "predator",
+    "rune",
+    "jesus"
+   ],
+   "html": "<p>The cloak rune turns you see-through. Other players see only a faint shimmer, until you attack.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_cloak</code></td></tr><tr><th>Colour</th><td>white (no shell; pickup flash 200 200 200)</td></tr><tr><th>HUD icon</th><td><code>rune_cloak</code></td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 7</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>You are drawn transparent. With your weapon ready you are at about 50 out of 255 opacity, which is hard to spot.</li>\n<li>When you fire, your opacity jumps (up to fully visible right after a shot) and fades back as your weapon gets ready\nagain. Rapid fire keeps you visible.</li>\n<li>Your own view model turns translucent so you know you're cloaked.</li>\n<li>No glow shell, so the white colour shows only in the pickup flash and the HUD icon.</li>\n<li>Spawn protection's shimmer replaces the cloak look for a moment; the cloak comes back when protection ends.</li>\n<li>Bots can't see you while you're faint enough (the limit depends on their skill). Once you shoot they can.</li>\n</ul>\n<p>The <a data-search=\"invisible\">invisible</a> mutator uses the same look for everyone.</p>\n<h3 id=\"jvs\">Jesus vs Santa</h3>\n<p>In <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>, Jesus spawns with a cloak rune. He can't drop it (<code>drop_rune</code> and\nthe rune instant mutators skip him), and when he dies it vanishes instead of dropping, so a Santa never gets it.</p>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Shidden (where invisibility is a role) and Prop Hunt.</p>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Cloak rune effect",
+     "summary": "About 50/255 opacity while idle, visible when attacking.",
+     "keywords": [
+      "invisible"
+     ]
+    },
+    {
+     "anchor": "jvs",
+     "name": "Cloak rune in Jesus vs Santa",
+     "summary": "Jesus always carries one and can't drop it.",
+     "keywords": [
+      "jesus cloak"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Cloak rune: modes without it",
+     "summary": "Shidden, Prop Hunt.",
+     "keywords": [
+      "cloak modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-rune-ammo",
+   "title": "Ammo rune",
+   "section": "Runes",
+   "order": 129,
+   "summary": "The ammo rune refills your weapon by 1 round per second; in Instagib it gives a hornet gun and in Snowball fight the snowball launcher.",
+   "keywords": [
+    "ammo rune",
+    "rune_ammo",
+    "ammo regen",
+    "infinite ammo",
+    "hornet rune",
+    "rune_hornet",
+    "snowball launcher",
+    "rune_slauncher",
+    "slauncher",
+    "yellow rune",
+    "glauncher",
+    "rune"
+   ],
+   "html": "<p>The yellow ammo rune keeps your current weapon fed, and in two modes it hands you a weapon.</p><table class=\"facts\"><tr><th>Classname</th><td><code>rune_ammo</code></td></tr><tr><th>Colour</th><td>yellow (200 200 0)</td></tr><tr><th>HUD icon</th><td><code>rune_ammo</code> (<code>rune_hornet</code> in Instagib, <code>rune_slauncher</code> in Snowball fight)</td></tr><tr><th>Model</th><td><code>w_runes.mdl</code> body 8 (11 in Instagib, 12 in Snowball fight)</td></tr></table>\n<h3 id=\"effect\">Effect</h3>\n<ul>\n<li>Every second you get 1 round of <strong>reserve ammo</strong> for the weapon in your hands: primary ammo first, or\nsecondary ammo once primary is at the maximum you can carry. The flash is yellow.</li>\n<li>It never refills the <a href=\"#/p/weapon-nuke\">nuke</a>.</li>\n<li>The <a data-search=\"ammoregen\">ammoregen</a> mutator gives everyone the same pulse; the rune doesn't add a second one.</li>\n</ul>\n<h3 id=\"instagib\">Instagib: hornet rune</h3>\n<p>In <a href=\"#/p/mode-instagib\">Instagib</a> the ammo rune looks like a hornet (body 11, icon <code>rune_hornet</code>) and\ngives you a <a href=\"#/p/weapon-hornetgun\">hornet gun</a>. If you lose the rune while alive, the hornet gun is taken away.</p>\n<h3 id=\"snowball\">Snowball fight: snowball launcher</h3>\n<p>In <a href=\"#/p/mode-snowball\">Snowball fight</a> it looks like a launcher (body 12, icon <code>rune_slauncher</code>) and\ngives you the <a href=\"#/p/weapon-glauncher\">grenade launcher</a> as a snowball launcher (only if you don't already have one).\nLosing the rune while alive takes it away. Besides the normal rune waves, each map weapon or ammo pickup in Snowball fight has\na 1 in 9 chance of turning into an ammo rune, both at map start and whenever it would respawn.</p>\n<h3 id=\"where\">Where it doesn't spawn</h3>\n<p>Capture the Chumtoad, Kick the Snowball, Loot and Prop Hunt. Ammo runes lying on the floor are not removed between rounds.</p>\n",
+   "entries": [
+    {
+     "anchor": "effect",
+     "name": "Ammo rune effect",
+     "summary": "+1 reserve round per second for the active weapon, not the nuke.",
+     "keywords": [
+      "ammo regen"
+     ]
+    },
+    {
+     "anchor": "instagib",
+     "name": "Hornet rune (Instagib)",
+     "summary": "The ammo rune gives a hornet gun in Instagib.",
+     "keywords": [
+      "rune_hornet",
+      "hornet rune"
+     ]
+    },
+    {
+     "anchor": "snowball",
+     "name": "Snowball launcher rune",
+     "summary": "The ammo rune gives the snowball launcher in Snowball fight.",
+     "keywords": [
+      "rune_slauncher",
+      "snowball launcher"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Ammo rune: modes without it",
+     "summary": "CtC, KTS, Loot, Prop Hunt.",
+     "keywords": [
+      "ammo rune modes"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-healthkit",
+   "title": "Health kit",
+   "section": "Health & armour",
+   "order": 200,
+   "summary": "item_healthkit: gives 15 health at the usual skill 1, respawns after 30 seconds in multiplayer.",
+   "keywords": [
+    "health kit",
+    "healthkit",
+    "item_healthkit",
+    "medkit",
+    "medikit",
+    "first aid",
+    "health",
+    "heal",
+    "sk_healthkit",
+    "w_medkit.mdl",
+    "smallmedkit1.wav",
+    "health pack",
+    "hp"
+   ],
+   "html": "\n<p>The small white health kit from Half-Life. Walk over it to heal, as long as you are not already at full health.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>item_healthkit</code></td></tr><tr><th>Heals</th><td><code>sk_healthkit</code>: 15 / 15 / 10 on skill 1 / 2 / 3 (<code>skill.cfg</code>)</td></tr><tr><th>Limit</th><td>your maximum health (100; 999 under the <a data-search=\"999\">999</a> mutator)</td></tr><tr><th>Respawn</th><td>30 seconds after pickup (multiplayer); never in single player</td></tr><tr><th>Model</th><td><code>models/w_medkit.mdl</code> (sequences <code>idle</code>, <code>spin</code>)</td></tr><tr><th>Sound</th><td><code>items/smallmedkit1.wav</code></td></tr><tr><th>HUD</th><td><code>item_healthkit</code> in the pickup list (<code>640hud2</code>)</td></tr><tr><th>In shipped maps</th><td>278 health kits in 36 of the 41 maps</td></tr></table>\n<h3 id=\"rules\">Rules</h3>\n<ul>\n<li>A kit refuses you if you are dead or your health is already full, and stays where it is.</li>\n<li>Health kits float and spin when <a href=\"#/p/item-floating-glow/cvar-floatingweapons\">mp_floatingweapons</a> is 1.</li>\n<li><code>mp_spawnitems 0</code> or <code>sv_disallowlist \"item_healthkit\"</code> removes them (<a href=\"#/p/item-respawn-rules\">spawning rules</a>).</li>\n<li>In <a href=\"#/p/mode-kts\">Kick the Snowball</a> some of the map's weapons become health kits.</li>\n<li>In <a href=\"#/p/mode-prophunt\">Prop Hunt</a> props can disguise themselves as health kits, and a hunter who shoots a real one loses a frag.</li>\n</ul>\n\n<h3 id=\"other-healing\">Other ways to heal</h3>\n<ul>\n<li><a href=\"#/p/item-health-charger\">Health charger</a> on the wall (+use).</li>\n<li><a href=\"#/p/item-rune-regen\">Regen</a> and <a href=\"#/p/item-rune-vampire\">vampire</a> runes, and the matching\n<a data-search=\"regen\">regen</a> and <a data-search=\"vampire\">vampire</a> mutators.</li>\n<li><a data-search=\"coolflesh\">coolflesh</a> mutator: press +use on a gib to eat it for a health kit's worth (<code>sk_healthkit</code>).</li>\n<li>The instant mutators <em>+1 health</em>, <em>+100 health</em> and <em>randomitem</em> (<a href=\"#/p/instant-mutators\">instant mutators</a>).</li>\n<li>Soda cans from an <a href=\"#/p/item-hl-leftovers/sodacan\">env_beverage</a> machine: +1 health.</li>\n</ul>\n\n<h3 id=\"mapping\">For mappers</h3>\n<p>Point entity, FGD base <em>Weapon, Targetx</em>: <code>targetname</code>, <code>target</code> (fired when taken),\n<code>delay</code>, <code>killtarget</code>, angles, spawnflag 2048 <em>Not in Deathmatch</em>. Example from <code>rimewaste</code>:</p>\n<pre>{\n\"classname\" \"item_healthkit\"\n\"spawnflags\" \"0\"\n\"angles\" \"0 0 0\"\n\"delay\" \"0\"\n\"origin\" \"1376 -208 32\"\n}</pre>\n<p>Batteries and long jumps are placed the same way. Some maps that came from TFC carry extra\nTFC keys on their kits (<code>cold_base</code>: <code>goal_state</code>, <code>team_no</code>, <code>respawn_delay</code>…).\nCold Ice ignores them, so the kit still respawns after 30 seconds.</p>\n",
+   "entries": [
+    {
+     "anchor": "rules",
+     "name": "Health kit rules",
+     "summary": "Refused at full health; 30 s respawn; floating; KTS and Prop Hunt.",
+     "keywords": [
+      "full health"
+     ]
+    },
+    {
+     "anchor": "other-healing",
+     "name": "Other ways to heal",
+     "summary": "Chargers, runes, mutators, gibs, soda.",
+     "keywords": [
+      "heal",
+      "healing"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "item_healthkit for mappers",
+     "summary": "Keyvalues and a real example.",
+     "keywords": [
+      "item_healthkit keyvalues"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-health-charger",
+   "title": "Health charger",
+   "section": "Health & armour",
+   "order": 201,
+   "summary": "func_healthcharger: wall unit that heals 10 health per second while you hold +use, holds 50 points at skill 1 and refills 60 seconds after running dry.",
+   "keywords": [
+    "health charger",
+    "func_healthcharger",
+    "wall health",
+    "medical station",
+    "healthcharger",
+    "sk_healthcharger",
+    "charger",
+    "+use",
+    "medcharge4.wav",
+    "dmdelay",
+    "heal station"
+   ],
+   "html": "\n<p>The wall-mounted medical station. Stand in front of it and hold <kbd>+use</kbd> (<kbd>E</kbd> by default) to heal.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>func_healthcharger</code> (brush entity)</td></tr><tr><th>Holds</th><td><code>sk_healthcharger</code>: 50 / 40 / 25 points on skill 1 / 2 / 3</td></tr><tr><th>Rate</th><td>1 health every 0.1 s (10 per second)</td></tr><tr><th>Refill</th><td>60 seconds after it runs dry (multiplayer); never in single player</td></tr><tr><th>Round modes</th><td>every charger refills at the start of each round</td></tr><tr><th>Needs</th><td>the HEV suit (every multiplayer player has it)</td></tr><tr><th>Sounds</th><td><code>items/medshot4.wav</code> start, <code>items/medcharge4.wav</code> loop, <code>items/medshotno1.wav</code> refused</td></tr><tr><th>In shipped maps</th><td>57 chargers in 18 maps</td></tr></table>\n<h3 id=\"use\">Using it</h3>\n<ul>\n<li>Points are only used up while you actually gain health; at full health it just hums.</li>\n<li>When empty it switches to its \"off\" texture frame and plays the refusal sound.</li>\n<li>Let go of +use and it stops 0.25 seconds later.</li>\n</ul>\n<h3 id=\"mapping\">For mappers</h3>\n<p>Brush entity with render fields, <code>globalname</code> and ZHLT keys. The code reads <code>dmdelay</code> but then\noverwrites it with the game rules' 60 seconds, so it has no effect (the FGD has it commented out). Six chargers in shipped maps\ncarry <code>CustomJuice</code> and <code>CustomRechargeTime</code> keys from another mod; Cold Ice ignores them. Give the brush\nthe usual two-frame charger texture (<code>+0</code>/<code>+a</code>) so the \"empty\" frame shows.</p>\n",
+   "entries": [
+    {
+     "anchor": "use",
+     "name": "Using the health charger",
+     "summary": "Hold +use; 10 health per second.",
+     "keywords": [
+      "+use"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "func_healthcharger for mappers",
+     "summary": "dmdelay ignored; CustomJuice ignored.",
+     "keywords": [
+      "dmdelay",
+      "CustomJuice"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-battery",
+   "title": "Battery and armour",
+   "section": "Health & armour",
+   "order": 202,
+   "summary": "item_battery gives 15 armour at skill 1 (up to your maximum health), and how armour absorbs damage.",
+   "keywords": [
+    "battery",
+    "item_battery",
+    "armor",
+    "armour",
+    "hev",
+    "suit power",
+    "sk_battery",
+    "w_battery.mdl",
+    "gunpickup2.wav",
+    "armor absorb",
+    "shield",
+    "AC-10",
+    "where's the armor",
+    "ap"
+   ],
+   "html": "\n<p>The HEV battery. Walk over it to add armour, which takes most of the damage of each hit for you.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>item_battery</code></td></tr><tr><th>Armour</th><td><code>sk_battery</code>: 15 / 15 / 10 on skill 1 / 2 / 3</td></tr><tr><th>Limit</th><td>your maximum health: 100, or 999 under the <a data-search=\"999\">999</a> mutator</td></tr><tr><th>Respawn</th><td>30 seconds after pickup (multiplayer)</td></tr><tr><th>Model</th><td><code>models/w_battery.mdl</code> (<code>idle</code>, <code>spin</code>); a small teal light with <code>cl_glowmodels 1</code></td></tr><tr><th>Sound</th><td><code>items/gunpickup2.wav</code> (the HEV voice's charge report is single-player only; suit messages are switched off in multiplayer)</td></tr><tr><th>HUD</th><td><code>item_battery</code> in the pickup list</td></tr><tr><th>In shipped maps</th><td>288 batteries in 38 maps</td></tr></table>\n<h3 id=\"rules\">Rules</h3>\n<ul>\n<li>Refused if you are dead or your armour has already reached the limit.</li>\n<li>Requires the HEV suit, which every multiplayer player has.</li>\n<li>Each battery counts towards the end-of-match armour awards: <em>Where's the Armor?</em> for the fewest pickups (2 or less)\nand <em>AC-10 Award</em> for the most (more than 6). Chargers don't count. See <a data-search=\"AC-10\">awards</a>.</li>\n</ul>\n\n<h3 id=\"armour\">How armour works</h3>\n<p>Cold Ice uses Half-Life's armour rules unchanged:</p>\n<ul>\n<li>Armour takes <strong>80%</strong> of each hit; you lose the other 20% as health.</li>\n<li>Each point of armour stops 2 points of damage, so the hit costs armour equal to 40% of its damage. Explosions\n(<code>DMG_BLAST</code>) wear armour twice as fast in multiplayer: one point per point.</li>\n<li>When the armour runs out mid-hit, the rest goes to health.</li>\n<li>Falling and drowning damage ignore armour.</li>\n</ul>\n<p>Example: a 50-damage hit with 100 armour costs 10 health and 20 armour. The same 50 as an explosion costs 10 health and 40 armour.</p>\n\n<h3 id=\"other-armour\">Other ways to get armour</h3>\n<ul>\n<li><a href=\"#/p/item-hev-charger\">HEV charger</a> on the wall (+use), up to 100.</li>\n<li><a href=\"#/p/item-rune-regen\">Regen rune</a> and the <a data-search=\"regen\">regen</a> mutator: armour after health is full.</li>\n<li>Instant mutators <em>+100 armor</em>, <em>swap health and armor</em> and <em>randomitem</em>; <em>noarmor</em> takes it all away (<a href=\"#/p/instant-mutators\">instant mutators</a>).</li>\n</ul>\n",
+   "entries": [
+    {
+     "anchor": "rules",
+     "name": "Battery rules",
+     "summary": "Refused at the limit; awards count batteries.",
+     "keywords": [
+      "AC-10",
+      "where's the armor"
+     ]
+    },
+    {
+     "anchor": "armour",
+     "name": "How armour absorbs damage",
+     "summary": "80% absorbed, 2 damage per armour point, blasts 1:1.",
+     "keywords": [
+      "armor ratio",
+      "ARMOR_RATIO",
+      "ARMOR_BONUS"
+     ]
+    },
+    {
+     "anchor": "other-armour",
+     "name": "Other armour sources",
+     "summary": "Charger, regen, instant mutators.",
+     "keywords": [
+      "armor sources"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-hev-charger",
+   "title": "HEV charger",
+   "section": "Health & armour",
+   "order": 203,
+   "summary": "func_recharge: wall unit that adds 10 armour per second while you hold +use, up to 100, holding 30 points and refilling 30 seconds after running dry.",
+   "keywords": [
+    "hev charger",
+    "suit charger",
+    "func_recharge",
+    "armor charger",
+    "armour charger",
+    "battery charger",
+    "recharge",
+    "sk_suitcharger",
+    "suitcharge1.wav",
+    "charger",
+    "+use"
+   ],
+   "html": "\n<p>The wall-mounted HEV suit charger. Hold <kbd>+use</kbd> in front of it to top up your armour.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>func_recharge</code> (brush entity)</td></tr><tr><th>Holds</th><td><code>sk_suitcharger</code>: 30 points on every skill</td></tr><tr><th>Rate</th><td>1 armour every 0.1 s (10 per second)</td></tr><tr><th>Limit</th><td>100 armour, a fixed number, even under the 999 mutator (where batteries go to 999)</td></tr><tr><th>Refill</th><td>30 seconds after it runs dry (multiplayer); never in single player</td></tr><tr><th>Round modes</th><td>refilled at the start of each round</td></tr><tr><th>Sounds</th><td><code>items/suitchargeok1.wav</code> start, <code>items/suitcharge1.wav</code> loop, <code>items/suitchargeno1.wav</code> refused</td></tr><tr><th>In shipped maps</th><td>27 chargers in 15 maps</td></tr></table>\n<h3 id=\"mapping\">For mappers</h3>\n<p>Same layout as the <a href=\"#/p/item-health-charger\">health charger</a>: a brush with the two-frame charger texture. The\n<code>dmdelay</code> key is read but overridden by the game rules (30 seconds).</p>\n",
+   "entries": [
+    {
+     "anchor": "mapping",
+     "name": "func_recharge for mappers",
+     "summary": "Brush entity; dmdelay overridden.",
+     "keywords": [
+      "func_recharge",
+      "dmdelay"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-longjump",
+   "title": "Long jump module",
+   "section": "Other items",
+   "order": 220,
+   "summary": "item_longjump: crouch and jump while moving to leap 560 units per second in any direction; lasts until you die.",
+   "keywords": [
+    "long jump",
+    "longjump",
+    "item_longjump",
+    "long jump module",
+    "ljm",
+    "superjump",
+    "super jump",
+    "crouch jump",
+    "jump far",
+    "slj",
+    "leap",
+    "w_items.mdl"
+   ],
+   "html": "\n<p>Half-Life's long jump module, improved: Cold Ice lets you leap in <strong>any direction</strong> you are moving, not only\nforwards. Once you have it, it stays until you die.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>item_longjump</code></td></tr><tr><th>Leap speed</th><td>560 units/s horizontally (350 × 1.6), about 300 units/s upwards</td></tr><tr><th>Lasts</th><td>until you die</td></tr><tr><th>Respawn</th><td>30 seconds after pickup</td></tr><tr><th>Model</th><td><code>models/w_items.mdl</code> body 4 (<code>longjump_idle</code> / <code>longjump_spin</code>)</td></tr><tr><th>Feedback</th><td>suit voice, a pickup-list icon and a <em>longjump</em> icon at the bottom centre of the HUD</td></tr><tr><th>In shipped maps</th><td>28 modules in 24 maps</td></tr></table>\n<h3 id=\"how\">How to long jump</h3>\n<ol>\n<li>Move in any direction (faster than 50 units/s).</li>\n<li>Press <kbd>crouch</kbd> and then <kbd>jump</kbd> straight away, while you are still crouching down.</li>\n<li>You fly off in the direction you were moving (backwards and sideways too), with a small kick of the view.</li>\n</ol>\n<p>Your player model plays the super-jump animation. You need the HEV suit (always the case in multiplayer), and if you\nalready have a module the pickup stays on the floor.</p>\n\n<h3 id=\"sources\">Other ways to get it</h3>\n<ul>\n<li>The <em>longjump</em> <a href=\"#/p/instant-mutators\">instant mutator</a> (v1.3 index 19) gives everyone a module until they\ndie. In v1.2 it replaced the old timed mutator.</li>\n<li>The <em>randomitem</em> instant mutator can hand out a long jump.</li>\n<li>In <a href=\"#/p/mode-kts\">Kick the Snowball</a> some map weapons become long jumps.</li>\n</ul>\n<div class=\"tip\">Long jump plus <a href=\"#/p/acrobatics\">acrobatics</a> (slides, flips) and the\n<a href=\"#/p/grappling-hook\">hook</a> is how fast players cross big maps.</div>\n",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to long jump",
+     "summary": "Crouch then jump while moving; any direction.",
+     "keywords": [
+      "crouch jump",
+      "superjump"
+     ]
+    },
+    {
+     "anchor": "sources",
+     "name": "Long jump sources",
+     "summary": "Instant mutator, randomitem, KTS.",
+     "keywords": [
+      "longjump mutator"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-hl-leftovers",
+   "title": "Other Half-Life items",
+   "section": "Other items",
+   "order": 225,
+   "summary": "item_suit, item_antidote, item_security, item_airtank, item_sodacan (env_beverage) and world_items: what they do in Cold Ice.",
+   "keywords": [
+    "item_suit",
+    "hev suit",
+    "item_antidote",
+    "antidote",
+    "item_security",
+    "security card",
+    "keycard",
+    "item_airtank",
+    "air tank",
+    "oxygen",
+    "item_sodacan",
+    "soda",
+    "env_beverage",
+    "world_items",
+    "w_oxygen.mdl",
+    "can.mdl"
+   ],
+   "html": "\n<p>Valve's other item entities are still in the code, mostly for the <a href=\"#/p/single-player\">single-player</a> Half-Life\ncampaign. In deathmatch they are curiosities. Their models (<code>w_suit</code>, <code>w_antidote</code>,\n<code>w_security</code>, <code>w_oxygen</code>, <code>can</code>) come from Half-Life's own folder.</p>\n\n<h3 id=\"suit\">item_suit: HEV suit</h3>\n<p>Gives the HEV suit (and plays the suit logon: short with spawnflag 1 <em>Short Logon</em>, long otherwise). Multiplayer\nplayers already have the suit, so it does nothing there. It uses <code>w_weapons.mdl</code>. Four shipped maps contain one\n(<code>frozenwarehouse</code>, <code>ice_pit</code>, <code>rimewaste</code>, <code>snow_camp</code>), some flagged\n<em>Not in Deathmatch</em> (2048).</p>\n\n<h3 id=\"antidote\">item_antidote</h3>\n<p>Adds an antidote to an inventory counter that nothing in multiplayer reads, and queues a suit message (heard in single player only). One shipped map has one (<code>datafloe</code>).</p>\n\n<h3 id=\"security\">item_security</h3>\n<p>Adds a security card to the same unused counter. No shipped map uses it.</p>\n\n<h3 id=\"airtank\">item_airtank</h3>\n<p>Touch it underwater for 12 more seconds of air; it then needs 30 seconds to refill (fires its target each time). It has 20\nhealth and explodes (50 damage) when destroyed. No shipped map uses it.</p>\n\n<h3 id=\"sodacan\">item_sodacan and env_beverage</h3>\n<p>An <a data-search=\"env_beverage\">env_beverage</a> machine drops a soda can each time it is triggered, while it has cans left\n(<code>health</code>, default 10; <code>skin</code> 0–5 picks the flavour, 6 random). Only one can waits at a time: the\nnext one comes only after the last was taken. The can (<code>item_sodacan</code>,\n<code>models/can.mdl</code>) gives <strong>+1 health</strong> to the player who touches it. <code>rimewaste</code> and\n<code>training</code> have a dispenser.</p>\n\n<h3 id=\"world-items\">world_items</h3>\n<p>An old Quake-style spawner: keyvalue <code>type</code> 42 antidote, 43 security card, 44 battery, 45 suit. It creates that\nitem (passing on <code>target</code>, <code>targetname</code> and spawnflags) and removes itself. Any other number prints\n\"unable to create world_item\". No shipped map uses it.</p>\n\n<div class=\"note\">All of these are <code>item_</code> classnames (except <code>env_beverage</code> and\n<code>world_items</code>), so <code>mp_spawnitems 0</code> removes them too.</div>\n",
+   "entries": [
+    {
+     "anchor": "suit",
+     "name": "item_suit",
+     "summary": "Gives the HEV suit; no effect in multiplayer.",
+     "keywords": [
+      "hev suit"
+     ]
+    },
+    {
+     "anchor": "antidote",
+     "name": "item_antidote",
+     "summary": "Unused inventory counter.",
+     "keywords": [
+      "antidote"
+     ]
+    },
+    {
+     "anchor": "security",
+     "name": "item_security",
+     "summary": "Unused security card counter.",
+     "keywords": [
+      "security card"
+     ]
+    },
+    {
+     "anchor": "airtank",
+     "name": "item_airtank",
+     "summary": "12 s of air underwater, 30 s refill.",
+     "keywords": [
+      "oxygen",
+      "air"
+     ]
+    },
+    {
+     "anchor": "sodacan",
+     "name": "item_sodacan / env_beverage",
+     "summary": "Soda can gives +1 health.",
+     "keywords": [
+      "soda",
+      "env_beverage"
+     ]
+    },
+    {
+     "anchor": "world-items",
+     "name": "world_items",
+     "summary": "type 42-45 spawns antidote, card, battery or suit.",
+     "keywords": [
+      "world_items type"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-death-drops",
+   "title": "What a fragged player drops",
+   "section": "Drops & protection",
+   "order": 300,
+   "summary": "Weapon boxes (weaponbox): what goes in them, how long they last, which modes drop nothing, maxpack, the victor mutator, mp_meleedrop and runes.",
+   "keywords": [
+    "weaponbox",
+    "weapon box",
+    "backpack",
+    "drop",
+    "death drop",
+    "dropped weapons",
+    "loot body",
+    "victor",
+    "maxpack",
+    "mp_meleedrop",
+    "meleedrop",
+    "PackDeadPlayerItems",
+    "gun drop",
+    "w_weapons.mdl",
+    "magnet"
+   ],
+   "html": "\n<p>When you are fragged you drop a <strong>weapon box</strong> holding the weapon you had out and its ammo, plus your\n<a href=\"#/p/runes/death\">rune</a> if you had one. The box looks like the weapon itself, floating and glowing like any other\nweapon pickup.</p>\n\n<h3 id=\"contents\">What goes in the box</h3>\n<ul>\n<li>Normally: your <strong>active weapon</strong> and all your reserve ammo for its primary and secondary ammo types.\nA holstered weapon counts as active.</li>\n<li>Fists and the nuke are never packed. If your only weapon was the fists, the <a href=\"#/p/weapon-vice\">vice</a> or the\n<a href=\"#/p/weapon-nuke\">nuke</a>, no box appears.</li>\n<li>No weapon to pack means no box, even if there was ammo to pack.</li>\n<li>With the <a data-search=\"maxpack\">maxpack</a> mutator you drop <strong>every</strong> weapon and all your ammo.</li>\n</ul>\n\n<h3 id=\"box\">The weapon box</h3>\n<table class=\"facts\"><tr><th>Classname</th><td><code>weaponbox</code></td></tr><tr><th>Lifetime</th><td>30 seconds, then it disappears with its contents</td></tr><tr><th>Launch</th><td>flies off with your velocity × 1.2</td></tr><tr><th>Pickup</th><td>only once it has landed, only by a living player</td></tr><tr><th>Order</th><td>ammo is handed out first, then each weapon you are allowed to carry</td></tr><tr><th>Look</th><td>the packed weapon's world model (<code>w_weapons.mdl</code>, or the satchel, tripmine, grenade or portal gun model), floating if <code>mp_floatingweapons</code> is 1</td></tr><tr><th>Sound</th><td><code>items/gunpickup2.wav</code></td></tr></table>\n<p>The same box is used when you drop a weapon on purpose (<a data-search=\"drop\">drop</a>) and when a thrown\ncrowbar, knife or wrench lands. Weapon boxes are cleared between rounds in round-based modes, and under\n<a data-search=\"itemsexplode\">itemsexplode</a> they blow up when shot.</p>\n\n<h3 id=\"modes\">Per game mode</h3>\n<table class=\"cmds\"><thead><tr><th>Mode</th><th>What drops</th></tr></thead><tbody>\n<tr id=\"mode-default\"><td>Free-for-all, teamplay and most modes</td><td>active weapon + its ammo</td></tr>\n<tr id=\"mode-none\"><td><a href=\"#/p/mode-snowball\">Snowball fight</a>, <a href=\"#/p/mode-gungame\">gun game</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/single-player\">single player</a></td><td>nothing (the maxpack mutator still drops everything in Snowball fight)</td></tr>\n<tr id=\"mode-ctc\"><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a></td><td>nothing while you carry or hold the chumtoad, otherwise the default</td></tr>\n<tr id=\"mode-prophunt\"><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td><td>props drop nothing, hunters the default</td></tr>\n<tr id=\"mode-busters\"><td><a href=\"#/p/mode-busters\">Busters</a></td><td>only the buster drops a box: their <a href=\"#/p/weapon-egon\">egon</a>, glowing blue and lying still. Everyone else drops nothing.</td></tr>\n</tbody></table>\n<p>Modes with objectives drop their object separately (flag, skull, chumtoad, loot); see the mode pages.</p>\n\n<h3 id=\"victor\">The victor mutator</h3>\n<p>While <a data-search=\"victor\">victor</a> is active, the weapon box of a fragged player flies to the player who fragged them:</p>\n<ul>\n<li>It glides through walls (no clipping), at up to 600 units/s, slowing down within 160 units, and hands itself over when it gets within 24 units.</li>\n<li>Nobody else can take it on the way.</li>\n<li>After 10 seconds, or if the fragger dies, leaves, or the mutator ends, it drops to the floor as a normal box and keeps\nits original 30-second lifetime.</li>\n<li>Suicides and deaths with no player killer don't magnetise.</li>\n</ul>\n\n<h3 id=\"meleedrop\">mp_meleedrop</h3>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-meleedrop\"><td><code>mp_meleedrop</code></td><td>0</td><td>0 / 1</td><td>1: a punch, kick, flip hit or fists hit on a player knocks the weapon out of their hands (anything but the fists). It lands in a weapon box like a normal drop.</td></tr></tbody></table>\n<p>It doesn't work in modes that forbid dropping weapons (Instagib, Kick the Snowball…).</p>\n",
+   "entries": [
+    {
+     "anchor": "contents",
+     "name": "Weapon box contents",
+     "summary": "Active weapon and its ammo; fists and nuke never packed.",
+     "keywords": [
+      "what drops"
+     ]
+    },
+    {
+     "anchor": "box",
+     "name": "weaponbox entity",
+     "summary": "30 s lifetime, pickup only when landed.",
+     "keywords": [
+      "weaponbox"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Death drops per game mode",
+     "summary": "Which modes drop nothing.",
+     "keywords": [
+      "DeadPlayerWeapons"
+     ]
+    },
+    {
+     "anchor": "victor",
+     "name": "victor mutator",
+     "summary": "Dropped box flies to the fragger for up to 10 s.",
+     "keywords": [
+      "victor",
+      "magnet"
+     ]
+    },
+    {
+     "anchor": "cvar-meleedrop",
+     "name": "mp_meleedrop",
+     "summary": "Melee hits knock weapons out of hands.",
+     "keywords": [
+      "mp_meleedrop"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-spawn-protection",
+   "title": "Spawn protection",
+   "section": "Drops & protection",
+   "order": 310,
+   "summary": "mp_spawnprotectiontime (default 3): how long you can't be hurt after spawning, how it looks, and what ends it early.",
+   "keywords": [
+    "spawn protection",
+    "mp_spawnprotectiontime",
+    "spawn shield",
+    "godmode",
+    "invulnerable",
+    "spawn kill",
+    "spawn camping",
+    "respawn protection",
+    "immunity",
+    "protected"
+   ],
+   "html": "\n<p>For a few seconds after you spawn you can't be hurt, so spawn campers get nothing. Attack and the protection ends at once.</p>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-spawnprotectiontime\"><td><code>mp_spawnprotectiontime</code></td><td>3</td><td>seconds; 0 = off</td><td>How long a freshly spawned player is immune to all damage.</td></tr></tbody></table>\n<p>It can be set in Create Server, and the server-options vote (\"Spawn Protect Time\") offers None, 3, 5 and 10 seconds\n(see <a href=\"#/p/voting\">voting</a>).</p>\n\n<h3 id=\"how\">How it works</h3>\n<ul>\n<li>All damage to you is refused, and you are in god mode.</li>\n<li>A quarter of a second after spawning you start to shimmer: translucent and strobing, so everyone can see you are protected.</li>\n<li>It also applies when Chilldemic revives you on the spot.</li>\n<li>Bots don't pick a protected player as a target.</li>\n</ul>\n\n<h3 id=\"ends\">What ends it early</h3>\n<p>Protection lasts the full time unless you go on the offensive. Any of these ends it immediately:</p>\n<ul>\n<li>firing your weapon (primary or secondary);</li>\n<li>a punch, kick or <a href=\"#/p/acrobatics\">hurricane kick</a>;</li>\n<li>firing the <a href=\"#/p/grappling-hook\">grappling hook</a>;</li>\n<li>the <a href=\"#/p/weapon-cannon\">cannon</a>'s shockwave;</li>\n<li>throwing discs under the <em>ricochet</em> mutator.</li>\n</ul>\n<p>You can move, jump, pick things up and use <a href=\"#/p/item-interactive\">interactive items</a> without losing it.\nWhen it ends, the shimmer goes, god mode is removed (unless the godmode mutator is on) and a cloak rune's look comes back.</p>\n<div class=\"tip\">Use the seconds to grab the nearest weapon or get away from the spawn point. Shooting straight away gives up your protection.</div>\n",
+   "entries": [
+    {
+     "anchor": "cvar-spawnprotectiontime",
+     "name": "mp_spawnprotectiontime",
+     "summary": "Seconds of immunity after spawning (default 3).",
+     "keywords": [
+      "mp_spawnprotectiontime"
+     ]
+    },
+    {
+     "anchor": "how",
+     "name": "How spawn protection works",
+     "summary": "No damage, strobing shimmer, bots ignore you.",
+     "keywords": [
+      "godmode",
+      "shimmer"
+     ]
+    },
+    {
+     "anchor": "ends",
+     "name": "What ends spawn protection",
+     "summary": "Firing, melee, hook, cannon shockwave.",
+     "keywords": [
+      "attack ends protection"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-interactive",
+   "title": "Interactive items: carry, kick and throw back",
+   "section": "Interactive objects & hazards",
+   "order": 330,
+   "summary": "mp_interactiveitems: pick up live grenades, satchels, snarks, chumtoads, barrels, gibs and the KTS ball with +use, kick or punch them, and throw them back.",
+   "keywords": [
+    "mp_interactiveitems",
+    "interactive items",
+    "kick grenade",
+    "throw back grenade",
+    "pick up grenade",
+    "carry",
+    "hold item",
+    "punch back",
+    "satchel",
+    "snark",
+    "chumtoad",
+    "barrel",
+    "gib",
+    "kts_snowball",
+    "+use",
+    "kickable"
+   ],
+   "html": "\n<p>Someone threw a grenade at your feet? Kick it back. Cold Ice lets you <strong>pick up, carry, kick, punch and throw</strong>\ncertain live objects. The list of classnames that count is a server cvar.</p>\n<table class=\"cmds\"><thead><tr><th>Cvar</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-interactiveitems\"><td><code>mp_interactiveitems</code></td><td><code>grenade;monster_satchel;monster_chumtoad;monster_snark;monster_barrel;gib;kts_snowball</code></td><td>Classnames that can be carried, kicked and punched. Read live, so changes apply at once.</td></tr></tbody></table>\n<table class=\"cmds\"><thead><tr><th>Classname</th><th>What it is</th></tr></thead><tbody>\n<tr id=\"cls-grenade\"><td><code>grenade</code></td><td>live hand grenades and other <code>grenade</code> projectiles (<a href=\"#/p/weapon-handgrenade\">hand grenade</a>)</td></tr>\n<tr id=\"cls-satchel\"><td><code>monster_satchel</code></td><td>a thrown <a href=\"#/p/weapon-satchel\">satchel charge</a></td></tr>\n<tr id=\"cls-chumtoad\"><td><code>monster_chumtoad</code></td><td>a released <a href=\"#/p/weapon-chumtoad\">chumtoad</a></td></tr>\n<tr id=\"cls-snark\"><td><code>monster_snark</code></td><td>a released <a href=\"#/p/weapon-snark\">snark</a></td></tr>\n<tr id=\"cls-barrel\"><td><code>monster_barrel</code></td><td>an <a href=\"#/p/item-barrel\">explosive barrel</a></td></tr>\n<tr id=\"cls-gib\"><td><code>gib</code></td><td>body parts (see <a href=\"#/p/item-interactive/coolflesh\">coolflesh</a>)</td></tr>\n<tr id=\"cls-kts\"><td><code>kts_snowball</code></td><td>the <a href=\"#/p/mode-kts\">Kick the Snowball</a> ball</td></tr>\n</tbody></table>\n\n<h3 id=\"carry\">Picking up and carrying</h3>\n<ul>\n<li>Look at the object within 64 units and press <kbd>+use</kbd>. It snaps to 48 units in front of you, a little below eye\nlevel, and your weapon is put away while you carry it.</li>\n<li>It moves with you. A grenade keeps ticking: if it explodes or fades while you hold it, you let go and your weapon comes back.</li>\n</ul>\n\n<h3 id=\"release\">Letting go</h3>\n<table class=\"cmds\"><thead><tr><th>Action</th><th>Throw speed (units/s)</th></tr></thead><tbody>\n<tr id=\"rel-use\"><td>Press <kbd>+use</kbd> again (with a punch animation)</td><td>100–200</td></tr>\n<tr id=\"rel-kick\"><td>Kick (<code>impulse 206</code>)</td><td>700–900</td></tr>\n<tr id=\"rel-punch\"><td>Punch (<code>impulse 207</code>)</td><td>300–500</td></tr>\n<tr id=\"rel-acro\"><td>Start a slide or a flip</td><td>300–500</td></tr>\n<tr id=\"rel-drop\"><td>Fire, switch weapon, holster, or die</td><td>100 (dropped)</td></tr>\n</tbody></table>\n<p>The throw goes where you aim, plus your own movement. The object then bounces.</p>\n\n<h3 id=\"kick\">Kicking and punching from the floor</h3>\n<ul>\n<li><strong>Kick</strong> (<code>impulse 206</code>): any interactive object within 96 units and roughly in front of you (±45°)\nis launched 600–800 units/s forward and 400–600 up.</li>\n<li><strong>Punch</strong> (<code>impulse 207</code>): within 64 units and more precisely in front (±25°), launched 400–600\nforward and 300–500 up.</li>\n<li>A kicked or punched object keeps half gravity and half friction afterwards, so it flies far and slides.</li>\n<li>With auto-melee on (<a data-search=\"cl_am\">cl_am</a>) you automatically kick interactive objects that aren't your own (live grenades thrown by others, barrels, gibs…) when they come within 96 units.</li>\n</ul>\n<p>Kicks and punches are explained on <a href=\"#/p/acrobatics\">acrobatics</a>. A thrown <a href=\"#/p/item-barrel\">barrel</a>\nthat hits something at over 500 units/s explodes.</p>\n\n<h3 id=\"coolflesh\">Gibs and coolflesh</h3>\n<p>Gibs can be kicked and carried like the rest. Under the <a data-search=\"coolflesh\">coolflesh</a> mutator, pressing\n<kbd>+use</kbd> on a gib <strong>eats</strong> it instead: a health kit's worth of health (<code>sk_healthkit</code>), a blue\nflash and a \"delicious\" sound.</p>\n\n<h3 id=\"examples\">Examples</h3>\n<pre>// default\nmp_interactiveitems \"grenade;monster_satchel;monster_chumtoad;monster_snark;monster_barrel;gib;kts_snowball\"\n// grenades and satchels only\nmp_interactiveitems \"grenade;monster_satchel\"\n// turn the feature off\nmp_interactiveitems \"\"</pre>\n<div class=\"note\">The cvar is matched with a plain text search: an entity counts if its classname appears anywhere in the\ntext, so separators don't matter. Bots look for interactive objects within 192 units and grab grenades and satchels on sight.</div>\n",
+   "entries": [
+    {
+     "anchor": "cvar-interactiveitems",
+     "name": "mp_interactiveitems",
+     "summary": "Classnames you can carry, kick and punch.",
+     "keywords": [
+      "mp_interactiveitems"
+     ]
+    },
+    {
+     "anchor": "carry",
+     "name": "Carrying an item",
+     "summary": "+use within 64 units; held 48 units in front.",
+     "keywords": [
+      "carry",
+      "+use"
+     ]
+    },
+    {
+     "anchor": "release",
+     "name": "Throwing a carried item",
+     "summary": "+use, kick, punch, slide or flip throws it.",
+     "keywords": [
+      "throw back"
+     ]
+    },
+    {
+     "anchor": "kick",
+     "name": "Kicking and punching objects",
+     "summary": "Kick 96 units, punch 64 units; launch speeds.",
+     "keywords": [
+      "kick grenade",
+      "impulse 206",
+      "impulse 207"
+     ]
+    },
+    {
+     "anchor": "coolflesh",
+     "name": "coolflesh: eating gibs",
+     "summary": "+use on a gib heals sk_healthkit.",
+     "keywords": [
+      "coolflesh",
+      "eat gibs"
+     ]
+    },
+    {
+     "anchor": "examples",
+     "name": "mp_interactiveitems examples",
+     "summary": "Default, reduced list, off.",
+     "keywords": [
+      "interactive examples"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-barrel",
+   "title": "Explosive barrel",
+   "section": "Interactive objects & hazards",
+   "order": 340,
+   "summary": "monster_barrel: a 40-health barrel or cabinet that explodes for 100 burn damage when destroyed, thrown hard, or after 25 seconds; spawned by the barrels mutator and the gravity gun.",
+   "keywords": [
+    "barrel",
+    "explosive barrel",
+    "monster_barrel",
+    "barrels mutator",
+    "cabinet",
+    "crate",
+    "w_items.mdl",
+    "exploding barrel",
+    "gravity gun barrel",
+    "chumxplode",
+    "rats",
+    "boom"
+   ],
+   "html": "\n<p>Red-barrel physics, Cold Ice style. Barrels can be picked up, kicked, thrown with the gravity gun or shot. They all go off\nin the end.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>monster_barrel</code></td></tr><tr><th>Health</th><td>40</td></tr><tr><th>Blast</th><td><code>sk_plr_hand_grenade</code> damage (100), radius 2.5 × that (250), burn damage: it sets players alight</td></tr><tr><th>Explodes when</th><td>destroyed; when it touches something while moving faster than 500 units/s; or 25 seconds after it appeared</td></tr><tr><th>Credit</th><td>the last player who damaged it, or the player who created it</td></tr><tr><th>Model</th><td><code>models/w_items.mdl</code>: body 5 barrel or body 6 cabinet (sequences 6 <code>barrel_idle</code>, 7 <code>cabinet_idle</code>)</td></tr><tr><th>Physics</th><td>falls at half gravity; slowed to 300 units/s under water</td></tr><tr><th>Sounds</th><td><code>debris/bustmetal1.wav</code>, <code>debris/bustmetal2.wav</code> when hit or bumped</td></tr></table>\n<h3 id=\"sources\">Where barrels come from</h3>\n<ul>\n<li><strong>barrels mutator</strong> (<a data-search=\"barrels\">barrels</a>): everyone gets the <a href=\"#/p/weapon-gravitygun\">gravity gun</a>,\nand each time a rune spawns, up to two barrels are tossed in at random spots (player starts, intermission points, health kit,\nbattery and ammo positions). The barrels arrive with the rune waves, so <strong>with <code>mp_allowrunes 0</code>, in Prop Hunt,\nin single player or when a rune pick is skipped, no barrels appear</strong>; you still get the gravity gun.</li>\n<li><strong>Gravity gun:</strong> firing it at the world with nothing held creates a barrel in front of you (not in Kick the\nSnowball). Those barrels don't explode from fast collisions, only when destroyed or after 25 seconds.</li>\n</ul>\n\n<h3 id=\"play\">Playing with barrels</h3>\n<ul>\n<li>A barrel is an <a href=\"#/p/item-interactive\">interactive item</a>: carry it with +use, kick it, punch it.</li>\n<li>Kick or throw it fast at a wall or a player (over 500 units/s) and it explodes on contact.</li>\n<li>Under <a data-search=\"chumxplode\">chumxplode</a> an exploding barrel also releases a chumtoad, owned by whoever set it off.</li>\n<li>Barrels are removed between rounds in round-based modes.</li>\n</ul>\n\n<h3 id=\"mapping\">For mappers</h3>\n<p>The FGD lists <code>monster_barrel</code> with spawnflags 1 <em>Random</em>, 2 <em>Barrel</em>, 4 <em>Cabinet</em>. The code\nreads 2 (barrel) and 4 (cabinet); without either it picks at random, so flag 1 changes nothing.</p>\n<div class=\"warn\">Every barrel explodes 25 seconds after it spawns, map-placed ones included, and it never respawns. A barrel\nplaced in a map blows up 25 seconds into the match. No shipped map uses <code>monster_barrel</code>.</div>\n<p>For modders: the source has a <code>barrel</code> console command that spawns one in front of you, but it sits inside\n<code>#ifdef _DEBUG</code> in <code>dlls/client.cpp</code> and isn't in release builds.</p>\n\n<h3 id=\"rats\">Also spawned with runes</h3>\n<p>The <a href=\"#/p/item-sentry\">turrets</a> and <a data-search=\"rats\">rats</a> mutators use the same hook: up to two sentries,\nand 3–5 explosive rats twice over, per rune spawned.</p>\n",
+   "entries": [
+    {
+     "anchor": "sources",
+     "name": "Barrel sources",
+     "summary": "barrels mutator (with rune waves) and gravity gun.",
+     "keywords": [
+      "barrels mutator"
+     ]
+    },
+    {
+     "anchor": "play",
+     "name": "Using barrels",
+     "summary": "Carry, kick, throw; chumxplode.",
+     "keywords": [
+      "kick barrel"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "monster_barrel for mappers",
+     "summary": "Spawnflags 2/4; explodes after 25 s.",
+     "keywords": [
+      "monster_barrel spawnflags"
+     ]
+    },
+    {
+     "anchor": "rats",
+     "name": "Rats and sentries with runes",
+     "summary": "Spawned by the same rune hook.",
+     "keywords": [
+      "monster_rat"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-loot-crate",
+   "title": "Loot crate",
+   "section": "Interactive objects & hazards",
+   "order": 345,
+   "summary": "loot_crate (w_crate.mdl): the breakable wooden crate of the Loot mode; 50 health, one crate holds the loot.",
+   "keywords": [
+    "crate",
+    "loot crate",
+    "loot_crate",
+    "w_crate.mdl",
+    "wooden crate",
+    "break crate",
+    "loot",
+    "woodgibs",
+    "box"
+   ],
+   "html": "\n<p>The wooden crates of the <a href=\"#/p/mode-loot\">Loot</a> mode. One of them hides the loot; the rest are empty. Smash them\nopen to find out which.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>loot_crate</code> (created by the Loot mode, not placed by mappers)</td></tr><tr><th>Health</th><td>50 (gunfire, melee, explosions)</td></tr>\n<tr id=\"placement\"><th>Count and placement</th><td>2 per player (3 to 16), only on floor players can walk to from the spawns and pickups (since v1.3)</td></tr><tr><th>Size</th><td>64 × 64 × 64 units, solid, falls with gravity</td></tr><tr><th>Model</th><td><code>models/w_crate.mdl</code> (sequence <code>look_idle</code>, 8 skins; skin 0 is used)</td></tr><tr><th>Breaking</th><td>wood gibs (<code>models/woodgibs.mdl</code>), <code>debris/wood1-3.wav</code></td></tr><tr><th>Empty crate</th><td>the player who broke it hears a \"nope\" sound</td></tr><tr><th>Radar</th><td>shown on the radar as a target</td></tr></table>\n<p>If a crate falls out of the level (it is checked 2.5 seconds after it appears), the mode deals with it. Everything about\nwhere crates go and how the loot is scored is on <a href=\"#/p/mode-loot\">the Loot page</a>.</p>\n<div class=\"note\">Not to be confused with the <a data-search=\"crate\">crate</a> mutator, which turns <em>players</em> into boxes.</div>\n",
+   "entries": [
+    {
+     "anchor": "placement",
+     "name": "Loot crate count and placement",
+     "summary": "2 crates per player (3-16), placed only on walkable floor."
+    }
+   ],
+   "category": "Items & Runes"
+  },
+  {
+   "id": "item-sentry",
+   "title": "Sentry gun",
+   "section": "Interactive objects & hazards",
+   "order": 350,
+   "summary": "monster_sentry (w_sentry.mdl): the turrets mutator's sentry guns, which shoot everyone with bullets and the odd rocket.",
+   "keywords": [
+    "sentry",
+    "sentry gun",
+    "turret",
+    "monster_sentry",
+    "turrets mutator",
+    "w_sentry.mdl",
+    "auto turret",
+    "sk_sentry_health",
+    "rocket turret",
+    "hks1.wav"
+   ],
+   "html": "\n<p>Little tripod sentry guns that drop in, spin up and shoot at anyone they can see. They come with the\n<a data-search=\"turrets\">turrets</a> mutator.</p>\n<table class=\"facts\"><tr><th>Classname</th><td><code>monster_sentry</code></td></tr><tr><th>Health</th><td><code>sk_sentry_health</code>: 40 / 40 / 50 on skill 1 / 2 / 3</td></tr><tr><th>Range</th><td>1200 units</td></tr><tr><th>Bullets</th><td>single 9mm rounds (<code>sk_9mmAR_bullet</code>: 3 / 4 / 5 damage)</td></tr><tr><th>Rockets</th><td>about 1 shot in 10 also launches an RPG rocket, followed by a 1-second pause</td></tr><tr><th>Lifetime</th><td>after a fight, once it has lost its target and 25 seconds have passed since it appeared, it fades out (2 s)</td></tr><tr><th>Model</th><td><code>models/w_sentry.mdl</code> (<code>idle_off</code>, <code>fire</code>, <code>spin</code>, <code>deploy</code>, <code>retire</code>, <code>die</code>)</td></tr><tr><th>Sounds</th><td><code>weapons/hks1-3.wav</code> per shot</td></tr></table>\n<h3 id=\"behaviour\">Behaviour in multiplayer</h3>\n<ul>\n<li>Sentries are tossed in, fall to the floor and switch on by themselves.</li>\n<li>They target players and hostile monsters. They are friends with other sentries and turrets, so they don't fight each other.</li>\n<li>Touching one, or damaging it, wakes it up.</li>\n<li>When destroyed it fades away after 2 seconds. Sentries are removed between rounds in round-based modes.</li>\n<li>A sentry that never sees anyone just keeps watching; the 25-second fade only starts after it has fought and lost its\ntarget. Round resets and map changes clear the rest.</li>\n<li>The <a data-search=\"hitstun\">hitstun</a> mutator briefly stuns them when hit, and <a data-search=\"fastanimation\">fastanimation</a>\nmakes them track and fire twice as often.</li>\n</ul>\n\n<h3 id=\"turrets-mutator\">The turrets mutator</h3>\n<p>Each time a rune spawns, up to two sentries are thrown in at random spots (player starts, intermission points, health kit,\nbattery and ammo positions). The sentries ride on the rune waves (every 30 seconds), so <strong>with <code>mp_allowrunes 0</code>,\nin Prop Hunt, in single player, or when a rune pick is skipped, no sentries appear</strong>.</p>\n\n<h3 id=\"mapping\">For mappers</h3>\n<p><code>monster_sentry</code> is Valve's sentry with Cold Ice's model. In multiplayer a placed sentry also starts on its own and\nfades out after its first fight once 25 seconds have passed since map start, so it is not a permanent map defence there. The FGD still shows Half-Life's\n<code>models/sentry.mdl</code> in the editor; the game uses <code>models/w_sentry.mdl</code>.</p>\n",
+   "entries": [
+    {
+     "anchor": "behaviour",
+     "name": "Sentry behaviour",
+     "summary": "Auto-start, targets players and monsters, ignores other turrets.",
+     "keywords": [
+      "turret ai"
+     ]
+    },
+    {
+     "anchor": "turrets-mutator",
+     "name": "turrets mutator",
+     "summary": "Up to two sentries per rune spawned.",
+     "keywords": [
+      "turrets"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "monster_sentry for mappers",
+     "summary": "Auto-starts and fades after its first fight in multiplayer; FGD model differs.",
+     "keywords": [
+      "monster_sentry"
+     ]
+    }
+   ],
+   "category": "Items & Runes"
+  }
+ ]
+}

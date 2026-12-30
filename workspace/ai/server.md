@@ -4,6 +4,8 @@ Everything that ships in `hl.dll`. Source: `workspace/src/dlls/`. Built by `src/
 
 > Parent: [cir.md](cir.md). Use this as the launch point when the work is **server-side**: gameplay logic, weapons, entities, bots, vote/intermission flow, level transitions.
 
+> **Manual lockstep:** a server change a player or host can notice (cvar, default, rule, message, weapon number, vote) also updates its game-manual page in the same change; [manual.md](manual.md) maps each system to its part file.
+
 ## Major Systems
 
 | System | Entry points | Spoke |

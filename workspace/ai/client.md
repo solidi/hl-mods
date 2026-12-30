@@ -4,6 +4,8 @@ Everything that ships in `client.dll`. Source: `workspace/src/cl_dll/`. Built by
 
 > Parent: [cir.md](cir.md). Use this as the launch point when the work is **client-side**: HUD components, VGUI menus, view models, prediction, message handlers.
 
+> **Manual lockstep:** a client change a player can notice (client cvar, HUD element, menu, effect, key) also updates its game-manual page (`hud.json`, `client-cvars`) in the same change; see [manual.md](manual.md).
+
 ## Architecture in One Picture
 
 ```

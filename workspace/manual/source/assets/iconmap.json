@@ -1,0 +1,373 @@
+{
+ "weapon_12gauge": [
+  "640hudof07",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_357": [
+  "640hud1",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_9mmar": [
+  "640hud1",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_9mmhandgun": [
+  "640hud1",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_ashpod": [
+  "640hudof13",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_cannon": [
+  "640hudof07",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_chaingun": [
+  "640hudof01",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_chainsaw": [
+  "640hudof03",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_chumtoad": [
+  "640hudof07",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_crossbow": [
+  "640hud2",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_crowbar": [
+  "640hud1",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_deagle": [
+  "640hudof01",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_dual_chaingun": [
+  "640hudof13",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_dual_deagle": [
+  "640hudof09",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_dual_flamethrower": [
+  "640hudof11",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_dual_glock": [
+  "640hudof15",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_dual_hornetgun": [
+  "640hudof13",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_dual_mag60": [
+  "640hudof03",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_dual_railgun": [
+  "640hudof11",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_dual_rpg": [
+  "640hudof09",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_dual_sawedoff": [
+  "640hudof13",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_dual_smg": [
+  "640hudof05",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_dual_usas": [
+  "640hudof05",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_dual_wrench": [
+  "640hudof09",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_egon": [
+  "640hud2",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_fingergun": [
+  "640hudof15",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_fists": [
+  "640hudof01",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_flamethrower": [
+  "640hudof11",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_freezegun": [
+  "640hudof03",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_gauss": [
+  "640hud2",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_glauncher": [
+  "640hudof07",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_gravitygun": [
+  "640hudof11",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_handgrenade": [
+  "640hud3",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_hornetgun": [
+  "640hud2",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_knife": [
+  "640hudof03",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_mag60": [
+  "640hudof05",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_nuke": [
+  "640hudof01",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_railgun": [
+  "640hudof07",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_rocketcrowbar": [
+  "640hudof11",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_rpg": [
+  "640hud2",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_satchel": [
+  "640hud3",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_sawedoff": [
+  "640hudof13",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_shotgun": [
+  "640hud1",
+  0,
+  180,
+  170,
+  45
+ ],
+ "weapon_smg": [
+  "640hudof05",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_snark": [
+  "640hud3",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_sniperrifle": [
+  "640hudof03",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_snowball": [
+  "640hudof09",
+  0,
+  45,
+  170,
+  45
+ ],
+ "weapon_tripmine": [
+  "640hud3",
+  0,
+  90,
+  170,
+  45
+ ],
+ "weapon_usas": [
+  "640hudof05",
+  0,
+  135,
+  170,
+  45
+ ],
+ "weapon_vest": [
+  "640hudof09",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_vice": [
+  "640hudof15",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_wrench": [
+  "640hudof01",
+  0,
+  0,
+  170,
+  45
+ ],
+ "weapon_zapgun": [
+  "640hudof15",
+  0,
+  135,
+  170,
+  45
+ ]
+}
