@@ -31,6 +31,7 @@ Import-Module $PSScriptRoot\powershell\Git-Utils.psm1 -Force -DisableNameCheckin
 Import-Module $PSScriptRoot\powershell\Compile-Font.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Test-Manifest.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Test-Localization.psm1 -Force -DisableNameChecking
+Import-Module $PSScriptRoot\powershell\Test-Manual.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Languages.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\PAK-File.psm1 -Force -DisableNameChecking
 Import-Module $PSScriptRoot\powershell\Package-Release.psm1 -Force -DisableNameChecking
@@ -83,11 +84,24 @@ Remove-Item $redistDir\frost_party.wad -ErrorAction Ignore
 Remove-Item $redistDir\cryotamination.wad -ErrorAction Ignore
 Remove-Item $redistDir\rimewaste.wad -ErrorAction Ignore
 
+# The manual is generated (redist\manual is gitignored): build it fresh from workspace\manual.
+# Needs PowerShell 7; throws on any build warning.
+Remove-Item $redistDir\manual -Recurse -Force -ErrorAction Ignore
+try {
+    Build-Manual $rootDir | ForEach-Object { Write-Output "  $_" }
+} catch {
+    if ($verifyfiles) {
+        Throw
+    }
+    Write-Warning "The manual was not built, so the package has no manual: $_"
+}
 
 if ($verifyfiles) {
     Test-Manifest "${RootDir}\manifest" $redistDir
     Test-Manifest "${RootDir}\manifest_hd" $redisthddir
     Test-Manifest "${RootDir}\manifest_sp" $redistSPDir
+    # the built manual must describe this release and be the only file in redist\manual
+    Test-Manual $rootDir $gameFolder
     foreach ($lang in Get-LanguageOverlays) {
         Test-Manifest "${RootDir}\manifest_$($lang.Code)" "${rootDir}\redist_$($lang.Code)"
         Test-Localization $redistDir "${rootDir}\redist_$($lang.Code)" $gameFolder "${rootDir}\src" $lang.Name

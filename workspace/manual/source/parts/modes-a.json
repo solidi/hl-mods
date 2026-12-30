@@ -1,0 +1,1783 @@
+{
+ "part": "modes-a",
+ "pages": [
+  {
+   "id": "mode-ffa",
+   "title": "Free for All (Deathmatch)",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 200,
+   "summary": "Classic every-player-for-themselves deathmatch, the default mode and the base rules every other mode builds on.",
+   "keywords": [
+    "ffa",
+    "free for all",
+    "deathmatch",
+    "dm",
+    "mp_gamemode",
+    "mp_gamemode ffa",
+    "CHalfLifeMultiplay",
+    "frag em",
+    "fraglimit",
+    "timelimit",
+    "mp_fraglimit",
+    "mp_timelimit",
+    "random melee",
+    "first blood",
+    "classic",
+    "john romero",
+    "gamemode 0"
+   ],
+   "html": "<p>Free for All is plain, every-player-for-themselves deathmatch and the mode the server falls back to when nothing else is set. It uses the base multiplayer rules (<code>CHalfLifeMultiplay</code> in <code>dlls/multiplay_gamerules.cpp</code>) that every other mode builds on, with two touches of its own: a random melee weapon at spawn and the \"Frag 'em\" objective line.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>ffa</code> (v1.3 index <code>0</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeMultiplay</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Free for All (<code>CI_Mode_Ffa</code>); vote button <code>ffa</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>None</td></tr><tr><th>Win</th><td>First to <code>mp_fraglimit</code> frags, or most frags when <code>mp_timelimit</code> runs out</td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/ffa.txt</code> (shown in the game mode vote): <em>\"It's the classic John Romero joint.\"</em> The objective lines (<code>objectives.txt</code>, \"multiplay\" block) are <code>O_FragEm</code> \"Frag 'em\" with <code>O_Fraglimit</code> \"Fraglimit %s\" or <code>O_NoLimit</code> \"No limit\". That matches the code: there is nothing to do but frag.</p><h3 id=\"start\">How to start it</h3><p>FFA is the default (<code>mp_gamemode</code> defaults to <code>ffa</code>). Any value the server does not recognise also ends up as FFA: <code>CWorld::SetGameMode</code> (<code>dlls/world.cpp</code>) then rewrites <code>mp_gamemode</code> to <code>ffa</code> and uses <code>motd.txt</code> as the MOTD file. Unlike the other modes, FFA does not run an <code>exec ffa.cfg</code> on map load.</p><pre>mp_gamemode ffa\nmp_fraglimit 25\nmp_timelimit 20\nchangelevel snowyard</pre><p>Changing <code>mp_gamemode</code> while a map is running restarts the map at once (<code>CheckGameMode</code> sends <code>restart</code>). Players can also pick <code>ffa</code> in the end-of-map game mode vote or start a vote with <code>gamemodes</code> in chat (see <a href=\"#/p/voting\">Voting</a>); the Create Server dialog lists it as \"Free for All\". See <a href=\"#/p/game-modes\">Game modes</a> for the general mechanics.</p><h3 id=\"rules\">Rules and scoring</h3><ul><li>A kill is worth 1 frag, or 2 while you carry the frag rune (<code>IPointsForKill</code>). See <a href=\"#/p/runes\">Runes</a>.</li><li>The first kill of the map is announced as \"<em>%s achieves first blood!</em>\" with the first-blood voice and pays the kill reward a second time.</li><li>A kill whose last hit was to the head plays the headshot sound for the killer and gives them +5 health.</li><li>Suicide costs 1 frag (except blowing yourself up with the <a href=\"#/p/weapon-vest\">explosive vest</a>); dying to the world (falls, <code>trigger_hurt</code>, drowning) also costs 1 frag.</li><li>You respawn at once; you are protected for <code>mp_spawnprotectiontime</code> seconds (default 3), shown as a strobing see-through shell.</li><li>On death you drop your active weapon and its ammo (everything with the <a data-search=\"maxpack\"><code>maxpack</code></a> mutator).</li><li>Mutators such as <a data-search=\"pacifist\"><code>pacifist</code></a>, <a data-search=\"fragswap\"><code>fragswap</code></a>, <a data-search=\"headshot\"><code>headshot</code></a> and <a data-search=\"revive\"><code>revive</code></a> change who gets the frag; see the <a href=\"#/p/mutator-list\">mutator list</a>.</li></ul><h3 id=\"loadout\">Spawn loadout</h3><p>Every spawn gives the fists. If the map has a <code>game_player_equip</code>, it is touched instead of the default loadout (no shipped map has one). With <code>mp_startwithall 1</code> you get every weapon. Otherwise FFA gives:</p><ul><li>one random melee weapon, each with a 1 in 4 chance: <a href=\"#/p/weapon-chainsaw\">chainsaw</a>, <a href=\"#/p/weapon-knife\">knife</a>, <a href=\"#/p/weapon-wrench\">pipe wrench</a> or <a href=\"#/p/weapon-crowbar\">crowbar</a> (the wrench roll becomes the crowbar while the <a data-search=\"plumber\"><code>plumber</code></a> mutator runs). FFA is the only mode that randomises the melee weapon; the others always give the crowbar;</li><li>every weapon named in <code>mp_spawnweaponlist</code> (default <code>weapon_9mmhandgun</code>, the <a href=\"#/p/weapon-glock\">Glock</a>);</li><li>68 rounds of 9mm (capped at the 9mm maximum).</li></ul><p>Spawn mutators (for example <a data-search=\"instagib\"><code>instagib</code></a> or <a data-search=\"railguns\"><code>railguns</code></a>) then add their own weapons, and <code>mp_randomweapon 1</code> adds a random one.</p><h3 id=\"hud\">HUD, radar and messages</h3><p>The objective panel (top left, next to the radar) reads \"Frag 'em\" with \"Fraglimit N\" or \"No limit\"; the server re-sends it to everyone whenever <code>mp_fraglimit</code> changes. A countdown timer shows while <code>mp_timelimit</code> is set. The scoreboard has no score column (frags and deaths only). The radar (<code>cl_radar</code>) shows other players, but FFA draws no in-world indicators above them (<code>cl_dll/radar.cpp</code>).</p><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>0 = none</td><td>Frags that end the map. The Create Server dialog pre-fills 30.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes, 0 = none</td><td>Map time limit. The Create Server dialog pre-fills 20.</td></tr><tr id=\"mp-spawnweaponlist\"><td><code>mp_spawnweaponlist</code></td><td><code>weapon_9mmhandgun</code></td><td>classnames separated by <code>;</code></td><td>Extra weapons given at every spawn.</td></tr><tr id=\"mp-startwithall\"><td><code>mp_startwithall</code></td><td><code>0</code></td><td>0/1</td><td>Spawn with every weapon instead of the normal loadout.</td></tr><tr id=\"mp-spawnprotectiontime\"><td><code>mp_spawnprotectiontime</code></td><td><code>3</code></td><td>seconds, 0 = off</td><td>Invulnerability after spawning (ends early when you attack).</td></tr></tbody></table><p>Weapon, item and rune placement (<code>mp_spawnweapons</code>, <code>mp_spawnitems</code>, <code>mp_allowrunes</code>, <code>mp_weaponstay</code>…) work the same in every mode; see the <a href=\"#/p/cvar-list\">cvar list</a>.</p><h4 id=\"vote-options\">Game options vote</h4><p>Rows that <code>gameoptions.txt</code> offers for <code>ffa</code>:</p><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 / 25 / 50 frags</td><td>no</td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 / 30 / 45 min</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>FFA has no filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>. Everything else can be voted, chained with <code>sv_mutatorlist</code> or added with <code>sv_addmutator</code>; see <a href=\"#/p/mutators\">Mutators</a>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) has no FFA-specific logic: bots roam the waypoints, pick up weapons and items and fight whoever they see. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Every shipped map is a deathmatch map with 24 to 36 <code>info_player_deathmatch</code> spawn points, so all 41 work; <code>mapcycle.txt</code> rotates 39 of them (<code>defroster</code> and <code>quadfrost</code> are not in it). See <a href=\"#/p/maps-list\">Maps</a>.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The cvar defaults for <code>mp_fraglimit</code> and <code>mp_timelimit</code> are 0 (an endless map), but the Create Server dialog (<code>settings.scr</code>) pre-fills 30 frags and 20 minutes.</li><li>The frag limit set for FFA stays in force when the server switches to another mode, and several modes still obey it (see the quirks on <a href=\"#/p/mode-lms\">Battle Royale</a>, <a href=\"#/p/mode-arena\">1 vs. 1</a>, <a href=\"#/p/mode-horde\">Horde</a> and <a href=\"#/p/mode-coldskull\">Cold Skulls</a>).</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Free for All: description and objective text",
+     "summary": "modes/ffa.txt and the Frag 'em objective lines.",
+     "keywords": [
+      "ffa.txt",
+      "frag em"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Free for All: how to start",
+     "summary": "mp_gamemode ffa, the default and the fallback for unknown values.",
+     "keywords": [
+      "mp_gamemode ffa",
+      "default mode",
+      "changelevel"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Free for All: scoring",
+     "summary": "Frag values, first blood, headshot bonus, suicides.",
+     "keywords": [
+      "first blood",
+      "headshot",
+      "suicide",
+      "frag rune",
+      "scoring"
+     ]
+    },
+    {
+     "anchor": "loadout",
+     "name": "Free for All: spawn loadout",
+     "summary": "Fists, a random melee weapon, mp_spawnweaponlist and 68 9mm rounds.",
+     "keywords": [
+      "random melee",
+      "mp_spawnweaponlist",
+      "chainsaw",
+      "knife",
+      "wrench"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Free for All: HUD",
+     "summary": "Objective line, timer, scoreboard and radar in FFA.",
+     "keywords": [
+      "objective",
+      "radar",
+      "timer",
+      "scoreboard"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "Free for All: mp_fraglimit",
+     "summary": "Frags that end the map. The Create Server dialog pre-fills 30.",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Free for All: mp_timelimit",
+     "summary": "Map time limit. The Create Server dialog pre-fills 20.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-spawnweaponlist",
+     "name": "Free for All: mp_spawnweaponlist",
+     "summary": "Extra weapons given at every spawn.",
+     "keywords": [
+      "mp_spawnweaponlist",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-startwithall",
+     "name": "Free for All: mp_startwithall",
+     "summary": "Spawn with every weapon instead of the normal loadout.",
+     "keywords": [
+      "mp_startwithall",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-spawnprotectiontime",
+     "name": "Free for All: mp_spawnprotectiontime",
+     "summary": "Invulnerability after spawning (ends early when you attack).",
+     "keywords": [
+      "mp_spawnprotectiontime",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Free for All: game options vote",
+     "summary": "Frag Limit and Time Limit rows from gameoptions.txt.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Free for All: mutator filter",
+     "summary": "Only the base multiplayer mutator filter applies.",
+     "keywords": [
+      "MutatorAllowed",
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Free for All: bots",
+     "summary": "Bots play ordinary deathmatch.",
+     "keywords": [
+      "grave bot",
+      "bots"
+     ]
+    },
+    {
+     "anchor": "maps",
+     "name": "Free for All: maps",
+     "summary": "All maps support FFA.",
+     "keywords": [
+      "maps",
+      "mapcycle"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Free for All: quirks",
+     "summary": "Default limits and the frag limit carrying over to other modes.",
+     "keywords": [
+      "quirks",
+      "bugs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-teamplay",
+   "title": "Teamplay (Team Deathmatch)",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 210,
+   "summary": "Team deathmatch where your player model is your team; the first team to the frag limit wins.",
+   "keywords": [
+    "teamplay",
+    "team deathmatch",
+    "tdm",
+    "teams",
+    "mp_teamplay",
+    "mp_teamlist",
+    "mp_friendlyfire",
+    "mp_teamoverride",
+    "mp_defaultteam",
+    "CHalfLifeTeamplay",
+    "team kill",
+    "assists",
+    "iceman",
+    "santa",
+    "gina",
+    "frost",
+    "model",
+    "friendly fire",
+    "gamemode 18"
+   ],
+   "html": "<p>Teamplay is team deathmatch: your team is the name of your player model, kills on the other teams score for your team, and the first team to the frag limit wins. It uses Valve's teamplay rules class (<code>CHalfLifeTeamplay</code>, <code>dlls/teamplay_gamerules.cpp</code>) extended with assists, team colours and Cold Ice's HUD.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>teamplay</code> (v1.3 index <code>18</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeTeamplay</code> (picked because the mode sets <code>mp_teamplay 1</code>)</td></tr><tr><th>Name on scoreboard / HUD</th><td>Team Deathmatch (<code>CI_Mode_Teamplay</code>); vote button <code>teamplay</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Teamplay</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>From <code>mp_teamlist</code>, default <code>iceman;santa;gina;frost</code> (four teams)</td></tr><tr><th>Win</th><td>First team whose summed frags reach <code>mp_fraglimit</code>, or the end of <code>mp_timelimit</code></td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/teamplay.txt</code>: <em>\"Frag with your friends on assigned teams!\"</em> Objective lines (<code>objectives.txt</code>, \"teamplay\" block): <code>O_Teamplay</code> \"Teamplay\", <code>O_SelectAnOption</code> \"Select an option\" (shown while you are still in the join menu) and <code>O_DonTHurt</code> \"Don't hurt %s\" with your team name once you play. The text matches the code, except that you are not always \"assigned\": a player whose model is already a valid team joins that team.</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode teamplay\nmp_teamlist \"iceman;santa\"\nmp_fraglimit 50\nmp_friendlyfire 0\nchangelevel frostmill</pre><p>When a map loads in this mode, <code>CWorld::SetGameMode</code> sets <code>mp_teamplay 1</code>, and if <code>mp_teamlist</code> still holds the list a previous mode wrote (<code>buster;ghosts</code>, <code>skeletons;survivors</code> or <code>jesus;santa</code>) it puts back <code>iceman;santa;gina;frost</code>. Every other mode sets <code>mp_teamplay 0</code> on map load, so typing <code>mp_teamplay 1</code> alone does nothing: use <code>mp_gamemode teamplay</code>. The server also runs <code>exec teamplay.cfg</code> on each map load if you create that file (none ships).</p><div class=\"warn\">Do not put <code>mp_teamplay 1</code> in <code>game.cfg</code>: <code>InstallGameRules</code> executes <code>game.cfg</code> after the mode has reset <code>mp_teamplay</code> and checks <code>mp_teamplay</code> before the mode, so every mode would get the plain teamplay rules.</div><div class=\"note\" id=\"vote-bug\"><strong>Voting for Teamplay loads Teamplay (fixed in v1.3).</strong> When Teamplay wins the end-of-game game mode vote or a <code>gamemodes</code> rock-the-vote (including a \"random\" pick that lands on it), the server runs <code>mp_gamemode teamplay</code> and <code>mp_teamplay 1</code> (<code>dlls/multiplay_gamerules.cpp:566-567</code> and <code>1723-1724</code>), and the next map plays Teamplay. In v1.2 it ran <code>mp_gamemode 0</code>, which <code>CWorld::SetGameMode</code> read as Free for All.</div><h3 id=\"teams\">Teams and joining</h3><ul><li>Your team is your player model. When you leave the join menu, a model that is in <code>mp_teamlist</code> puts you on that team (\"[Teamplay] you are on team 'santa'\"); any other model puts you on the team with the fewest players and changes your model to it (\"[Teamplay] assigned to team gina\").</li><li>To switch, change your model to another team name, for example <code>model frost</code> in the console. You are killed and gibbed, with no death counted and no death notice, and join the new team (\"[Teamplay] NAME has changed to team 'frost'\").</li><li>The switch is refused, and your model put back, if the name is not in the list (\"[Teamplay] Can't change team to 'x'\" and \"[Teamplay] Server limits teams to '…'\") or while your spawn protection is still on.</li><li>With fewer than two names in <code>mp_teamlist</code> there is no limit: every model name becomes its own team (Valve's original behaviour).</li><li>If <code>mp_defaultteam</code> is 1 everyone goes to the first team and no changes are allowed (\"[Teamplay] Not allowed to change teams in this game!\"). But see the quirks: the map overwrites this cvar.</li><li>With <code>mp_teamoverride 1</code> a map's worldspawn <code>team</code> key would replace <code>mp_teamlist</code>; no shipped map has one.</li></ul><h3 id=\"rules\">Rules and scoring</h3><ul><li>Killing an enemy: +1 frag (+2 with the frag rune). Killing a teammate: -1 frag, and the kill feed shows a \"teammate\" icon. Suicide or a world death: -1.</li><li>The team score is the sum of its players' frags, recounted after every kill. When any team reaches <code>mp_fraglimit</code>, or <code>mp_timelimit</code> runs out, the map ends.</li><li>With <code>mp_friendlyfire 0</code> (default) teammates cannot hurt you; your own explosives still can. Auto-aim never locks on to teammates.</li><li><strong>Assists</strong> are counted only in team modes: when you are killed, the last other player who hurt you gets an assist if they are on the killer's team. They show in the ASSISTS column. A kill made while your assist count is a non-zero multiple of 3 pays its frags twice (<code>multiplay_gamerules.cpp:3172</code>).</li><li>First blood, headshot bonus, spawn protection and dropped weapons work as in <a href=\"#/p/mode-ffa\">Free for All</a>.</li></ul><h3 id=\"loadout\">Loadout</h3><p>The standard loadout: fists, the <a href=\"#/p/weapon-crowbar\">crowbar</a>, the weapons in <code>mp_spawnweaponlist</code> (default the <a href=\"#/p/weapon-glock\">Glock</a>) and 68 rounds of 9mm.</p><h3 id=\"hud\">HUD and team colours</h3><p>The objective panel reads \"Teamplay\" / \"Don't hurt <em>team</em>\". The scoreboard groups players under \"Teams\" and shows an ASSISTS column. Team colours come from the team's position in <code>mp_teamlist</code>: the first team is blue, the second red, the third yellow, the fourth green. They colour the radar dots, the in-world indicators above teammates, your HUD and the sleeves of the HEV view-model hands.</p><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-teamlist\"><td><code>mp_teamlist</code></td><td><code>iceman;santa;gina;frost</code></td><td>model names separated by <code>;</code></td><td>The valid teams. Read once when the map starts. The Create Server dialog pre-fills <code>iceman;commando</code>.</td></tr><tr id=\"mp-friendlyfire\"><td><code>mp_friendlyfire</code></td><td><code>0</code></td><td>0/1</td><td>Lets teammates damage each other.</td></tr><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>0 = none</td><td>Team score that ends the map.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit.</td></tr><tr id=\"mp-teamoverride\"><td><code>mp_teamoverride</code></td><td><code>1</code></td><td>0/1</td><td>Lets a map's worldspawn <code>team</code> key replace <code>mp_teamlist</code>.</td></tr><tr id=\"mp-defaultteam\"><td><code>mp_defaultteam</code></td><td><code>0</code></td><td>0/1</td><td>Puts everyone on the first team and locks teams. Overwritten on every map load (see quirks).</td></tr><tr id=\"mp-teamplay\"><td><code>mp_teamplay</code></td><td><code>0</code></td><td>0/1</td><td>Selects the teamplay rules; set to 1 by this mode and to 0 by every other mode.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 / 25 / 50 frags</td><td>no</td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 / 30 / 45 min</td><td>no</td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off / On</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>No filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) reads <code>mp_teamplay</code> and treats the model names of <code>mp_teamlist</code> as teams, so bots do not shoot teammates. There is no objective logic beyond that: they play team deathmatch. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Teams spawn on the same <code>info_player_deathmatch</code> points as in FFA (there are no team spawn points), so every map works; medium and large maps (for example <code>frostmill</code>, <code>overflow</code>, <code>thetemple</code>) suit four teams best.</p><h3 id=\"quirks\">Quirks</h3><ul><li><code>mp_defaultteam</code> is rewritten on every map load from the map's worldspawn \"force teams\" flag (spawnflag 4, <code>dlls/world.cpp:733-741</code>). No shipped map sets it, so a value you set is always reset to 0.</li><li>The Create Server dialog's \"Valid Teams\" field defaults to <code>iceman;commando</code> (<code>settings.scr</code>), not the cvar default <code>iceman;santa;gina;frost</code>.</li><li>Teamplay runs its own <code>Think</code>, which does not re-send the round timer: changing <code>mp_timelimit</code> during a map ends the map at the new time but does not update the HUD timer of players already connected.</li><li>A model change is refused during spawn protection (the check is for god mode), so you may have to wait three seconds after spawning to switch teams.</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Teamplay: description and objective text",
+     "summary": "modes/teamplay.txt and the Teamplay objective lines.",
+     "keywords": [
+      "teamplay.txt",
+      "dont hurt"
+     ]
+    },
+    {
+     "anchor": "vote-bug",
+     "name": "Teamplay: the Teamplay vote (fixed in v1.3)",
+     "summary": "A won Teamplay vote now loads Teamplay; in v1.2 it loaded Free for All.",
+     "keywords": [
+      "vote",
+      "bug",
+      "mp_gamemode 0",
+      "rtv"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Teamplay: how to start",
+     "summary": "mp_gamemode teamplay; mp_teamplay is set by the mode.",
+     "keywords": [
+      "mp_gamemode teamplay",
+      "mp_teamplay",
+      "teamplay.cfg"
+     ]
+    },
+    {
+     "anchor": "teams",
+     "name": "Teamplay: teams and team changes",
+     "summary": "Teams are model names from mp_teamlist; change with the model command.",
+     "keywords": [
+      "model",
+      "team change",
+      "mp_teamlist",
+      "join team",
+      "switch team"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Teamplay: scoring and friendly fire",
+     "summary": "Team frags, team kills, friendly fire and assists.",
+     "keywords": [
+      "team kill",
+      "teamkill",
+      "assists",
+      "mp_friendlyfire",
+      "friendly fire"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Teamplay: HUD and team colours",
+     "summary": "Objective panel, assists column, team colours on radar and sleeves.",
+     "keywords": [
+      "team colors",
+      "radar",
+      "sleeves",
+      "scoreboard"
+     ]
+    },
+    {
+     "anchor": "mp-teamlist",
+     "name": "Teamplay: mp_teamlist",
+     "summary": "The valid teams. Read once when the map starts. The Create Server dialog pre-fills iceman;commando.",
+     "keywords": [
+      "mp_teamlist",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-friendlyfire",
+     "name": "Teamplay: mp_friendlyfire",
+     "summary": "Lets teammates damage each other.",
+     "keywords": [
+      "mp_friendlyfire",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "Teamplay: mp_fraglimit",
+     "summary": "Team score that ends the map.",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Teamplay: mp_timelimit",
+     "summary": "Map time limit.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-teamoverride",
+     "name": "Teamplay: mp_teamoverride",
+     "summary": "Lets a map's worldspawn team key replace mp_teamlist.",
+     "keywords": [
+      "mp_teamoverride",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-defaultteam",
+     "name": "Teamplay: mp_defaultteam",
+     "summary": "Puts everyone on the first team and locks teams. Overwritten on every map load (see quirks).",
+     "keywords": [
+      "mp_defaultteam",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-teamplay",
+     "name": "Teamplay: mp_teamplay",
+     "summary": "Selects the teamplay rules; set to 1 by this mode and to 0 by every other mode.",
+     "keywords": [
+      "mp_teamplay",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Teamplay: game options vote",
+     "summary": "Frag Limit, Time Limit and Friendly Fire rows.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Teamplay: mutator filter",
+     "summary": "Only the base mutator filter applies.",
+     "keywords": [
+      "mutators",
+      "MutatorAllowed"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Teamplay: bots",
+     "summary": "Bots read teams from mp_teamlist and play team deathmatch.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Teamplay: quirks",
+     "summary": "mp_defaultteam reset, settings.scr team list, timer, team change during spawn protection.",
+     "keywords": [
+      "quirks",
+      "bugs",
+      "mp_defaultteam"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-arena",
+   "title": "1 vs. 1 Arena",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 220,
+   "summary": "Round-based duels: two players fight to the round frag limit, the winner stays on against the next challenger.",
+   "keywords": [
+    "arena",
+    "1 vs 1",
+    "1v1",
+    "one on one",
+    "duel",
+    "champion",
+    "challenger",
+    "rounds",
+    "mp_roundfraglimit",
+    "mp_roundtimelimit",
+    "mp_roundlimit",
+    "mp_roundwaittime",
+    "CHalfLifeArena",
+    "round based",
+    "spectate",
+    "gamemode 1"
+   ],
+   "html": "<p>1 vs. 1 Arena is a round-based duel mode: two players fight while everyone else watches, the first to the round frag limit wins the round, and the winner stays in to face the next challenger. The code is <code>CHalfLifeArena</code> in <code>dlls/arena_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>arena</code> (v1.3 index <code>1</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeArena</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>1 vs. 1 (<code>CI_Mode_Arena</code>); vote button <code>arena</code>; Create Server \"1 vs. 1 Arena\"</td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Arena</td></tr><tr><th>Round based</th><td>Yes: one duel per round</td></tr><tr><th>Teams</th><td>The champion is \"blue\", the challenger \"red\"; everyone else spectates</td></tr><tr><th>Round win</th><td>First to <code>mp_roundfraglimit</code> frags (default 5), or most frags when <code>mp_roundtimelimit</code> ends</td></tr><tr><th>Match end</th><td>After <code>mp_roundlimit</code> rounds (default 10), or <code>mp_timelimit</code></td></tr><tr><th>Players needed</th><td>2</td></tr></table><h3 id=\"description\">What the game says, and what the code does</h3><p><code>modes/arena.txt</code>: <em>\"Two potential victors are selected to battle at random. Be the last to stand and receive a round win! If time runs out, the person with the most frags wins.\"</em></p><p>The pairing is random only in the first round; afterwards the winner stays. And nobody has to be \"the last to stand\": both duelists respawn, and the round goes to whoever first reaches <code>mp_roundfraglimit</code> frags. <code>server_commands.txt</code> describes it correctly (\"battle to a frag limit\"). Objective lines (<code>objectives.txt</code>, \"arena\" block): \"1 vs. 1\", \"Round %s of %s\", \"Defeat %s\", \"Frags to go: %s\", \"They need: %s\", \"You need: %s\", \"You Defeated %s!\", \"You are the WINNER!\", \"Win by highest frags at time limit\", \"%s is the victor!\", \"Arena finished\", \"Time is up!\", \"Match ends in a draw!\", \"Waiting for other players\", \"%s Rounds\".</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode arena\nmp_roundfraglimit 5\nmp_roundtimelimit 3\nmp_roundlimit 10\nchangelevel frozen_bunker</pre><p>The server runs <code>exec arena.cfg</code> on each map load if that file exists (none ships), before the rules start, so it is the place for arena-only settings. See <a href=\"#/p/game-modes\">Game modes</a> for votes and the Create Server dialog.</p><h3 id=\"flow\">How a round runs</h3><ol><li><strong>Waiting.</strong> Everyone is held in spectator mode. With fewer than two players who chose to play, the objective reads \"1 vs. 1 / Waiting for other players / N Rounds\". With two or more, the centre of the screen counts down \"Battle will begin in N\" for <code>mp_roundwaittime</code> seconds plus the 5-second countdown. Leftover grenades, mines, satchels, runes, weapon boxes, bodies and decals are cleared and chargers refilled.</li><li><strong>Countdown.</strong> \"Prepare for Arena battle\" 5…1, with the voice counting five, four, three and \"prepare to fight\".</li><li><strong>Pairing.</strong> The first round draws two random players. After that the last winner (the champion) is player 1 and faces a challenger drawn from a pool of the other players; each player is drawn once before the pool is rebuilt, so everybody gets a turn. The champion is the \"blue\" duelist, the challenger \"red\". Frags and deaths of both are reset. Everyone sees a banner \"<em>A (wins) Vs. B (wins)</em> / The fight has begun!\".</li><li><strong>The duel.</strong> Both duelists respawn after dying as long as the other still needs at least one frag. Anyone else who is alive is sent to spectator. Mutators, paused between rounds, resume.</li><li><strong>Round end.</strong> A duelist reaching <code>mp_roundfraglimit</code> wins (\"<em>X is the victor!</em>\", \"Arena finished\"). If the opponent leaves or goes to spectator for more than a second, the one left wins. If the round timer (<code>mp_roundtimelimit</code>, with 30, 15 and 3 second warnings in chat) runs out, the duelist with more frags wins, even with a negative score (\"Time is Up: X is the Victor!\"); equal frags give \"Time is Up: Match ends in a draw!\" and no winner.</li><li><strong>Reward.</strong> The winner gets a round win (the Score column), a celebration, the \"outstanding\" voice for everyone, and chat lines \"[Game] X has won round #n of m!\" and \"[Game] X record is W for P [pct%]\". A draw or both players leaving plays \"humiliating defeat\". Three seconds later the next round starts waiting.</li></ol><p>When <code>mp_roundlimit</code> rounds have been played the map ends (0 means no limit). Late joiners are told \"You will play next round\".</p><h3 id=\"loadout\">Loadout and items</h3><p>Duelists get the standard loadout (fists, <a href=\"#/p/weapon-crowbar\">crowbar</a>, <code>mp_spawnweaponlist</code>, 68 9mm rounds) and spawn protection. Map weapons, items and runes are as in FFA. First blood is switched off in this mode.</p><h3 id=\"hud\">HUD, sounds and radar</h3><ul><li>Duelists: \"Defeat <em>opponent</em>\" / \"Frags to go: n\" (or \"Frags to go: No limit\") / \"Round x of y\"; after each kill \"They need: n\" with a progress bar and \"You need: n\", then \"You Defeated X!\" and \"You are the WINNER!\". With no round frag limit the last line is \"Win by highest frags at time limit\".</li><li>Spectators: \"1 vs. 1: Round x of y\" with both names and their health/armour, for example <code>Frosty (100/50) vs. Gina (34/0)</code>, and \"First to N frags\".</li><li>The round timer shows while a duel runs. The scoreboard groups the two duelists by team and shows round wins in the Score column.</li><li>Radar: the duelists are drawn as large red and blue dots (<code>RADAR_ARENA_RED</code>/<code>BLUE</code>).</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-roundfraglimit\"><td><code>mp_roundfraglimit</code></td><td><code>5</code></td><td>frags, 0 = none</td><td>Frags that win a duel. Negative values count as 0.</td></tr><tr id=\"mp-roundtimelimit\"><td><code>mp_roundtimelimit</code></td><td><code>5</code></td><td>minutes, 0 = none</td><td>Length of a duel.</td></tr><tr id=\"mp-roundlimit\"><td><code>mp_roundlimit</code></td><td><code>10</code></td><td>rounds, 0 = none</td><td>Rounds before the map ends.</td></tr><tr id=\"mp-roundwaittime\"><td><code>mp_roundwaittime</code></td><td><code>10</code></td><td>seconds</td><td>Wait before the countdown. The Create Server dialog pre-fills 15.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit; ends the match even mid-duel.</td></tr><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>frags</td><td>Still checked in this mode (see quirks).</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 / 10 / 15 rounds</td><td>no</td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>2 / 3 / 5 min</td><td>no</td></tr><tr><td>Round Fraglimit</td><td><code>mp_roundfraglimit</code></td><td>1 / 3 / 10 frags</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>Arena has no filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>. Running mutators are paused between duels and resumed when the fight begins.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) treats the red and blue duelists as teams. In a duel a bot heads straight for its opponent, ignores item pickups and keeps hunting for five seconds after losing sight of them. Bots always join, so a server with one human and one bot will run duels. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Two players on a big map spend the round searching, so the small maps of <code>mapcycle.txt</code> suit best: <code>depot</code>, <code>frosty</code>, <code>frozen_bunker</code>, <code>furrow</code>, <code>glacialcore</code>, <code>glupshitto</code>, <code>snowyard</code>, <code>stalkyard2</code>, <code>suspension</code>, <code>training</code>. No special entities are needed.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The map frag limit is not switched off for this mode (<code>multiplay_gamerules.cpp:936-941</code> clears it only for Busters, CtC, CTF, Cold Spot and GunGame). If <code>mp_fraglimit</code> is above 0 and not higher than <code>mp_roundfraglimit</code>, the first duelist to reach it ends the whole map.</li><li>With both <code>mp_roundfraglimit 0</code> and <code>mp_roundtimelimit 0</code> a duel never ends (until <code>mp_timelimit</code>).</li><li><code>modes/arena.txt</code> says \"Be the last to stand\"; the code uses a frag limit (see above).</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "1 vs. 1: description vs code",
+     "summary": "arena.txt says last to stand; the code uses a round frag limit and keeps the champion.",
+     "keywords": [
+      "arena.txt",
+      "last to stand"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "1 vs. 1: how to start",
+     "summary": "mp_gamemode arena and the round cvars.",
+     "keywords": [
+      "mp_gamemode arena",
+      "arena.cfg"
+     ]
+    },
+    {
+     "anchor": "flow",
+     "name": "1 vs. 1: round flow",
+     "summary": "Waiting, countdown, champion and challenger pool, duel, round end.",
+     "keywords": [
+      "champion",
+      "challenger",
+      "round",
+      "countdown",
+      "respawn",
+      "draw"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "1 vs. 1: HUD and sounds",
+     "summary": "Objective lines for duelists and spectators, banner, voices.",
+     "keywords": [
+      "objective",
+      "banner",
+      "outstanding",
+      "humiliating defeat"
+     ]
+    },
+    {
+     "anchor": "mp-roundfraglimit",
+     "name": "1 vs. 1 Arena: mp_roundfraglimit",
+     "summary": "Frags that win a duel. Negative values count as 0.",
+     "keywords": [
+      "mp_roundfraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundtimelimit",
+     "name": "1 vs. 1 Arena: mp_roundtimelimit",
+     "summary": "Length of a duel.",
+     "keywords": [
+      "mp_roundtimelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundlimit",
+     "name": "1 vs. 1 Arena: mp_roundlimit",
+     "summary": "Rounds before the map ends.",
+     "keywords": [
+      "mp_roundlimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundwaittime",
+     "name": "1 vs. 1 Arena: mp_roundwaittime",
+     "summary": "Wait before the countdown. The Create Server dialog pre-fills 15.",
+     "keywords": [
+      "mp_roundwaittime",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "1 vs. 1 Arena: mp_timelimit",
+     "summary": "Map time limit; ends the match even mid-duel.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "1 vs. 1 Arena: mp_fraglimit",
+     "summary": "Still checked in this mode (see quirks).",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "1 vs. 1: game options vote",
+     "summary": "Round Limit, Round Timelimit and Round Fraglimit rows.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "1 vs. 1: mutators",
+     "summary": "Base filter only; mutators pause between rounds.",
+     "keywords": [
+      "mutators",
+      "pause"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "1 vs. 1: bots",
+     "summary": "Bots chase the opponent and skip items.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "1 vs. 1: quirks",
+     "summary": "mp_fraglimit still applies; endless duels; mode text.",
+     "keywords": [
+      "quirks",
+      "bugs",
+      "mp_fraglimit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-lms",
+   "title": "Battle Royale (Last Man Standing)",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 230,
+   "summary": "Round-based survival with lives and a shrinking green safe zone; the last player or team with lives wins.",
+   "keywords": [
+    "lms",
+    "battle royale",
+    "battle royal",
+    "royale",
+    "last man standing",
+    "lives",
+    "safe spot",
+    "safe zone",
+    "green zone",
+    "safespot",
+    "mp_startwithlives",
+    "mp_royaleteam",
+    "mp_royaledamage",
+    "shrinking zone",
+    "CHalfLifeLastManStanding",
+    "team royale",
+    "gamemode 2"
+   ],
+   "html": "<p>Battle Royale (code name <code>lms</code>, \"last man standing\") is a round-based survival mode: everyone starts the round with a few lives, a green safe zone shrinks around a random spawn point, and the last player, or by default the last team, with lives left wins the round. The code is <code>CHalfLifeLastManStanding</code> in <code>dlls/lms_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>lms</code> (v1.3 index <code>2</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeLastManStanding</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Battle Royale (<code>CI_Mode_Lms</code>); vote button <code>lms</code>; Create Server \"Battle Royal\"</td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Battle Royale</td></tr><tr><th>Round based</th><td>Yes</td></tr><tr><th>Teams</th><td>By default two teams, blue (model <code>iceman</code>) and red (<code>santa</code>); free-for-all with <code>mp_royaleteam 0</code></td></tr><tr><th>Lives</th><td><code>mp_startwithlives</code> (default 5), kept in the frags column</td></tr><tr><th>Round win</th><td>Last player (or team) with lives; on time-out the most lives</td></tr><tr><th>Match end</th><td><code>mp_roundlimit</code> rounds (default 10) or <code>mp_timelimit</code></td></tr><tr><th>Players needed</th><td>2</td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/lms.txt</code>: <em>\"Start with a set number of lives and battle. Stay in the shrinking green zone, otherwise take damage. Be the last to stand in the round and receive a round win! If time runs out, the person with the most lives wins.\"</em></p><p>That is accurate for <code>mp_royaleteam 0</code>. It does not mention that the default (<code>mp_royaleteam 1</code>) is a team game, where a team wins when the other team has no lives left and a time-out compares the teams' summed lives. Objective lines (\"lms\" block): \"Battle Royale\", \"Red left: %s\", \"Blue left: %s\", \"Players alive: %s\", \"Lives left: %s\", \"%s is the winner!\", \"Red team wins!\", \"Blue team wins!\", plus the shared \"Round %s of %s\", \"Waiting for other players\", \"Time is up!\", \"Match ends in a draw!\".</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode lms\nmp_royaleteam 0        // free-for-all\nmp_startwithlives 3\nmp_roundtimelimit 5\nchangelevel canyon</pre><p><code>mp_royaleteam</code> is read once when the rules start, so set it before the map loads (an <code>lms.cfg</code>, executed on every Battle Royale map load, works). The vote row for it restarts the map.</p><h3 id=\"flow\">Round flow</h3><ol><li>Everyone waits as a spectator (\"Battle will begin in N\", <code>mp_roundwaittime</code> plus 5 seconds; the map is cleaned of leftovers). One player alone sees \"Battle Royale / Waiting for other players\".</li><li>Countdown \"Prepare for Battle Royale\" 5…1; at 3 the voice says \"pick up your weapons and fight\".</li><li>All committed players spawn with <code>mp_startwithlives</code> lives: \"Battle Royale has begun!\". A second later a banner: \"You're on Team Red!\" / \"You're on Team Blue!\" (or \"Battle Royale\") and \"Fight your enemies, keep in the safe spot (the green box)!\". The safe spot moves to a new random spawn point one second into the round.</li><li>Each death costs a life (see below). At zero lives: \"[Royale] X has been eliminated from the round!\", the \"humiliating defeat\" voice for that player, and after three seconds they become a spectator until the next round.</li><li>The round ends when one player (or one team) is left with lives, or when <code>mp_roundtimelimit</code> runs out.</li></ol><h3 id=\"lives\">Lives and scoring</h3><ul><li>Your lives are your frags: the scoreboard column is titled \"Lives\". Kills earn nothing (<code>IPointsForKill</code> returns 0) and first blood is switched off.</li><li>Killed by another player: -1 life. Suicide or a world death (falling, <code>trigger_hurt</code>, the safe-zone damage): also -1, from the base rules.</li><li>Under the <a data-search=\"pacifist\"><code>pacifist</code></a>, <a data-search=\"fragswap\"><code>fragswap</code></a> and <a data-search=\"revive\"><code>revive</code></a> (pending revive) mutators a player kill does not take a life.</li><li>You respawn (with spawn protection and the standard loadout) as long as you have a life left.</li><li>The frag rune never spawns in this mode; the other runes do.</li></ul><h3 id=\"safe-spot\">The safe spot (green zone)</h3><p>The safe spot is a runtime entity <code>safespot</code> drawn with <code>models/coldspot.mdl</code>, scaled by its size on the client. It appears two seconds after the map starts (\"[Royale] The safe spot has appeared!\") on a random <code>info_player_deathmatch</code>, and moves to another random one at the start of each round.</p><ul><li>Its radius is 256 units × its size. Each round starts at size 8 (2048 units) and loses one step every <code>mp_roundtimelimit</code> × 60 / 15 seconds (20 seconds at the default 5 minutes) down to size 1 (256 units). Each shrink plays a siren and prints \"[Royale] The safe spot has shrunk!\".</li><li>Every 2 seconds each living player in the round is checked. Outside: 2 damage (shock), a centre message \"Taking damage - find the green zone!\", a blood puff and a switch to third-person view (with the <code>cam_danger</code> icon) until you are back inside. Inside: +2 health, up to your maximum.</li><li>With <code>mp_royaledamage 0</code> the zone still shrinks and shows, but neither hurts nor heals.</li><li>After a round ends the zone pauses for 5 seconds; during intermission it is removed.</li><li>The radar shows it as a large green dot, and (with <code>cl_radar 2</code>) an on-screen marker with the distance.</li></ul><table class=\"cmds\"><thead><tr><th>Size</th><th>Radius (units)</th><th>Reached after (5-minute rounds)</th></tr></thead><tbody><tr><td>8</td><td>2048</td><td>0 s</td></tr><tr><td>7</td><td>1792</td><td>20 s</td></tr><tr><td>6</td><td>1536</td><td>40 s</td></tr><tr><td>5</td><td>1280</td><td>60 s</td></tr><tr><td>4</td><td>1024</td><td>80 s</td></tr><tr><td>3</td><td>768</td><td>100 s</td></tr><tr><td>2</td><td>512</td><td>120 s</td></tr><tr><td>1</td><td>256</td><td>140 s</td></tr></tbody></table><h3 id=\"teams\">Team Battle Royale</h3><ul><li>With <code>mp_royaleteam 1</code> (default) each player entering a round goes to the team with fewer players already in the round (ties go to blue): blue uses the <code>iceman</code> model, red <code>santa</code>. Chat says \"[Royale] You're on team 'blue'\". Your own model is saved and put back at the end of the map.</li><li>To switch, change model: <code>model santa</code> for red, <code>model iceman</code> for blue. You die (without losing a life) and change sides; other models are refused (\"[Royale] Server limits teams to 'iceman (blue), santa (red)'\").</li><li>Teammates cannot hurt each other unless <code>mp_friendlyfire 1</code>; auto-aim skips them.</li><li>A team wins when no player of the other team has lives: \"Red team wins!\" or \"Blue team wins!\". Each winning player still in the round gets a round win, a celebration and the \"you are the last man standing\" voice. If both teams die at once: \"Both teams eliminated - Draw!\".</li><li>On time-out the team with more remaining lives (summed) wins (\"Time is Up: Red team wins!\"); equal lives give a draw.</li></ul><h3 id=\"ffa-variant\">Free-for-all Battle Royale</h3><p>With <code>mp_royaleteam 0</code> everyone is on the scoreboard group \"Active\". The last player with lives wins: \"<em>X</em> is standing!\", a round win, \"[Game] X has won round #n of m!\" and the last-man-standing voice. If nobody is left: \"No player is standing!\". On time-out the player with the most lives (at least 1) wins (\"Time is Up: X is the Victor!\"); a tie is a draw.</p><h3 id=\"hud\">HUD</h3><ul><li>Players: the enemy count (\"Blue left: n\" or \"Red left: n\", or \"Players alive: n\" with a bar in free-for-all) and \"Lives left: n\".</li><li>Spectators: \"Red left / Blue left\", or \"Players alive: n / Round x of y\".</li><li>At the end: \"<em>X</em> is the winner!\". The round timer runs during a round, with 30/15/3 second warnings.</li><li>Scoreboard: \"Lives\" instead of \"Frags\", round wins in the Score column.</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-startwithlives\"><td><code>mp_startwithlives</code></td><td><code>5</code></td><td>lives</td><td>Lives each player gets at the start of a round.</td></tr><tr id=\"mp-royaleteam\"><td><code>mp_royaleteam</code></td><td><code>1</code></td><td>0/1</td><td>Two teams (1) or free-for-all (0). Read when the map starts.</td></tr><tr id=\"mp-royaledamage\"><td><code>mp_royaledamage</code></td><td><code>1</code></td><td>0/1</td><td>Damage outside and healing inside the safe spot.</td></tr><tr id=\"mp-roundtimelimit\"><td><code>mp_roundtimelimit</code></td><td><code>5</code></td><td>minutes</td><td>Round length; also sets the shrink interval (1/15 of it).</td></tr><tr id=\"mp-roundlimit\"><td><code>mp_roundlimit</code></td><td><code>10</code></td><td>rounds, 0 = none</td><td>Rounds before the map ends.</td></tr><tr id=\"mp-roundwaittime\"><td><code>mp_roundwaittime</code></td><td><code>10</code></td><td>seconds</td><td>Wait before the countdown.</td></tr><tr id=\"mp-friendlyfire\"><td><code>mp_friendlyfire</code></td><td><code>0</code></td><td>0/1</td><td>Team damage in team mode.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 / 10 / 15 rounds</td><td>no</td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>2 / 3 / 5 min</td><td>no</td></tr><tr><td>Start With Lives</td><td><code>mp_startwithlives</code></td><td>1 / 5 / 10 lives</td><td>yes</td></tr><tr><td>Royale Teamplay</td><td><code>mp_royaleteam</code></td><td>Off / On</td><td>yes</td></tr><tr><td>Outside Safe Damage</td><td><code>mp_royaledamage</code></td><td>Off / On</td><td>no</td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off / On</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>No filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>. Mutators pause between rounds and resume when a round begins.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) has a Battle Royale brain. Each bot re-evaluates its role about every 0.75 seconds: <em>survivor</em> or <em>retreater</em> (run to the zone centre; the retreater also breaks off fights), <em>holder</em> (stay inside, face the nearest intruder) or <em>hunter</em> (rush an enemy inside the zone). Bots spread around the centre instead of stacking, re-route when the zone shrinks or moves, and skip item detours. The team roles are used only with <code>mp_royaleteam 1</code>. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>The zone starts 2048 units wide, which covers small maps entirely (all spawn points of <code>suspension</code> lie within 1168 units of each other), so the squeeze only starts after a few steps there. The large and mega maps of <code>mapcycle.txt</code> suit best: <code>bounce2</code>, <code>catacombs</code>, <code>chillworks</code>, <code>cryotamination</code>, <code>focus</code>, <code>frost_party</code>, <code>rimewaste</code>, <code>thetemple</code>, <code>canyon</code>, <code>drift</code>, <code>frostfire</code>, <code>snow_camp</code>. The zone only uses <code>info_player_deathmatch</code>; without one the server logs \"[Royale] No info_player_deathmatch found\".</p><h3 id=\"quirks\">Quirks</h3><ul><li>Lives are frags, and the base frag-limit check still runs in this mode. If <code>mp_fraglimit</code> is above 0 and not higher than <code>mp_startwithlives</code>, the map ends the moment a round starts. Frag limits voted for other modes stay set, so a Snowball \"5 frags\" vote followed by Battle Royale with 5 lives ends the map at once. Set <code>mp_fraglimit 0</code> in <code>lms.cfg</code>.</li><li>When your model does not match your team, the console says \"To change, type 'join_blue'\" (or <code>join_red</code>), but those commands only work in CTF, Cold Spot and Kick the Snowball (<code>dlls/client.cpp:2036-2066</code>). Use <code>model iceman</code> / <code>model santa</code>.</li><li>With <code>mp_roundtimelimit 0</code> rounds have no timer and the zone shrinks on every check (about every 1.5 seconds), down to 256 units in roughly ten seconds.</li><li>The Create Server dialog spells the mode \"Battle Royal\".</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Battle Royale: description vs code",
+     "summary": "lms.txt describes the free-for-all variant; teams are the default.",
+     "keywords": [
+      "lms.txt",
+      "last man standing"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Battle Royale: how to start",
+     "summary": "mp_gamemode lms; set mp_royaleteam before the map loads.",
+     "keywords": [
+      "mp_gamemode lms",
+      "lms.cfg"
+     ]
+    },
+    {
+     "anchor": "flow",
+     "name": "Battle Royale: round flow",
+     "summary": "Wait, countdown, spawn with lives, elimination, round end.",
+     "keywords": [
+      "round",
+      "countdown",
+      "eliminated"
+     ]
+    },
+    {
+     "anchor": "lives",
+     "name": "Battle Royale: lives",
+     "summary": "Lives are stored as frags; every death costs one.",
+     "keywords": [
+      "lives",
+      "mp_startwithlives",
+      "frags"
+     ]
+    },
+    {
+     "anchor": "safe-spot",
+     "name": "Battle Royale: safe spot",
+     "summary": "Shrinking green zone: radius, shrink timing, damage outside, healing inside.",
+     "keywords": [
+      "safe spot",
+      "green zone",
+      "safespot",
+      "shrink",
+      "zone damage",
+      "mp_royaledamage",
+      "siren"
+     ]
+    },
+    {
+     "anchor": "teams",
+     "name": "Battle Royale: team mode",
+     "summary": "Blue (iceman) vs red (santa), team balancing, switching, team win.",
+     "keywords": [
+      "mp_royaleteam",
+      "team royale",
+      "blue",
+      "red",
+      "iceman",
+      "santa"
+     ]
+    },
+    {
+     "anchor": "ffa-variant",
+     "name": "Battle Royale: free-for-all variant",
+     "summary": "mp_royaleteam 0: last player standing wins.",
+     "keywords": [
+      "free for all",
+      "standing"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Battle Royale: HUD",
+     "summary": "Objective lines, lives column, timer.",
+     "keywords": [
+      "objective",
+      "scoreboard"
+     ]
+    },
+    {
+     "anchor": "mp-startwithlives",
+     "name": "Battle Royale: mp_startwithlives",
+     "summary": "Lives each player gets at the start of a round.",
+     "keywords": [
+      "mp_startwithlives",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-royaleteam",
+     "name": "Battle Royale: mp_royaleteam",
+     "summary": "Two teams (1) or free-for-all (0). Read when the map starts.",
+     "keywords": [
+      "mp_royaleteam",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-royaledamage",
+     "name": "Battle Royale: mp_royaledamage",
+     "summary": "Damage outside and healing inside the safe spot.",
+     "keywords": [
+      "mp_royaledamage",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundtimelimit",
+     "name": "Battle Royale: mp_roundtimelimit",
+     "summary": "Round length; also sets the shrink interval (1/15 of it).",
+     "keywords": [
+      "mp_roundtimelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundlimit",
+     "name": "Battle Royale: mp_roundlimit",
+     "summary": "Rounds before the map ends.",
+     "keywords": [
+      "mp_roundlimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundwaittime",
+     "name": "Battle Royale: mp_roundwaittime",
+     "summary": "Wait before the countdown.",
+     "keywords": [
+      "mp_roundwaittime",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-friendlyfire",
+     "name": "Battle Royale: mp_friendlyfire",
+     "summary": "Team damage in team mode.",
+     "keywords": [
+      "mp_friendlyfire",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Battle Royale: game options vote",
+     "summary": "Six vote rows for lms in gameoptions.txt.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Battle Royale: mutators",
+     "summary": "Base filter only; paused between rounds.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Battle Royale: bots",
+     "summary": "Bot roles survivor, retreater, holder, hunter.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Battle Royale: quirks",
+     "summary": "mp_fraglimit ends the map, join_blue hint, roundtimelimit 0.",
+     "keywords": [
+      "quirks",
+      "bugs",
+      "join_blue",
+      "mp_fraglimit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-gungame",
+   "title": "GunGame",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 240,
+   "summary": "Weapon race through 49 weapons: each kill gives the next gun, a kill with the final knife wins.",
+   "keywords": [
+    "gungame",
+    "gun game",
+    "arms race",
+    "weapon race",
+    "levels",
+    "level up",
+    "knife",
+    "golden knife",
+    "steal",
+    "mp_ggfrags",
+    "mp_ggstartlevel",
+    "mp_ggsteallevel",
+    "mp_ggsuicide",
+    "CHalfLifeGunGame",
+    "weapon list",
+    "gamemode 9"
+   ],
+   "html": "<p>GunGame is a weapon race: everyone starts with the same weapon, every kill (or every <code>mp_ggfrags</code> kills) swaps it for the next one on a fixed list of 49, and the first player to score a kill with the last weapon, a golden knife, wins the map. The code is <code>CHalfLifeGunGame</code> in <code>dlls/gungame_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>gungame</code> (v1.3 index <code>9</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeGunGame</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Gun Game (<code>CI_Mode_Gungame</code>); vote button <code>gungame</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered GunGame</td></tr><tr><th>Round based</th><td>No: one race per map</td></tr><tr><th>Teams</th><td>None</td></tr><tr><th>Win</th><td>A kill with the knife on level 49; otherwise the map ends at <code>mp_timelimit</code>. <code>mp_fraglimit</code> is ignored.</td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/gungame.txt</code>: <em>\"All players start with the same weapon. Get a new weapon each time they frag an enemy. The first player to get a frag with every weapon wins the match.\"</em> That is right with the defaults. It changes with <code>mp_ggfrags</code> (several kills per weapon), <code>mp_ggstartlevel</code> (start further up the list) and knife steals. Objective lines (\"gungame\" block): \"Gungame\", \"Get through your weapon list\", \"Next is %s\", \"GunGame in progress\", \"Top level is %s [%s of %s]\", \"GunGame complete\", \"The winner is %s!\", and \"Your progress: %s of %s\" (shared with Cold Skulls).</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode gungame\nmp_ggfrags 2\nmp_ggsteallevel 1\nmp_timelimit 30\nchangelevel snowtransit</pre><p>An optional <code>gungame.cfg</code> is executed on each GunGame map load.</p><h3 id=\"levels\">The 49 levels</h3><p>The list is <code>g_WeaponId[]</code>: pistols and SMGs, long guns, heavy weapons, throwables, then melee, ending with the knife (in this mode every knife view model is drawn with the gold skin). Level N is shown as \"N of 49\".</p><table class=\"cmds\"><thead><tr><th>Level</th><th>Weapon</th><th>Group</th></tr></thead><tbody><tr id=\"level-1\"><td>1</td><td><a href=\"#/p/weapon-glock\"><code>weapon_9mmhandgun</code></a></td><td>hand</td></tr><tr id=\"level-2\"><td>2</td><td><a href=\"#/p/weapon-dual-glock\"><code>weapon_dual_glock</code></a></td><td>hand</td></tr><tr id=\"level-3\"><td>3</td><td><a href=\"#/p/weapon-deagle\"><code>weapon_deagle</code></a></td><td>hand</td></tr><tr id=\"level-4\"><td>4</td><td><a href=\"#/p/weapon-dual-deagle\"><code>weapon_dual_deagle</code></a></td><td>hand</td></tr><tr id=\"level-5\"><td>5</td><td><a href=\"#/p/weapon-python\"><code>weapon_python</code></a></td><td>hand</td></tr><tr id=\"level-6\"><td>6</td><td><a href=\"#/p/weapon-mag60\"><code>weapon_mag60</code></a></td><td>hand</td></tr><tr id=\"level-7\"><td>7</td><td><a href=\"#/p/weapon-dual-mag60\"><code>weapon_dual_mag60</code></a></td><td>hand</td></tr><tr id=\"level-8\"><td>8</td><td><a href=\"#/p/weapon-smg\"><code>weapon_smg</code></a></td><td>hand</td></tr><tr id=\"level-9\"><td>9</td><td><a href=\"#/p/weapon-dual-smg\"><code>weapon_dual_smg</code></a></td><td>hand</td></tr><tr id=\"level-10\"><td>10</td><td><a href=\"#/p/weapon-sawedoff\"><code>weapon_sawedoff</code></a></td><td>hand</td></tr><tr id=\"level-11\"><td>11</td><td><a href=\"#/p/weapon-dual-sawedoff\"><code>weapon_dual_sawedoff</code></a></td><td>hand</td></tr><tr id=\"level-12\"><td>12</td><td><a href=\"#/p/weapon-fingergun\"><code>weapon_fingergun</code></a></td><td>hand</td></tr><tr id=\"level-13\"><td>13</td><td><a href=\"#/p/weapon-zapgun\"><code>weapon_zapgun</code></a></td><td>hand</td></tr><tr id=\"level-14\"><td>14</td><td><a href=\"#/p/weapon-mp5\"><code>weapon_9mmAR</code></a></td><td>long</td></tr><tr id=\"level-15\"><td>15</td><td><a href=\"#/p/weapon-12gauge\"><code>weapon_12gauge</code></a></td><td>long</td></tr><tr id=\"level-16\"><td>16</td><td><a href=\"#/p/weapon-shotgun\"><code>weapon_shotgun</code></a></td><td>long</td></tr><tr id=\"level-17\"><td>17</td><td><a href=\"#/p/weapon-crossbow\"><code>weapon_crossbow</code></a></td><td>long</td></tr><tr id=\"level-18\"><td>18</td><td><a href=\"#/p/weapon-sniperrifle\"><code>weapon_sniperrifle</code></a></td><td>long</td></tr><tr id=\"level-19\"><td>19</td><td><a href=\"#/p/weapon-chaingun\"><code>weapon_chaingun</code></a></td><td>long</td></tr><tr id=\"level-20\"><td>20</td><td><a href=\"#/p/weapon-dual-chaingun\"><code>weapon_dual_chaingun</code></a></td><td>long</td></tr><tr id=\"level-21\"><td>21</td><td><a href=\"#/p/weapon-usas\"><code>weapon_usas</code></a></td><td>long</td></tr><tr id=\"level-22\"><td>22</td><td><a href=\"#/p/weapon-dual-usas\"><code>weapon_dual_usas</code></a></td><td>long</td></tr><tr id=\"level-23\"><td>23</td><td><a href=\"#/p/weapon-freezegun\"><code>weapon_freezegun</code></a></td><td>long</td></tr><tr id=\"level-24\"><td>24</td><td><a href=\"#/p/weapon-rpg\"><code>weapon_rpg</code></a></td><td>heavy</td></tr><tr id=\"level-25\"><td>25</td><td><a href=\"#/p/weapon-dual-rpg\"><code>weapon_dual_rpg</code></a></td><td>heavy</td></tr><tr id=\"level-26\"><td>26</td><td><a href=\"#/p/weapon-railgun\"><code>weapon_railgun</code></a></td><td>heavy</td></tr><tr id=\"level-27\"><td>27</td><td><a href=\"#/p/weapon-dual-railgun\"><code>weapon_dual_railgun</code></a></td><td>heavy</td></tr><tr id=\"level-28\"><td>28</td><td><a href=\"#/p/weapon-cannon\"><code>weapon_cannon</code></a></td><td>heavy</td></tr><tr id=\"level-29\"><td>29</td><td><a href=\"#/p/weapon-gauss\"><code>weapon_gauss</code></a></td><td>heavy</td></tr><tr id=\"level-30\"><td>30</td><td><a href=\"#/p/weapon-egon\"><code>weapon_egon</code></a></td><td>heavy</td></tr><tr id=\"level-31\"><td>31</td><td><a href=\"#/p/weapon-hornetgun\"><code>weapon_hornetgun</code></a></td><td>heavy</td></tr><tr id=\"level-32\"><td>32</td><td><a href=\"#/p/weapon-dual-hornetgun\"><code>weapon_dual_hornetgun</code></a></td><td>heavy</td></tr><tr id=\"level-33\"><td>33</td><td><a href=\"#/p/weapon-glauncher\"><code>weapon_glauncher</code></a></td><td>heavy</td></tr><tr id=\"level-34\"><td>34</td><td><a href=\"#/p/weapon-flamethrower\"><code>weapon_flamethrower</code></a></td><td>heavy</td></tr><tr id=\"level-35\"><td>35</td><td><a href=\"#/p/weapon-dual-flamethrower\"><code>weapon_dual_flamethrower</code></a></td><td>heavy</td></tr><tr id=\"level-36\"><td>36</td><td><a href=\"#/p/weapon-gravitygun\"><code>weapon_gravitygun</code></a></td><td>heavy</td></tr><tr id=\"level-37\"><td>37</td><td><a href=\"#/p/weapon-snowball\"><code>weapon_snowball</code></a></td><td>loose</td></tr><tr id=\"level-38\"><td>38</td><td><a href=\"#/p/weapon-handgrenade\"><code>weapon_handgrenade</code></a></td><td>loose</td></tr><tr id=\"level-39\"><td>39</td><td><a href=\"#/p/weapon-satchel\"><code>weapon_satchel</code></a></td><td>loose</td></tr><tr id=\"level-40\"><td>40</td><td><a href=\"#/p/weapon-tripmine\"><code>weapon_tripmine</code></a></td><td>loose</td></tr><tr id=\"level-41\"><td>41</td><td><a href=\"#/p/weapon-snark\"><code>weapon_snark</code></a></td><td>loose</td></tr><tr id=\"level-42\"><td>42</td><td><a href=\"#/p/weapon-chumtoad\"><code>weapon_chumtoad</code></a></td><td>loose</td></tr><tr id=\"level-43\"><td>43</td><td><a href=\"#/p/weapon-vest\"><code>weapon_vest</code></a></td><td>loose</td></tr><tr id=\"level-44\"><td>44</td><td><a href=\"#/p/weapon-chainsaw\"><code>weapon_chainsaw</code></a></td><td>hand</td></tr><tr id=\"level-45\"><td>45</td><td><a href=\"#/p/weapon-wrench\"><code>weapon_wrench</code></a></td><td>hand</td></tr><tr id=\"level-46\"><td>46</td><td><a href=\"#/p/weapon-dual-wrench\"><code>weapon_dual_wrench</code></a></td><td>hand</td></tr><tr id=\"level-47\"><td>47</td><td><a href=\"#/p/weapon-crowbar\"><code>weapon_crowbar</code></a></td><td>hand</td></tr><tr id=\"level-48\"><td>48</td><td><a href=\"#/p/weapon-rocketcrowbar\"><code>weapon_rocketcrowbar</code></a></td><td>hand</td></tr><tr id=\"level-49\"><td>49</td><td><a href=\"#/p/weapon-knife\"><code>weapon_knife</code></a></td><td>hand</td></tr></tbody></table><h3 id=\"leveling\">Levelling up</h3><ul><li>Moving past level N needs N × <code>mp_ggfrags</code> frags in total, so with the default 1 every kill is a level. Between levels chat says \"[GunGame] You need n frags to reach level <em>weapon</em>!\".</li><li>Kills with fist punches, and off-hand kicks or punches, score nothing.</li><li>Half a second after the level-up kill you are stripped and given the fists, the knife (with steals on) and the new weapon, with \"You Have Leveled Up!\", a level-up sound and \"[GunGame] You increased your level to N (obtained <em>weapon</em>)!\". Projectiles of the weapon you left behind are removed (snarks, chumtoads, bolts, barrels, plasma, grenades, rockets, hornets, flames and napalm, flak, tripmines, satchels, proximity mines).</li><li>Lead changes play voices: \"you have taken the lead\", \"tied for the lead\", and \"you have lost the lead\" for whoever was just passed.</li><li>Suicides never cost frags here. With <code>mp_ggsuicide 1</code> (default) a suicide costs a level: \"[GunGame] Your level was lost by suicide!\".</li></ul><h3 id=\"steal\">Knife steals</h3><p>With <code>mp_ggsteallevel 1</code> (default) everyone also carries the <a href=\"#/p/weapon-knife\">knife</a>, which kills in one slash in this mode (its damage is raised to 900). A knife kill counts as a normal kill (it can level you up), and also steals: the victim drops a level (\"[GunGame] Your level was stolen by X!\") and you climb one more (\"[GunGame] Your level was increased by a steal!\"), up to level 48. With the default one frag per level, a knife kill therefore moves you up two levels.</p><h3 id=\"win\">Winning</h3><p>A kill on level 49 (the knife) wins: \"<em>X</em> has won GunGame!\" in the centre, \"GunGame complete / The winner is X!\" on everyone's objective panel, the round-over sound and a celebration. Everyone is stripped of weapons and nobody can take damage; 8 seconds later the map goes to intermission. If <code>mp_timelimit</code> ends first, the map simply ends.</p><h3 id=\"items\">Weapons, items and other rules</h3><ul><li>Every weapon placed in the map is replaced when the map loads by one random pickup: <code>ammo_rpgclip</code>, <code>ammo_9mmAR</code>, <code>ammo_ARgrenades</code>, <code>ammo_357</code>, <code>ammo_buckshot</code>, <code>ammo_9mmclip</code>, <code>ammo_gaussclip</code>, <code>ammo_crossbow</code>, <code>item_healthkit</code>, <code>item_battery</code> or <code>item_longjump</code>.</li><li>Weapons never respawn, nothing is dropped on death, and you cannot drop, throw or holster weapons.</li><li>The <a href=\"#/p/weapon-nuke\">nuke</a> can never be held. A dual weapon does not also hand out its single version.</li><li>When your current weapon is empty the game falls back to your fists.</li><li>GunGame does not use the standard spawn code: there is no <code>mp_spawnweaponlist</code>, no <code>game_player_equip</code>, no <code>mp_startwithall</code> and no <code>mp_randomweapon</code> weapon, and no spawn protection.</li><li>Runes, health and armour pickups work as usual.</li></ul><h3 id=\"start-level\">Start level</h3><p><code>mp_ggstartlevel N</code> with N of 2 or more starts everyone on level N, and at every respawn lifts anyone below it back to level N (a suicide or steal cannot push you under it). 0 and 1 both mean level 1. Values outside 0–49 are reset to 0.</p><h3 id=\"hud\">HUD</h3><ul><li>Players: \"Get through your weapon list\" / \"Your progress: N of 49\" with a bar / \"Next is <em>weapon</em>\".</li><li>Spectators: \"GunGame in progress\" / \"Top level is <em>weapon</em> [N of 49]\".</li><li>Banner on joining: \"Gun Game\" / \"Each weapon sucks more than the last.\"</li><li>The scoreboard's LEVEL column shows each player's level and the list is sorted by it. The radar has no in-world indicators in this mode.</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-ggfrags\"><td><code>mp_ggfrags</code></td><td><code>1</code></td><td>frags</td><td>Frags needed per weapon.</td></tr><tr id=\"mp-ggstartlevel\"><td><code>mp_ggstartlevel</code></td><td><code>0</code></td><td>0–49</td><td>Starting (and minimum) level; 0 and 1 mean level 1. The Create Server dialog pre-fills 1.</td></tr><tr id=\"mp-ggsteallevel\"><td><code>mp_ggsteallevel</code></td><td><code>1</code></td><td>0/1</td><td>Gives everyone a knife; knife kills steal a level.</td></tr><tr id=\"mp-ggsuicide\"><td><code>mp_ggsuicide</code></td><td><code>1</code></td><td>0/1</td><td>A suicide costs a level.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit (the only other way the map ends).</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Start level</td><td><code>mp_ggstartlevel</code></td><td>Level One (0) / Level Ten (9) / Level Thirty (29) / Level Forty (39)</td><td>no</td></tr><tr><td>Steal level</td><td><code>mp_ggsteallevel</code></td><td>Off / On</td><td>no</td></tr><tr><td>Frags per Weapon</td><td><code>mp_ggfrags</code></td><td>1 / 3 / 5</td><td>no</td></tr><tr><td>Suicide Loss</td><td><code>mp_ggsuicide</code></td><td>Off / On</td><td>no</td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 / 30 / 45 min</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p><code>CHalfLifeGunGame::MutatorAllowed</code> refuses <a data-search=\"barrels\"><code>barrels</code></a>, <a data-search=\"berserker\"><code>berserker</code></a>, <a data-search=\"dealter\"><code>dealter</code></a>, <a data-search=\"dontshoot\"><code>dontshoot</code></a>, <a data-search=\"instagib\"><code>instagib</code></a>, <a data-search=\"plumber\"><code>plumber</code></a>, <a data-search=\"cowboy\"><code>cowboy</code></a>, <a data-search=\"busters\"><code>busters</code></a>, <a data-search=\"firestarter\"><code>firestarter</code></a>, <a data-search=\"portal\"><code>portal</code></a>, <a data-search=\"railguns\"><code>railguns</code></a>, <a data-search=\"ricochet\"><code>ricochet</code></a>, <a data-search=\"rocketbees\"><code>rocketbees</code></a>, <a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a>, <a data-search=\"vested\"><code>vested</code></a>, <a data-search=\"randomweapon\"><code>randomweapon</code></a>. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><p>Because <code>randomweapon</code> is refused, the instant mutators that hand out or take weapons (unarm, randomweapon, allguns, dualwield, roulette, robinhood, passitleft, the knife/pipe/wrench volleys, the prox/drug/nuke parties, freezer, insurrection) are refused too, and <code>mp_randomweapon</code> gives nothing. See <a href=\"#/p/instant-mutators\">Instant mutators</a>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) recognises GunGame but has no special logic for it: bots fight with whatever weapon they have been given, and they know every weapon on the list. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Any map works, since map weapons are turned into ammo and items. Small and medium maps keep the race moving.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The vote labels for the start level are one off: \"Level Ten\" sets <code>mp_ggstartlevel 9</code>, which starts players on level 9; \"Level Thirty\" and \"Level Forty\" likewise start on 29 and 39.</li><li>With a start level of 2 or more, your frags are set one level ahead (<code>mp_ggfrags</code> × N while on level N), so your first kill always levels you up, even with <code>mp_ggfrags</code> above 1.</li><li><code>server_commands.txt</code> describes <code>mp_ggsteallevel</code> as stealing \"if fragged with punch\"; the code uses the knife (punch kills score nothing).</li><li>The text of <code>CI_Gg_YouNeedFragsTo</code> is \"You need %s frags to reach level %s\", but the code fills the second <code>%s</code> with the weapon name, not a level number.</li><li>No spawn protection in this mode (see above).</li><li>After the win the code has a branch that would respawn everyone for another race, but it never runs: the first win always ends the map.</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "GunGame: description",
+     "summary": "modes/gungame.txt and the GunGame objective lines.",
+     "keywords": [
+      "gungame.txt"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "GunGame: how to start",
+     "summary": "mp_gamemode gungame and its cvars.",
+     "keywords": [
+      "mp_gamemode gungame",
+      "gungame.cfg"
+     ]
+    },
+    {
+     "anchor": "levels",
+     "name": "GunGame: weapon list",
+     "summary": "All 49 GunGame levels from the Glock to the knife.",
+     "keywords": [
+      "weapon list",
+      "levels",
+      "g_WeaponId",
+      "order"
+     ]
+    },
+    {
+     "anchor": "level-49",
+     "name": "GunGame: final level (knife)",
+     "summary": "Level 49 is the knife; a kill with it wins.",
+     "keywords": [
+      "golden knife",
+      "knife",
+      "final weapon"
+     ]
+    },
+    {
+     "anchor": "leveling",
+     "name": "GunGame: levelling up",
+     "summary": "Frags per level, excluded punches, level-up delay, lead voices, suicide penalty.",
+     "keywords": [
+      "level up",
+      "mp_ggfrags",
+      "mp_ggsuicide",
+      "lead"
+     ]
+    },
+    {
+     "anchor": "steal",
+     "name": "GunGame: knife steals",
+     "summary": "mp_ggsteallevel: knife kills steal a level.",
+     "keywords": [
+      "steal",
+      "mp_ggsteallevel",
+      "knife"
+     ]
+    },
+    {
+     "anchor": "win",
+     "name": "GunGame: winning",
+     "summary": "A kill with the level-49 knife wins; intermission 8 seconds later.",
+     "keywords": [
+      "win",
+      "winner"
+     ]
+    },
+    {
+     "anchor": "items",
+     "name": "GunGame: weapons and items",
+     "summary": "Map weapons become ammo/items, no drops, no nuke, no spawn protection.",
+     "keywords": [
+      "no spawn protection",
+      "ammo",
+      "drop",
+      "holster",
+      "nuke"
+     ]
+    },
+    {
+     "anchor": "start-level",
+     "name": "GunGame: start level",
+     "summary": "mp_ggstartlevel and how it pins the lowest level.",
+     "keywords": [
+      "mp_ggstartlevel",
+      "start level"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "GunGame: HUD",
+     "summary": "Progress objective, banner, LEVEL scoreboard column.",
+     "keywords": [
+      "objective",
+      "scoreboard",
+      "level column",
+      "banner"
+     ]
+    },
+    {
+     "anchor": "mp-ggfrags",
+     "name": "GunGame: mp_ggfrags",
+     "summary": "Frags needed per weapon.",
+     "keywords": [
+      "mp_ggfrags",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-ggstartlevel",
+     "name": "GunGame: mp_ggstartlevel",
+     "summary": "Starting (and minimum) level; 0 and 1 mean level 1. The Create Server dialog pre-fills 1.",
+     "keywords": [
+      "mp_ggstartlevel",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-ggsteallevel",
+     "name": "GunGame: mp_ggsteallevel",
+     "summary": "Gives everyone a knife; knife kills steal a level.",
+     "keywords": [
+      "mp_ggsteallevel",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-ggsuicide",
+     "name": "GunGame: mp_ggsuicide",
+     "summary": "A suicide costs a level.",
+     "keywords": [
+      "mp_ggsuicide",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "GunGame: mp_timelimit",
+     "summary": "Map time limit (the only other way the map ends).",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "GunGame: game options vote",
+     "summary": "Start level, steals, frags per weapon, suicide loss, time limit.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "GunGame: blocked mutators",
+     "summary": "Sixteen mutators refused plus weapon-granting instant mutators.",
+     "keywords": [
+      "mutators",
+      "MutatorAllowed",
+      "blocked"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "GunGame: bots",
+     "summary": "Bots fight with their current level weapon.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "GunGame: quirks",
+     "summary": "Vote labels, start-level frags, docs mismatches.",
+     "keywords": [
+      "quirks",
+      "bugs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-instagib",
+   "title": "Instagib",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 250,
+   "summary": "One-shot-kill deathmatch with the zapgun only; map hornet guns and the hornet rune are the only extras.",
+   "keywords": [
+    "instagib",
+    "insta gib",
+    "zapgun",
+    "zapper",
+    "one shot",
+    "one hit kill",
+    "railgun",
+    "hornet rune",
+    "hornet gun",
+    "tombstone",
+    "rank",
+    "spread",
+    "CHalfLifeInstagib",
+    "gamemode 11"
+   ],
+   "html": "<p>Instagib is deathmatch where every shot kills: everyone carries only the <a href=\"#/p/weapon-zapgun\">zapgun</a> (900-damage shots) and their fists, map weapons are gone except the hornet gun, and the scoreboard race is shown as your rank and lead. The code is <code>CHalfLifeInstagib</code> in <code>dlls/instagib_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>instagib</code> (v1.3 index <code>11</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeInstagib</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Instagib (<code>CI_Mode_Instagib</code>); vote button <code>instagib</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Instagib</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>None</td></tr><tr><th>Win</th><td><code>mp_fraglimit</code> or <code>mp_timelimit</code>, as in Free for All</td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/instagib.txt</code>: <em>\"Grab a zapper and get to work. The first to the top wins.\"</em> \"The top\" is the frag limit. Objective lines (\"instagib\" block): \"Instagib 'em\", \"Observing players\", \"Rank: %s / %s\", \"Spread: %s\", \"Spread: --\".</p><p>Do not confuse the mode with the <a data-search=\"instagib\"><code>instagib</code></a> <em>mutator</em>, which hands every player a zapgun in any other mode (and is refused in this one).</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode instagib\nmp_fraglimit 25\nchangelevel frostmill</pre><p>An <code>instagib.cfg</code>, if present, is executed on each Instagib map load.</p><h3 id=\"rules\">Rules</h3><ul><li>You spawn with the fists and the <a href=\"#/p/weapon-zapgun\">zapgun</a>. Its shots carry 900 damage, more than any player can survive. You can hold only the fists, the zapgun and the <a href=\"#/p/weapon-hornetgun\">hornet gun</a>; the usual crowbar, <code>mp_spawnweaponlist</code> weapons and spawn mutator weapons are refused.</li><li>Every <code>weapon_*</code> and <code>ammo_*</code> entity in the map is removed when it spawns, except <code>weapon_hornetgun</code>. In this mode hornets do 9999 damage, so a map hornet gun is a second one-shot weapon. Health kits, batteries and other items stay.</li><li>Runes: strength, protection, vampire and regeneration never spawn (useless with one-hit kills). The ammo rune becomes the <strong>hornet rune</strong>: picking it up gives a hornet gun (rune icon <code>rune_hornet</code>), which is taken away again when you lose the rune.</li><li>Dying drops nothing, and you cannot drop weapons. A tombstone (from <code>models/w_items.mdl</code>) falls where you died, turned towards your killer, and fades three seconds after landing.</li><li>Scoring, first blood, suicides and spawn protection are as in <a href=\"#/p/mode-ffa\">Free for All</a>.</li></ul><h3 id=\"hud\">HUD</h3><ul><li>Every 2 seconds the objective panel shows \"Instagib 'em\" / \"Rank: r / n\" / \"Spread: +d\": the gap between your frags and the player just above you, or your lead over second place when you are first (\"Spread: --\" when you are alone).</li><li>Spectators see \"Instagib 'em / Observing players\".</li><li>Banner on joining: \"Instagib\" / \"Pew, pew, pew (strategy is to click faster).\"</li><li>The radar shows players but draws no in-world indicators in this mode.</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>frags</td><td>Frags that end the map (\"the top\").</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit.</td></tr><tr id=\"mp-allowrunes\"><td><code>mp_allowrunes</code></td><td><code>1</code></td><td>0/1/2+</td><td>Runes, including the hornet rune.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 / 25 / 50 frags</td><td>no</td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 / 30 / 45 min</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p><code>CHalfLifeInstagib::MutatorAllowed</code> refuses <a data-search=\"999\"><code>999</code></a>, <a data-search=\"berserker\"><code>berserker</code></a>, <a data-search=\"instagib\"><code>instagib</code></a>, <a data-search=\"maxpack\"><code>maxpack</code></a>, <a data-search=\"noreload\"><code>noreload</code></a>, <a data-search=\"plumber\"><code>plumber</code></a>, <a data-search=\"busters\"><code>busters</code></a>, <a data-search=\"cowboy\"><code>cowboy</code></a>, <a data-search=\"firestarter\"><code>firestarter</code></a>, <a data-search=\"portal\"><code>portal</code></a>, <a data-search=\"railguns\"><code>railguns</code></a>, <a data-search=\"randomweapon\"><code>randomweapon</code></a>, <a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a>, <a data-search=\"slowbullets\"><code>slowbullets</code></a>, <a data-search=\"vested\"><code>vested</code></a>. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><p>Refusing <code>randomweapon</code> also refuses the weapon-granting instant mutators and makes <code>mp_randomweapon</code> give nothing (see <a href=\"#/p/instant-mutators\">Instant mutators</a>).</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) has no Instagib logic; bots use the zapgun (and a hornet gun when they find one) like any weapon. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Every map works. These have a <code>weapon_hornetgun</code> that survives the clean-up: <code>bounce2</code>, <code>coldice</code>, <code>cryotamination</code>, <code>datafloe</code>, <code>defroster</code>, <code>depot</code>, <code>doublefrost</code>, <code>drift</code>, <code>frost_party</code>, <code>frostfire</code>, <code>frostmill</code>, <code>frosty</code>, <code>glupshitto</code>, <code>ice_pit</code>, <code>overflow</code>, <code>quadfrost</code>, <code>rimewaste</code>, <code>snow_camp</code>, <code>snowcross</code>, <code>snowtransit</code>, <code>stalkyard2</code>, <code>suspension</code>, <code>thechill</code>, <code>themill</code>, <code>thetemple</code>, <code>training</code>. These have none: <code>canyon</code>, <code>catacombs</code>, <code>chillworks</code>, <code>cold_base</code>, <code>comet</code>, <code>fences</code>, <code>focus</code>, <code>frozen_bunker</code>, <code>frozenwarehouse</code>, <code>furrow</code>, <code>glacialcore</code>, <code>latenightxmas</code>, <code>snowyard</code>, <code>storm</code>, <code>training2</code>.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The very first objective sent at connect says \"Instagib 'em / You're spectating\" until the 2-second update replaces it.</li><li>With <code>mp_fraglimit 0</code> and <code>mp_timelimit 0</code> there is no \"top\" and the map never ends.</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Instagib: description",
+     "summary": "modes/instagib.txt and objective lines; mode vs mutator.",
+     "keywords": [
+      "instagib.txt",
+      "instagib mutator"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Instagib: how to start",
+     "summary": "mp_gamemode instagib.",
+     "keywords": [
+      "mp_gamemode instagib"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Instagib: rules",
+     "summary": "Zapgun only, map weapons removed except the hornet gun, hornet rune, tombstones.",
+     "keywords": [
+      "zapgun",
+      "hornet gun",
+      "hornet rune",
+      "tombstone",
+      "one hit kill",
+      "monster_tombstone"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Instagib: HUD",
+     "summary": "Rank and spread objective, banner.",
+     "keywords": [
+      "rank",
+      "spread",
+      "banner",
+      "objective"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "Instagib: mp_fraglimit",
+     "summary": "Frags that end the map (\"the top\").",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Instagib: mp_timelimit",
+     "summary": "Map time limit.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-allowrunes",
+     "name": "Instagib: mp_allowrunes",
+     "summary": "Runes, including the hornet rune.",
+     "keywords": [
+      "mp_allowrunes",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Instagib: game options vote",
+     "summary": "Frag Limit and Time Limit rows.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Instagib: blocked mutators",
+     "summary": "Fifteen mutators refused, including instagib and 999.",
+     "keywords": [
+      "mutators",
+      "blocked"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Instagib: bots",
+     "summary": "Bots fight with the zapgun.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "maps",
+     "name": "Instagib: maps with a hornet gun",
+     "summary": "Which shipped maps keep a hornet gun in Instagib.",
+     "keywords": [
+      "maps",
+      "weapon_hornetgun"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Instagib: quirks",
+     "summary": "Connect objective, endless map without limits.",
+     "keywords": [
+      "quirks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-snowball",
+   "title": "Snowball Fight",
+   "category": "Game Modes",
+   "section": "Deathmatch modes",
+   "order": 260,
+   "summary": "Deathmatch with one-hit snowballs, the vice and fists; the ammo rune becomes a snowball launcher.",
+   "keywords": [
+    "snowball",
+    "snowball fight",
+    "snow war",
+    "snow-war",
+    "snowballs",
+    "vice",
+    "snowball launcher",
+    "snowbomb",
+    "rune_ammo",
+    "IsSnowballFight",
+    "GAME_SNOWBALL",
+    "sk_plr_snowball",
+    "gamemode 17"
+   ],
+   "html": "<p>Snowball Fight is deathmatch with nothing but snowballs: every snowball that hits kills, the only other weapons are your fists and the vice, and the ammo rune turns into a rapid-fire snowball launcher. It has no rules class of its own: it is the base <code>CHalfLifeMultiplay</code> with checks for <code>GAME_SNOWBALL</code> spread over <code>multiplay_gamerules.cpp</code>, <code>items.cpp</code>, <code>weapons.cpp</code> and <code>glauncher.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>snowball</code> (v1.3 index <code>17</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeMultiplay</code> (<code>IsSnowballFight()</code> is true)</td></tr><tr><th>Name on scoreboard / HUD</th><td>Snowball Fight (<code>CI_Mode_Snowball</code>); vote button <code>snowball</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>None</td></tr><tr><th>Win</th><td><code>mp_fraglimit</code> or <code>mp_timelimit</code></td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/snowball.txt</code>: <em>\"As a special nod to Snow-War, all weapons are snowballs! Remember you have kicks, punches, flips and slides too. See https://www.moddb.com/mods/snow-war for more.\"</em> Objective lines: \"Snowball 'em\" with \"Fraglimit %s\" or \"No limit\" (the \"multiplay\" block). <code>server_commands.txt</code> adds \"trade in snowballs for offhand grenades!\"; the v1.3 code has no such trade.</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode snowball\nmp_fraglimit 10\nmp_timelimit 10\nchangelevel snowyard</pre><p>A <code>snowball.cfg</code>, if present, is executed on each Snowball Fight map load.</p><h3 id=\"rules\">Rules</h3><ul><li>You spawn with the fists, the <a href=\"#/p/weapon-vice\">vice</a> and the <a href=\"#/p/weapon-snowball\">snowball</a>. Only the fists, snowballs, the vice and the grenade launcher can be held; every other weapon (crowbar, <code>mp_spawnweaponlist</code>, mutator weapons) is refused.</li><li>Snowball damage is raised from <code>sk_plr_snowball</code> (20 in <code>skill.cfg</code>) to 250, so a direct hit kills.</li><li>Every <code>weapon_*</code> and <code>ammo_*</code> in the map (except fists and vice) is replaced when it spawns: 1 time in 9 by an ammo rune, otherwise by a <code>weapon_snowball</code> pickup.</li><li>Dying drops nothing, and you cannot drop or throw weapons.</li><li>Kicks, punches, slides and flips work as always (see <a href=\"#/p/acrobatics\">Acrobatics</a>); scoring and spawn protection are as in <a href=\"#/p/mode-ffa\">Free for All</a>.</li></ul><h3 id=\"launcher\">Snowball launcher (ammo rune)</h3><p>In this mode the ammo rune (<code>rune_ammo</code>, from the map replacements or the normal rune rotation) shows the <code>rune_slauncher</code> icon and gives you the <a href=\"#/p/weapon-glauncher\">grenade launcher</a> for as long as you hold the rune. While snowballs rule, the launcher fires snow instead of grenades:</p><ul><li><strong>Primary:</strong> one flying snowball (speed 1500) every 0.3 seconds; the clip must not be empty but is never used up.</li><li><strong>Secondary:</strong> a snowbomb every 1.3 seconds: a big bouncing snowball (launch speed 1000, low gravity) that bursts after 1.5 seconds, or at once when it touches a player or monster, for 250 freezing blast damage in a 160-unit radius.</li><li>Losing the rune (death, <a data-search=\"runeburst\"><code>runeburst</code></a>…) removes the launcher.</li></ul><p>The same launcher behaviour appears in other modes during the <a data-search=\"snowballs\"><code>snowballs</code></a> mutator. See <a href=\"#/p/runes\">Runes</a>.</p><h3 id=\"hud\">HUD</h3><p>Objective: \"Snowball 'em\" / \"Fraglimit N\" or \"No limit\", re-sent whenever <code>mp_fraglimit</code> changes. Banner on joining: \"Snowball Fight\" / \"Lots of balls, sometimes with launchers.\" The radar draws no in-world indicators in this mode.</p><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>frags</td><td>Frags that end the map.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit.</td></tr><tr id=\"sk-plr-snowball\"><td><code>sk_plr_snowball1/2/3</code></td><td><code>0 (20 in skill.cfg)</code></td><td>damage</td><td>Normal snowball damage; replaced by 250 in this mode.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>5 / 10 / 25 frags</td><td>no</td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>5 / 10 / 15 min</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>Snowball Fight has no override; its filter lives in the base <code>CHalfLifeMultiplay::MutatorAllowed</code>, which refuses <a data-search=\"maxpack\"><code>maxpack</code></a>, <a data-search=\"berserker\"><code>berserker</code></a>, <a data-search=\"plumber\"><code>plumber</code></a>, <a data-search=\"cowboy\"><code>cowboy</code></a>, <a data-search=\"busters\"><code>busters</code></a>, <a data-search=\"firestarter\"><code>firestarter</code></a>, <a data-search=\"portal\"><code>portal</code></a>, <a data-search=\"randomweapon\"><code>randomweapon</code></a>, <a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a>, <a data-search=\"vested\"><code>vested</code></a>, <a data-search=\"firebullets\"><code>firebullets</code></a> when the mode is <code>snowball</code>. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><p>Refusing <code>randomweapon</code> also refuses the weapon-granting instant mutators and turns off <code>mp_randomweapon</code> (see <a href=\"#/p/instant-mutators\">Instant mutators</a>).</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) has no Snowball Fight logic, but it knows the snowball, vice and grenade launcher, so bots throw snowballs and use the launcher. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Any map; the more weapons a map places, the more snowball pickups and launcher runes it gets. Small and medium maps keep it frantic.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The launcher code says the snowbomb \"explodes into 6 snowballs\", but the loop that would spawn them is commented out (<code>dlls/snowbomb.cpp</code>, <code>BlowUp</code>); the bomb does a radius blast instead.</li><li><code>changelog.txt</code> (v1.1) gives the launcher rune a \"12% chance\" of replacing a weapon; the code uses 1 in 9 (about 11%).</li><li>The \"trade in snowballs for offhand grenades\" in <code>server_commands.txt</code> is not in the code.</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Snowball Fight: description",
+     "summary": "modes/snowball.txt, objective line and the server_commands.txt claim.",
+     "keywords": [
+      "snowball.txt",
+      "snow-war",
+      "snowball em"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Snowball Fight: how to start",
+     "summary": "mp_gamemode snowball.",
+     "keywords": [
+      "mp_gamemode snowball"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Snowball Fight: rules",
+     "summary": "Snowballs, vice and fists only; 250-damage snowballs; weapons replaced by snowballs.",
+     "keywords": [
+      "one hit",
+      "sk_plr_snowball",
+      "vice",
+      "snowball damage"
+     ]
+    },
+    {
+     "anchor": "launcher",
+     "name": "Snowball Fight: snowball launcher",
+     "summary": "The ammo rune gives a launcher firing snowballs and snowbombs.",
+     "keywords": [
+      "snowball launcher",
+      "snowbomb",
+      "rune_ammo",
+      "glauncher",
+      "ammo rune"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Snowball Fight: HUD",
+     "summary": "Objective line and banner.",
+     "keywords": [
+      "banner",
+      "objective"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "Snowball Fight: mp_fraglimit",
+     "summary": "Frags that end the map.",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Snowball Fight: mp_timelimit",
+     "summary": "Map time limit.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "sk-plr-snowball",
+     "name": "Snowball Fight: sk_plr_snowball1/2/3",
+     "summary": "Normal snowball damage; replaced by 250 in this mode.",
+     "keywords": [
+      "sk_plr_snowball1/2/3",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Snowball Fight: game options vote",
+     "summary": "Frag Limit and Time Limit rows.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Snowball Fight: blocked mutators",
+     "summary": "Eleven weapon mutators refused in Snowball Fight.",
+     "keywords": [
+      "mutators",
+      "blocked"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Snowball Fight: bots",
+     "summary": "Bots throw snowballs.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Snowball Fight: quirks",
+     "summary": "Snowbomb split disabled, 12% vs 1 in 9, missing trade-in.",
+     "keywords": [
+      "quirks",
+      "bugs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-horde",
+   "title": "Horde",
+   "category": "Game Modes",
+   "section": "Objective modes",
+   "order": 300,
+   "summary": "Co-op waves of eight monsters that grow tougher each wave; the top monster killer wins each wave.",
+   "keywords": [
+    "horde",
+    "waves",
+    "wave",
+    "monsters",
+    "npc",
+    "co-op",
+    "coop",
+    "survival",
+    "headcrab",
+    "zombie",
+    "houndeye",
+    "grunt",
+    "panther",
+    "assassin",
+    "gargantua",
+    "mp_allowmonsters",
+    "mp_scorelimit",
+    "CHalfLifeHorde",
+    "survivors",
+    "gamemode 10"
+   ],
+   "html": "<p>Horde is co-operative survival: all players form the team \"survivors\" and fight waves of eight Half-Life monsters that get tougher every wave. Inside the team there is a friendly contest: whoever kills the most monsters in a wave wins that wave. The code is <code>CHalfLifeHorde</code> in <code>dlls/horde_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>horde</code> (v1.3 index <code>10</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeHorde</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Horde (<code>CI_Mode_Horde</code>); vote button <code>horde</code></td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Horde</td></tr><tr><th>Round based</th><td>Yes: each cleared wave counts as a round</td></tr><tr><th>Teams</th><td>Players are \"survivors\", monsters are \"other\"</td></tr><tr><th>Wave win</th><td>Most monster kills in the wave (at least one)</td></tr><tr><th>Match end</th><td><code>mp_roundlimit</code> cleared waves (default 10), a player reaching <code>mp_scorelimit</code> wave wins (default 100), or <code>mp_timelimit</code></td></tr><tr><th>Players needed</th><td>1</td></tr><tr><th>Needs</th><td><code>mp_allowmonsters 1</code> (the default)</td></tr></table><h3 id=\"description\">What the game says</h3><p><code>modes/horde.txt</code>: <em>\"Fight enemies in groups. Survive as many waves. Each wave gets harder.\"</em> <code>server_commands.txt</code>: \"fight npc's, survive waves.\" Both are right; they leave out the per-wave kill contest and that a failed wave is replayed rather than ending the game. Objective lines (\"horde\" block): \"Wave #%s\", \"Enemies remain: %s\", \"Wave #%s Completed!\", \"Monsters win!\", \"%s dispatched the most enemies!\", \"%s tied!\", \"Horde Mode\"; Horde also uses \"Survivors remain: %s\", \"Survivors win!\" and \"No one has won!\" from the Chilldemic block.</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode horde\nmp_allowmonsters 1\nmp_roundlimit 15\nskill 2\nchangelevel cryotamination</pre><p>A <code>horde.cfg</code>, if present, is executed on each Horde map load.</p><div class=\"warn\">With <code>mp_allowmonsters 0</code> every monster removes itself as it spawns, so each wave is \"cleared\" at once with no winner and the round limit runs out in under a minute.</div><h3 id=\"flow\">How it runs</h3><ol><li>Everyone waits as a spectator (\"Battle will begin in N\", <code>mp_roundwaittime</code> + 5 seconds); one player is enough. Leftovers, bodies and decals are cleared.</li><li>Countdown \"Prepare for Horde\" 5…1, with the voice counting five, four, three and \"prepare for battle\".</li><li>\"Horde has begun!\" and \"[Horde] N players have entered the arena!\". Three seconds later the wave spawns: \"Wave N begins!\", the wave-begins sound and the wave timer (<code>mp_roundtimelimit</code>).</li><li>Kill all eight monsters. Each kill is +1 frag and shows in the kill feed. Dead survivors stay dead for the rest of the wave.</li><li>When the last monster dies the wave is won: the player(s) with the most kills get a wave win (see <a href=\"#/p/mode-horde/scoring\">scoring</a>), the wave-ended sound plays, frags reset to 0, and three seconds later the next wave spawns. Survivors keep their place, are healed to 100 health and get an ammo top-up for the weapon in their hands; dead players who chose to play are brought back in (\"Players joining. Wave #N begins soon.\", which adds three seconds).</li><li>If every survivor dies, the wave is lost: the monsters are removed, the wave result is announced (\"Monsters win!\"), and after the wait and countdown the same wave is played again. If the wave timer runs out, the same happens.</li></ol><h3 id=\"monsters\">Monsters and waves</h3><p>The monster ladder (<code>szMonsters[]</code>, \"in order of hardness\") is: <a data-search=\"monster_headcrab\">headcrab</a>, <a data-search=\"monster_zombie\">zombie</a>, <a data-search=\"monster_houndeye\">houndeye</a>, <a data-search=\"monster_human_grunt\">human grunt</a>, panther (<code>monster_panther</code>, Cold Ice's panthereye, <code>models/panthereye.mdl</code>), <a data-search=\"monster_human_assassin\">human assassin</a> and <a data-search=\"monster_gargantua\">gargantua</a>. Every wave has 8 monsters. Within each block of eight waves one more monster per wave is swapped for the next type; after 56 waves the ladder starts again from headcrabs. From wave 13 every monster's health is multiplied by ⌊(wave − 1) × 10 / 56⌋.</p><table class=\"cmds\"><thead><tr><th>Wave</th><th>Monsters</th><th>Health</th></tr></thead><tbody><tr><td>1</td><td>8 headcrab</td><td>—</td></tr><tr><td>2</td><td>7 headcrab + 1 zombie</td><td>—</td></tr><tr><td>3</td><td>6 headcrab + 2 zombie</td><td>—</td></tr><tr><td>4</td><td>5 headcrab + 3 zombie</td><td>—</td></tr><tr><td>5</td><td>4 headcrab + 4 zombie</td><td>—</td></tr><tr><td>6</td><td>3 headcrab + 5 zombie</td><td>—</td></tr><tr><td>7</td><td>2 headcrab + 6 zombie</td><td>—</td></tr><tr><td>8</td><td>1 headcrab + 7 zombie</td><td>—</td></tr><tr><td>9</td><td>8 zombie</td><td>—</td></tr><tr><td>13</td><td>4 zombie + 4 houndeye</td><td>× 2</td></tr><tr><td>17</td><td>8 houndeye</td><td>× 2</td></tr><tr><td>18</td><td>7 houndeye + 1 human grunt</td><td>× 3</td></tr><tr><td>24</td><td>1 houndeye + 7 human grunt</td><td>× 4</td></tr><tr><td>25</td><td>8 human grunt</td><td>× 4</td></tr><tr><td>26</td><td>7 human grunt + 1 panther</td><td>× 4</td></tr><tr><td>33</td><td>8 panther</td><td>× 5</td></tr><tr><td>34</td><td>7 panther + 1 human assassin</td><td>× 5</td></tr><tr><td>41</td><td>8 human assassin</td><td>× 7</td></tr><tr><td>42</td><td>7 human assassin + 1 gargantua</td><td>× 7</td></tr><tr><td>49</td><td>8 gargantua</td><td>× 8</td></tr><tr><td>56</td><td>8 gargantua</td><td>× 9</td></tr><tr><td>57</td><td>8 headcrab</td><td>× 10</td></tr></tbody></table><p>With the default <code>mp_roundlimit 10</code> the map ends after ten cleared waves, so you meet headcrabs, zombies and the first houndeyes. Raise the round limit to reach the grunts, panthers, assassins and gargantuas.</p><p>Base health comes from <code>skill.cfg</code> for the <code>skill</code> level (1/2/3):</p><table class=\"cmds\"><thead><tr><th>Monster</th><th>skill 1</th><th>skill 2</th><th>skill 3</th><th>cvar</th></tr></thead><tbody><tr><td>headcrab</td><td>10</td><td>10</td><td>20</td><td><code>sk_headcrab_health</code></td></tr><tr><td>zombie</td><td>50</td><td>50</td><td>100</td><td><code>sk_zombie_health</code></td></tr><tr><td>houndeye</td><td>20</td><td>20</td><td>30</td><td><code>sk_houndeye_health</code></td></tr><tr><td>human grunt</td><td>50</td><td>50</td><td>80</td><td><code>sk_hgrunt_health</code></td></tr><tr><td>panther</td><td>150</td><td>150</td><td>150</td><td><code>sk_panther_health</code></td></tr><tr><td>human assassin</td><td>30</td><td>50</td><td>50</td><td><code>sk_hassassin_health</code></td></tr><tr><td>gargantua</td><td>800</td><td>800</td><td>1000</td><td><code>sk_gargantua_health</code></td></tr></tbody></table><h3 id=\"spawning\">Monster spawning and teleporting</h3><ul><li>Monsters spawn on random <code>info_player_deathmatch</code> points, skipping points with another horde monster within 64 units. They are marked with the keyvalue <code>message \"horde\"</code> and as red radar contacts.</li><li>Anything alive within 64 units of a spawn point when a monster appears there is killed and gibbed, players included: do not stand on spawn points when a wave starts.</li><li>A monster that has stood still (moved less than 24 units) or wandered inside a 320-unit area for 30 seconds without fighting is teleported to a free spawn point, never onto a player (\"[Horde] Teleported N monsters\" and an elevator bell).</li><li>Monsters ignore a player who has holstered their weapon (<code>impulse 219</code>) until that player hurts one; then it fights back for five seconds.</li></ul><h3 id=\"scoring\">Scoring and wave wins</h3><ul><li>Each horde monster you kill: +1 frag. Dying sets your frags for the wave to 0.</li><li>At the end of a wave (won, lost or timed out) the player with the most kills (more than 0) gets wave wins in the Score column and a celebration: \"<em>X</em> dispatched the most enemies!\" and \"[Game] X has won round #n of m!\". A sole winner is credited twice, a tie gives every leader one win: \"A and B tied with N frags!\" (see the quirks). No kills at all: \"Round is over! No one has won!\".</li><li>The objective panel then shows \"Wave #N Completed!\" with \"Survivors win!\" or \"Monsters win!\".</li><li>When a survivor dies everyone reads \"[Horde] X has been defeated! N survivors remain!\" and hears \"massacre\"; when the last one falls, \"[Horde] Survivors defeated by horde!\".</li><li>Cleared waves count toward <code>mp_roundlimit</code>. Any player whose wave wins reach <code>mp_scorelimit</code> ends the map.</li></ul><h3 id=\"team\">Team rules and weapons</h3><ul><li>With <code>mp_friendlyfire 0</code> survivors cannot hurt each other; shooting a teammate prints \"Destroy the horde! Not your teammate!\".</li><li>Auto-aim only targets monsters.</li><li>Standard loadout (fists, crowbar, <code>mp_spawnweaponlist</code>, 68 9mm rounds) and normal map weapons, except the <a href=\"#/p/weapon-nuke\">nuke</a>, which cannot be picked up or given.</li><li>First blood is re-armed at every countdown but can only be scored by killing another player.</li></ul><h3 id=\"hud\">HUD, radar and sounds</h3><ul><li>Objective: \"Horde Mode\" / \"Round x of y\" while waiting; during a wave \"Wave #N\" / \"Enemies remain: n\" with a bar / \"Round x of y\". Spectators see \"Survivors remain: n\" instead.</li><li>Banner on spawning: \"Horde Mode, Wave #k\" / \"Find the monsters. Kill them!\", where k is the number of cleared waves + 1.</li><li>Aiming at a monster shows its health bar near the top of the screen; it turns red when low.</li><li>Radar: monsters are large red dots, and with <code>cl_radar 2</code> each gets an on-screen marker with its distance.</li><li>Sounds: wave begins, wave ended, massacre (a survivor died), elevator bell (monsters teleported).</li><li>The spectator panel of a dead player reads \"You are dead\" / next round.</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-roundlimit\"><td><code>mp_roundlimit</code></td><td><code>10</code></td><td>waves, 0 = none</td><td>Cleared waves before the map ends.</td></tr><tr id=\"mp-roundtimelimit\"><td><code>mp_roundtimelimit</code></td><td><code>5</code></td><td>minutes</td><td>Time to clear a wave; when it runs out the wave is replayed.</td></tr><tr id=\"mp-roundwaittime\"><td><code>mp_roundwaittime</code></td><td><code>10</code></td><td>seconds</td><td>Wait before the countdown.</td></tr><tr id=\"mp-scorelimit\"><td><code>mp_scorelimit</code></td><td><code>100</code></td><td>wave wins, 0 = none</td><td>Wave wins by one player that end the map.</td></tr><tr id=\"mp-friendlyfire\"><td><code>mp_friendlyfire</code></td><td><code>0</code></td><td>0/1</td><td>Lets survivors hurt each other.</td></tr><tr id=\"mp-allowmonsters\"><td><code>mp_allowmonsters</code></td><td><code>1</code></td><td>0/1</td><td>Must be 1, or monsters delete themselves.</td></tr><tr id=\"skill\"><td><code>skill</code></td><td><code>engine</code></td><td>1–3</td><td>Picks the monster health and damage values from <code>skill.cfg</code>.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 / 10 / 15</td><td>no</td></tr><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>25 / 50 / 75 points</td><td>no</td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>3 / 5 / 7 min</td><td>no</td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off / On</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>Horde has no filter of its own, so it gets the base filter: <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a> are refused, and Horde is the only multiplayer mode where the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> can run. Mutators pause between rounds. <a data-search=\"notthebees\"><code>notthebees</code></a> and <a data-search=\"hitstun\"><code>hitstun</code></a> also affect monsters.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) has a Horde brain: bots are on the survivors' side and take one of three roles, <em>hunter</em> (go after the best monster target, scored by threat and distance, keeping a target for 4 seconds), <em>resupply</em> or <em>retreat</em> (fall back to normal navigation and item pickups, preferring health when low). See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>Monsters use the deathmatch spawn points, so every map works; there are no Horde entities. Maps with many spawn points spread the monsters out (<code>frostfire</code> 36, <code>comet</code> 34, <code>thetemple</code> 33, <code>glupshitto</code> 32, <code>frozenwarehouse</code> and <code>suspension</code> 31). On big maps the stuck-monster teleport keeps waves from stalling.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The \"Score Limit\" vote row is in \"points\", but <code>mp_scorelimit</code> counts wave wins of a single player.</li><li>A sole wave winner gets two wave wins: <code>DetermineWinner</code> adds one and then calls <code>DisplayWinnersGoods</code>, which adds another (<code>horde_gamerules.cpp</code> <code>DetermineWinner</code>, <code>multiplay_gamerules.cpp:2146</code>). Tied winners get one each, so <code>mp_scorelimit</code> is reached about twice as fast by clear winners.</li><li>Monsters telefrag players standing on a spawn point when a wave spawns.</li><li>The base frag-limit check still runs: if <code>mp_fraglimit</code> is 8 or lower (for example left over from a Snowball Fight vote), a player killing that many monsters in one wave ends the map.</li><li>The FGD lists the panther as <code>monster_panthereye</code> (<code>coldiceremastered.fgd:3454</code>), but the game only knows <code>monster_panther</code> and <code>monster_diablo</code> (<code>dlls/panthereye.cpp:275-276</code>).</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Horde: description",
+     "summary": "modes/horde.txt and the Horde objective lines.",
+     "keywords": [
+      "horde.txt"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Horde: how to start",
+     "summary": "mp_gamemode horde; needs mp_allowmonsters 1.",
+     "keywords": [
+      "mp_gamemode horde",
+      "mp_allowmonsters"
+     ]
+    },
+    {
+     "anchor": "flow",
+     "name": "Horde: wave flow",
+     "summary": "Countdown, waves of eight, healing between waves, replaying a lost wave.",
+     "keywords": [
+      "wave",
+      "countdown",
+      "heal",
+      "respawn",
+      "wave failed"
+     ]
+    },
+    {
+     "anchor": "monsters",
+     "name": "Horde: monsters and wave composition",
+     "summary": "Eight monsters per wave from headcrabs to gargantuas, health multiplier from wave 13.",
+     "keywords": [
+      "monsters",
+      "headcrab",
+      "zombie",
+      "houndeye",
+      "human grunt",
+      "panther",
+      "panthereye",
+      "human assassin",
+      "gargantua",
+      "waves",
+      "health"
+     ]
+    },
+    {
+     "anchor": "spawning",
+     "name": "Horde: spawning, telefrags and stuck monsters",
+     "summary": "Spawn points, the 64-unit telefrag, and the 30-second stuck-monster teleport.",
+     "keywords": [
+      "telefrag",
+      "teleport",
+      "stuck",
+      "spawn",
+      "holster"
+     ]
+    },
+    {
+     "anchor": "scoring",
+     "name": "Horde: scoring and wave wins",
+     "summary": "Monster kills, wave winners, ties, score limit.",
+     "keywords": [
+      "score",
+      "wave win",
+      "mp_scorelimit",
+      "tie"
+     ]
+    },
+    {
+     "anchor": "team",
+     "name": "Horde: friendly fire and weapons",
+     "summary": "No team damage by default, no nuke.",
+     "keywords": [
+      "friendly fire",
+      "nuke",
+      "survivors"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Horde: HUD and radar",
+     "summary": "Objective lines, banner, monster health bar, radar markers.",
+     "keywords": [
+      "objective",
+      "health bar",
+      "radar",
+      "banner"
+     ]
+    },
+    {
+     "anchor": "mp-roundlimit",
+     "name": "Horde: mp_roundlimit",
+     "summary": "Cleared waves before the map ends.",
+     "keywords": [
+      "mp_roundlimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundtimelimit",
+     "name": "Horde: mp_roundtimelimit",
+     "summary": "Time to clear a wave; when it runs out the wave is replayed.",
+     "keywords": [
+      "mp_roundtimelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-roundwaittime",
+     "name": "Horde: mp_roundwaittime",
+     "summary": "Wait before the countdown.",
+     "keywords": [
+      "mp_roundwaittime",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-scorelimit",
+     "name": "Horde: mp_scorelimit",
+     "summary": "Wave wins by one player that end the map.",
+     "keywords": [
+      "mp_scorelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-friendlyfire",
+     "name": "Horde: mp_friendlyfire",
+     "summary": "Lets survivors hurt each other.",
+     "keywords": [
+      "mp_friendlyfire",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-allowmonsters",
+     "name": "Horde: mp_allowmonsters",
+     "summary": "Must be 1, or monsters delete themselves.",
+     "keywords": [
+      "mp_allowmonsters",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "skill",
+     "name": "Horde: skill",
+     "summary": "Picks the monster health and damage values from skill.cfg.",
+     "keywords": [
+      "skill",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Horde: game options vote",
+     "summary": "Round Limit, Score Limit, Round Timelimit, Friendly Fire.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Horde: mutators",
+     "summary": "Only mode allowing cantaim, fastanimation, rocketenemies and weakenemies.",
+     "keywords": [
+      "mutators",
+      "cantaim",
+      "fastanimation",
+      "rocketenemies",
+      "weakenemies"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Horde: bots",
+     "summary": "Bot roles hunter, resupply, retreat.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Horde: quirks",
+     "summary": "Score limit label, telefrags, frag limit, FGD panther name.",
+     "keywords": [
+      "quirks",
+      "bugs",
+      "monster_panthereye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-coldspot",
+   "title": "Cold Spot",
+   "category": "Game Modes",
+   "section": "Objective modes",
+   "order": 310,
+   "summary": "Blue vs red king of the hill: hold the moving cold spot alone for ten seconds to score a point per player.",
+   "keywords": [
+    "coldspot",
+    "cold spot",
+    "king of the hill",
+    "koth",
+    "hold",
+    "zone",
+    "capture point",
+    "mp_coldspottime",
+    "mp_coldspotspawn",
+    "mp_scorelimit",
+    "join_blue",
+    "join_red",
+    "CHalfLifeColdSpot",
+    "contested",
+    "gamemode 6"
+   ],
+   "html": "<p>Cold Spot is a team king-of-the-hill mode: blue and red fight over a cold spot that appears at a spawn point and moves every 30 seconds. Holding it alone for ten seconds earns a point for every teammate standing in it; the first team to the score limit wins. The code is <code>CHalfLifeColdSpot</code> in <code>dlls/coldspot_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>coldspot</code> (v1.3 index <code>6</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeColdSpot</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Coldspot (<code>CI_Mode_Coldspot</code>); vote button <code>coldspot</code>; Create Server \"Cold Spot\"</td></tr><tr><th>Server browser</th><td>Cold Ice Remastered Cold Spot</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>Blue (model <code>iceman</code>) and red (model <code>santa</code>)</td></tr><tr><th>Win</th><td>First team whose players' points add up to <code>mp_scorelimit</code> (default 100), or best at <code>mp_timelimit</code>. Frags do not count.</td></tr></table><h3 id=\"description\">What the game says, and what the code does</h3><p><code>modes/coldspot.txt</code>: <em>\"A cold spot on the map allows players to hold ground. For each second its held, a point is scored for the team.\"</em> The code scores differently: a team must hold the spot alone for ten seconds (paused, not reset, while contested), and then <em>each</em> of its players in the spot gets one point. <code>server_commands.txt</code> (\"stay in a rotating zone to score points\") is accurate. Objective lines (\"coldspot\" block): \"Hold the cold spot\", \"You're on team red/blue\", \"You're on red/blue team\", \"Blue Scoring: %s of 10\", \"Red Scoring: %s of 10\", \"Red Team: %s\", \"Blue Team: %s\", plus \"First to %s wins\", \"Scorelimit is %s\", \"No score limit\".</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode coldspot\nmp_scorelimit 50\nmp_coldspottime 30\nmp_coldspotspawn info_player_deathmatch\nchangelevel frostmill</pre><p>A <code>coldspot.cfg</code>, if present, is executed on each Cold Spot map load.</p><h3 id=\"teams\">Teams and joining</h3><ul><li>The join menu offers both teams. Picking one puts you there; the automatic choice puts you on the team with fewer players (ties go to blue). Chat confirms: \"[ColdSpot] You're on team 'red'\".</li><li>Blue players are forced to the <code>iceman</code> model, red to <code>santa</code>. Your own model is saved and restored at the end of the map.</li><li>Switch with <code>join_blue</code> / <code>join_red</code> (or <code>model iceman</code> / <code>model santa</code>). You are gibbed, without a death penalty, and change sides. Other models are refused (\"[ColdSpot] Server limits teams to 'iceman (blue), santa (red)'\").</li><li>With <code>mp_friendlyfire 0</code> teammates cannot hurt each other; auto-aim skips them. Kills, first blood and spawn protection otherwise work as in deathmatch, but frags are not part of the win.</li></ul><h3 id=\"spot\">The cold spot</h3><ul><li>The spot is a runtime entity <code>coldspot</code> drawn with <code>models/coldspot.mdl</code>. It appears two seconds after the map starts on a random entity whose classname is <code>mp_coldspotspawn</code> (default <code>info_player_deathmatch</code>).</li><li>Every <code>mp_coldspottime</code> seconds (default 30) it moves to another such entity, preferring one at least 2048 units away from where it was: \"[ColdSpot] The cold spot has moved!\" with an elevator bell. Both teams' ten-second counters reset when it moves.</li><li>With <code>mp_coldspottime 0</code> it never moves after appearing. Changing <code>mp_coldspottime</code> during the map restarts the move countdown with the new value.</li><li>The radar shows it as a large green dot and, with <code>cl_radar 2</code>, an on-screen marker with its distance.</li></ul><h3 id=\"scoring\">Holding and scoring</h3><p>Once a second the spot checks every living player within 256 units of its centre:</p><ul><li>You only count if there is a clear line from the spot's centre to your eyes; otherwise you see \"To score, see the cold spot center!\".</li><li>While you count, the view switches to third person (the <code>cam_zone</code> icon) and stays there for three seconds after you leave.</li><li>Both teams present: the spot is contested (\"Spot contested. Hold it alone to score!\") and nothing counts. Counters are kept, not reset.</li><li>One team alone: that team's counter goes up by one. At 10 the counter resets and every counting player of that team gets one point (the Score column), +2 health, a green flash and the level-up sound; everyone reads \"Blue Team Scored 3 Points!\" (the number is the players who scored).</li><li>The team score is the sum of the points of the team's connected players. The first team to reach <code>mp_scorelimit</code> wins and the map ends; <code>mp_timelimit</code> also ends it. <code>mp_fraglimit</code> is ignored in this mode.</li></ul><div class=\"tip\">Stack the spot: three teammates holding it alone for ten seconds score three points, one player only one.</div><h3 id=\"hud\">HUD</h3><ul><li>On connect: \"Hold the cold spot\" / \"First to N wins\". After joining a banner \"You're on Team Red!\" (or Blue) / \"Find the cold spot and hold it to score points!\".</li><li>While playing: the first line shows the holding team's progress, \"Blue Scoring: n of 10\" or \"Red Scoring: n of 10\", or \"Hold the cold spot\" when it is empty or contested; then your team's score and the other team's (\"Red Team: n\", \"Blue Team: n\").</li><li>Scoreboard: two teams, points in the Score column, sorted by points.</li></ul><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-scorelimit\"><td><code>mp_scorelimit</code></td><td><code>100</code></td><td>points, 0 = none</td><td>Team score that wins the map.</td></tr><tr id=\"mp-coldspottime\"><td><code>mp_coldspottime</code></td><td><code>30</code></td><td>seconds, 0 = never</td><td>How often the spot moves.</td></tr><tr id=\"mp-coldspotspawn\"><td><code>mp_coldspotspawn</code></td><td><code>info_player_deathmatch</code></td><td>a classname</td><td>Which entities the spot may appear on.</td></tr><tr id=\"mp-friendlyfire\"><td><code>mp_friendlyfire</code></td><td><code>0</code></td><td>0/1</td><td>Team damage.</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>25 / 50 / 75 points</td><td>no</td></tr><tr><td>Cold Spot Time</td><td><code>mp_coldspottime</code></td><td>10 / 30 / 60 secs</td><td>no</td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off / On</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>No filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) plays Cold Spot by roles: <em>seeker</em> (no teammate in the zone: rush the spot), <em>hunter</em> (an enemy is in the zone: rush in to clear it), <em>holder</em> (in the zone: stay near the centre and face the nearest threat) and <em>defender</em> (a teammate is scoring alone: patrol the edge). They skip item detours and re-route when the spot moves. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>The spot uses the deathmatch spawn points unless you change <code>mp_coldspotspawn</code>, so every map works. The move prefers a point 2048 or more units away; when none qualifies it takes the first point it tried, which can be the same place. Counting from the shipped maps' <code>info_player_deathmatch</code> entities:</p><ul><li>No two spawn points 2048 units apart, so the spot can land anywhere, even where it was: <code>frosty</code>, <code>suspension</code>.</li><li>Only a few far-apart points, so it tends to bounce between the same places: <code>ice_pit</code> (2), <code>thechill</code> (2), <code>fences</code> (3), <code>depot</code> (6), <code>furrow</code> (7), <code>snowyard</code> (8) (number of spawn points with a partner 2048+ units away).</li><li>Every spawn point has a far partner on: <code>bounce2</code>, <code>catacombs</code>, <code>coldice</code>, <code>comet</code>, <code>drift</code>, <code>focus</code>, <code>frostfire</code>, <code>frostmill</code>, <code>frozen_bunker</code>, <code>latenightxmas</code>, <code>overflow</code>, <code>rimewaste</code>, <code>snow_camp</code>, <code>thetemple</code>, <code>training2</code>.</li></ul><p>Hosts and mappers can choose other positions by pointing <code>mp_coldspotspawn</code> at any entity class (for example <code>info_target</code>). The cvar applies to every map, so pick a class all maps in your rotation have. If the class is missing the server logs \"no cold spot on level\" and the spot appears at the map origin.</p><h3 id=\"quirks\">Quirks</h3><ul><li><code>modes/coldspot.txt</code> says a point per second for the team; the code gives a point per counting player every ten seconds of uncontested hold.</li><li>Team scores are recomputed from connected players only, so a player who leaves takes their points with them and the team score drops.</li><li>The objective line \"Blue/Red Scoring: %s of 10\" has the 10 written into <code>objectives.txt</code>; it matches the hard-coded ten-second counter.</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Cold Spot: description vs code",
+     "summary": "coldspot.txt says a point per second; the code gives points per player every 10 seconds of holding.",
+     "keywords": [
+      "coldspot.txt",
+      "point per second"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Cold Spot: how to start",
+     "summary": "mp_gamemode coldspot and its cvars.",
+     "keywords": [
+      "mp_gamemode coldspot",
+      "coldspot.cfg"
+     ]
+    },
+    {
+     "anchor": "teams",
+     "name": "Cold Spot: teams",
+     "summary": "Blue iceman vs red santa, join_blue and join_red, friendly fire.",
+     "keywords": [
+      "join_blue",
+      "join_red",
+      "teams",
+      "iceman",
+      "santa",
+      "auto join"
+     ]
+    },
+    {
+     "anchor": "spot",
+     "name": "Cold Spot: the spot and how it moves",
+     "summary": "Where the spot appears, mp_coldspottime and mp_coldspotspawn.",
+     "keywords": [
+      "coldspot entity",
+      "mp_coldspottime",
+      "mp_coldspotspawn",
+      "moves",
+      "relocate"
+     ]
+    },
+    {
+     "anchor": "scoring",
+     "name": "Cold Spot: holding and scoring",
+     "summary": "256-unit radius, line of sight, contest, ten-second counter, points per player.",
+     "keywords": [
+      "score",
+      "contested",
+      "hold",
+      "points",
+      "line of sight",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Cold Spot: HUD",
+     "summary": "Objective lines, banner, scoreboard.",
+     "keywords": [
+      "objective",
+      "banner",
+      "scoreboard"
+     ]
+    },
+    {
+     "anchor": "mp-scorelimit",
+     "name": "Cold Spot: mp_scorelimit",
+     "summary": "Team score that wins the map.",
+     "keywords": [
+      "mp_scorelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-coldspottime",
+     "name": "Cold Spot: mp_coldspottime",
+     "summary": "How often the spot moves.",
+     "keywords": [
+      "mp_coldspottime",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-coldspotspawn",
+     "name": "Cold Spot: mp_coldspotspawn",
+     "summary": "Which entities the spot may appear on.",
+     "keywords": [
+      "mp_coldspotspawn",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-friendlyfire",
+     "name": "Cold Spot: mp_friendlyfire",
+     "summary": "Team damage.",
+     "keywords": [
+      "mp_friendlyfire",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Cold Spot: mp_timelimit",
+     "summary": "Map time limit.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Cold Spot: game options vote",
+     "summary": "Score Limit, Cold Spot Time, Friendly Fire.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Cold Spot: mutators",
+     "summary": "Base filter only.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Cold Spot: bots",
+     "summary": "Bot roles seeker, hunter, holder, defender.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "maps",
+     "name": "Cold Spot: maps",
+     "summary": "How well each map spreads the spot's positions.",
+     "keywords": [
+      "maps",
+      "spawn points",
+      "2048"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Cold Spot: quirks",
+     "summary": "Docs mismatch, team score lost when players leave.",
+     "keywords": [
+      "quirks",
+      "bugs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mode-coldskull",
+   "title": "Cold Skulls",
+   "category": "Game Modes",
+   "section": "Objective modes",
+   "order": 320,
+   "summary": "Free-for-all skull collecting: fragged players spill skulls, the first to the skull limit wins.",
+   "keywords": [
+    "coldskull",
+    "cold skulls",
+    "cold skull",
+    "skulls",
+    "skull",
+    "collect",
+    "headhunter",
+    "skull limit",
+    "mp_fraglimit",
+    "magnet",
+    "CHalfLifeColdSkull",
+    "gamemode 5"
+   ],
+   "html": "<p>Cold Skulls is a free-for-all collection game: every player you frag spills glowing skulls, and the first player to collect the skull limit wins. Frags still happen as in deathmatch, but the skull count is what matters. The code is <code>CHalfLifeColdSkull</code> in <code>dlls/coldskull_gamerules.cpp</code>.</p><table class=\"facts\"><tr><th><code>mp_gamemode</code></th><td><code>coldskull</code> (v1.3 index <code>5</code>)</td></tr><tr><th>Game rules class</th><td><code>CHalfLifeColdSkull</code></td></tr><tr><th>Name on scoreboard / HUD</th><td>Coldskull (<code>CI_Mode_Coldskull</code>); vote button <code>coldskull</code>; Create Server \"Cold Skulls\"</td></tr><tr><th>Server browser</th><td>Cold Ice Cold Skulls</td></tr><tr><th>Round based</th><td>No</td></tr><tr><th>Teams</th><td>None</td></tr><tr><th>Win</th><td>Collect <code>mp_fraglimit</code> skulls (100 when <code>mp_fraglimit</code> is 0), or best at <code>mp_timelimit</code></td></tr></table><h3 id=\"description\">What the game says, and what the code does</h3><p><code>modes/coldskull.txt</code>: <em>\"Collect the cold skulls. If you are fragged, you loose half the skulls. The first person to the limit of skulls, wins.\"</em> The code does not halve: a fragged player keeps two thirds of their skulls (rounded down). <code>server_commands.txt</code> says \"be the first to collect all the skulls!\". Objective lines (\"coldskull\" block): \"Collect the skulls\", \"Your progress: %s of %s\", \"Skull limit is %s\".</p><h3 id=\"start\">How to start it</h3><pre>mp_gamemode coldskull\nmp_fraglimit 50      // skull limit\nchangelevel thechill</pre><p>A <code>coldskull.cfg</code>, if present, is executed on each Cold Skulls map load.</p><h3 id=\"dropping\">How skulls drop</h3><ul><li>When another player or the world kills you, your skull count drops to two thirds, rounded down (30 becomes 20, 2 becomes 1, 1 becomes 0).</li><li>Skulls worth the amount you <em>kept</em> then fly out of your body, broken into the biggest values that fit: one skull holding everything if 40 or more, otherwise 20s, 10s, 5s and 1s. If that amount is 0 or 1, a single 1-skull drops.</li><li>A suicide keeps your whole count and drops one 1-skull.</li><li>Each dropped skull has a 50% chance to be \"magnetised\" to your killer and glide to them while they live. Other skulls drift toward any living player within 512 units who already holds 2 or more skulls.</li><li>Skulls fade out after 25 seconds. At most 100 skulls can exist; past that no new ones are created.</li></ul><table class=\"cmds\"><thead><tr><th>Value</th><th>Colour</th><th>Code comment</th></tr></thead><tbody><tr><td>1</td><td>pale red</td><td>Bronze Skull</td></tr><tr><td>5</td><td>grey</td><td>Silver Skull</td></tr><tr><td>10</td><td>gold</td><td>Gold Skull</td></tr><tr><td>20</td><td>purple</td><td>Purple Crystal Skull</td></tr><tr><td>40 and more</td><td>red</td><td>Flaming Red Crystal Skull</td></tr></tbody></table><h3 id=\"collecting\">Collecting and winning</h3><ul><li>Touch a skull (entity <code>skull</code>, <code>models/w_runes.mdl</code> with a coloured glow) while alive to add its value: a flash in its colour, the rune pickup and level-up sounds, and \"Your progress: n of L\" with a bar.</li><li>The skull count is the scoreboard's SKULLS column, and the list is sorted by it. Frags and deaths are counted as usual.</li><li>Reaching the skull limit ends the map at once. The limit is <code>mp_fraglimit</code>, or 100 when <code>mp_fraglimit</code> is 0.</li><li>Weapons, items, runes, first blood and spawn protection are as in <a href=\"#/p/mode-ffa\">Free for All</a> (loadout: fists, crowbar, <code>mp_spawnweaponlist</code>, 68 9mm rounds).</li></ul><h3 id=\"hud\">HUD</h3><p>On connect: \"Collect the skulls\" / \"Skull limit is L\". After every pickup or death: \"Your progress: n of L\" with a progress bar. Banner on joining: \"Collect The Skulls\" / \"Frag your opponents and their heads will come to you.\" Skulls show as red dots on the radar; there are no in-world indicators in this mode.</p><h3 id=\"cvars\">Settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td><code>0</code></td><td>skulls (0 = 100)</td><td>The skull limit. Also still works as a frag limit (see quirks).</td></tr><tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td><code>0</code></td><td>minutes</td><td>Map time limit.</td></tr></tbody></table><h4 id=\"vote-options\">Game options vote</h4><table class=\"cmds\"><thead><tr><th>Vote row</th><th>Cvar</th><th>Choices</th><th>Restart</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_fraglimit</code></td><td>25 / 50 / 75 Skulls</td><td>no</td></tr></tbody></table><h3 id=\"mutators\">Mutators</h3><p>No filter of its own. In every multiplayer mode the base filter (<code>CHalfLifeMultiplay::MutatorAllowed</code>) refuses <a data-search=\"slowmo\"><code>slowmo</code></a>, <a data-search=\"speedup\"><code>speedup</code></a>, <a data-search=\"topsyturvy\"><code>topsyturvy</code></a>, <a data-search=\"explosiveai\"><code>explosiveai</code></a>, and allows the GoldenEye monster cheats <a data-search=\"cantaim\"><code>cantaim</code></a>, <a data-search=\"fastanimation\"><code>fastanimation</code></a>, <a data-search=\"rocketenemies\"><code>rocketenemies</code></a>, <a data-search=\"weakenemies\"><code>weakenemies</code></a> only in <a href=\"#/p/mode-horde\">Horde</a>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot (a separate repository) hunts skulls: it scans all skulls, picks the best by value against distance and runs to it, re-routing whenever the target changes. At 25 health or less a bot looks for health first. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"maps\">Maps</h3><p>No special entities are needed; every map works. Small and medium maps keep skulls within reach before they fade.</p><h3 id=\"quirks\">Quirks</h3><ul><li>The skulls dropped on death are worth what the victim <em>keeps</em>, not what they lose (<code>coldskull_gamerules.cpp</code>, <code>PlayerKilled</code>: <code>remain = m_iRoundWins = m_iRoundWins * 2 / 3</code>, then <code>remain</code> is dropped). Every death therefore adds skulls to the game: a victim with 30 keeps 20 and drops a 20-skull.</li><li><code>modes/coldskull.txt</code> says you lose half.</li><li><code>mp_fraglimit</code> does double duty: the base frag-limit check is still active, so a player reaching that many <em>frags</em> also ends the map, before anyone has the skulls.</li><li>The only vote row for this mode is titled \"Round Limit\" although it sets the skull limit.</li><li>The server-browser name is \"Cold Ice Cold Skulls\"; every other mode says \"Cold Ice Remastered …\".</li></ul>",
+   "entries": [
+    {
+     "anchor": "description",
+     "name": "Cold Skulls: description vs code",
+     "summary": "coldskull.txt says you lose half; the code keeps two thirds.",
+     "keywords": [
+      "coldskull.txt",
+      "lose half"
+     ]
+    },
+    {
+     "anchor": "start",
+     "name": "Cold Skulls: how to start",
+     "summary": "mp_gamemode coldskull; mp_fraglimit is the skull limit.",
+     "keywords": [
+      "mp_gamemode coldskull",
+      "skull limit"
+     ]
+    },
+    {
+     "anchor": "dropping",
+     "name": "Cold Skulls: how skulls drop",
+     "summary": "Two-thirds rule, skull values and colours, magnetism, 25-second lifetime.",
+     "keywords": [
+      "skull values",
+      "drop",
+      "magnet",
+      "magnetized",
+      "bronze",
+      "silver",
+      "gold",
+      "purple",
+      "crystal"
+     ]
+    },
+    {
+     "anchor": "collecting",
+     "name": "Cold Skulls: collecting and winning",
+     "summary": "Pick up skulls to reach the skull limit.",
+     "keywords": [
+      "collect",
+      "pickup",
+      "win",
+      "skulls column"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Cold Skulls: HUD",
+     "summary": "Objective, progress bar, banner, radar.",
+     "keywords": [
+      "objective",
+      "banner",
+      "radar",
+      "progress"
+     ]
+    },
+    {
+     "anchor": "mp-fraglimit",
+     "name": "Cold Skulls: mp_fraglimit",
+     "summary": "The skull limit. Also still works as a frag limit (see quirks).",
+     "keywords": [
+      "mp_fraglimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "Cold Skulls: mp_timelimit",
+     "summary": "Map time limit.",
+     "keywords": [
+      "mp_timelimit",
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "vote-options",
+     "name": "Cold Skulls: game options vote",
+     "summary": "The \"Round Limit\" row sets the skull limit.",
+     "keywords": [
+      "gameoptions.txt",
+      "vote"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Cold Skulls: mutators",
+     "summary": "Base filter only.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Cold Skulls: bots",
+     "summary": "Bots chase skulls by value and distance.",
+     "keywords": [
+      "bots",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "quirks",
+     "name": "Cold Skulls: quirks",
+     "summary": "Skull inflation, frag limit double duty, vote label, browser name.",
+     "keywords": [
+      "quirks",
+      "bugs",
+      "skull inflation"
+     ]
+    }
+   ]
+  }
+ ]
+}

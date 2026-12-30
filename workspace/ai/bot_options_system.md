@@ -134,3 +134,4 @@ Revision handling matches server-options (G6): every chunk and the open message 
 2. Append a block to `workspace/redist/botoptions.txt` (16-row cap).
 3. Prefer cvars the bot code reads live. Use `"restart" "1"` only if the change needs a fresh map.
 4. Check with `botoptions_status` (host / `sv_cheats 1`).
+5. Document the shipped row in the game manual: `vote-bot-options` (`workspace/manual/source/parts/voting.json`) and `bot-voting` (`bots.json`), then `Build-Manual` ([manual.md](manual.md)).

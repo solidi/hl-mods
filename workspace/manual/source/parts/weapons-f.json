@@ -1,0 +1,1518 @@
+{
+ "part": "weapons-f",
+ "pages": [
+  {
+   "id": "weapon-dual-wrench",
+   "title": "Dual Wrenches",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 700,
+   "summary": "Two 40-pound monkey wrenches: 80-damage swings, a two-wrench throw and a one-hit super smash.",
+   "keywords": [
+    "dual wrench",
+    "dual wrenches",
+    "weapon_dual_wrench",
+    "monkey wrench",
+    "40 pound monkey wrenches",
+    "pipe wrench",
+    "plumber",
+    "super smash",
+    "flying_wrench",
+    "throw wrench",
+    "melee",
+    "CDualWrench",
+    "dual_wrench.cpp",
+    "slot 6",
+    "impulse 205",
+    "sk_plr_wrench",
+    "sk_plr_flyingwrench",
+    "akimbo"
+   ],
+   "icon": "weapon_dual_wrench",
+   "html": "<p>The <strong>40 Pound Monkey Wrenches</strong>: two pipe wrenches, one per hand. Every swing hits for twice the single wrench's damage, the secondary fire hurls both wrenches at once, and the reload button winds up a one-hit-kill super smash. The only dual melee weapon, and the first item in HUD slot 6.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_wrench</code></td></tr><tr><th>Class / source</th><td><code>CDualWrench</code>, <code>dlls/dual_wrench.cpp</code> (built with <code>DUALWRENCH</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_WRENCH</code> = 40</td></tr><tr><th>HUD</th><td>slot 6, position 1 (<code>iSlot 5, iPosition 0</code>)</td></tr><tr><th>Ammo / clip</th><td>none (<code>WEAPON_NOCLIP</code>)</td></tr><tr><th>Swing damage</th><td>80 = 2 &times; <code>sk_plr_wrench</code> (40), club damage, plus ice-shatter damage on frozen targets</td></tr><tr><th>Swing reach</th><td>32 units (line trace, then a head-sized hull trace)</td></tr><tr><th>Swing rate</th><td>hit: next swing after 0.25 s; miss: 0.5 s (a missed first swing retries once 0.1 s later)</td></tr><tr><th>Thrown wrenches</th><td>2 &times; 120 (<code>sk_plr_flyingwrench</code>), 800-1000 units/s</td></tr><tr><th>Super smash</th><td>charged &ge; 1 s: 9999 (gibs); shorter: 80; reach 48 units</td></tr><tr><th>Fire mode</th><td>semi-automatic: one swing per click</td></tr><tr><th>Auto-switch weight</th><td>6 (2 &times; <code>WRENCH_WEIGHT</code>)</td></tr><tr><th>Player animation set</th><td><code>dual_club</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-wrench\">Pipe wrench</a> (<code>weapon_wrench</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-wrench\">pipe wrench</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_wrench</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/wrench.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_wrench</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_wrench</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"swing\" group (crowbar, knife, wrench, chainsaw, dual wrenches, gravity gun, portal gun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 46 of the 49-level ladder (<code>mp_ggstartlevel 46</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_wrench</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_wrench</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 42</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li><strong>Mutators</strong>: the plumber mutator gives everyone the dual wrenches on spawn and selects them (<code>GiveMutators</code>).</li><li><strong>Jesus vs Santa</strong>: Jesus spawns with his melee set, which includes the dual wrenches unless plumber is running (<code>GiveMelees</code>, <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>).</li><li>Because the wrench uses no ammo, simply touching a second wrench while you own one is enough.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire: swing</h3><p>A short-range club swing (32 units) that alternates the left and right wrench animations. In multiplayer every hit does the full 80 damage; in single player a hit that follows the previous one within a second does half (40), as in Half-Life's crowbar. Against a frozen player or monster the swing adds the ice-shatter bonus (<code>IceShatter</code>, <code>dlls/combat.cpp</code>).</p><h3 id=\"secondary\">Secondary fire: throw both wrenches</h3><p>Press secondary to wind up (pull-back animation), then let go: after at least half a second both wrenches fly, one from each side of your view. Each is a <code>flying_wrench</code> with low gravity (0.25-0.35) that deals 120 damage on contact. The throw costs you the weapon: once the throw animation ends the dual wrenches are retired, unless <a data-search=\"sv_infiniteammo\">sv_infiniteammo</a> is non-zero, in which case you simply draw them again.</p><p>Each wrench that hits something drops a single <code>weapon_wrench</code> (inside a weapon box that disappears after 120 s) where the rules let dead players drop guns. Pick both up and you have your dual wrenches back. You cannot wind up a throw underwater.</p><h3 id=\"reload\">Reload: super smash</h3><p>Hold <kbd>reload</kbd> to wind up (pull-back pose), release to smash at 48 units. Held for one second or more, the smash is fatal: 9999 club damage that always gibs, and the victim is pushed 700 units/s. Released earlier it does 80 damage and a 300 units/s push. Afterwards you wait 0.9 s (fatal) or 0.5 s (normal) before the next attack and 0.5 s / 0.3 s before the next wind-up.</p><pre>// a bind for the smash: hold J, release to hit\nbind j +reload</pre><h3 id=\"vs-single\">Compared with the single wrench</h3><ul><li>Swing and smash damage are doubled (80 instead of 40); the fatal smash is the same 9999.</li><li>The throw sends two wrenches (240 damage if both land) instead of one.</li><li>Same reach, same swing rate, same wind-up rules.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the pipe wrench and the dual wrenches, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><p>Note the difference: the secondary fire throws two damaging wrenches that turn back into pickups; <code>impulse 216</code> throws the whole pair as a 2-second bomb.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 46. Secondary fire and reload both just swing (no throwing, no smash), so you cannot lose the weapon.</li><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a>: one of the few weapons the skeleton team may hold (with fists, chainsaw, knife, crowbar, wrench and vest).</li><li>plumber mutator: everyone gets it on spawn; filtered out of Gun Game, Instagib and Snowball.</li><li>goldenguns mutator: <code>sk_plr_wrench</code> and <code>sk_plr_flyingwrench</code> become 900, so a swing does 1800.</li><li>fastweapons / sildenafil (&times;0.33) and slowweapons (&times;3) scale the delays; triplebang turns a click into a 3-swing burst.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_wrench.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 39). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_wrench.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>wrench_hit1.wav</code>, <code>wrench_hit2.wav</code> (world), <code>wrench_hitbod1-3.wav</code> (flesh), <code>wrench_miss1.wav</code>, <code>wrench_draw.wav</code>, <code>pull_back.wav</code> (wind-up), and the voice line <code>wrench_getsome.wav</code> on the throw animation.</p><p>Drawing it asks for the announcer line <code>dual_wrench_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_wrench.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof09</code>. Kills show the <code>d_dual_wrench</code> icon; kills by a thrown wrench show <code>d_flying_wrench</code>. Scoreboard name: \"Dual Wrenches\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and primary range 0-75 units, secondary (throw) 0-1000 units, primary 90% of the time. Bots treat it as a melee weapon. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Client prediction: <code>g_DualWrench</code> in <code>cl_dll/hl/hl_weapons.cpp</code>. Swings play <code>events/dual_wrench.sc</code> (<code>EV_FireDualWrench</code>, random miss animation and view punch). The smash deliberately skips that event so its throw pose is not overwritten. Throws, damage and decals are server-side.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_wrench</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 42</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The swing switch in <code>CDualWrench::Swing</code> uses <code>(m_iSwing++ % 2) + 1</code>, so the \"attack 1\" hit animation is never chosen; hits alternate attack 2 and 3.</li><li>Walking over a weapon you cannot take (for the wrench: any second wrench while you own one) removes that weapon from the map without scheduling a respawn (<code>DefaultTouch</code>, <code>dlls/weapons.cpp</code>).</li><li>If you holster during the throw, the weapon is destroyed at once.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Charge the smash behind a corner: one second of wind-up is an instant kill on contact.</li><li>Throw when you are about to switch anyway; the two wrenches lie where they hit, ready to be re-collected.</li><li>A thrown wrench is a portal traveller: throw it into a <a href=\"#/p/weapon-ashpod\">portal</a> to hit someone at the other end.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual wrenches: how to get them",
+     "summary": "Second wrench pickup, plumber mutator, dualwield, respawns, Gun Game.",
+     "keywords": [
+      "plumber",
+      "dualwield"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual wrenches: swing",
+     "summary": "80 damage, 32 units, 0.25 s after a hit."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual wrenches: throw both wrenches",
+     "summary": "Two flying wrenches of 120 damage; you lose the weapon.",
+     "keywords": [
+      "flying_wrench",
+      "sv_infiniteammo"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual wrenches: super smash",
+     "summary": "Hold reload 1 s for a 9999-damage smash.",
+     "keywords": [
+      "smash",
+      "+reload"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual wrenches vs pipe wrench",
+     "summary": "Double damage, two thrown wrenches."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual wrenches: impulse 205 and impulse 216",
+     "summary": "Swap to the single wrench or throw the pair as a bomb.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual wrenches in game modes",
+     "summary": "Gun Game level 46, Chilldemic skeletons, plumber mutator.",
+     "keywords": [
+      "gungame",
+      "chilldemic",
+      "plumber"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Dual wrenches: models and sounds",
+     "summary": "v_dual_wrench.mdl, HD model, wrench sounds.",
+     "keywords": [
+      "v_dual_wrench.mdl",
+      "wrench_getsome.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual wrenches: HUD icon",
+     "summary": "weapon_dual_wrench.txt and d_dual_wrench."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual wrenches: bots",
+     "summary": "Grave Bot priority 3, melee."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual wrenches: prediction and events",
+     "summary": "events/dual_wrench.sc, EV_FireDualWrench."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual wrenches: mapping",
+     "summary": "spawnobject 42.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual wrenches: bugs",
+     "summary": "Unused attack animation, weapons vanishing on touch."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual wrenches: tips",
+     "summary": "Smash and throw tactics."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-glock",
+   "title": "Dual Glocks",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 705,
+   "summary": "Two 9 mm handguns: 34-round clip, 1-degree accuracy, toggleable silencers and iron sights.",
+   "keywords": [
+    "dual glock",
+    "dual glocks",
+    "weapon_dual_glock",
+    "glock",
+    "9mm handgun",
+    "akimbo pistols",
+    "silencer",
+    "handgun",
+    "CDualGlock",
+    "dual_glock.cpp",
+    "v_dual_handgun.mdl",
+    "slot 6",
+    "impulse 205",
+    "sk_plr_9mm_bullet",
+    "iron sights",
+    "handgun_silenced"
+   ],
+   "icon": "weapon_dual_glock",
+   "html": "<p><strong>Dual Glocks</strong>: a 9 mm handgun in each hand, fired alternately with the primary button. The secondary button screws a silencer onto both guns (or takes them off). Accurate, quick, and the only dual weapon whose view model supports <a href=\"#/p/iron-sights\">iron sights</a>.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_glock</code></td></tr><tr><th>Class / source</th><td><code>CDualGlock</code>, <code>dlls/dual_glock.cpp</code> (built with <code>DUALGLOCK</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_GLOCK</code> = 52</td></tr><tr><th>HUD</th><td>slot 6, position 2 (<code>iSlot 5, iPosition 1</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max 250 (<code>_9MM_MAX_CARRY</code>)</td></tr><tr><th>Clip</th><td>34 (2 &times; <code>GLOCK_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>68 (34 in the clip, 34 in reserve)</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr><th>Damage</th><td>12 per bullet (<code>sk_plr_9mm_bullet</code>); headshots &times;3 (<code>sk_player_head</code>)</td></tr><tr><th>Rate of fire</th><td>one shot per click, at most every 0.3 s</td></tr><tr><th>Spread</th><td>1&deg; cone (<code>VECTOR_CONE_1DEGREES</code>), always</td></tr><tr><th>Reload</th><td>2.5 s</td></tr><tr><th>Fire mode</th><td>semi-automatic</td></tr><tr><th>Auto-switch weight</th><td>22</td></tr><tr><th>Player animation set</th><td><code>akimbo</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-glock\">9mm handgun</a> (<code>weapon_9mmhandgun</code> / <code>weapon_glock</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-glock\">9mm handgun (Glock)</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_glock</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/wpn_shared/hl_wpn_glock.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_9mmhandgun</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_9mmhandgun</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"hand\" group (9mm handgun, dual Glocks, Desert Eagle, dual Deagles, python, Mag 60, dual SMGs, sawed-off, dual sawed-offs, zapgun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 2 of the 49-level ladder (<code>mp_ggstartlevel 2</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_glock</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_glock</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 59</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li></ul><p>Both Glock classnames count: the handgun renames itself <code>weapon_9mmhandgun</code> when it spawns, and the dualwield table lists <code>weapon_glock</code> too.</p><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>Each click fires one 12-damage bullet from alternate hands (the event picks the left or right animation from the remaining clip). It also fires underwater. With an empty clip the gun reloads; if you keep the trigger held on empty you hear the dry click instead.</p><h3 id=\"secondary\">Secondary fire: silencers</h3><p>Lowers both guns (holster animation) and, 2.5 s later, brings them back with silencers on (body 98) or off (body 8); all attacks wait 2.65 s. Silenced shots play <code>handgun_silenced.wav</code> instead of <code>handgun.wav</code>. Damage, accuracy and the server-side loudness are unchanged. A normal draw always brings the guns back without silencers.</p><h3 id=\"ironsights\">Iron sights</h3><p>Hold <a data-search=\"+ironsight\">+ironsight</a> to aim down the sights: <code>models/v_dual_handgun.mdl</code> has the three attachments the client needs (<code>ViewModelHasIronSightAttachments</code>, <code>cl_dll/view.cpp</code>). For the dual Glocks it is a view change only; the spread is already 1&deg;.</p><h3 id=\"vs-single\">Compared with the single Glock</h3><ul><li>Twice the clip (34) and twice the default ammo.</li><li>Always 1&deg; spread; the single uses a 0.03 cone (about 3.4&deg;) from the hip and 1&deg; only with iron sights.</li><li>More recoil per shot: the view kicks 7-10&deg; up (the single 2-4&deg;).</li><li>Same model file: the single Glock is the same view model with the left hand hidden.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the Glock and the dual Glocks, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 2, right after the single 9mm handgun.</li><li>goldenguns: <code>sk_plr_9mm_bullet</code> becomes 900.</li><li>slowbullets turns the bullets into visible tracers; firebullets adds burn damage; paintball changes the decals.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_handgun.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 51). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_handgun.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Body groups of the view model: right Glock, muzzle flash, arms (right only / both), left Glock, right silencer, left silencer. The code selects them with the body numbers 8 (both guns) and 98 (both guns, both silencers). Sounds: <code>handgun.wav</code>, <code>handgun_silenced.wav</code>, reload clicks <code>items/9mmclip1.wav</code> / <code>9mmclip2.wav</code>; the James Bond line <code>handgun_bond.wav</code> sits on the unused <code>HOLSTER_BOND</code> animation.</p><p>Drawing it plays the announcer line <code>handgun_selected.wav</code> (model event 5005; muted by <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0). The alternative \"HEV\" voice pack in <code>sound/hev/</code> also has it; use it with <code>cl_voiceoverpath hev</code>.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_glock.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof15</code>. <code>ice_v1_3_hd</code> replaces <code>640hudof15.spr</code> / <code>640hudof16.spr</code>, so the picture differs in HD mode. Kill icon <code>d_dual_glock</code>; scoreboard name \"Dual Glocks\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 6 (1 is most wanted, 10 least) and range 30-2048 units, primary fire only. Its ammo pickup is listed as <code>ammo_9mm</code>, a classname that does not exist in Cold Ice (the 9 mm boxes are <code>ammo_9mmclip</code>, <code>ammo_glockclip</code>, <code>ammo_9mmAR</code>...), so bots never go looking for its ammo. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Event <code>events/dual_glock.sc</code> &rarr; <code>EV_FireDualGlock</code> (<code>cl_dll/ev_hldm.cpp</code>): muzzle flash, alternating animation, brass, smoke from the firing hand, and the silenced or normal sound (silenced when the body value is above 8). Prediction keeps the silencer body in sync: <code>HUD_WeaponsPostThink</code> sends <code>m_chargeReady</code> as the body for <code>g_DualGlock</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_glock</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 59</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The secondary fire schedules <code>CGlock::AddSilencer</code> (the single Glock's function) on the dual Glock object; it works only because both just replay the draw animation. <code>CDualGlock::AddSilencers</code> is declared and defined but never used.</li><li>It precaches <code>deagle_fire.wav</code>, which it never plays.</li><li>The silencer is cosmetic: <code>m_iWeaponVolume</code> stays <code>LOUD_GUN_VOLUME</code>, so monsters hear you as before. The single Glock does switch to the quiet volume and dim flash when silenced.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Tap, don't hold: the gun is semi-automatic and the 0.3 s cycle rewards a steady rhythm.</li><li>Fit the silencers before a fight, not during: the 2.65 s animation leaves you unarmed.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual Glocks: how to get them",
+     "summary": "Second Glock pickup, dualwield, respawns, Gun Game level 2."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual Glocks: primary fire",
+     "summary": "12 damage, 0.3 s, alternating hands."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual Glocks: silencers",
+     "summary": "Toggle silencers on both guns; 2.65 s.",
+     "keywords": [
+      "silencer"
+     ]
+    },
+    {
+     "anchor": "ironsights",
+     "name": "Dual Glocks: iron sights",
+     "summary": "Supported by the view model.",
+     "keywords": [
+      "+ironsight"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual Glocks vs Glock",
+     "summary": "Double clip, tighter spread, more recoil."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual Glocks: impulse 205 and impulse 216",
+     "summary": "Swap to the single or throw as a bomb.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual Glocks in game modes",
+     "summary": "Gun Game level 2, goldenguns."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual Glocks: models and sounds",
+     "summary": "v_dual_handgun.mdl body groups and sounds.",
+     "keywords": [
+      "v_dual_handgun.mdl",
+      "handgun_bond.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual Glocks: HUD icon",
+     "summary": "weapon_dual_glock.txt, 640hudof15."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual Glocks: bots",
+     "summary": "Priority 6; wrong ammo classname."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual Glocks: prediction and events",
+     "summary": "events/dual_glock.sc, EV_FireDualGlock."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual Glocks: mapping",
+     "summary": "spawnobject 59.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual Glocks: bugs",
+     "summary": "Borrowed think function, cosmetic silencer."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual Glocks: tips",
+     "summary": "Rhythm and silencer timing."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-deagle",
+   "title": "Dual Desert Eagles",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 710,
+   "summary": "Two .357 Desert Eagles: 40-damage single shots or an 80-damage double volley, 18-round clip.",
+   "keywords": [
+    "dual deagle",
+    "dual deagles",
+    "dual desert eagles",
+    "weapon_dual_deagle",
+    "desert eagle",
+    "deagle",
+    "357",
+    "hand cannon",
+    "CDualDeagle",
+    "dual_deagle.cpp",
+    "slot 6",
+    "impulse 205",
+    "sk_plr_357_bullet",
+    "akimbo"
+   ],
+   "icon": "weapon_dual_deagle",
+   "html": "<p><strong>Dual Desert Eagles</strong>: two .357 hand cannons. Primary fires one gun at a time, secondary fires both together for 80 damage in one pull. Hard-hitting and pin-point accurate, with a short 18-round clip.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_deagle</code></td></tr><tr><th>Class / source</th><td><code>CDualDeagle</code>, <code>dlls/dual_deagle.cpp</code> (built with <code>DUALDEAGLE</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_DEAGLE</code> = 41</td></tr><tr><th>HUD</th><td>slot 6, position 3 (<code>iSlot 5, iPosition 2</code>)</td></tr><tr><th>Ammo</th><td><code>357</code>, max 250 (<code>_357_MAX_CARRY</code>)</td></tr><tr><th>Clip</th><td>18 (2 &times; <code>DEAGLE_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>36 (18 + 18)</td></tr><tr><th>Ammo per shot</th><td>primary 1, secondary 2</td></tr><tr><th>Damage</th><td>40 per bullet (<code>sk_plr_357_bullet</code>); secondary 2 bullets = 80; headshots &times;3</td></tr><tr><th>Rate of fire</th><td>one pull per click, every 0.3 s (both fire modes)</td></tr><tr><th>Spread</th><td>1&deg; (<code>VECTOR_CONE_1DEGREES</code>)</td></tr><tr><th>Reload</th><td>2.5 s</td></tr><tr><th>Fire mode</th><td>semi-automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>26</td></tr><tr><th>Player animation set</th><td><code>akimbo</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-deagle\">Desert Eagle</a> (<code>weapon_deagle</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-deagle\">Desert Eagle</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_deagle</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/deagle.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_deagle</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_deagle</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"hand\" group (9mm handgun, dual Glocks, Desert Eagle, dual Deagles, python, Mag 60, dual SMGs, sawed-off, dual sawed-offs, zapgun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 4 of the 49-level ladder (<code>mp_ggstartlevel 4</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_deagle</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_deagle</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 39</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>It is one of the eight duals that <code>mp_dualsonly</code> puts in place of map weapons.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>One 40-damage .357 round from alternating hands, 0.3 s apart. When the clip has fewer than 2 rounds left the \"last shot\" animation plays. Empty: it reloads (or clicks if you keep holding).</p><h3 id=\"secondary\">Secondary fire: both guns</h3><p>Fires both Deagles at once: two bullets in the same 1&deg; cone (80 damage if both land, 240 on the head), costing 2 rounds. It needs at least 2 rounds in the clip; with one left it reloads instead. Same 0.3 s cycle, stronger kick (11-16&deg;).</p><h3 id=\"vs-single\">Compared with the single Desert Eagle</h3><ul><li>Twice the clip and ammo; a both-guns volley the single cannot do.</li><li>Always 1&deg; spread; the single is 3&deg; from the hip and 1&deg; only with <a href=\"#/p/iron-sights\">iron sights</a>.</li><li>No iron-sight view (the view model has only one attachment).</li><li>Reload 2.5 s instead of 1.7 s.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the Desert Eagle and the dual Deagles, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 4.</li><li>goldenguns: <code>sk_plr_357_bullet</code> becomes 900 per bullet.</li><li>triplebang: every pull becomes a three-pull burst 0.15 s apart.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_deagle.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 40). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_deagle.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>deagle_fire.wav</code> (played twice, on two channels, for the volley), <code>deagle_deploy.wav</code>, <code>deagle_reload1-3.wav</code>. The model also holds unused \"left/right/both empty\" animations.</p><p>Drawing it asks for the announcer line <code>dual_deagle_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_deagle.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof09</code>. Kill icon <code>d_dual_deagle</code>; scoreboard name \"Dual Deagles\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 5 (1 is most wanted, 10 least) and range 30-2048 units, primary fire only (the volley is never used), looks for <code>ammo_357</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Events <code>events/dual_deagle.sc</code> (<code>EV_FireDualDeagle</code>) and <code>events/dual_deagle_both.sc</code> (<code>EV_FireDualDeagleBoth</code>) draw the client-side bullets, brass and gun smoke; client prediction runs <code>g_DualDeagle</code> in <code>cl_dll/hl/hl_weapons.cpp</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_deagle</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 39</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"tips\">Tips</h3><ul><li>Open with the volley: 80 damage up front, then finish with single shots while you close in.</li><li>With 1 round left the secondary reloads; count your shots to avoid an accidental reload.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual Deagles: how to get them",
+     "summary": "Second Deagle, dualwield, respawns, Gun Game level 4."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual Deagles: primary fire",
+     "summary": "40 damage, 0.3 s, alternating hands."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual Deagles: double volley",
+     "summary": "Both guns, 80 damage, 2 rounds."
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual Deagles vs Desert Eagle",
+     "summary": "Volley, double clip, fixed 1-degree spread."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual Deagles: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual Deagles in game modes",
+     "summary": "Gun Game level 4, goldenguns, triplebang."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual Deagles: models and sounds",
+     "summary": "v_dual_deagle.mdl and sounds.",
+     "keywords": [
+      "v_dual_deagle.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual Deagles: HUD icon",
+     "summary": "weapon_dual_deagle.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual Deagles: bots",
+     "summary": "Priority 5."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual Deagles: events",
+     "summary": "dual_deagle.sc and dual_deagle_both.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual Deagles: mapping",
+     "summary": "spawnobject 39.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual Deagles: tips",
+     "summary": "Volley first."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-mag60",
+   "title": "Dual Mag 60s",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 715,
+   "summary": "Blade's two automatic Mag 60s: two bullets per round, ten volleys a second, wide spread.",
+   "keywords": [
+    "dual mag60",
+    "dual mag 60",
+    "weapon_dual_mag60",
+    "mag60",
+    "blade",
+    "blade's mag 60",
+    "automatic handguns",
+    "akimbo",
+    "CDualMag60",
+    "dual_mag60.cpp",
+    "slot 6",
+    "impulse 205",
+    "mp_allowvoiceovers",
+    "sk_plr_9mmAR_bullet",
+    "voice-over"
+   ],
+   "icon": "weapon_dual_mag60",
+   "html": "<p><strong>Blade's Mag 60 Automatic Handguns</strong>: two fully automatic Mag 60 pistols. Hold the trigger and both guns spray together, two bullets per round of ammunition, ten volleys a second. No secondary fire; the price is a wide 6&deg; spread. Drawing them may get you a line from Blade himself.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_mag60</code></td></tr><tr><th>Class / source</th><td><code>CDualMag60</code>, <code>dlls/dual_mag60.cpp</code> (built with <code>DUALMAG60</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_MAG60</code> = 42</td></tr><tr><th>HUD</th><td>slot 6, position 4 (<code>iSlot 5, iPosition 3</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max 250</td></tr><tr><th>Clip</th><td>44 (2 &times; <code>MAG60_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>88 (44 + 44)</td></tr><tr><th>Ammo per volley</th><td>1 (fires 2 bullets)</td></tr><tr><th>Damage</th><td>12 per bullet (<code>sk_plr_9mmAR_bullet</code>), 24 per volley; headshots &times;3</td></tr><tr><th>Rate of fire</th><td>0.1 s per volley (10/s, 20 bullets/s)</td></tr><tr><th>Spread</th><td>6&deg; (<code>VECTOR_CONE_6DEGREES</code>)</td></tr><tr><th>Reload</th><td>2.5 s</td></tr><tr><th>Fire mode</th><td>automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>28</td></tr><tr><th>Player animation set</th><td><code>akimbo</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-mag60\">Mag 60</a> (<code>weapon_mag60</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-mag60\">Mag 60</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_mag60</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/mag60.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_mag60</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_mag60</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 7 of the 49-level ladder (<code>mp_ggstartlevel 7</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_mag60</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_mag60</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 46</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>It is one of the eight duals that <code>mp_dualsonly</code> puts in place of map weapons.</li><li>Unlike the other pistols it never comes from a respawn roll: a missing comma in the \"hand\" list of <code>CBasePlayerItem::Respawn</code> glues <code>\"weapon_dual_mag60\" \"weapon_smg\"</code> into one bad name (see Bugs).</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>Hold to fire: each volley fires two 12-damage bullets (one per gun) in a 6&deg; cone and uses one round, every 0.1 s. The client draws a tracer for every second bullet. Empty, it clicks; it reloads automatically when you let go (or press reload). There is no secondary fire.</p><h3 id=\"vs-single\">Compared with the single Mag 60</h3><ul><li>Automatic two-bullet volleys instead of single shots: 24 damage per round of ammo.</li><li>Uses the 9mmAR bullet setting (<code>sk_plr_9mmAR_bullet</code>) instead of the 9mm one; both are 12 in the shipped <code>skill.cfg</code>.</li><li>No sideways-grip secondary mode and no iron-sight view.</li><li>Wider cone (6&deg;).</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the Mag 60 and the dual Mag 60s, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"voice\">Blade voice-over</h3><p>When <a data-search=\"mp_allowvoiceovers\">mp_allowvoiceovers</a> is 1 (default), drawing the dual Mag 60s plays one of twelve Blade lines on your voice channel: <code>mag60_blade_arrangement.wav</code>, <code>mag60_blade_nature.wav</code>, <code>mag60_blade_capable.wav</code>, <code>mag60_blade_uphill.wav</code>, <code>mag60_blade_topping.wav</code>, <code>mag60_blade_pass.wav</code>, <code>mag60_blade_music.wav</code>, <code>mag60_blade_suckaheads.wav</code>, <code>mag60_blade_frost.wav</code>, <code>mag60_blade_usethem.wav</code>, <code>mag60_blade_trigger.wav</code>, <code>mag60_blade_dead.wav</code>. Holstering cuts the line short.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 7.</li><li>goldenguns: <code>sk_plr_9mmAR_bullet</code> becomes 900.</li><li>noreload, infiniteammo, ammoregen and the other ammo mutators work as for every clip weapon.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_mag60.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 41). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_mag60.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>mag60_fire.wav</code>, reload <code>deagle_reload1-3.wav</code>, draw <code>deagle_deploy.wav</code>.</p><p>Drawing it asks for the announcer line <code>dual_mag60_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_mag60.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof03</code>. Kill icon <code>d_dual_mag60</code>; scoreboard name \"Dual Mag 60s\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and primary range 0-786 units, always primary fire, looks for <code>ammo_9mmclip</code> and <code>ammo_9mmAR</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Event <code>events/dual_mag60.sc</code> (<code>EV_FireDualMag60</code>): one \"fire both\" animation, <code>mag60_fire.wav</code>, and two client-side bullets matching the server. Predicted as <code>g_DualMag60</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_mag60</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 46</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>dlls/weapons.cpp</code> (<code>CBasePlayerItem::Respawn</code>, \"hand\" group): <code>\"weapon_dual_mag60\"</code> has no comma after it, so C joins it with the next entry into <code>\"weapon_dual_mag60weapon_smg\"</code>. Neither the dual Mag 60s nor the SMG can be rolled, a rolled bad name falls back to respawning the original weapon, and a dual Mag 60 or SMG that respawns is not recognised and comes back as itself.</li><li>Two bullets per round of ammo: the clip counter drops by one per volley, so the 44-round clip is really 88 bullets.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Get close: at 6&deg; half the volley misses at range, but up close 20 bullets a second shred.</li><li>Burst-fire at mid range to let the cone recentre.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual Mag 60s: how to get them",
+     "summary": "Second Mag 60, dualwield, Gun Game level 7; never from respawns."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual Mag 60s: primary fire",
+     "summary": "Two bullets per round, every 0.1 s, 6-degree cone."
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual Mag 60s vs Mag 60",
+     "summary": "Automatic volleys, no secondary mode."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual Mag 60s: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "voice",
+     "name": "Dual Mag 60s: Blade voice lines",
+     "summary": "Twelve lines on draw, mp_allowvoiceovers.",
+     "keywords": [
+      "mp_allowvoiceovers",
+      "mag60_blade"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual Mag 60s in game modes",
+     "summary": "Gun Game level 7."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual Mag 60s: models and sounds",
+     "summary": "v_dual_mag60.mdl.",
+     "keywords": [
+      "v_dual_mag60.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual Mag 60s: HUD icon",
+     "summary": "weapon_dual_mag60.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual Mag 60s: bots",
+     "summary": "Priority 3."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual Mag 60s: events",
+     "summary": "events/dual_mag60.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual Mag 60s: mapping",
+     "summary": "spawnobject 46.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual Mag 60s: bugs",
+     "summary": "Missing comma in the respawn list."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual Mag 60s: tips",
+     "summary": "Close range spray."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-sawedoff",
+   "title": "Dual Sawed-Offs",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 720,
+   "summary": "Two sawed-off shotguns: 16-pellet or 32-pellet blasts with strong self-knockback.",
+   "keywords": [
+    "dual sawedoff",
+    "dual sawed-off",
+    "dual sawed off shotguns",
+    "weapon_dual_sawedoff",
+    "sawedoff",
+    "shotgun",
+    "cowboy",
+    "buckshot",
+    "CDualSawedOff",
+    "dual_sawedoff.cpp",
+    "slot 6",
+    "impulse 205",
+    "sk_plr_buckshot",
+    "shotgun jump",
+    "knockback"
+   ],
+   "icon": "weapon_dual_sawedoff",
+   "html": "<p><strong>Dual Sawed-Off Shotguns</strong>: four barrels, two per hand. Primary fires one barrel of each gun (16 pellets), secondary empties all four (32 pellets) and kicks you backwards hard. The weapon of the cowboy mutator, and the biggest single burst of buckshot in the game.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_sawedoff</code></td></tr><tr><th>Class / source</th><td><code>CDualSawedOff</code>, <code>dlls/dual_sawedoff.cpp</code> (built with <code>DUALSAWEDOFF</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_SAWEDOFF</code> = 44</td></tr><tr><th>HUD</th><td>slot 6, position 5 (<code>iSlot 5, iPosition 4</code>)</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max 250</td></tr><tr><th>Clip</th><td>4 (2 &times; <code>SAWEDOFF_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>24 (4 + 20), the same as the single</td></tr><tr><th>Ammo per shot</th><td>primary 2, secondary 4</td></tr><tr><th>Damage</th><td>20 per pellet (<code>sk_plr_buckshot</code>): primary 16 pellets (up to 320), secondary 32 pellets (up to 640)</td></tr><tr><th>Range</th><td>2048 units</td></tr><tr><th>Spread</th><td>primary 10&deg; &times; 5&deg; (<code>VECTOR_CONE_DM_SHOTGUN</code>), secondary 20&deg; &times; 5&deg; (<code>VECTOR_CONE_DM_DOUBLESHOTGUN</code>)</td></tr><tr><th>Rate of fire</th><td>primary 0.5 s, secondary 0.75 s</td></tr><tr><th>Self push</th><td>primary 500 units/s backwards, secondary 700</td></tr><tr><th>Reload</th><td>1.5 s, only after the recoil time is over</td></tr><tr><th>Fire mode</th><td>semi-automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>32</td></tr><tr><th>Player animation set</th><td><code>dual_shotgun</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-sawedoff\">Sawed-off shotgun</a> (<code>weapon_sawedoff</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-sawedoff\">sawed-off shotgun</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_sawedoff</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/sawedoff.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_sawedoff</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_sawedoff</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"hand\" group (9mm handgun, dual Glocks, Desert Eagle, dual Deagles, python, Mag 60, dual SMGs, sawed-off, dual sawed-offs, zapgun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 11 of the 49-level ladder (<code>mp_ggstartlevel 11</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_sawedoff</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_sawedoff</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 54</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li><strong>cowboy mutator</strong>: everyone spawns with the dual sawed-offs selected (plus the cowboy hats); filtered out of Gun Game, Instagib, Prop Hunt and Snowball.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire: one barrel each</h3><p>Fires two shells at once (one barrel per gun): 16 pellets of 20 in a 10&deg; by 5&deg; cone, and pushes you 500 units/s backwards along your view. Needs 2 shells in the clip, otherwise it reloads. The game alternates the barrel smoke between the guns.</p><h3 id=\"secondary\">Secondary fire: all four barrels</h3><p>Fires all four shells: 32 pellets in a 20&deg; by 5&deg; cone and a 700 units/s push backwards. Needs a full clip of 4; with fewer it reloads. Point-blank, with every pellet on target, that is 640 damage (bullet damage never gibs, though).</p><h3 id=\"vs-single\">Compared with the single sawed-off</h3><ul><li>Primary: 2 shells and 16 pellets instead of 1 shell and 8; secondary: 4 shells and 32 pellets instead of 2 and 16.</li><li>Fixed cones; the single tightens its spread with <a href=\"#/p/iron-sights\">iron sights</a>. The dual has no iron-sight view.</li><li>The secondary push is stronger (700 instead of 500).</li><li>Reload 1.5 s for four shells (the single takes 1.9 s for two).</li><li>Same default ammo (24): the dual is the only dual weapon that does not double it.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><code>impulse 205</code> is meant to swap between the single and the dual. From the single <code>weapon_sawedoff</code> it works; from the dual it does not (see the bug note below).</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 11.</li><li>cowboy mutator: spawn weapon for everybody.</li><li>goldenguns: <code>sk_plr_buckshot</code> becomes 900 per pellet.</li><li>triplebang turns a pull into three pulls 0.15 s apart, as far as the shells last.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_sawedoff.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 43). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> has no HD version of <code>models/v_dual_sawedoff.mdl</code>; only the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code> are replaced there.</p><p>Sounds: <code>sawedoff.wav</code>, reload <code>sawedoff_click.wav</code> and <code>weapons/sshell2.wav</code> / <code>sshell3.wav</code>. With <a data-search=\"cl_gunsmoke\">cl_gunsmoke</a> 1 the barrels smoke after every shot (client-side, <code>cl_dll/hl/hl_weapons.cpp</code>).</p><p>Drawing it plays the announcer line <code>dual_sawedoff_selected.wav</code> (model event 5005; muted by <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0). The alternative \"HEV\" voice pack in <code>sound/hev/</code> also has it; use it with <code>cl_voiceoverpath hev</code>.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_sawedoff.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof13</code>. Kill icon <code>d_dual_sawedoff</code>; scoreboard name \"Dual Sawed-Offs\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and range 0-300 units, always primary fire, looks for <code>ammo_buckshot</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Events <code>events/dualsawedoff1.sc</code> (<code>EV_FireDualSawedOff</code>) and <code>events/dualsawedoff2.sc</code> (<code>EV_FireDualSawedOffDouble</code>). Predicted as <code>g_DualSawedOff</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_sawedoff</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 54</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>CDualSawedOff::SwapDualWeapon</code> (<code>dlls/dual_sawedoff.cpp</code>, end of file) selects <code>\"weapon_dual_sawedoff\"</code>, i.e. itself, so <code>impulse 205</code> never brings back the single. Pick the single from the weapon menu instead (HUD slot 2).</li><li>The primary's client event draws 8 pellets while the server fires 16, so you see half of the impacts.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Shotgun jump: look down and fire the secondary just after jumping; the 700 units/s push throws you up and back.</li><li>Fire backwards to escape: the push follows your view, so shooting at a chaser launches you away.</li><li>Always reload to 4 before a fight if you want the secondary available.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual sawed-offs: how to get them",
+     "summary": "Second sawed-off, cowboy mutator, respawns, Gun Game level 11.",
+     "keywords": [
+      "cowboy"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual sawed-offs: primary fire",
+     "summary": "16 pellets, 2 shells, 500 push."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual sawed-offs: all four barrels",
+     "summary": "32 pellets, 4 shells, 700 push."
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual sawed-offs vs sawed-off",
+     "summary": "Twice the pellets, fixed cones."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual sawed-offs: impulse 205 and impulse 216",
+     "summary": "Swap is broken from the dual; throwing works.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual sawed-offs in game modes",
+     "summary": "Gun Game level 11, cowboy."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual sawed-offs: models and sounds",
+     "summary": "v_dual_sawedoff.mdl, barrel smoke.",
+     "keywords": [
+      "v_dual_sawedoff.mdl",
+      "cl_gunsmoke"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual sawed-offs: HUD icon",
+     "summary": "weapon_dual_sawedoff.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual sawed-offs: bots",
+     "summary": "Priority 3, up to 300 units."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual sawed-offs: events",
+     "summary": "dualsawedoff1.sc and dualsawedoff2.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual sawed-offs: mapping",
+     "summary": "spawnobject 54.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual sawed-offs: bugs",
+     "summary": "impulse 205 selects itself."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual sawed-offs: tips",
+     "summary": "Shotgun jumps."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-usas",
+   "title": "Dual USAS-12s",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 725,
+   "summary": "Two automatic USAS-12 shotguns: 40-shell clip, one or both guns every 0.25 s.",
+   "keywords": [
+    "dual usas",
+    "dual usas-12",
+    "weapon_dual_usas",
+    "usas",
+    "usas-12",
+    "auto shotgun",
+    "shotgun",
+    "buckshot",
+    "CDualUsas",
+    "dual_usas.cpp",
+    "slot 6",
+    "impulse 205",
+    "sk_plr_buckshot"
+   ],
+   "icon": "weapon_dual_usas",
+   "html": "<p><strong>Dual USAS-12 Auto Shotguns</strong>: two magazine-fed automatic shotguns. Primary fires one gun per shot, secondary fires both. A 40-shell clip and four shots a second make it a close-quarters hose.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_usas</code></td></tr><tr><th>Class / source</th><td><code>CDualUsas</code>, <code>dlls/dual_usas.cpp</code> (built with <code>DUALUSAS</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_USAS</code> = 45</td></tr><tr><th>HUD</th><td>slot 6, position 6 (<code>iSlot 5, iPosition 5</code>)</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max 250</td></tr><tr><th>Clip</th><td>40 (2 &times; <code>USAS_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>80 (40 + 40)</td></tr><tr><th>Ammo per shot</th><td>primary 1, secondary 2</td></tr><tr><th>Damage</th><td>20 per pellet: primary 4 pellets (80), secondary 8 pellets (160)</td></tr><tr><th>Range / spread</th><td>2048 units, 10&deg; &times; 5&deg; (<code>VECTOR_CONE_DM_SHOTGUN</code>)</td></tr><tr><th>Rate of fire</th><td>0.25 s for both modes</td></tr><tr><th>Reload</th><td>2.8 s</td></tr><tr><th>Fire mode</th><td>automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>46</td></tr><tr><th>Player animation set</th><td><code>dual_shotgun</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-usas\">USAS-12</a> (<code>weapon_usas</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-usas\">USAS-12</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_usas</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/usas.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_usas</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_usas</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"long\" group (9mm AR, 12 gauge, shotgun, crossbow, sniper rifle, chaingun, dual chainguns, USAS, dual USAS, freeze gun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 22 of the 49-level ladder (<code>mp_ggstartlevel 22</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_usas</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_usas</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 43</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>It is one of the eight duals that <code>mp_dualsonly</code> puts in place of map weapons.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>Hold to fire one gun at a time (alternating), 4 pellets of 20 per shell, every 0.25 s.</p><h3 id=\"secondary\">Secondary fire: both guns</h3><p>Hold to fire both guns: 8 pellets per pull for 2 shells, also every 0.25 s, so it doubles the damage rate and the ammo use. Needs 2 shells in the clip.</p><h3 id=\"vs-single\">Compared with the single USAS</h3><ul><li>The primary is the single's shot (4 pellets, 0.25 s); the secondary doubles it.</li><li>Twice the clip; longer reload (2.8 s instead of 1.5 s).</li><li>Fixed 10&deg; &times; 5&deg; cone; no iron-sight view.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the USAS and the dual USAS, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 22.</li><li>goldenguns: 900 per pellet.</li><li>noreload stops all reloading, so the 40-shell clip is all you get.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_usas.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 44). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_usas.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>usas_fire.wav</code>, reload <code>items/cliprelease1.wav</code> / <code>clipinsert1.wav</code>.</p><p>Drawing it asks for the announcer line <code>dual_usas_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_usas.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof05</code>. Kill icon <code>d_dual_usas</code>; scoreboard name \"Dual USAS-12s\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 2 (among the most wanted) (1 is most wanted, 10 least) and range 0-400 units, looks for <code>ammo_buckshot</code>. Its table entry says \"100% primary\", so bots never use the double fire. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Events <code>events/dual_usas.sc</code> (<code>EV_FireDualUsas</code>, 4 pellets, left/right animation) and <code>events/dual_usas_both.sc</code> (<code>EV_FireDualUsasBoth</code>, 8 pellets). Predicted as <code>g_DualUsas</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_usas</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 43</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"tips\">Tips</h3><ul><li>Hold secondary in tight corridors: 160 damage every quarter second.</li><li>Switch to primary to stretch the clip when the target is already hurt.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual USAS: how to get them",
+     "summary": "Second USAS, dualwield, respawns, Gun Game level 22."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual USAS: primary fire",
+     "summary": "4 pellets every 0.25 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual USAS: both guns",
+     "summary": "8 pellets, 2 shells, 0.25 s."
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual USAS vs USAS",
+     "summary": "Same primary, doubled secondary."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual USAS: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual USAS in game modes",
+     "summary": "Gun Game level 22."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual USAS: models and sounds",
+     "summary": "v_dual_usas.mdl.",
+     "keywords": [
+      "v_dual_usas.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual USAS: HUD icon",
+     "summary": "weapon_dual_usas.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual USAS: bots",
+     "summary": "Priority 2."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual USAS: events",
+     "summary": "dual_usas.sc, dual_usas_both.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual USAS: mapping",
+     "summary": "spawnobject 43.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual USAS: tips",
+     "summary": "Corridor fighting."
+    }
+   ]
+  },
+  {
+   "id": "weapon-ashpod",
+   "title": "Portal Gun (ASHPD)",
+   "category": "Weapons",
+   "section": "Slot 6: dual weapons",
+   "order": 730,
+   "summary": "The Aperture Science Handheld Portal Device: two linked portals for players and projectiles, no damage.",
+   "keywords": [
+    "portal gun",
+    "portalgun",
+    "ashpod",
+    "ashpd",
+    "weapon_ashpod",
+    "weapon_portalgun",
+    "aperture science",
+    "portal",
+    "ent_portal",
+    "teleport",
+    "telefrag",
+    "cl_portalmirror",
+    "mp_grabsky",
+    "portal mutator",
+    "CAshpod",
+    "CPortalEntity",
+    "portalrenderer",
+    "slot 6",
+    "cannot portal sky"
+   ],
+   "icon": "weapon_ashpod",
+   "html": "<p>The <strong>Aperture Science Handheld Portal Device</strong> (\"ASHPD\", the portal gun). Primary fire opens one portal, secondary fire the other; anything that comes within 48 units of one portal pops out of the other. It does no damage at all, but it lets you, your enemies, and many projectiles take shortcuts across the map. Reload closes both portals.</p><table class=\"facts\"><tr><th>Classnames</th><td><code>weapon_ashpod</code> and its alias <code>weapon_portalgun</code> (both renamed <code>weapon_ashpod</code> on spawn)</td></tr><tr><th>Class / source</th><td><code>CAshpod</code>, <code>dlls/ashpod.cpp</code> (built with <code>ASHPOD</code>); portals are <code>ent_portal</code> = <code>CPortalEntity</code> in <code>dlls/effects.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_ASHPOD</code> = 7</td></tr><tr><th>HUD</th><td>slot 6, position 7 (<code>iSlot 5, iPosition 6</code>)</td></tr><tr><th>Ammo / clip</th><td>none</td></tr><tr><th>Damage</th><td>none (a player stuck in a wall after teleporting dies, see below)</td></tr><tr><th>Portal shot</th><td>instant trace up to 8192 units; passes through players and monsters</td></tr><tr><th>Rate</th><td>one portal per click, 0.2 s apart; clearing 0.3 s</td></tr><tr><th>Portal trigger</th><td>48-unit radius, 0.05 s cooldown after each trip</td></tr><tr><th>Fire mode</th><td>semi-automatic</td></tr><tr><th>Auto-switch weight</th><td>7</td></tr><tr><th>Player animation set</th><td><code>gauss</code>; one-handed weapon (<code>ITEM_FLAG_SINGLE_HAND</code>)</td></tr><tr><th>Dual / single</th><td>none</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>portal mutator</strong> (\"now you're thinking with portals\", v1.3 index 88): everyone receives the portal gun on every spawn, already selected (<code>GiveMutators</code>, <code>dlls/gamerules.cpp</code>). The mutator is filtered out of Gun Game, Instagib and Snowball.</li><li><strong>Weapon respawns</strong>: it belongs to the \"swing\" group (crowbar, knife, wrench, chainsaw, dual wrenches, gravity gun, portal gun), so a respawning crowbar, knife, wrench, chainsaw or gravity gun may come back as a portal gun.</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a>, the randomweapon and roulette instant mutators, and the random weapons of Chilldemic, Loot, Prop Hunt and Jesus vs Santa.</li><li><strong>Cheats</strong>: <code>impulse 101</code> or <code>give weapon_portalgun</code> with <code>sv_cheats 1</code>; <a data-search=\"mp_startwithall\">mp_startwithall</a>.</li><li><strong>Mappers</strong>: a <code>weapon_ashpod</code> or <code>weapon_portalgun</code> entity, or <code>spawnobject 52</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>Not available in <a href=\"#/p/mode-gungame\">Gun Game</a>, in <a href=\"#/p/mode-snowball\">Snowball</a> (replaced by snowballs) or under <a data-search=\"mp_dualsonly\">mp_dualsonly</a> (only fists and duals can be given).</li></ul><h3 id=\"primary\">Primary and secondary fire: opening portals</h3><p>Each click traces from just below and right of your view up to 8192 units. The trace ignores players and monsters, so it lands on the wall behind them. Where it hits, a portal is placed 3 units in front of the surface, facing out of it. Primary makes portal 1 (skin 0, sound <code>portalgun_shoot_blue.wav</code>), secondary portal 2 (skin 1, <code>portalgun_shoot_red.wav</code>); a new portal replaces your old one of the same kind. A beam is drawn from the gun to the portal. If the trace hits nothing, nothing happens.</p><p>Sky: with <a data-search=\"mp_grabsky\">mp_grabsky</a> 1 (default) you can put portals on sky brushes; with 0 you get \"Cannot portal sky!\" (<code>#CI_CannotPortalSky</code>) and no portal. The same cvar decides whether the grappling hook can grab the sky.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-grabsky\"><td><code>mp_grabsky</code></td><td>1</td><td>0 / 1</td><td>Allow grappling and portals on sky textures (server).</td></tr><tr id=\"cl-portalmirror\"><td><code>cl_portalmirror</code></td><td>0</td><td>0 / 1</td><td>Draw the live view through each portal on its surface (client, single player only).</td></tr></tbody></table><h3 id=\"reload\">Reload: close portals</h3><p>Pressing <kbd>reload</kbd> removes both of your portals (<code>buttons/blip1.wav</code>), or plays a deny sound if you had none. It triggers once per press (holding does not repeat) and blocks attacks for 0.3 s. The first time you draw the gun a pro tip says \"Use RELOAD to clear portals\".</p><h3 id=\"travel\">Travelling through portals</h3><p>A portal only works when its owner has both portals open. Every 0.01 s it looks for portal-capable things within 48 units and moves them to the other portal. It is not owner-only: enemies, teammates and their rockets can all use your portals.</p><p>Portal-capable (<code>FCAP_PORTAL</code>): players, monsters (snarks, chumtoads, hornets, Horde enemies...), everything built on the grenade class (hand grenades, rockets, satchels, M203 grenades...), crossbow bolts, thrown knives, crowbars and wrenches, snowballs, plasma balls, slow-bullet tracers, thrown and force-grabbed weapons, barrels, the grappling hook, Prop Hunt decoys and Instagib tombstones.</p><ul><li>You keep your offset from the portal centre and your horizontal speed, turned to the exit's direction; your vertical speed is kept. Your view is turned to face out of the exit.</li><li>Wall exit: you appear 30 units in front of it. Ceiling exit: 130 units below it. Floor exit: an extra 25 units up and a 300 units/s upward kick. Always 10 units higher.</li><li>A white flash (players only), teleport sparks at both ends, <code>portal_enter1.wav</code> at the entry and <code>portal_enter2.wav</code> at the exit.</li><li>If the exit leaves a living player inside solid geometry, that player dies, credited to the portal owner: an enemy who telefrags himself through your portals is your frag; doing it to yourself is a suicide.</li><li>A dead player lying within 48 units of a portal blocks it until he respawns.</li></ul><h3 id=\"lifetime\">When portals disappear</h3><ul><li>You press reload, or open a new portal of the same kind.</li><li>You die, disconnect or become a spectator/observer (<code>DeactivatePortals</code>).</li><li>A <a href=\"#/p/weapon-gauss\">gauss</a> EMP blast (its reload attack) reaches one of your portals: all your portals go.</li></ul><h3 id=\"mirror\">cl_portalmirror: seeing through portals</h3><p><a data-search=\"cl_portalmirror\">cl_portalmirror</a> 1 (client, default 0, \"experimental\") renders what is on the other side onto each portal's surface. <code>cl_dll/portalrenderer.cpp</code> (written by Bacontsu) captures a view from each portal and the studio renderer swaps it in for the textures <code>lul.bmp</code> / <code>lul2.bmp</code> of <code>models/w_portal.mdl</code>, whose four attachments mark the corners. Not built on macOS.</p><div class=\"warn\">The server sends portal positions to the client (the <code>Portal</code> user message, 12 coordinates) only when <code>deathmatch</code> is 0 (<code>dlls/player.cpp</code>, <code>UpdateClientData</code>). So the mirror works only in single player (<a href=\"#/p/single-player\">ice_v1_3_sp</a> or a deathmatch 0 game); in multiplayer it has nothing to draw.</div><h3 id=\"ironsights\">Iron sights</h3><p><code>models/v_portalgun.mdl</code> has three attachments, so <a href=\"#/p/iron-sights\">iron sights</a> work as a view change. It has no effect on aiming.</p><h3 id=\"swap-throw\">Throwing it</h3><p><a data-search=\"impulse 216\">impulse 216</a> throws the portal gun like any weapon: a 2-second bomb dealing half of <code>sk_plr_vest</code> (100). Your portals stay open. There is no dual version, so <code>impulse 205</code> does nothing.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li>portal mutator: see above; filtered from Gun Game, Instagib and Snowball.</li><li>triplebang skips the portal gun (one portal per click).</li><li>goldenguns, fastweapons and the like change nothing that matters; slowweapons stretches the 0.2 s delay to 0.6 s.</li><li><a href=\"#/p/mode-prophunt\">Prop Hunt</a>: decoy props can travel through portals.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_portalgun.mdl</code> (30 skin families, <code>cl_weaponmodel</code> &times; <code>cl_sleevemodel</code>), player model <code>models/p_portalgun.mdl</code> (4 skins), world model <code>models/w_portalgun.mdl</code> (4 skins, an idle and a spin sequence; it spins when <a data-search=\"mp_floatingweapons\">mp_floatingweapons</a> is 1), portal model <code>models/w_portal.mdl</code> (2 skins, one per portal). None of them has an HD version in <code>ice_v1_3_hd</code>. The beam uses <code>sprites/ice_plasmatrail.spr</code> when <a data-search=\"mp_icesprites\">mp_icesprites</a> is 1, otherwise <code>sprites/plasmatrail.spr</code>.</p><p>Drawing it plays the announcer line <code>portalgun_selected.wav</code> (model event 5005; muted by <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0). The alternative \"HEV\" voice pack in <code>sound/hev/</code> also has it; use it with <code>cl_voiceoverpath hev</code>.</p><h3 id=\"hud\">HUD</h3><p>HUD list <code>sprites/weapon_ashpod.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof13</code>. There is no <code>weapon_portalgun.txt</code>; none is needed because the alias is renamed on spawn (the v1.1 changelog lists \"Fixed missing portalgun on HUD\"). Scoreboard and kill notices: a telefrag is credited to the <code>ent_portal</code> entity, which has no kill icon in <code>hud.txt</code>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 9 (almost last) (1 is most wanted, 10 least) and range 0-500 units, primary half of the time. Bots do not understand portals; a bot left with only the portal gun just fires portals at you. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Client prediction <code>g_Ashpod</code> only predicts the timing; portals, beams and sounds are made by the server (there is no event file). The portal entity is a <code>SOLID_NOT</code> point that thinks every 0.01 s (<code>CPortalEntity::Think</code>). Each player keeps two handles, <code>m_pPortal[2]</code> (<code>dlls/player.h</code>).</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_ashpod</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 52</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>CAshpod::PortalFire</code> chooses the beam colour with <code>if (exit)</code>, which tests the address of the C library function <code>exit()</code>, always true. Both portals therefore get the same blue beam (0, 113, 230); the pink one is dead code.</li><li>The teleport offset code is marked \"some offsetting, unfinished!\" in <code>CPortalEntity::Think</code>; exits at odd angles can place you oddly.</li><li>It precaches <code>handgun.wav</code> and <code>handgun_silenced.wav</code>, which it never uses.</li><li>Its display name starts with a space: \" Aperture Science Handheld Portal Device\".</li><li>cl_portalmirror cannot work in multiplayer (see above).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Floor exits give a 300 units/s boost: put the exit on the floor to pop up onto ledges.</li><li>Lob a grenade or fire a rocket into your portal to hit someone near the other one.</li><li>Enemies can follow you: close your portals (reload) right after using them.</li><li>With the grappling hook and portals you can cross a map in seconds; with <code>mp_grabsky 0</code> the sky is off limits for both.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Portal gun: how to get it",
+     "summary": "portal mutator, swing respawn group, random gifts.",
+     "keywords": [
+      "portal mutator"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Portal gun: opening portals",
+     "summary": "Primary and secondary portals, 8192 units, sky rules.",
+     "keywords": [
+      "portalgun_shoot_blue"
+     ]
+    },
+    {
+     "anchor": "mp-grabsky",
+     "name": "mp_grabsky",
+     "summary": "Allow portals and hooks on the sky (default 1).",
+     "keywords": [
+      "mp_grabsky",
+      "sky"
+     ]
+    },
+    {
+     "anchor": "cl-portalmirror",
+     "name": "cl_portalmirror",
+     "summary": "See through portals (single player only).",
+     "keywords": [
+      "cl_portalmirror",
+      "mirror"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Portal gun: clearing portals",
+     "summary": "Reload removes both portals."
+    },
+    {
+     "anchor": "travel",
+     "name": "Portal gun: travelling through portals",
+     "summary": "48-unit trigger, who can travel, telefrags.",
+     "keywords": [
+      "FCAP_PORTAL",
+      "telefrag"
+     ]
+    },
+    {
+     "anchor": "lifetime",
+     "name": "Portal gun: when portals disappear",
+     "summary": "Death, disconnect, spectating, gauss EMP."
+    },
+    {
+     "anchor": "mirror",
+     "name": "Portal mirror renderer",
+     "summary": "cl_dll/portalrenderer.cpp and its limits.",
+     "keywords": [
+      "portalrenderer",
+      "w_portal.mdl"
+     ]
+    },
+    {
+     "anchor": "ironsights",
+     "name": "Portal gun: iron sights",
+     "summary": "View change only."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Portal gun: throwing it",
+     "summary": "impulse 216 bomb; no dual.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Portal gun in game modes",
+     "summary": "portal mutator filters, triplebang."
+    },
+    {
+     "anchor": "models",
+     "name": "Portal gun: models and sounds",
+     "summary": "v/p/w_portalgun.mdl, w_portal.mdl.",
+     "keywords": [
+      "v_portalgun.mdl",
+      "w_portal.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Portal gun: HUD",
+     "summary": "weapon_ashpod.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Portal gun: bots",
+     "summary": "Priority 9."
+    },
+    {
+     "anchor": "code",
+     "name": "Portal gun: under the hood",
+     "summary": "Server-side portals, m_pPortal."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Portal gun: mapping",
+     "summary": "spawnobject 52.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Portal gun: bugs",
+     "summary": "Always-blue beam, unfinished offsets."
+    },
+    {
+     "anchor": "tips",
+     "name": "Portal gun: tips",
+     "summary": "Boosts and projectile tricks."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-chaingun",
+   "title": "Dual Chainguns",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 750,
+   "summary": "Two 25-inch rotary chainguns: 200-round clip, 40-damage bullets up to 8 per second, pre-spin with reload.",
+   "keywords": [
+    "dual chaingun",
+    "dual chainguns",
+    "weapon_dual_chaingun",
+    "chaingun",
+    "minigun",
+    "rotary",
+    "pre-spin",
+    "prespin",
+    "spin up",
+    "CDualChaingun",
+    "dual_chaingun.cpp",
+    "slot 7",
+    "impulse 205",
+    "sk_plr_357_bullet",
+    "25-inch chainguns"
+   ],
+   "icon": "weapon_dual_chaingun",
+   "html": "<p><strong>Dual 25-Inch Chainguns</strong>: two rotary guns that spin up, then fire faster and faster up to eight rounds a second, slowing you to a crawl. Each round hits like a .357 even though it eats 9 mm ammo. Pre-spin them with reload for an instant, accurate first burst.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_chaingun</code></td></tr><tr><th>Class / source</th><td><code>CDualChaingun</code>, <code>dlls/dual_chaingun.cpp</code> (built with <code>DUALCHAINGUN</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_CHAINGUN</code> = 46</td></tr><tr><th>HUD</th><td>slot 7, position 1 (<code>iSlot 6, iPosition 0</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max 250</td></tr><tr><th>Clip</th><td>200 (2 &times; <code>CHAINGUN_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>200 (all in the clip)</td></tr><tr><th>Ammo per shot</th><td>1 (one bullet)</td></tr><tr><th>Damage</th><td>40 per bullet (<code>BULLET_PLAYER_357</code>, <code>sk_plr_357_bullet</code>); headshots &times;3</td></tr><tr><th>Spin-up</th><td>0.4 s (skipped with a pre-spin)</td></tr><tr><th>Rate of fire</th><td>starts at 5 rounds/s and climbs to 8 rounds/s (0.2 &rarr; 0.125 s) over the first four shots</td></tr><tr><th>Spread</th><td>5&deg;; 2&deg; during the pre-spin bonus; 1&deg; while holding <code>+ironsight</code></td></tr><tr><th>Movement</th><td>horizontal speed capped at 50 units/s while firing or spinning</td></tr><tr><th>Reload</th><td>2.5 s</td></tr><tr><th>Fire mode</th><td>automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>52</td></tr><tr><th>Player animation set</th><td><code>dual_egon</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-chaingun\">Chaingun</a> (<code>weapon_chaingun</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-chaingun\">chaingun</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_chaingun</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/chaingun.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_chaingun</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_chaingun</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"long\" group (9mm AR, 12 gauge, shotgun, crossbow, sniper rifle, chaingun, dual chainguns, USAS, dual USAS, freeze gun) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 20 of the 49-level ladder (<code>mp_ggstartlevel 20</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_chaingun</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_chaingun</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 55</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>The first pull spins the barrels up (0.4 s, <code>chaingun_spinup.wav</code>); keep holding and it fires single 40-damage bullets, the delay shrinking from 0.2 s to 0.125 s. While firing your horizontal speed is clamped to 50 units/s. Let go and the barrels spin down. An empty clip spins down and clicks.</p><h3 id=\"secondary\">Secondary fire: spin without firing</h3><p>Holding secondary spins the barrels up and keeps them turning without using ammo (you are slowed just the same). Switch to primary while they spin and the bullets come at once.</p><h3 id=\"reload\">Reload: reload or pre-spin</h3><p>If the clip is not full and you have reserve ammo, reload reloads (2.5 s, <code>chaingun_reload.wav</code>). With a full clip (or no reserve) <strong>holding</strong> reload pre-spins the barrels instead; when you let go you have 5 seconds in which the first pull fires immediately, with no spin-up, at a tight 2&deg; spread. The first time you draw the dual chainguns a pro tip says \"Hold RELOAD to pre-spin for better accuracy\".</p><h3 id=\"ironsights\">Iron sights</h3><p>The view model has no iron-sight attachments, so <code>+ironsight</code> does not move the view, but the server still honours the button: while it is held every bullet uses a 1&deg; cone.</p><h3 id=\"vs-single\">Compared with the single chaingun</h3><ul><li>Same bullet, same rate, same spin and pre-spin rules: the server fires one bullet per shot in both cases.</li><li>The real difference is the 200-round clip (and the doubled default ammo).</li><li>The client draws two bullets per shot for the dual (one per barrel), so it looks twice as dense as it is.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the chaingun and the dual chainguns, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 20.</li><li>goldenguns: 900 per bullet.</li><li>fastweapons speeds the cycle up three times (0.33 &times;), slowweapons slows it to a third.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_chaingun.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 45). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_chaingun.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>chaingun_fire.wav</code>, <code>chaingun_spinup.wav</code>, <code>chaingun_spindown.wav</code>, <code>chaingun_reload.wav</code>. The spin-down animation carries the voice line <code>chaingun_hellyeah.wav</code> (event 5005, muted by <code>cl_announcehumor 0</code>).</p><p>Drawing it asks for the announcer line <code>dual_chaingun_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><div class=\"note\">With <code>cl_voiceoverpath hev</code> the game looks for every event-5005 line in <code>sound/hev/</code>, where <code>chaingun_hellyeah.wav</code> does not exist; that line then goes silent.</div><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_chaingun.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof13</code>. Kill icon <code>d_dual_chaingun</code>; scoreboard name \"Dual Chainguns\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and range 0-786 units, primary fire held down, looks for <code>ammo_9mmclip</code> and <code>ammo_9mmAR</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Event <code>events/dual_chaingun.sc</code> (<code>EV_FireDualChaingun</code>). The pre-spin re-uses the wrench's smash timers (<code>m_flSmashStart</code>, <code>m_flNextSmashCharge</code>, <code>m_chargeReady</code>). Predicted as <code>g_DualChaingun</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_chaingun</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 55</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>CDualChaingun::Reload</code> calls <code>DefaultReload( CHAINGUN_MAX_CLIP, ...)</code>, i.e. 100, not 200. The reload still fills the clip to 200 (the completion uses <code>iMaxClip()</code>), but with exactly 100 rounds left <code>DefaultReload</code> sees nothing to load: you hear the reload sound and nothing happens.</li><li>The client event fires two bullets per shot while the server fires one: half of the impacts you see do no damage.</li><li>It uses 9 mm ammo but .357 damage.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Hold reload around a corner, release, step out and fire: no spin-up and 2&deg; accuracy for five seconds.</li><li>Hold <code>+ironsight</code> while firing at range for a 1&deg; cone.</li><li>Don't fight on the move; you crawl at 50 units/s while the barrels turn.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual chainguns: how to get them",
+     "summary": "Second chaingun, dualwield, respawns, Gun Game level 20."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual chainguns: primary fire",
+     "summary": "Spin-up, 5 to 8 rounds/s, 40 damage."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual chainguns: spinning",
+     "summary": "Spin without firing."
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual chainguns: pre-spin",
+     "summary": "Hold reload on a full clip for 5 s of instant, accurate fire.",
+     "keywords": [
+      "pre-spin"
+     ]
+    },
+    {
+     "anchor": "ironsights",
+     "name": "Dual chainguns: iron sights",
+     "summary": "1-degree spread while held, no view change.",
+     "keywords": [
+      "+ironsight"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual chainguns vs chaingun",
+     "summary": "Same fire, double clip."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual chainguns: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual chainguns in game modes",
+     "summary": "Gun Game level 20."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual chainguns: models and sounds",
+     "summary": "v_dual_chaingun.mdl, hell yeah.",
+     "keywords": [
+      "v_dual_chaingun.mdl",
+      "chaingun_hellyeah.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual chainguns: HUD icon",
+     "summary": "weapon_dual_chaingun.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual chainguns: bots",
+     "summary": "Priority 3, holds the trigger."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual chainguns: events",
+     "summary": "events/dual_chaingun.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual chainguns: mapping",
+     "summary": "spawnobject 55.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual chainguns: bugs",
+     "summary": "Reload clip size 100, phantom client bullets."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual chainguns: tips",
+     "summary": "Pre-spin and iron sights."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-hornetgun",
+   "title": "Dual Hivehands",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 755,
+   "summary": "Two hivehands: twin homing hornets per charge, straight darts, 16 regenerating hornets.",
+   "keywords": [
+    "dual hornetgun",
+    "dual hornet gun",
+    "dual hivehand",
+    "dual hivehands",
+    "weapon_dual_hornetgun",
+    "hornetgun",
+    "hivehand",
+    "hornet",
+    "hornets",
+    "alien",
+    "CDualHgun",
+    "dual_hornetgun.cpp",
+    "slot 7",
+    "impulse 205",
+    "sk_hornet_dmg",
+    "rocketbees"
+   ],
+   "icon": "weapon_dual_hornetgun",
+   "html": "<p><strong>Dual Hivehands</strong>: two alien hornet guns. Primary releases a pair of homing hornets per charge, secondary sprays fast straight darts. Ammunition grows back by itself, faster if you hold reload, and the pair holds twice as many hornets as a single hivehand.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_hornetgun</code></td></tr><tr><th>Class / source</th><td><code>CDualHgun</code>, <code>dlls/dual_hornetgun.cpp</code> (built with <code>DUALHIVEHAND</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_HORNETGUN</code> = 47</td></tr><tr><th>HUD</th><td>slot 7, position 2 (<code>iSlot 6, iPosition 1</code>)</td></tr><tr><th>Ammo</th><td><code>Hornets</code>, max 16 (2 &times; <code>HORNET_MAX_CARRY</code>); no clip; regenerates</td></tr><tr><th>Default give</th><td>16, but a multiplayer pickup sets your hornets to 8</td></tr><tr><th>Ammo per shot</th><td>1 (primary releases 2 hornets for it)</td></tr><tr><th>Damage</th><td>10 per hornet (<code>sk_hornet_dmg</code>)</td></tr><tr><th>Primary</th><td>2 homing hornets at 300 units/s, every 0.25 s</td></tr><tr><th>Secondary</th><td>1 straight dart at 1200 units/s, every 0.1 s</td></tr><tr><th>Hornet life</th><td>3.5 s in multiplayer, 5 s in single player</td></tr><tr><th>Recharge</th><td>1 hornet every 0.25 s; every 0.125 s while holding reload</td></tr><tr><th>Fire mode</th><td>automatic; works underwater</td></tr><tr><th>Auto-switch weight</th><td>34 (the same as the single, not doubled)</td></tr><tr><th>Player animation set</th><td><code>dual_egon</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-hornetgun\">Hivehand</a> (<code>weapon_hornetgun</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-hornetgun\">hivehand</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_hornetgun</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/hornetgun.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_hornetgun</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_hornetgun</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"heavy\" group (RPG, dual RPGs, railgun, dual railguns, cannon, gauss, egon, hivehand, dual hivehands, grenade launcher, nuke) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 32 of the 49-level ladder (<code>mp_ggstartlevel 32</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_hornetgun</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_hornetgun</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 56</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>Note: the \"You picked up a dual weapon\" chat hint is never shown for this one, because its list in <code>CBasePlayerWeapon::ProvideDualItem</code> checks for <code>weapon_hgun</code>, which is not a classname.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire: homing pair</h3><p>Each pull launches two hornets, one from each hand, that seek targets on their own (orange hornets fly at 800 units/s, red ones at 600). Only one hornet of ammo is used for the pair. The hornets take 15% of your own velocity, so strafing nudges rather than flings them. After the last hornet you wait a full second.</p><h3 id=\"secondary\">Secondary fire: darts</h3><p>Hold secondary for a stream of single hornets that fly straight at 1200 units/s (plus your velocity), ten per second, cycling round eight spawn points around the muzzle. One hornet of ammo each.</p><h3 id=\"reload\">Reload: fast recharge</h3><p>Hornets come back on their own, one every 0.25 s, whenever you are not firing. Holding <kbd>reload</kbd> doubles that (0.125 s) and plays the health-charger loop (<code>items/medcharge4.wav</code>, then <code>items/medshotno1.wav</code> when full); while reload is held you cannot fire. A pro tip says \"Hold RELOAD to regenerate hornets faster\" the first time.</p><h3 id=\"vs-single\">Compared with the single hivehand</h3><ul><li>Primary: two homing hornets per ammo instead of one, so twice the damage per charge.</li><li>Capacity 16 instead of 8.</li><li>Secondary, recharge rates and hornet damage are the same.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the hivehand and the dual hivehands, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><p>Both hivehands use the same <code>Hornets</code> ammo; the single only regenerates up to 8, so swap to the dual to refill to 16.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 32.</li><li>rocketbees mutator (it hands out the single hivehand): a hornet hit explodes one time in three for 3 &times; its damage in a 32-unit radius, and does nothing at all the other two times (<code>CHornet::DieTouch</code>, <code>dlls/hornet.cpp</code>).</li><li><a href=\"#/p/mode-instagib\">Instagib</a> and the instagib mutator make every hornet do 9999.</li><li>goldenguns: hornets do 900.</li><li>fastweapons/slowweapons also scale the recharge.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_hgun.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 46). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_hgun.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>agrunt/ag_fire1-3.wav</code> when firing, <code>hornet/ag_hornethit1-3.wav</code> on a hit. Hornets bleed yellow alien blood (v1.2 fix).</p><p>Drawing it asks for the announcer line <code>dual_hivehand_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_hornetgun.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof13</code>. Kills are credited to the hornet and show <code>d_hornet</code>; there is no <code>d_dual_hornetgun</code>. Scoreboard name \"Dual Hivehands\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and range 30-1000 units, primary 90% of the time, secondary held down.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Event <code>events/dual_hornetgun.sc</code> (<code>EV_FireDualHornetGun</code>, fire mode <code>FIREMODE_TRACK</code> or <code>FIREMODE_FAST</code>) plays the sound and view punch; hornets are server entities (<code>hornet</code>, <code>CHornet</code>). The weapon is always selectable (<code>IsUseable</code> returns TRUE) and never auto-reloads or auto-switches when empty.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_hornetgun</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 56</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>A multiplayer pickup overwrites your hornet count with 8 (<code>HORNET_MAX_CARRY</code>) although the dual holds 16 (<code>CDualHgun::AddToPlayer</code>).</li><li>Holstering with 0 hornets sets the count to 1 (the original Half-Life \"HACKHACK\" so the gun stays selectable).</li><li>The chat hint for dual pickups never fires for it (<code>\"weapon_hgun\"</code> typo in <code>dlls/weapons.cpp</code>).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Primary around corners: homing hornets find targets you cannot see.</li><li>Darts for duels; their 1200 units/s speed makes them hit before the target dodges.</li><li>Between fights, hold reload to top up twice as fast.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual hivehands: how to get them",
+     "summary": "Second hivehand, dualwield, respawns, Gun Game level 32."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual hivehands: homing pair",
+     "summary": "Two hornets for one ammo, 0.25 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual hivehands: darts",
+     "summary": "1200 units/s, 0.1 s."
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual hivehands: fast recharge",
+     "summary": "Hold reload to regenerate at double speed."
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual hivehands vs hivehand",
+     "summary": "Twice the hornets per charge, 16 capacity."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual hivehands: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual hivehands in game modes",
+     "summary": "Gun Game level 32, rocketbees, instagib.",
+     "keywords": [
+      "rocketbees",
+      "instagib"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Dual hivehands: models and sounds",
+     "summary": "v_dual_hgun.mdl.",
+     "keywords": [
+      "v_dual_hgun.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual hivehands: HUD icon",
+     "summary": "weapon_dual_hornetgun.txt, d_hornet."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual hivehands: bots",
+     "summary": "Priority 3."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual hivehands: events",
+     "summary": "events/dual_hornetgun.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual hivehands: mapping",
+     "summary": "spawnobject 56.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual hivehands: bugs",
+     "summary": "Pickup resets to 8 hornets, hint typo."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual hivehands: tips",
+     "summary": "Corners and darts."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-railgun",
+   "title": "Dual Railguns",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 760,
+   "summary": "Two Quake II railguns: piercing, bouncing 100-damage rails and a charged double nova.",
+   "keywords": [
+    "dual railgun",
+    "dual railguns",
+    "weapon_dual_railgun",
+    "railgun",
+    "rail",
+    "quake ii railguns",
+    "nova",
+    "uranium",
+    "railguns mutator",
+    "CDualRailgun",
+    "dual_railgun.cpp",
+    "slot 7",
+    "impulse 205",
+    "sk_plr_railgun",
+    "rail jump"
+   ],
+   "icon": "weapon_dual_railgun",
+   "html": "<p><strong>Quake II Railguns</strong>, two of them. Primary fires one hitscan rail from alternating hands, secondary fires both in quick succession, and holding reload charges a double nova shot that sets off two radiation explosions. Rails go through every body in their path and bounce off walls hit at a glancing angle.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_railgun</code></td></tr><tr><th>Class / source</th><td><code>CDualRailgun</code>, <code>dlls/dual_railgun.cpp</code> (built with <code>DUALRAILGUN</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_RAILGUN</code> = 48</td></tr><tr><th>HUD</th><td>slot 7, position 3 (<code>iSlot 6, iPosition 2</code>)</td></tr><tr><th>Ammo</th><td><code>uranium</code>, max 250 (<code>URANIUM_MAX_CARRY</code>); no clip</td></tr><tr><th>Default give</th><td>90</td></tr><tr><th>Ammo per shot</th><td>primary 2, secondary 4, nova 40</td></tr><tr><th>Damage</th><td>100 per rail (<code>sk_plr_railgun</code>), energy beam that always gibs; nova 220 in a 280-unit radius per explosion</td></tr><tr><th>Rate of fire</th><td>primary 0.5 s; secondary 0.75 s (second rail 0.2 s after the first); nova 3 s charge, then 2 s</td></tr><tr><th>Range</th><td>4096 units for the first segment, 8192 after a bounce</td></tr><tr><th>Recoil</th><td>500 units/s backwards per rail, only while airborne</td></tr><tr><th>Fire mode</th><td>automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>70</td></tr><tr><th>Player animation set</th><td><code>dual_shotgun</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-railgun\">Railgun</a> (<code>weapon_railgun</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-railgun\">railgun</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_railgun</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/railgun.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_railgun</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_railgun</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"heavy\" group (RPG, dual RPGs, railgun, dual railguns, cannon, gauss, egon, hivehand, dual hivehands, grenade launcher, nuke) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 27 of the 49-level ladder (<code>mp_ggstartlevel 27</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_railgun</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_railgun</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 48</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li><strong>railguns mutator</strong> (\"shoot rails\"): everyone spawns with the dual railguns selected and a full 250 uranium. Filtered out of Gun Game and Instagib.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire</h3><p>One rail per pull, from the right and left gun in turn, 2 uranium each, every 0.5 s. You need at least 2 uranium.</p><h3 id=\"secondary\">Secondary fire: both rails</h3><p>Fires the right rail at once and the left one 0.2 s later (scaled by fastweapons/slowweapons), for 4 uranium, then waits 0.75 s. Two rails = 200 damage on one target.</p><h3 id=\"rails\">How a rail travels</h3><ul><li>Every damageable thing on the line takes the full 100 (players, monsters, breakables...); the rail continues through them.</li><li>Every wall hit leaves a decal (paint with the paintball mutator). If the rail meets the wall at more than 60&deg; from the surface normal (a glancing hit) it reflects and flies on.</li><li>After three wall hits the rail stops.</li><li>If you are in the air, each rail pushes you 500 units/s backwards: rail-jumping.</li></ul><h3 id=\"reload\">Reload: double nova</h3><p>Hold <kbd>reload</kbd> with at least 40 uranium: the guns charge for 3 seconds (rising <code>weapons/egon_windup2.wav</code>, shaking view). At full charge the right gun fires a rail and a nova explodes where it lands; 0.25 s later the left gun does the same. Each nova deals 220 radiation/blast damage in a 280-unit radius, always gibs, shakes the screen and never hurts you (<code>RadiusDamage</code> with the attacker ignored). The whole thing costs 40 uranium and is followed by a 2-second pause. Let go of reload before the charge is full, or press fire without reload, and the charge is cancelled (<code>weapons/egon_off1.wav</code>). A pro tip says \"Hold RELOAD to fire an explosive nova rail attack\" the first time you draw it.</p><h3 id=\"vs-single\">Compared with the single railgun</h3><ul><li>Primary cycles in 0.5 s instead of 1.0 s.</li><li>Secondary fires two rails for 4 uranium (the single's secondary is one rail for 2, every 0.5 s).</li><li>The nova shot fires two rails and two explosions for the same 40 uranium.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the railgun and the dual railguns, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 27.</li><li>railguns mutator: spawn weapon for everyone; refused by Gun Game and Instagib. It is not filtered in Snowball, but there the dual railguns cannot be given, so players only get the uranium.</li><li>goldenguns: rails do 900 (the nova stays 220).</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_railgun.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 47). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> has no HD version of <code>models/v_dual_railgun.mdl</code>; only the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code> are replaced there.</p><p>A fullbright overlay, <code>models/v_dual_railgun_light.mdl</code>, is drawn over the view model on Windows (not Xash) when <a data-search=\"cl_glowmodels\">cl_glowmodels</a> is 1, see Bugs. Sounds: <code>railgun_fire2.wav</code>, <code>weapons/egon_windup2.wav</code> (charge), <code>nuke_explosion.wav</code> (nova), <code>weapons/egon_off1.wav</code> (cancel). Nova sprite <code>sprites/nuke2.spr</code> or <code>sprites/ice_nuke2.spr</code> with <a data-search=\"mp_icesprites\">mp_icesprites</a> 1.</p><p>Drawing it asks for the announcer line <code>dual_railgun_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_railgun.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof11</code>. Kill icon <code>d_dual_railgun</code>; scoreboard name \"Dual Railguns\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 3 (1 is most wanted, 10 least) and range 0-9999 units, primary half of the time, needs 2 uranium, looks for <code>ammo_gaussclip</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Rails are client-predicted: the beam and trail come from <code>events/dual_railgun.sc</code> (<code>EV_FireDualRailgun</code> &rarr; <code>EV_RailgunCommon</code>, with the side in <code>iparam1</code>); the server keeps the damage and decals. The second rail of the secondary and of the nova is fired by the server's <code>FireThink</code>; the client plays a delayed copy of the event for you. Predicted as <code>g_DualRailgun</code>.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_railgun</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 48</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>CDualRailgun::SecondaryAttack</code> checks for at least 2 uranium but takes 4: with 2 or 3 left the count goes negative (-2 or -1).</li><li>The glow overlay is looked for with C <code>fopen()</code> as <code>ice_v1_3/models/v_dual_railgun_light.mdl</code> (<code>AppendGlowModel</code>, <code>cl_dll/StudioModelRenderer.cpp</code>), but the file ships only inside <code>pak0.pak</code>, so it appears never to load.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Line enemies up: one rail hits every one of them.</li><li>Bank shots: aim at a wall at a shallow angle to reach someone behind cover.</li><li>Rail-jump: jump, look down and back, fire; each rail in the air is a 500 units/s shove.</li><li>Charge the nova behind cover, step out and aim at the floor near a group; you cannot hurt yourself with it.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual railguns: how to get them",
+     "summary": "Second railgun, railguns mutator, respawns, Gun Game level 27.",
+     "keywords": [
+      "railguns"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual railguns: primary fire",
+     "summary": "One rail, 2 uranium, 0.5 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual railguns: both rails",
+     "summary": "Two rails 0.2 s apart, 4 uranium."
+    },
+    {
+     "anchor": "rails",
+     "name": "Dual railguns: piercing and reflection",
+     "summary": "Rails pass through bodies, reflect off glancing walls."
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual railguns: double nova",
+     "summary": "Hold reload 3 s, 40 uranium, two 220-damage novas.",
+     "keywords": [
+      "nova"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual railguns vs railgun",
+     "summary": "Faster primary, two-rail secondary, double nova."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual railguns: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual railguns in game modes",
+     "summary": "railguns mutator, Gun Game level 27."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual railguns: models and sounds",
+     "summary": "v_dual_railgun.mdl and its glow overlay.",
+     "keywords": [
+      "v_dual_railgun.mdl",
+      "cl_glowmodels"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual railguns: HUD icon",
+     "summary": "weapon_dual_railgun.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual railguns: bots",
+     "summary": "Priority 3."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual railguns: prediction",
+     "summary": "events/dual_railgun.sc, EV_RailgunCommon."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual railguns: mapping",
+     "summary": "spawnobject 48.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual railguns: bugs",
+     "summary": "Negative uranium, glow model not loaded."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual railguns: tips",
+     "summary": "Piercing, bank shots, rail jumps."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-rpg",
+   "title": "Dual RPGs",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 765,
+   "summary": "Two laser-guided LAW launchers: two rockets per shot and a five-rocket salvo.",
+   "keywords": [
+    "dual rpg",
+    "dual rpgs",
+    "weapon_dual_rpg",
+    "rpg",
+    "rocket launcher",
+    "law",
+    "rockets",
+    "laser",
+    "laser_spot",
+    "salvo",
+    "CDualRpg",
+    "dual_rpg.cpp",
+    "slot 7",
+    "impulse 205",
+    "sk_plr_rpg"
+   ],
+   "icon": "weapon_dual_rpg",
+   "html": "<p><strong>Dual 50-Pound Automatic LAW Rocket Launchers</strong>. Every pull launches two laser-guided rockets, one from each shoulder; the secondary fires a five-rocket salvo. The laser is on as soon as you draw them.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_rpg</code></td></tr><tr><th>Class / source</th><td><code>CDualRpg</code>, <code>dlls/dual_rpg.cpp</code> (built with <code>DUALRPG</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_RPG</code> = 49</td></tr><tr><th>HUD</th><td>slot 7, position 4 (<code>iSlot 6, iPosition 3</code>)</td></tr><tr><th>Ammo</th><td><code>rockets</code>, max 20 (<code>ROCKET_MAX_CARRY</code>), used as primary and secondary ammo</td></tr><tr><th>Clip</th><td>10 (2 &times; <code>RPG_MAX_CLIP</code>)</td></tr><tr><th>Default give</th><td>10 in multiplayer (all in the clip), 5 in single player</td></tr><tr><th>Ammo per shot</th><td>primary 1 from the clip (fires 2 rockets); secondary 1 from the reserve (fires 5)</td></tr><tr><th>Damage</th><td>120 per rocket (<code>sk_plr_rpg</code>), blast radius 300 units</td></tr><tr><th>Rate of fire</th><td>primary 0.75 s (second rocket 0.15 s after the first); secondary 3.5 s</td></tr><tr><th>Rocket speed</th><td>up to 2000 units/s; explodes once it slows below 1500 (300 underwater)</td></tr><tr><th>Reload</th><td>2 s; with a full clip reload toggles the laser</td></tr><tr><th>Fire mode</th><td>automatic; fires underwater too</td></tr><tr><th>Auto-switch weight</th><td>62</td></tr><tr><th>Player animation set</th><td><code>dual_rpg</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-rpg\">RPG</a> (<code>weapon_rpg</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-rpg\">RPG</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_rpg</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/rpg.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_rpg</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_rpg</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong>Weapon respawns.</strong> When a picked-up weapon of the \"heavy\" group (RPG, dual RPGs, railgun, dual railguns, cannon, gauss, egon, hivehand, dual hivehands, grenade launcher, nuke) respawns, the replacement is rolled at random inside its group (<code>CBasePlayerItem::Respawn</code>, <code>dlls/weapons.cpp</code>), so this dual can appear where a single used to lie.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 25 of the 49-level ladder (<code>mp_ggstartlevel 25</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_rpg</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_rpg</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 40</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>It is one of the eight duals that <code>mp_dualsonly</code> puts in place of map weapons.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire: two rockets</h3><p>One clip round launches a rocket from the right launcher and, 0.15 s later, another from the left (<code>weapons/glauncher.wav</code>). Both inherit your forward speed and steer towards a laser spot. Next pull after 0.75 s.</p><h3 id=\"secondary\">Secondary fire: salvo</h3><p>Five rockets at once in a horizontal fan: two normal ones and three \"red\" ones (their trail is red instead of blue when <a data-search=\"mp_icesprites\">mp_icesprites</a> is 1). It costs one rocket from your <strong>reserve</strong>, not from the clip, and blocks the secondary for 3.5 s. With no reserve rockets you only hear a click.</p><h3 id=\"laser\">Laser guidance and reload</h3><p>The laser designator is switched on every time you draw the launchers. Reload with a full clip (10) toggles it (0.25 s between toggles); otherwise reload refills the clip in 2 s. Rockets turn towards any <code>laser_spot</code> they can see, including other players' designators, so an enemy RPG user can steer your rockets. The first time you draw them a pro tip reminds you that <code>impulse 205</code> swaps single and dual.</p><h3 id=\"vs-single\">Compared with the single RPG</h3><ul><li>Two rockets per clip round instead of one.</li><li>The secondary is a five-rocket salvo instead of the single's laser toggle.</li><li>Ten-round clip.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the RPG and the dual RPGs, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 25.</li><li>goldenguns: 900 per rocket.</li><li>rocketcrowbar mutator: every rocket created this way becomes a wobbling \"drunk rocket\" (<code>CRpgRocket::CreateRpgRocket</code>).</li><li>rockets mutator: random extra rockets when you fire any weapon (not specific to this one).</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_rpg.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 48). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> ships an HD replacement of <code>models/v_dual_rpg.mdl</code> (and of the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code>), used when Steam's \"Enable HD models\" option is on.</p><p>Sounds: <code>weapons/rocketfire1.wav</code> + <code>weapons/glauncher.wav</code>, rocket flight <code>rocket1.wav</code>, reload <code>items/9mmclip1.wav</code>.</p><p>Drawing it asks for the announcer line <code>dual_rpg_selected.wav</code> (model event 5005), but pak0 has that file only in <code>sound/hev/</code>, not in <code>sound/</code>, so with the default <a data-search=\"cl_voiceoverpath\">cl_voiceoverpath</a> \"\" nothing is heard. Set <code>cl_voiceoverpath hev</code> to hear it (and the HEV versions of all the other lines). <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0 mutes announcements.</p><h3 id=\"hud\">HUD and kill icon</h3><p>HUD list <code>sprites/weapon_dual_rpg.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof09</code>. The list has both an <code>ammo</code> and an <code>ammo2</code> entry (both rockets). Kills are credited to the rocket (<code>rpg_rocket</code>, icon <code>d_rpg_rocket</code>). Scoreboard name \"Dual RPGs\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 2 (among the most wanted) (1 is most wanted, 10 least) and range 250-9999 units for both fire modes, primary half of the time, usable underwater, looks for <code>ammo_rpgclip</code>. Bots lead their aim assuming 2000 units/s rockets. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Both fire modes play <code>events/dual_rpg_both.sc</code> (<code>EV_FireDualRpgBoth</code>); rockets and the second shot are server-side (<code>FireSecondRocket</code>). Predicted as <code>g_DualRpg</code>. Unlike the single RPG, its laser state is not copied between server and client (<code>dlls/client.cpp</code> and <code>hl_weapons.cpp</code> only sync it for <code>WEAPON_RPG</code>); the client keeps its own predicted copy.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_rpg</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 40</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The \"cannot holster while guiding a missile\" rule (<code>CanHolster</code>) and the reload block for rockets in flight never trigger: the launcher never counts its rockets because the link is commented out in <code>CRpgRocket::CreateRpgRocket</code> (<code>dlls/rpg.cpp</code>).</li><li>It precaches <code>events/rpg_extreme.sc</code> but never plays it.</li><li>The middle rocket of the salvo is offset by <code>v_right</code> times 1 instead of 0 (harmless).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Keep reserve rockets for the salvo; picking up the dual also gives you the single RPG, whose spare rockets go to the reserve.</li><li>Turn the laser off (reload on a full clip) if you want rockets to fly straight while you look around.</li><li>Rockets are portal travellers: shoot them through a <a href=\"#/p/weapon-ashpod\">portal</a>.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual RPGs: how to get them",
+     "summary": "Second RPG, dualwield, respawns, Gun Game level 25."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual RPGs: two rockets",
+     "summary": "Two rockets per clip round, 0.75 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual RPGs: salvo",
+     "summary": "Five rockets for one reserve rocket, 3.5 s.",
+     "keywords": [
+      "salvo"
+     ]
+    },
+    {
+     "anchor": "laser",
+     "name": "Dual RPGs: laser and reload",
+     "summary": "Laser on at draw; reload on full clip toggles it.",
+     "keywords": [
+      "laser_spot"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual RPGs vs RPG",
+     "summary": "Two rockets per shot, salvo."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual RPGs: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual RPGs in game modes",
+     "summary": "Gun Game level 25, rocketcrowbar."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual RPGs: models and sounds",
+     "summary": "v_dual_rpg.mdl.",
+     "keywords": [
+      "v_dual_rpg.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual RPGs: HUD icon",
+     "summary": "weapon_dual_rpg.txt, d_rpg_rocket."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual RPGs: bots",
+     "summary": "Priority 2."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual RPGs: events",
+     "summary": "events/dual_rpg_both.sc."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual RPGs: mapping",
+     "summary": "spawnobject 40.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual RPGs: bugs",
+     "summary": "Rocket counting disabled, unused event."
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual RPGs: tips",
+     "summary": "Reserve rockets, laser off."
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-flamethrower",
+   "title": "Dual Flamethrowers",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 770,
+   "summary": "Viserion's twin flamethrowers: double-strength flame stream, two fireballs per pull, six napalm pools.",
+   "keywords": [
+    "dual flamethrower",
+    "dual flamethrowers",
+    "weapon_dual_flamethrower",
+    "flamethrower",
+    "viserion",
+    "viserion's flamethrowers",
+    "napalm",
+    "napalm_pool",
+    "fireball",
+    "flameball",
+    "fire",
+    "fuel",
+    "uranium",
+    "CDualFlameThrower",
+    "dual_flamethrower.cpp",
+    "slot 7",
+    "impulse 205",
+    "sk_plr_flamethrower"
+   ],
+   "icon": "weapon_dual_flamethrower",
+   "html": "<p><strong>Viserion's Flamethrowers</strong>: a pair of flamethrowers. Hold primary for a double stream of fire, secondary lobs two fireballs, and reload splashes a ring of up to six burning napalm pools onto the floor or wall you aim at. They burn uranium, the same \"fuel\" as the gauss, egon and railguns.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_dual_flamethrower</code></td></tr><tr><th>Class / source</th><td><code>CDualFlameThrower</code>, <code>dlls/dual_flamethrower.cpp</code> (built with <code>DUALFLAMETHROWER</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_FLAMETHROWER</code> = 50</td></tr><tr><th>HUD</th><td>slot 7, position 5 (<code>iSlot 6, iPosition 4</code>)</td></tr><tr><th>Ammo</th><td><code>uranium</code>, max 250 (<code>FUEL_MAX_CARRY</code>); no clip</td></tr><tr><th>Default give</th><td>200</td></tr><tr><th>Stream</th><td>a flame every 0.05 s at 1000 units/s, 1 uranium per two flames (about 10 per second)</td></tr><tr><th>Stream damage</th><td>6 burn damage per flame (<code>sk_plr_flamethrower</code> / 5 = 30 / 5), less with distance from the flame</td></tr><tr><th>Fireballs</th><td>2 per pull (second 0.15 s later) for 1 uranium, 900 units/s, 30 damage in a 150-unit radius; 0.25 s between pulls</td></tr><tr><th>Napalm</th><td>up to 6 pools for 6 uranium each, aimed within 320 units; 1 burn damage every 0.3 s within 48 units, for 5 s; 1.5 s cooldown</td></tr><tr><th>Fire mode</th><td>automatic; no firing underwater</td></tr><tr><th>Auto-switch weight</th><td>74</td></tr><tr><th>Player animation set</th><td><code>dual_egon</code></td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-flamethrower\">Flamethrower</a> (<code>weapon_flamethrower</code>)</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><strong>Pick up a second one.</strong> Walk over another <a href=\"#/p/weapon-flamethrower\">flamethrower</a> while you already carry one. Whether its ammo still fits or your ammo is full (the second copy is refused), the game gives you the <code>weapon_dual_flamethrower</code> and switches to it (<code>ProvideDualItem</code> in <code>dlls/flamethrower.cpp</code>, via <code>AddPlayerItem</code> / <code>DefaultTouch</code>). Touching a dual weapon directly also gives you the single <code>weapon_flamethrower</code> if you lack it, and keeps the dual in your hands.</li><li><strong><a href=\"#/p/instant-mutators\">dualwield instant mutator</a></strong> (v1.3 index 10): the <code>weapon_flamethrower</code> in your hands becomes the dual version and is selected (<code>InstantDualWield</code>, <code>dlls/gamerules.cpp</code>). Typed by a host as <code>sv_addinstantmutator 10</code>.</li><li><strong><a data-search=\"mp_dualsonly\">mp_dualsonly</a> 1</strong>: non-dual weapons in the map and on respawn are replaced by random dual weapons (see the note below).</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 35 of the 49-level ladder (<code>mp_ggstartlevel 35</code> starts everybody there).</li><li><strong>Random gifts</strong>: <a data-search=\"mp_randomweapon\">mp_randomweapon</a> (also switched on for a while by the randomweapon mutator), the randomweapon and roulette instant mutators, and the random weapon of Chilldemic, Loot, Prop Hunt and Santa in Jesus vs Santa can all hand it out.</li><li><strong>Cheats and testing</strong>: <code>impulse 101</code> (with <code>sv_cheats 1</code>) and <a data-search=\"mp_startwithall\">mp_startwithall</a> give every weapon, including this one; <code>give weapon_dual_flamethrower</code> works too.</li><li><strong>Mappers</strong>: place a <code>weapon_dual_flamethrower</code> point entity (not in the FGD, add it by classname), or set <code>spawnobject 51</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>It is in no respawn group (the single flamethrower's \"loose\" group has no dual), but it is one of the eight duals <code>mp_dualsonly</code> places at map start.</li><li>The firestarter mutator hands out the single flamethrower; a second one from the map gives you the pair.</li></ul><div class=\"note\">Under <code>mp_dualsonly 1</code> the map's non-dual weapons are swapped at load for one of only eight duals (wrenches, Glocks, Deagles, Mag 60s, SMGs, USAS, RPGs, flamethrowers; <code>dlls/multiplay_gamerules.cpp</code> <code>IsAllowedToSpawn</code>), while respawning weapons roll among all twelve duals. Players may only be <em>given</em> fists and duals (<code>CanHaveNamedItem</code>), so the single half of a pair is never handed out and <code>impulse 205</code> has nothing to swap to.</div><h3 id=\"primary\">Primary fire: flame stream</h3><p>Hold to spray: every 0.05 s a flame particle leaves at 1000 units/s carrying 6 damage, which falls off the farther the victim is from the flame; every second flame costs one uranium. It is burn damage (<code>DMG_BURN</code>). The stream stops when the fuel runs out (1 s pause) or when you go underwater. Monsters hear a danger sound in front of you.</p><h3 id=\"secondary\">Secondary fire: fireballs</h3><p>Each pull throws a fireball from the right hand and, 0.15 s later, one from the left, for a single uranium. Each explodes on impact for 30 burn damage in a 150-unit radius. You can pull again after 0.25 s.</p><h3 id=\"reload\">Reload: napalm pools</h3><p>Aim at a floor or wall within 320 units and press reload: one pool lands where you aim and the others in a ring around it (up to 6, as many as your uranium allows at 6 each). Each pool burns for 5 s, hurting anything within 48 units by 1 every 0.3 s. A short flame burst plays; then 1.5 s before you can attack again. If you aim at nothing valid you get the empty click and lose nothing. A pro tip says \"Use RELOAD to throw napalm pools\" the first time you draw them.</p><h3 id=\"vs-single\">Compared with the single flamethrower</h3><ul><li>Each flame of the stream carries 6 damage instead of 3, for the same fuel use.</li><li>Two fireballs per pull instead of one, for the same 1 uranium.</li><li>Napalm: up to 6 pools at 6 uranium each instead of 3 pools at 3.</li></ul><h3 id=\"swap-throw\">Swapping and throwing</h3><p><a data-search=\"impulse 205\">impulse 205</a> (default key <kbd>N</kbd>, menu \"Swap Dual Weapon\") switches between the flamethrower and the dual flamethrowers, but only if you own both; the swap is a plain <code>SelectItem</code>, so it costs the usual draw time. The two share one ammo pool, so nothing is lost by swapping.</p><p><a data-search=\"impulse 216\">impulse 216</a> throws the weapon in your hands as a live explosive (<code>monster_throwweapon</code>): it flies at 400-600 units/s, bounces, and blows up after 2 seconds with half of <code>sk_plr_vest</code> (100 damage with the shipped <code>skill.cfg</code>). You lose only the dual; the single stays in your inventory. Throwing is refused in modes that forbid dropping (Snowball, Gun Game) and under the ricochet mutator.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: level 35.</li><li>goldenguns: <code>sk_plr_flamethrower</code> becomes 900, so each flame carries 180 and each fireball 900 (napalm stays at 1 per tick).</li><li>Uranium is shared with the gauss, egon and railguns: an <code>ammo_gaussclip</code> feeds them all.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_dual_flamethrower.mdl</code>; the world and player models are the shared <code>models/w_weapons.mdl</code> and <code>models/p_weapons.mdl</code> (body 49). View models carry 30 skin families: 6 weapon skins (<a data-search=\"cl_weaponmodel\">cl_weaponmodel</a> 0-5: normal, inverse, ice, edition, silver, gold) times 5 sleeve colours (<a data-search=\"cl_sleevemodel\">cl_sleevemodel</a> 0-4). The goldenguns mutator forces the gold skin, the halflife mutator the normal one.</p><p><code>ice_v1_3_hd</code> has no HD version of <code>models/v_dual_flamethrower.mdl</code>; only the shared <code>w_weapons.mdl</code> / <code>p_weapons.mdl</code> are replaced there.</p><p>The flames are drawn by the client particle system (<code>cl_dll/FlameSystem.cpp</code>, <code>aurora/</code> definitions); the server switches the stream emitter on by setting the player's <code>pev-&gt;playerclass</code> to 1. Sounds: <code>flamethrower.wav</code>, <code>flameburst.wav</code>, <code>flamerun.wav</code>, <code>flamethrowerend.wav</code>, <code>flame_hitwall.wav</code>.</p><p>Drawing it plays the announcer line <code>dual_flamethrower_selected.wav</code> (model event 5005; muted by <a data-search=\"cl_announcehumor\">cl_announcehumor</a> 0). The alternative \"HEV\" voice pack in <code>sound/hev/</code> also has it; use it with <code>cl_voiceoverpath hev</code>.</p><h3 id=\"hud\">HUD and kill icons</h3><p>HUD list <code>sprites/weapon_dual_flamethrower.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof11</code>. Kill icons: <code>d_dual_flamethrower</code> for the stream, <code>d_flameball</code> and <code>d_napalm_pool</code> for fireballs and pools. Scoreboard name \"Dual Flamethrowers\".</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 2 (among the most wanted) (1 is most wanted, 10 least) and range 32-1024 units, primary 70% of the time, both triggers held down, looks for <code>ammo_gaussclip</code>.  See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Events <code>events/dual_flamestream.sc</code> (<code>EV_FireDualFlameStream</code>), <code>events/dual_flamethrower.sc</code> (<code>EV_FireDualFlameThrower</code>) and <code>events/dual_flamethrowerend.sc</code> (<code>EV_EndDualFlameThrower</code>). Flames are <code>CFlame::CreateFlameStream</code> (<code>dlls/flame.cpp</code>), fireballs <code>CFlameBall::ShootFlameBall</code> (<code>dlls/flameball.cpp</code>), pools <code>CNapalmPool::DeployPools</code> (<code>dlls/napalm_pool.cpp</code>). Napalm is server-authoritative; the client only advances the timers.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_dual_flamethrower</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 51</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"tips\">Tips</h3><ul><li>Lay napalm in a doorway you are retreating through, then hold the corridor with the stream.</li><li>Fireballs are cheap: two blasts for one uranium.</li><li>Don't let the railgun user next to you take all the uranium boxes.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Dual flamethrowers: how to get them",
+     "summary": "Second flamethrower, dualwield, mp_dualsonly, Gun Game level 35."
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual flamethrowers: flame stream",
+     "summary": "6 damage per flame, 10 uranium/s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual flamethrowers: fireballs",
+     "summary": "Two fireballs for one uranium.",
+     "keywords": [
+      "fireball"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual flamethrowers: napalm pools",
+     "summary": "Up to six pools, 6 uranium each.",
+     "keywords": [
+      "napalm"
+     ]
+    },
+    {
+     "anchor": "vs-single",
+     "name": "Dual flamethrowers vs flamethrower",
+     "summary": "Double flame damage, more fireballs and pools."
+    },
+    {
+     "anchor": "swap-throw",
+     "name": "Dual flamethrowers: impulse 205 and impulse 216",
+     "summary": "Swap or throw.",
+     "keywords": [
+      "impulse 205",
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Dual flamethrowers in game modes",
+     "summary": "Gun Game level 35, goldenguns."
+    },
+    {
+     "anchor": "models",
+     "name": "Dual flamethrowers: models and sounds",
+     "summary": "v_dual_flamethrower.mdl, particle flames.",
+     "keywords": [
+      "v_dual_flamethrower.mdl",
+      "FlameSystem"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Dual flamethrowers: HUD icons",
+     "summary": "weapon_dual_flamethrower.txt, kill icons."
+    },
+    {
+     "anchor": "bots",
+     "name": "Dual flamethrowers: bots",
+     "summary": "Priority 2."
+    },
+    {
+     "anchor": "code",
+     "name": "Dual flamethrowers: events and entities",
+     "summary": "Flame, fireball and napalm classes."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Dual flamethrowers: mapping",
+     "summary": "spawnobject 51.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual flamethrowers: tips",
+     "summary": "Napalm doorways."
+    }
+   ]
+  },
+  {
+   "id": "weapon-vice",
+   "title": "Vice",
+   "category": "Weapons",
+   "section": "Slot 7: heavy duals",
+   "order": 775,
+   "summary": "A cigarette and a bottle: self-harm for fun and a single-use sticky drug mine.",
+   "keywords": [
+    "vice",
+    "weapon_vice",
+    "cigarette",
+    "cigarettes",
+    "smoke",
+    "smoking",
+    "drink",
+    "drinking",
+    "bottle",
+    "drug",
+    "drug package",
+    "drug mine",
+    "proximity mine",
+    "godmode",
+    "snowball",
+    "CVice",
+    "vice.cpp",
+    "slot 7",
+    "monster_proxmine"
+   ],
+   "icon": "weapon_vice",
+   "html": "<p>The <strong>Vice</strong>: a cigarette in one hand and a bottle in the other. Smoking or drinking hurts you a little; the reload button throws a drug package that sticks where it lands and turns into a green proximity mine. Everybody gets it in Snowball and under the godmode mutator, where it is mostly there for the laughs. It cannot be dropped or thrown.</p><table class=\"facts\"><tr><th>Classname</th><td><code>weapon_vice</code></td></tr><tr><th>Class / source</th><td><code>CVice</code>, <code>dlls/vice.cpp</code> (always built, no <code>#ifdef</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_VICE</code> = 54</td></tr><tr><th>HUD</th><td>slot 7, position 6 (<code>iSlot 6, iPosition 5</code>)</td></tr><tr><th>Ammo</th><td>none (internally a clip of 1, \"to allow server-side reload\")</td></tr><tr><th>Primary: smoke</th><td>1-5 poison damage to yourself 1 s later; 4 s until the next action</td></tr><tr><th>Secondary: drink</th><td>1-5 poison damage to yourself 2 s later; 4 s until the next action</td></tr><tr><th>Reload: drug package</th><td>thrown at 280 units/s (+ your velocity); one use, the Vice is gone afterwards</td></tr><tr><th>Drug mine</th><td>arms in 2.5 s, triggers within 160 units, then a 1.5 s cloud of radius 150: 6 poison damage + daze every 0.25 s (up to 36)</td></tr><tr><th>Flags</th><td><code>ITEM_FLAG_NODROP</code>, <code>ITEM_FLAG_SINGLE_HAND</code></td></tr><tr><th>Auto-switch weight</th><td>-10 (never switched to automatically)</td></tr><tr><th>Player animation set</th><td><code>crowbar</code>; no third-person model</td></tr><tr><th>Dual / single</th><td>none</td></tr></table><h3 id=\"get\">How to get it</h3><ul><li><a href=\"#/p/mode-snowball\">Snowball</a>: every player spawns with the Vice and snowballs; it is also one of the few weapons Snowball lets exist on the map.</li><li><strong>godmode mutator</strong> (\"invincibility\"): everyone is invulnerable and gets the Vice, selected, on spawn (<code>GiveMutators</code>, <code>dlls/gamerules.cpp</code>).</li><li><a data-search=\"mp_randomweapon\">mp_randomweapon</a> (and the randomweapon mutator) and the random weapons of Chilldemic, Loot, Prop Hunt and Jesus vs Santa can pick it (<code>GiveRandomWeapon</code>). The randomweapon and roulette <em>instant</em> mutators never do: they withhold fists, nuke, Vice and finger gun.</li><li><code>impulse 101</code> / <code>give weapon_vice</code> with <code>sv_cheats 1</code>, or <a data-search=\"mp_startwithall\">mp_startwithall</a>.</li><li>Mappers: a <code>weapon_vice</code> entity or <code>spawnobject 60</code> on a <a data-search=\"func_breakable\">func_breakable</a>.</li><li>Not in Gun Game, not under <a data-search=\"mp_dualsonly\">mp_dualsonly</a>, never from weapon respawns.</li></ul><h3 id=\"primary\">Primary fire: smoke</h3><p>Takes a drag (smoke animation). One second later you hear <code>smoking.wav</code> and take 1-5 poison damage. Everything waits 4 s. With <a data-search=\"cl_gunsmoke\">cl_gunsmoke</a> 1 the cigarette sends up little smoke puffs in first person whenever the Vice is out.</p><h3 id=\"secondary\">Secondary fire: drink</h3><p>Takes a swig from the bottle; two seconds later <code>drinking.wav</code> and 1-5 poison damage. 4 s until the next action.</p><div class=\"warn\">This is real damage. Smoke at 3 health and you may die; the damage comes from the Vice itself, so no player gets the frag. Under godmode it does nothing.</div><h3 id=\"reload\">Reload: drug package</h3><p>Press reload (once; holding does nothing more) to throw a spinning drug package (<code>monster_satchel</code> with <code>SF_SATCHEL_DRUG_PACKAGE</code>) forward at 280 units/s plus your own velocity. It ignores you; on the first thing it touches it sticks there (floor, wall, ceiling, or beside a player or object) and becomes a drug proximity mine (<code>monster_proxmine</code> with <code>SF_PROXMINE_DRUG</code>) owned by you, with a green blinking light. The Vice is removed from your inventory: it is single-use.</p><ul><li>The mine arms after 2.5 s and then scans every 0.15 s for living players and monsters within 160 units, ignoring you and your teammates.</li><li>When triggered (or shot: it has 1 health) it bursts into a green drug cloud for 1.5 s: every 0.25 s, everyone in the 150-unit radius and in line of sight takes 6 poison damage and is dazed (a short freeze with a yellow flash), except you and your teammates.</li><li>Kills by the cloud are yours.</li></ul><p>The changelog describes it as \"a sticky drug package (single-use) that arms as a drug proximity mine\". The same mine is used by the drugparty instant mutator (v1.3 index 8), which drops an armed one at everyone's feet.</p><h3 id=\"nodrop\">No dropping, no throwing</h3><p>The Vice has <code>ITEM_FLAG_NODROP</code>, so <code>drop</code> refuses it, and <code>impulse 216</code> ignores it (<code>CBasePlayerWeapon::ThrowWeapon</code> returns early for fists, finger gun and Vice; v1.1: \"Disabled weapon throw of cigarettes\"). There is no dual version for <code>impulse 205</code>.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-snowball\">Snowball</a>: spawn item; dropping is disabled there anyway.</li><li>godmode: spawn item; you cannot hurt yourself with it.</li><li>The Vice is one-handed (<code>ITEM_FLAG_SINGLE_HAND</code>): when an explosion hits you, the free hand comes up to shield your face.</li></ul><h3 id=\"models\">Models, skins and sounds</h3><p>View model <code>models/v_vice.mdl</code> (body parts cigarette, arms and bottle; 30 skin families for <code>cl_weaponmodel</code> &times; <code>cl_sleevemodel</code>). No HD version. It has no player model (others see empty hands) and its world body is the crowbar's (it is never dropped anyway). A fullbright overlay <code>models/v_vice_light.mdl</code> (the cigarette) is meant to glow on top when <a data-search=\"cl_glowmodels\">cl_glowmodels</a> is 1 on Windows, see Bugs. Sounds: <code>smoking.wav</code>, <code>drinking.wav</code>, <code>fists_miss.wav</code> (throw), <code>default_draw.wav</code>. It has no announcer line.</p><h3 id=\"hud\">HUD</h3><p>HUD list <code>sprites/weapon_vice.txt</code> (in <code>pak0.pak</code>): the 640-wide picture comes from <code>640hudof15</code>. It defines only the weapon pictures, no ammo icon and no crosshair. <code>ice_v1_3_hd</code> replaces <code>640hudof15</code> / <code>640hudof16</code>. Scoreboard name \"Vice\"; drug-cloud kills use the <code>d_proxmine</code> icon.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository, <code>dlls/bot_weapons_hldm.cpp</code>) lists it with priority 10 (last) (1 is most wanted, 10 least) and range 0-75 units (primary) and 0-1000 (secondary), each half of the time. Bots classify it as a melee weapon, so a bot armed only with the Vice closes to melee range before using it. See <a href=\"#/p/bots-overview\">Bots</a>.</p><h3 id=\"code\">Under the hood</h3><p>Predicted as <code>g_Vice</code> in <code>cl_dll/hl/hl_weapons.cpp</code>; the package and damage are server-side. Smoking and drinking schedule <code>CVice::ReduceHealth</code> with a think (1 s or 2 s), which calls <code>TakeDamage</code> on you with the weapon as attacker.</p><h3 id=\"mapping\">For mappers</h3><p>Not in <code>coldiceremastered.fgd</code>: add <code>weapon_vice</code> by hand in your editor. For a <code>func_breakable</code>, use <code>spawnobject 60</code> (the real index in <code>CBreakable::pSpawnObjects[]</code>, <code>dlls/func_break.cpp</code>; the source comments are off by one from index 36 on, because two entries are both commented 35).</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>It precaches <code>events/vice.sc</code> but never plays it, and the client handler <code>EV_FireVice</code> is empty.</li><li>The client smoke check reads <code>m_iId == WEAPON_VICE || m_iId == WEAPON_VICE</code> (the same test twice).</li><li>Like the railgun glow, <code>v_vice_light.mdl</code> is opened with <code>fopen()</code> from the game folder, but it ships only inside <code>pak0.pak</code>, so the overlay appears never to load.</li><li>Switching weapons during the 1-2 s delay does not cancel the damage: the think is already scheduled.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>In Snowball the drug package is your only trap: stick it on a wall next to the snowball pile.</li><li>Throw it at a corner you just left; the mine ignores you, but not your pursuers.</li><li>Don't smoke on low health.</li></ul>",
+   "entries": [
+    {
+     "anchor": "get",
+     "name": "Vice: how to get it",
+     "summary": "Snowball spawn, godmode mutator, random gifts.",
+     "keywords": [
+      "godmode",
+      "snowball"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Vice: smoke",
+     "summary": "1-5 damage to yourself after 1 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Vice: drink",
+     "summary": "1-5 damage to yourself after 2 s."
+    },
+    {
+     "anchor": "reload",
+     "name": "Vice: drug package",
+     "summary": "Sticky single-use drug proximity mine.",
+     "keywords": [
+      "drug mine",
+      "SF_PROXMINE_DRUG"
+     ]
+    },
+    {
+     "anchor": "nodrop",
+     "name": "Vice: cannot be dropped or thrown",
+     "summary": "ITEM_FLAG_NODROP, impulse 216 ignored.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Vice in game modes",
+     "summary": "Snowball, godmode, one-handed."
+    },
+    {
+     "anchor": "models",
+     "name": "Vice: models and sounds",
+     "summary": "v_vice.mdl, v_vice_light.mdl.",
+     "keywords": [
+      "v_vice.mdl"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Vice: HUD",
+     "summary": "weapon_vice.txt without crosshair."
+    },
+    {
+     "anchor": "bots",
+     "name": "Vice: bots",
+     "summary": "Priority 10, melee."
+    },
+    {
+     "anchor": "code",
+     "name": "Vice: under the hood",
+     "summary": "ReduceHealth think."
+    },
+    {
+     "anchor": "mapping",
+     "name": "Vice: mapping",
+     "summary": "spawnobject 60.",
+     "keywords": [
+      "spawnobject"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Vice: bugs",
+     "summary": "Unused event, duplicate test, glow model."
+    },
+    {
+     "anchor": "tips",
+     "name": "Vice: tips",
+     "summary": "Traps and health."
+    }
+   ]
+  }
+ ]
+}

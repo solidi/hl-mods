@@ -36,4 +36,5 @@ For weapon generation scripting.
     1. [ ] Spawn replacement
 1. [ ] Game updates
     1. [ ] Readme.txt
+    1. [ ] Game manual: a `weapon-<name>` page in the matching `workspace/manual/source/parts/weapons-*.json` (slot), a row on `weapon-list-all`, its HUD icon in `source/assets/icons/`, then `Build-Manual` (see `workspace/ai/manual.md`)
     1. [ ] Resources / lst files

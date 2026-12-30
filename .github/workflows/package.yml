@@ -606,9 +606,33 @@ jobs:
         $rows | Format-Table File, Line, Dest, Text -AutoSize | Out-String -Width 300
         Write-Output "$($rows.Count) server print(s) still send raw English."
 
+  # The manual (redist/manual/cir_manual.html, gitignored) must build from workspace/manual with no
+  # warnings, describe this release, and be the only file in redist/manual (see ai/manual.md).
+  # Build-Release.ps1 builds it again for the package.
+  verify_manual:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build and verify manual
+      working-directory: ${{env.GITHUB_WORKSPACE}}
+      run: |
+        Import-Module .\${{env.FOLDER_NAME}}\powershell\Test-Manual.psm1 -Force -DisableNameChecking
+        Build-Manual (Resolve-Path .\${{env.FOLDER_NAME}}).Path
+        Test-Manual (Resolve-Path .\${{env.FOLDER_NAME}}).Path "${{env.GAME_FOLDER}}"
+
+    # The built manual on its own (downloads as cir_manual.zip), to share before a release.
+    - name: Upload manual
+      uses: actions/upload-artifact@v4
+      with:
+        name: cir_manual
+        path: ./${{env.FOLDER_NAME}}/redist/manual/cir_manual.html
+        if-no-files-found: error
+
   package_coldice:
     runs-on: windows-latest
-    needs: [windows_libs, linux_libs, compile_models, combine_maps, compile_sprites, compile_sounds, verify_localization]
+    needs: [windows_libs, linux_libs, compile_models, combine_maps, compile_sprites, compile_sounds, verify_localization, verify_manual]
 
     steps:
     - uses: actions/checkout@v4

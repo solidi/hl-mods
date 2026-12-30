@@ -186,5 +186,6 @@ Each step has a "done when" taken from the §0 checklist.
 - [ ] hlcsg/hlbsp logs show no missing textures.
 - [ ] 24+ spawns, 4-8 icicle strips, snow, music, Cold Ice sky.
 - [ ] Detail file and overview updated; build registration present.
+- [ ] Game manual: `map-<m>` page, `maps-list` row and History bullet in `workspace/manual/source/parts/maps.json`; HTML rebuilt (`Build-Manual`, see `workspace/ai/manual.md`).
 - [ ] Reference updated (map section, §10 queue, new rules); submodules
       committed.

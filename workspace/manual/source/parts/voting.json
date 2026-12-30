@@ -1,0 +1,2139 @@
+{
+ "part": "voting",
+ "pages": [
+  {
+   "id": "voting",
+   "title": "Voting overview",
+   "category": "Voting",
+   "section": "Voting basics",
+   "order": 100,
+   "summary": "How players vote on the next game mode, options, mutators and map, and how to rock the vote mid-match.",
+   "keywords": [
+    "voting",
+    "vote",
+    "votes",
+    "rtv",
+    "rock the vote",
+    "end of game vote",
+    "end of map vote",
+    "mp_voting",
+    "mp_rtvtime",
+    "mp_rtvcooldown",
+    "sv_botsvote",
+    "game mode vote",
+    "map vote",
+    "mutator vote",
+    "game options",
+    "server options",
+    "bot options",
+    "intermission",
+    "next map",
+    "voteing",
+    "ballot",
+    "poll",
+    "mp_voteidleclose",
+    "idle close"
+   ],
+   "html": "<p>In Cold Ice Remastered the players, not just the host, decide what comes next. When a match ends, everyone votes through a chain of clickable windows on the <strong>game mode</strong>, the <strong>game options</strong> (frag limit, rounds and so on), the <strong>server options</strong>, the <strong>mutators</strong> and the <strong>map</strong>. During a match, anyone can <strong>rock the vote</strong> (RTV) by typing a keyword in chat to start one of those votes on the spot, or to vote on <strong>bot options</strong>, or to end the match early. All of it is run by the server (<code>dlls/multiplay_gamerules.cpp</code>, <code>dlls/client.cpp</code>); the windows are drawn by the client.</p><h3 id=\"two-ways\">Two ways to vote</h3><ul><li><strong>End-of-game votes</strong>: when the time or frag limit ends the match, five vote windows open one after another during intermission, each for <code>mp_voting</code> seconds (15 by default). See <a href=\"#/p/vote-end-of-game\">End-of-game vote sequence</a>.</li><li><strong>Rock the vote (RTV)</strong>: in the middle of a match, type <code>gamemodes</code>, <code>maps</code>, <code>mutators</code>, <code>gameoptions</code>, <code>serveroptions</code> or <code>botoptions</code> in chat. When more than half of the human players type the same word within <code>mp_rtvtime</code> seconds, that vote window opens for everyone. Typing <code>vote</code> (or <code>rtv</code>) asks to end the match now and go to the end-of-game votes. See <a href=\"#/p/vote-rtv\">Rock the vote</a>.</li></ul><h3 id=\"what\">What you can vote on</h3><table class=\"cmds\"><thead><tr><th>Vote</th><th>End-of-game phase</th><th>Chat RTV keyword</th><th>Choices come from</th></tr></thead><tbody><tr id=\"what-mode\"><td><a href=\"#/p/vote-game-mode\">Game mode</a></td><td>1st</td><td><code>gamemodes</code></td><td>19 modes + RANDOM (built in)</td></tr><tr id=\"what-gameoptions\"><td><a href=\"#/p/vote-game-options\">Game options</a></td><td>2nd</td><td><code>gameoptions</code></td><td><code>gameoptions.txt</code>, rows for the chosen mode</td></tr><tr id=\"what-serveroptions\"><td><a href=\"#/p/vote-server-options\">Server options</a></td><td>3rd</td><td><code>serveroptions</code></td><td><code>serveroptions.txt</code></td></tr><tr id=\"what-mutators\"><td><a href=\"#/p/vote-mutators\">Mutators</a></td><td>4th</td><td><code>mutators</code></td><td>every timed mutator + RANDOM, INSTANT, CLEAR</td></tr><tr id=\"what-map\"><td><a href=\"#/p/vote-map\">Map</a></td><td>5th</td><td><code>maps</code></td><td>the maps in <code>mapcycle.txt</code> + RANDOM</td></tr><tr id=\"what-botoptions\"><td><a href=\"#/p/vote-bot-options\">Bot options</a></td><td>never</td><td><code>botoptions</code></td><td><code>botoptions.txt</code></td></tr><tr id=\"what-endmatch\"><td>End the match now</td><td>-</td><td><code>vote</code> or <code>rtv</code></td><td>starts intermission and the end-of-game votes</td></tr></tbody></table><h3 id=\"quick-player\">Quick start for players</h3><ol><li>When a vote window appears, click a button with the mouse. The number on the right of each button is how many players picked it. Your own pick gets a white outline; the current leader gets a green outline.</li><li>Changed your mind? Click another button. You can change your vote as often as you like until the timer runs out.</li><li>In option windows (game, server, bot options) every row is its own little vote: pick one button per row. Rows you have voted on show <code>[X]</code>, the others <code>[ ]</code>.</li><li>When everyone has voted, the window closes two seconds after the last vote instead of waiting for the timer. With three or more players, one holdout cannot keep everyone waiting: once all the others have voted, the window closes 5 seconds after the last vote (<code>mp_voteidleclose</code>).</li><li>Mid-match, type a keyword such as <code>maps</code> in chat (or use the command menu, <kbd>;</kbd> by default, then <strong>Voting</strong>) to ask for a vote. Others type the same word to agree.</li></ol><h3 id=\"quick-host\">Quick start for hosts</h3><p>Voting is on by default. These are the server cvars that shape it (all registered in <code>dlls/game.cpp</code>):</p><pre>mp_voting 15        // seconds per vote window; 0 = no voting at all, 1-9 = RTV only\nmp_voteidleclose 5  // 3+ players: close 5 s after the last vote when only one has not voted; 0 = wait for all\nmp_rtvtime 60       // seconds to collect enough chat requests for an RTV\nmp_rtvcooldown 10   // pause after an RTV (and at map start) before the next one\nmp_chattime 5       // intermission seconds left after the last vote\nsv_botsvote 1       // bots vote too</pre><p>What players can choose is set by text files in the game folder: <code>mapcycle.txt</code> (the maps), <code>gameoptions.txt</code>, <code>serveroptions.txt</code> and <code>botoptions.txt</code>. The Create Server dialog (<code>settings.scr</code>) has a \"Voting / RTV\" section with <code>mp_voting</code>, <code>mp_voteidleclose</code>, <code>mp_rtvtime</code>, <code>mp_rtvcooldown</code>, and <code>sv_botsvote</code> under the bot settings. See <a href=\"#/p/vote-commands\">Vote commands and cvars</a> and <a href=\"#/p/vote-option-files\">Option file format</a>.</p><h3 id=\"cvars\">Voting cvars at a glance</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-voting\"><td><code>mp_voting</code></td><td>15</td><td>0, 1-9, 10-255</td><td>Length of every vote window in seconds. 0 turns off all voting including chat RTV; below 10 only the end-of-game votes are off.</td></tr><tr id=\"mp-voteidleclose\"><td><code>mp_voteidleclose</code></td><td>5</td><td>seconds, 0 = off</td><td>With 3 or more human voters, once all but one have voted, the vote closes this many seconds after the last vote. 0 waits for everyone. New in v1.3.</td></tr><tr id=\"mp-rtvtime\"><td><code>mp_rtvtime</code></td><td>60</td><td>seconds</td><td>Time to gather a majority after someone starts an RTV in chat.</td></tr><tr id=\"mp-rtvcooldown\"><td><code>mp_rtvcooldown</code></td><td>10</td><td>seconds, 0 = none</td><td>Wait after an RTV ends, and after each map start, before another RTV can begin.</td></tr><tr id=\"sv-botsvote\"><td><code>sv_botsvote</code></td><td>1</td><td>0 or 1</td><td>Bots cast votes in every vote window.</td></tr></tbody></table><h3 id=\"pages\">More on voting</h3><ul><li><a href=\"#/p/vote-end-of-game\">End-of-game vote sequence</a>: order, timers, early close, when results apply.</li><li><a href=\"#/p/vote-panels\">The vote windows</a>: what every window shows and how to read it.</li><li><a href=\"#/p/vote-rtv\">Rock the vote in chat</a>: keywords, majority, cooldowns.</li><li>What is voted: <a href=\"#/p/vote-game-mode\">game mode</a>, <a href=\"#/p/vote-game-options\">game options</a>, <a href=\"#/p/vote-server-options\">server options</a>, <a href=\"#/p/vote-mutators\">mutators</a>, <a href=\"#/p/vote-map\">map</a>, <a href=\"#/p/vote-bot-options\">bot options</a>.</li><li><a href=\"#/p/vote-bots\">Bots and voting</a>, <a href=\"#/p/vote-messages\">vote chat messages</a>, <a href=\"#/p/vote-networking\">how vote data reaches clients</a>, <a href=\"#/p/vote-quirks\">quirks and troubleshooting</a>.</li></ul><div class=\"note\">Voting is part of the multiplayer rules (<code>CHalfLifeMultiplay</code> and the mode rules built on it). It is not a feature of the single-player game (<a href=\"#/p/single-player\">ice_v1_3_sp</a>).</div>",
+   "entries": [
+    {
+     "anchor": "two-ways",
+     "name": "Two ways to vote",
+     "summary": "End-of-game votes and chat RTV.",
+     "keywords": [
+      "rtv",
+      "intermission"
+     ]
+    },
+    {
+     "anchor": "what",
+     "name": "What you can vote on",
+     "summary": "Every vote kind, its phase and its chat keyword.",
+     "keywords": [
+      "keywords",
+      "phases"
+     ]
+    },
+    {
+     "anchor": "quick-player",
+     "name": "Voting quick start (players)",
+     "summary": "How to cast and change a vote.",
+     "keywords": [
+      "click",
+      "how to vote"
+     ]
+    },
+    {
+     "anchor": "quick-host",
+     "name": "Voting quick start (hosts)",
+     "summary": "The cvars and files a host sets.",
+     "keywords": [
+      "server",
+      "host",
+      "config"
+     ]
+    },
+    {
+     "anchor": "mp-voting",
+     "name": "mp_voting",
+     "summary": "Vote window length; 0 disables voting.",
+     "keywords": [
+      "mp_voting",
+      "vote timer"
+     ]
+    },
+    {
+     "anchor": "mp-voteidleclose",
+     "name": "mp_voteidleclose",
+     "summary": "Close a vote when only one of 3+ players has not voted.",
+     "keywords": [
+      "mp_voteidleclose",
+      "idle close",
+      "holdout"
+     ]
+    },
+    {
+     "anchor": "mp-rtvtime",
+     "name": "mp_rtvtime",
+     "summary": "Time to collect RTV requests.",
+     "keywords": [
+      "mp_rtvtime"
+     ]
+    },
+    {
+     "anchor": "mp-rtvcooldown",
+     "name": "mp_rtvcooldown",
+     "summary": "Pause between RTVs and after map start.",
+     "keywords": [
+      "mp_rtvcooldown",
+      "cooldown"
+     ]
+    },
+    {
+     "anchor": "sv-botsvote",
+     "name": "sv_botsvote",
+     "summary": "Bots take part in votes.",
+     "keywords": [
+      "sv_botsvote",
+      "bots"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-end-of-game",
+   "title": "End-of-game vote sequence",
+   "category": "Voting",
+   "section": "Voting basics",
+   "order": 110,
+   "summary": "The five votes after every match: order, timers, counting, early close and when the results apply.",
+   "keywords": [
+    "end of game vote",
+    "end of map vote",
+    "intermission",
+    "vote sequence",
+    "vote order",
+    "mp_voting",
+    "mp_chattime",
+    "timeline",
+    "early close",
+    "all votes are in",
+    "tie breaker",
+    "tie",
+    "skipped vote",
+    "level change",
+    "changelevel",
+    "MAX_INTERMISSION_TIME",
+    "GoToIntermission",
+    "VoteEarlyCloseTime",
+    "late join",
+    "vote timer",
+    "mp_voteidleclose",
+    "idle close",
+    "VOTE_TRANSITION_TIME"
+   ],
+   "html": "<p>When a match ends (time limit, frag or score limit, round limit, or a successful <code>vote</code> RTV), the server goes to intermission and, if <code>mp_voting</code> is 10 or more, runs five votes in a fixed order. Each vote window is open for <code>mp_voting</code> seconds, with two-second pauses in between. After the map vote, the scoreboard stays up for <code>mp_chattime</code> seconds and the server changes level. The schedule lives in <code>CHalfLifeMultiplay::Think()</code> and <code>GoToIntermission()</code>.</p><h3 id=\"order\">The order of the votes</h3><ol><li><strong>Game mode</strong>: one pick out of the 19 modes and RANDOM (<a href=\"#/p/vote-game-mode\">details</a>).</li><li><strong>Game options</strong>: the rows of <code>gameoptions.txt</code> for the mode that just won (<a href=\"#/p/vote-game-options\">details</a>).</li><li><strong>Server options</strong>: every row of <code>serveroptions.txt</code> (<a href=\"#/p/vote-server-options\">details</a>).</li><li><strong>Mutators</strong>: up to three timed mutators, INSTANT mutators, or CLEAR (<a href=\"#/p/vote-mutators\">details</a>).</li><li><strong>Map</strong>: one map from the server map list, or RANDOM (<a href=\"#/p/vote-map\">details</a>).</li></ol><p>Bot options are never part of this sequence; they can only be voted mid-match with the <code>botoptions</code> RTV.</p><h3 id=\"timeline\">Timeline</h3><p>V is <code>mp_voting</code>. The right column is the default (V = 15, <code>mp_chattime</code> 5): a full end-of-game sequence takes 90 seconds unless votes close early. Changed in v1.3: the pauses were 3 seconds and the defaults 30 and 10, for 175 seconds in all.</p><table class=\"cmds\"><thead><tr><th>Time after match end</th><th>Default</th><th>What happens</th></tr></thead><tbody><tr id=\"t-start\"><td>0</td><td>0</td><td>Match over: intermission (scoreboard) begins. Open RTV votes are settled now.</td></tr><tr id=\"t-mode\"><td>2</td><td>2</td><td>Game mode window opens (sound <code>votegame.wav</code>).</td></tr><tr><td>V + 2</td><td>17</td><td>Game mode window closes; the winner is announced and <code>mp_gamemode</code> is set.</td></tr><tr id=\"t-gameopts\"><td>V + 4</td><td>19</td><td>Game options window opens (or is skipped if the new mode has no rows).</td></tr><tr><td>2V + 4</td><td>34</td><td>Game options close; every row with votes sets its cvar.</td></tr><tr id=\"t-srvopts\"><td>2V + 6</td><td>36</td><td>Server options window opens (or is skipped if the file has no rows).</td></tr><tr><td>3V + 6</td><td>51</td><td>Server options close; rows with votes set their cvars.</td></tr><tr id=\"t-mutators\"><td>3V + 8</td><td>53</td><td>Mutator window opens (sound <code>votemutator.wav</code>).</td></tr><tr><td>4V + 8</td><td>68</td><td>Mutators close; <code>sv_mutatorlist</code> and <code>sv_instantmutators</code> are set.</td></tr><tr id=\"t-map\"><td>4V + 10</td><td>70</td><td>Map window opens (sound <code>votemap.wav</code>).</td></tr><tr><td>5V + 10</td><td>85</td><td>Map window closes; the next map is announced.</td></tr><tr id=\"t-change\"><td>5V + 10 + mp_chattime</td><td>90</td><td>Level change (see below for the exact rule).</td></tr></tbody></table><div class=\"tip\">A phase that closes early, or is skipped, takes its unused seconds out of the whole schedule. The two-second pauses, the later windows and the final chat time keep their length.</div><h3 id=\"mp-voting\">Turning it on and off: mp_voting</h3><table class=\"cmds\"><thead><tr><th>Value</th><th>Result</th></tr></thead><tbody><tr><td><code>0</code></td><td>No voting at all: no end-of-game votes and every chat RTV keyword is ignored.</td></tr><tr><td><code>1</code> to <code>9</code></td><td>No end-of-game votes (intermission is just <code>mp_chattime</code>), but chat RTVs still work and their windows last this many seconds.</td></tr><tr><td><code>10</code> to <code>255</code></td><td>Full end-of-game sequence, each window this many seconds. Default 15.</td></tr></tbody></table><p>The timer is sent to clients as a single byte, so values above 255 show a wrong countdown in the windows. The Create Server dialog offers 10 to 120.</p><h3 id=\"tally\">How each vote is counted</h3><ul><li><strong>Game mode and map</strong> (one pick per player): the choice with the most votes wins. A tie is settled at random (the tally flips a coin each time it meets an equal count, so with three or more tied choices the odds are not perfectly even). If nobody votes, the mode stays as it is, and the map falls back to the normal <code>mapcycle.txt</code> rotation.</li><li><strong>Game, server and bot options</strong> (one pick per row): every row is counted on its own. The option with the most votes is applied; a tie picks one of the tied options at random (announced as \"tie breaker\"); a row nobody voted on leaves its cvar unchanged (\"No votes on ..., leaving cvar\").</li><li><strong>Mutators</strong>: the three most-voted choices win, with special rules for RANDOM, INSTANT and CLEAR; see <a href=\"#/p/vote-mutators/tally\">the mutator vote</a>.</li></ul><p>Only the last pick of each player counts. Votes are stored per player slot: a player who votes and then leaves still counts, until a new player connects into that slot (<code>ClientConnected</code> clears the slot's ballot).</p><h3 id=\"early-close\">Early close: \"All votes are in\"</h3><p>Once every human player has a complete ballot in the open window (one pick, or one pick on every row of an option window), the window closes <strong>2 seconds after the last vote</strong> instead of waiting for the timer. Changing a vote counts as a new vote and restarts those 2 seconds. When this saves at least a second, chat shows \"All votes are in. Closing the vote early.\" Bots are not waited for as voters, but the window does wait until every bot has cast its (delayed) vote. A vote with no human players at all runs its full length. The same rule applies to every RTV window (<code>VOTE_EARLY_CLOSE_DELAY</code>, <code>CHalfLifeMultiplay::VoteEarlyCloseTime</code>).</p><h3 id=\"idle-close\">Idle close: one player missing</h3><p>With <strong>three or more</strong> human voters, one holdout does not keep the window open for everyone. Once every human but one has a complete ballot, the window closes <code>mp_voteidleclose</code> seconds (default <strong>5</strong>) after the last vote cast. A player who is still picking rows in an option window counts as voting too, so each of their clicks restarts the countdown and an active voter is never cut off. When this saves at least a second, chat shows \"[VOTE] Waiting on one player. The vote closes after 5 seconds without a new vote.\" once per window. With one or two human voters (a 1v1) the window always waits for both, and <code>mp_voteidleclose 0</code> turns idle close off. Like early close, it waits for pending bot votes, applies to every end-of-game phase and every RTV window, and takes the unused seconds out of the schedule (<code>VOTE_IDLE_CLOSE_MIN_VOTERS</code> in <code>dlls/multiplay_gamerules.cpp</code>). New in v1.3.</p><h3 id=\"skipped\">Skipped phases</h3><p>If the mode that won has no rows in <code>gameoptions.txt</code>, chat shows \"No game options to vote on for current mode.\" and the game options window is skipped. If <code>serveroptions.txt</code> is missing or empty, \"No server options to vote on.\" and that window is skipped. A skipped phase removes <code>mp_voting</code> seconds from the schedule.</p><h3 id=\"apply\">When the results take effect</h3><table class=\"cmds\"><thead><tr><th>Vote</th><th>Effect</th></tr></thead><tbody><tr><td>Game mode</td><td>Sets <code>mp_gamemode &lt;mode&gt;</code> and <code>mp_teamplay 0</code> at once (Teamplay: <code>mp_gamemode teamplay</code>, <code>mp_teamplay 1</code>; see the <a href=\"#/p/vote-game-mode/teamplay-result\">note</a>). The new rules load with the next map.</td></tr><tr><td>Game options, server options</td><td>Each winning value is written to its cvar with <code>CVAR_SET_STRING</code> when the window closes, so it is in place when the next map starts. The <code>restart</code> flag of a row does nothing here: the level changes anyway.</td></tr><tr><td>Mutators</td><td>Sets <code>sv_mutatorlist</code> and <code>sv_instantmutators</code>; the next map starts the chosen mutators.</td></tr><tr><td>Map</td><td>Remembered and used by <code>ChangeLevel()</code> in place of the next <code>mapcycle.txt</code> entry.</td></tr></tbody></table><h3 id=\"level-change\">When the level changes</h3><p><code>mp_chattime</code> is clamped to 1-120 seconds. Once the schedule above has run out, the server changes level as soon as a player has pressed fire, alt-fire, jump, duck or use during intermission, or at the latest 120 seconds after the match ended (<code>MAX_INTERMISSION_TIME</code>). With the defaults (15-second votes that end at 85 s, plus 5 s chat time) the schedule runs out at 90 s; the server then changes level as soon as someone has pressed a key, or at 120 s. From <code>mp_voting 21</code> on (with the default chat time) the schedule reaches 120 seconds, so the map changes right at its end.</p><h3 id=\"during\">During the votes</h3><ul><li>Everyone is in intermission and cannot move. The end-of-game vote windows are the only menus the client opens during intermission.</li><li>A player who joins while a window is open gets that same window with the time that is left (1-255 s); during a two-second pause they simply get the next window.</li><li>Chat RTV keywords do nothing once the match is over: \"RTV is only available during a match. Use the end of game votes.\"</li></ul><h3 id=\"after-rtv\">After a winning mode or map RTV</h3><p>If a <code>gamemodes</code> or <code>maps</code> RTV won during the match, that match ends at once and the end-of-game votes are skipped: intermission is only <code>mp_chattime</code> long and the server changes level (to the voted map, or to the next mapcycle map with the voted mode). The plain <code>vote</code> RTV does not skip anything: it ends the match and the full sequence runs.</p><h3 id=\"rtv-settled\">RTV votes still open when the match ends</h3><p><code>GoToIntermission()</code> first closes and counts every RTV window that is still open (<code>SettleOpenRTVVotes</code>), so no RTV overlaps the end-of-game windows. Option results are applied without the map restart their <code>restart</code> flag would ask for, an INSTANT mutator result does not fire an instant mutator, and a winning mode or map RTV makes the end-of-game votes be skipped.</p><div class=\"tip\">Want a faster turnaround? <code>mp_voting 10</code> gives a sequence of 60 seconds plus chat time; empty phases, early closes and idle closes shorten it further. Removing every row from <code>gameoptions.txt</code> and <code>serveroptions.txt</code> leaves three votes (mode, mutators, map).</div>",
+   "entries": [
+    {
+     "anchor": "order",
+     "name": "Order of the end-of-game votes",
+     "summary": "Mode, game options, server options, mutators, map.",
+     "keywords": [
+      "order",
+      "phases"
+     ]
+    },
+    {
+     "anchor": "timeline",
+     "name": "End-of-game vote timeline",
+     "summary": "When each window opens and closes.",
+     "keywords": [
+      "timeline",
+      "seconds"
+     ]
+    },
+    {
+     "anchor": "t-mode",
+     "name": "Game mode window opens",
+     "summary": "Two seconds after the match ends.",
+     "keywords": [
+      "game mode"
+     ]
+    },
+    {
+     "anchor": "t-gameopts",
+     "name": "Game options window opens",
+     "summary": "V + 4 seconds.",
+     "keywords": [
+      "game options"
+     ]
+    },
+    {
+     "anchor": "t-srvopts",
+     "name": "Server options window opens",
+     "summary": "2V + 6 seconds.",
+     "keywords": [
+      "server options"
+     ]
+    },
+    {
+     "anchor": "t-mutators",
+     "name": "Mutator window opens",
+     "summary": "3V + 8 seconds.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "t-map",
+     "name": "Map window opens",
+     "summary": "4V + 10 seconds.",
+     "keywords": [
+      "map"
+     ]
+    },
+    {
+     "anchor": "t-change",
+     "name": "Level change time",
+     "summary": "5V + 10 + mp_chattime.",
+     "keywords": [
+      "changelevel"
+     ]
+    },
+    {
+     "anchor": "mp-voting",
+     "name": "mp_voting values",
+     "summary": "0 off, 1-9 RTV only, 10+ full sequence.",
+     "keywords": [
+      "mp_voting"
+     ]
+    },
+    {
+     "anchor": "tally",
+     "name": "How votes are counted",
+     "summary": "Most votes win, random ties, no votes keeps things.",
+     "keywords": [
+      "tally",
+      "tie",
+      "count"
+     ]
+    },
+    {
+     "anchor": "early-close",
+     "name": "Early close",
+     "summary": "Window closes 2 s after everyone has voted.",
+     "keywords": [
+      "all votes are in",
+      "early"
+     ]
+    },
+    {
+     "anchor": "idle-close",
+     "name": "Idle close (mp_voteidleclose)",
+     "summary": "With 3+ players, the vote closes 5 s after the last vote when only one has not voted.",
+     "keywords": [
+      "mp_voteidleclose",
+      "idle close",
+      "waiting on one player",
+      "holdout"
+     ]
+    },
+    {
+     "anchor": "skipped",
+     "name": "Skipped phases",
+     "summary": "Empty option files skip their window.",
+     "keywords": [
+      "skip",
+      "empty"
+     ]
+    },
+    {
+     "anchor": "apply",
+     "name": "When results take effect",
+     "summary": "Cvars set at once, mode and mutators on next map.",
+     "keywords": [
+      "apply",
+      "results"
+     ]
+    },
+    {
+     "anchor": "level-change",
+     "name": "When the level changes",
+     "summary": "mp_chattime, key press, 120-second cap.",
+     "keywords": [
+      "mp_chattime",
+      "changelevel"
+     ]
+    },
+    {
+     "anchor": "during",
+     "name": "During the votes",
+     "summary": "Frozen players, late joiners, no RTV.",
+     "keywords": [
+      "late join",
+      "frozen"
+     ]
+    },
+    {
+     "anchor": "after-rtv",
+     "name": "After a winning mode or map RTV",
+     "summary": "End-of-game votes are skipped.",
+     "keywords": [
+      "rtv",
+      "skip"
+     ]
+    },
+    {
+     "anchor": "rtv-settled",
+     "name": "Open RTVs at match end",
+     "summary": "Settled before intermission votes.",
+     "keywords": [
+      "SettleOpenRTVVotes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-panels",
+   "title": "The vote windows",
+   "category": "Voting",
+   "section": "Voting basics",
+   "order": 120,
+   "summary": "What each of the six vote windows shows, how to read tallies and colours, and when they close.",
+   "keywords": [
+    "vote window",
+    "vote panel",
+    "vote menu",
+    "vgui",
+    "CVoteGameplayPanel",
+    "CVoteMapPanel",
+    "CVoteMutatorPanel",
+    "CVoteGameOptionsPanel",
+    "CVoteServerOptionsPanel",
+    "CVoteBotOptionsPanel",
+    "vgui_VoteMapWindow",
+    "tally",
+    "green outline",
+    "white outline",
+    "votegame.wav",
+    "votemap.wav",
+    "votemutator.wav",
+    "gameoptions.wav",
+    "greatjob",
+    "auto close",
+    "waiting for manifest",
+    "restart",
+    "mode description"
+   ],
+   "html": "<p>Every vote is cast in a VGUI window that pops up for all players at the same moment. There are six of them, one per vote kind. You use them with the <strong>mouse</strong>: click a button to vote, scroll with the wheel. The number keys do nothing in these windows. Behind every click the client simply sends a console command to the server (<code>vote</code>, <code>voteopt</code>, <code>votesrvopt</code> or <code>votebotopt</code>, see <a href=\"#/p/vote-commands\">vote commands</a>).</p><h3 id=\"reading\">Reading a vote window</h3><ul><li><strong>Header</strong>: the vote name, the game mode it is for, your current pick and the time left, e.g. <code>VOTE MAP for CTF | Your Vote: frostmill | Time Left: 12.0</code>. Option windows show the number of rows instead of your pick: <code>Game Options for CTF | Items: 2 | Time Left: 25.3</code>.</li><li><strong>Tally</strong>: the number at the right edge of each button is how many players (bots included) picked it, updated live.</li><li><strong>Colours</strong>: buttons with at least one vote are filled with your HUD colour; your own pick has a white outline and white number; the leading choice has a green outline (in the mutator window the top three, as the server ranks them). The windows follow your HUD colour.</li><li><strong>Sounds</strong>: a jingle when a window opens, a \"great job\" sample when your vote is registered.</li><li><strong>Click guard</strong>: in the game mode, map and mutator windows, clicks in the first half second after the window opens are ignored, so a fire button held at the end of the match does not cast a vote by accident.</li><li><strong>Changing your vote</strong>: click another button. The server accepts one vote command per player every 0.5 seconds.</li></ul><h3 id=\"gameplay-window\">Game mode window</h3><p>Title <code>VOTE GAMEMODE</code>. Two columns with the 19 modes and <strong>RANDOM</strong> at the top of the left column. Hovering over a button shows that mode's description from <code>modes/&lt;mode&gt;.txt</code> (RANDOM shows <code>modes/random.txt</code>: \"Who knows which gameplay will be selected!\"); a missing file shows \"Gamemode description not available.\" Button names come from <code>titles.txt</code> (e.g. <code>ffa</code> = FREE FOR ALL). The header shows your pick by its short name (e.g. <code>Your Vote: ctf</code>). Class <code>CVoteGameplayPanel</code>, <code>cl_dll/vgui_VoteGameplayWindow.cpp</code>.</p><h3 id=\"map-window\">Map window</h3><p>Title <code>VOTE MAP for &lt;mode&gt;</code>. A scrolling two-column grid: <strong>RANDOM</strong> in the first cell, then every map of the server list in alphabetical order, each labelled with its size tag, e.g. <code>frostmill (medium)</code>. The buttons are rebuilt from the map list the server sent each time the window opens. Class <code>CVoteMapPanel</code>, <code>cl_dll/vgui_VoteMapWindow.cpp</code>.</p><h3 id=\"mutator-window\">Mutator window</h3><p>Title <code>VOTE MUTATOR for &lt;mode&gt;</code>. A scrolling two-column grid: <strong>RANDOM</strong> first, <strong>CHAOS</strong> next to it, then <strong>INSTANT</strong> (\"swapped stats, tripmines, etc.\") and <strong>CLEAR</strong> (\"No mutators, please.\") on the second row, then every other mutator alphabetically. Each mutator button has a one-line description underneath, taken from <code>titles.txt</code> (<code>CI_MD_&lt;name&gt;</code>, with an English fallback built into the client). The top three choices get a green outline; when CLEAR ties or beats the leader, CLEAR alone is outlined. Five mutators have no button at all (see <a href=\"#/p/vote-mutators/hidden\">hidden mutators</a>). Class <code>CVoteMutatorPanel</code>, <code>cl_dll/vgui_VoteMutatorWindow.cpp</code>.</p><h3 id=\"options-windows\">Game, server and bot options windows</h3><p>One row per item: the item title on the left (with <code>(restart)</code> after it when the row restarts the map if voted mid-match), then up to five option buttons. A <code>[X]</code> in front of the title marks rows you have voted on, <code>[ ]</code> rows still waiting for your pick. Each row is a separate vote. Headers: <code>Game Options for &lt;mode&gt; | Items: n | Time Left: s</code>, and likewise \"Server Options\" and \"Bot Options\". If the window opens before the option list has reached your client, it shows \"Waiting for game-options manifest...\" (or server-/bot-options) and asks the server to resend it. Classes <code>CVoteGameOptionsPanel</code>, <code>CVoteServerOptionsPanel</code>, <code>CVoteBotOptionsPanel</code> in <code>cl_dll/vgui_VoteGameOptionsWindow.cpp</code>, <code>vgui_VoteServerOptionsWindow.cpp</code>, <code>vgui_VoteBotOptionsWindow.cpp</code>.</p><h3 id=\"auto-close\">When a window closes</h3><table class=\"cmds\"><thead><tr><th>Situation</th><th>Behaviour</th></tr></thead><tbody><tr><td>End-of-game votes</td><td>The window stays open until the phase ends (timer, early close when everyone has voted, or idle close when only one player is missing); the next window replaces it.</td></tr><tr><td>Game mode and map RTV</td><td>Your window closes 2 seconds after you have voted. The vote itself goes on until the timer, early close or idle close.</td></tr><tr><td>Game, server, bot options RTV</td><td>Your window closes 2 seconds after you have voted on every row.</td></tr><tr><td>Mutator RTV</td><td>The server closes your window about 1.5 seconds after your vote.</td></tr></tbody></table><p>Once your window has closed you cannot reopen it, but you can still change your vote with the console commands until the vote ends.</p><h3 id=\"sounds\">Vote sounds</h3><table class=\"cmds\"><thead><tr><th>Sound</th><th>When</th></tr></thead><tbody><tr><td><code>sound/votegame.wav</code></td><td>Game mode window opens.</td></tr><tr><td><code>sound/gameoptions.wav</code></td><td>Game, server or bot options window opens.</td></tr><tr><td><code>sound/votemutator.wav</code></td><td>Mutator window opens.</td></tr><tr><td><code>sound/votemap.wav</code></td><td>Map window opens.</td></tr><tr><td><code>sound/votestarted.wav</code></td><td>Someone started an RTV in chat.</td></tr><tr><td><code>sound/greatjob.wav</code></td><td>Your vote was registered (only you hear it).</td></tr><tr><td><code>plats/elevbell1.wav</code></td><td>An RTV vote has been counted (Half-Life's elevator bell).</td></tr></tbody></table><h3 id=\"menu-ids\">For modders: menu ids and messages</h3><table class=\"cmds\"><thead><tr><th>Menu id</th><th>Class</th><th>Opened by user message</th></tr></thead><tbody><tr><td><code>MENU_VOTEGAMEPLAY</code> (10)</td><td><code>CVoteGameplayPanel</code></td><td><code>VoteGame</code> (timer)</td></tr><tr><td><code>MENU_VOTEMAP</code> (11)</td><td><code>CVoteMapPanel</code></td><td><code>VoteMap</code> (timer, mode)</td></tr><tr><td><code>MENU_VOTEMUTATOR</code> (12)</td><td><code>CVoteMutatorPanel</code></td><td><code>VoteMutator</code> (timer, mode)</td></tr><tr><td><code>MENU_VOTEGAMEOPTIONS</code> (13)</td><td><code>CVoteGameOptionsPanel</code></td><td><code>VoteOpts</code></td></tr><tr><td><code>MENU_VOTESERVEROPTIONS</code> (14)</td><td><code>CVoteServerOptionsPanel</code></td><td><code>VoteSrvOp</code></td></tr><tr><td><code>MENU_VOTEBOTOPTIONS</code> (17)</td><td><code>CVoteBotOptionsPanel</code></td><td><code>VoteBotOp</code></td></tr></tbody></table><p>The windows are created by <code>TeamFortressViewport::ShowVGUIMenu()</code> in <code>cl_dll/vgui_TeamFortressViewport.cpp</code>; a message with timer 0 closes them. Votes of other players arrive in <code>VoteFor</code>, <code>VOptFor</code>, <code>SOptFor</code> and <code>BOptFor</code>. See <a href=\"#/p/vote-networking\">how vote data reaches clients</a>.</p>",
+   "entries": [
+    {
+     "anchor": "reading",
+     "name": "Reading a vote window",
+     "summary": "Header, tallies, colours, click guard.",
+     "keywords": [
+      "header",
+      "colours",
+      "colors"
+     ]
+    },
+    {
+     "anchor": "gameplay-window",
+     "name": "Game mode window",
+     "summary": "Two columns of modes with descriptions.",
+     "keywords": [
+      "VOTE GAMEMODE",
+      "modes"
+     ]
+    },
+    {
+     "anchor": "map-window",
+     "name": "Map window",
+     "summary": "RANDOM plus every map with its size.",
+     "keywords": [
+      "VOTE MAP"
+     ]
+    },
+    {
+     "anchor": "mutator-window",
+     "name": "Mutator window",
+     "summary": "RANDOM, CHAOS, INSTANT, CLEAR and all mutators.",
+     "keywords": [
+      "VOTE MUTATOR"
+     ]
+    },
+    {
+     "anchor": "options-windows",
+     "name": "Options windows",
+     "summary": "One row per cvar, [X] marks voted rows.",
+     "keywords": [
+      "game options",
+      "server options",
+      "bot options"
+     ]
+    },
+    {
+     "anchor": "auto-close",
+     "name": "When a vote window closes",
+     "summary": "Auto-close rules for RTV and end-of-game votes.",
+     "keywords": [
+      "close",
+      "auto close"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Vote sounds",
+     "summary": "Which sound plays when.",
+     "keywords": [
+      "sound",
+      "wav"
+     ]
+    },
+    {
+     "anchor": "menu-ids",
+     "name": "Vote menu ids and messages",
+     "summary": "Menu ids, classes and user messages.",
+     "keywords": [
+      "MENU_VOTEMAP",
+      "ShowVGUIMenu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-rtv",
+   "title": "Rock the vote (RTV) in chat",
+   "category": "Voting",
+   "section": "Voting basics",
+   "order": 130,
+   "summary": "Typing gamemodes, maps, mutators, gameoptions, serveroptions, botoptions or vote in chat to call a vote mid-match.",
+   "keywords": [
+    "rtv",
+    "rock the vote",
+    "rockthevote",
+    "chat vote",
+    "gamemodes",
+    "maps",
+    "mutators",
+    "gameoptions",
+    "serveroptions",
+    "botoptions",
+    "vote",
+    "mp_rtvtime",
+    "mp_rtvcooldown",
+    "majority",
+    "cooldown",
+    "say vote",
+    "commandmenu",
+    "end match",
+    "another rtv is in progress",
+    "single person gets the vote",
+    "mid-game vote",
+    "mp_voteidleclose"
+   ],
+   "html": "<p><strong>Rock the vote</strong> (RTV) lets players call a vote in the middle of a match by typing a keyword in chat (<code>say</code> or <code>say_team</code>, both work). The first player who types it starts a request; when more than half of the human players have typed the same keyword within <code>mp_rtvtime</code> seconds (60 by default), the vote window opens for everyone for <code>mp_voting</code> seconds. The chat handlers are <code>GameplayVote</code>, <code>GameModeVoteRTV</code>, <code>MapVoteRTV</code>, <code>MutatorVote</code>, <code>GameOptionsVote</code>, <code>ServerOptionsVote</code> and <code>BotOptionsVote</code> in <code>dlls/client.cpp</code>.</p><h3 id=\"keywords\">The keywords</h3><table class=\"cmds\"><thead><tr><th>Type in chat</th><th>Opens</th><th>When the vote is over</th></tr></thead><tbody><tr id=\"kw-gamemodes\"><td><code>gamemodes</code></td><td><a href=\"#/p/vote-game-mode\">Game mode</a> window</td><td>The match ends and intermission skips the end-of-game votes; the next map (from the map cycle) uses the new mode.</td></tr><tr id=\"kw-maps\"><td><code>maps</code></td><td><a href=\"#/p/vote-map\">Map</a> window</td><td>The match ends and intermission skips the end-of-game votes; the level changes to the voted map.</td></tr><tr id=\"kw-mutators\"><td><code>mutators</code></td><td><a href=\"#/p/vote-mutators\">Mutator</a> window</td><td>Running mutators are cleared when the window opens; the winners start right away.</td></tr><tr id=\"kw-gameoptions\"><td><code>gameoptions</code></td><td><a href=\"#/p/vote-game-options\">Game options</a> window for the current mode</td><td>Cvars change at once; a winning row marked restart restarts the map.</td></tr><tr id=\"kw-serveroptions\"><td><code>serveroptions</code></td><td><a href=\"#/p/vote-server-options\">Server options</a> window</td><td>Cvars change at once; a winning row marked restart restarts the map.</td></tr><tr id=\"kw-botoptions\"><td><code>botoptions</code></td><td><a href=\"#/p/vote-bot-options\">Bot options</a> window</td><td>Cvars change at once; a winning row marked restart restarts the map.</td></tr><tr id=\"kw-vote\"><td><code>vote</code> or <code>rtv</code></td><td>no window: a request to end the match</td><td>The match ends now and the full <a href=\"#/p/vote-end-of-game\">end-of-game sequence</a> runs.</td></tr></tbody></table><div class=\"note\">The keywords are English in every language version (the German, Russian and Spanish command menus send the same English words). They are matched anywhere in the chat line, in any letter case: \"new maps please\" counts as <code>maps</code>. See <a href=\"#/p/vote-quirks/substring\">quirks</a> for the side effects.</div><h3 id=\"majority\">How many players are needed</h3><p>Needed = (number of human players / 2) + 1, rounded down: a plain majority. Bots and HLTV proxies are not counted and cannot sign; spectators are humans and do count. The count is recomputed on every new signature, so players who leave stop counting. The player who starts the request counts as the first signature.</p><table class=\"cmds\"><thead><tr><th>Humans on the server</th><th>Signatures needed</th></tr></thead><tbody><tr><td>1</td><td>1 (the request succeeds at once: \"Single person gets the vote.\")</td></tr><tr><td>2</td><td>2</td></tr><tr><td>3</td><td>2</td></tr><tr><td>4</td><td>3</td></tr><tr><td>5</td><td>3</td></tr><tr><td>8</td><td>5</td></tr><tr><td>16</td><td>9</td></tr><tr><td>32</td><td>17</td></tr></tbody></table><h3 id=\"example\">Example</h3><pre>[12:01] Frosty: maps\n[12:01] [VOTE] We need 2 vote(s) in 60 seconds. Others, type \"maps\" to vote.\n[12:01] Snowman: maps\n[12:01] [VOTE] Snowman voted (2 / 3)\n[12:02] Yeti: maps!\n[12:02] [VOTE] Maps vote success!</pre><p>Five humans are on the server, so three signatures are needed. \"We need 2\" counts the others besides the starter. The map window now opens for everyone for <code>mp_voting</code> seconds.</p><h3 id=\"gate\">One RTV at a time</h3><p>The six window RTVs (<code>gamemodes</code>, <code>maps</code>, <code>mutators</code>, <code>gameoptions</code>, <code>serveroptions</code>, <code>botoptions</code>) share one gate (<code>RTVGateBlocksCall</code>):</p><ul><li><strong>Startup cooldown</strong>: for the first <code>mp_rtvcooldown</code> seconds of every map no RTV can start (\"RTV cooldown is active after startup. Wait N second(s)...\").</li><li><strong>Collecting</strong>: while one request is gathering signatures, a different keyword is refused (\"Another RTV is in progress (maps). Wait N second(s)...\"); the same keyword adds your signature.</li><li><strong>Voting</strong>: while an RTV window is open, every keyword is refused (\"... (maps vote open) ...\").</li><li><strong>Cooldown</strong>: after a request ran out of time without enough signatures, or after an RTV window was counted, the next keyword anyone types starts a cooldown of <code>mp_rtvcooldown</code> seconds and is refused (\"RTV cooldown is active after maps. Wait 10 second(s)...\"). The cooldown is counted from that first attempt, not from the end of the previous vote.</li></ul><p>The plain <code>vote</code>/<code>rtv</code> request is not part of this gate: it has its own <code>mp_rtvtime</code> window and no cooldown.</p><h3 id=\"plain-vote\">The plain \"vote\" request</h3><p>Typing <code>vote</code> asks to end the match early. When the majority signs (\"Vote success!\"), the server ends the game exactly as if the time limit had been hit, and the full end-of-game sequence follows. <code>rtv</code> also counts as this request, unless the same line contains one of the six window keywords (so <code>rtv maps</code> is a map RTV only). A line containing <code>vote</code> always counts as this request, even <code>vote maps</code>, which then also signs the map request.</p><h3 id=\"limits\">When RTV does not work</h3><ul><li><code>mp_voting 0</code>: every keyword is ignored.</li><li>After the match has ended (intermission): \"RTV is only available during a match. Use the end of game votes.\"</li><li>Chat flood limit: a player can send one chat line per second; lines sent faster are dropped and do not sign.</li><li><code>maps</code> with no valid maps in the map list: \"No maps available to vote on.\" <code>gameoptions</code> for a mode without rows, or empty server/bot option files: \"No ... options available\" (sent to the player who started the request).</li></ul><h3 id=\"results\">What happens after an RTV vote</h3><ul><li><strong>gamemodes</strong>: if somebody voted, <code>mp_gamemode</code> is set, chat shows \"RTV success! Gameplay mode changing to X. Ending game to intermission...\", the match ends and intermission is just <code>mp_chattime</code>. No votes: \"Not enough votes received for gameplay RTV.\" and the match goes on.</li><li><strong>maps</strong>: same, with \"RTV success! Map changing to X...\"; the level changes to that map.</li><li><strong>mutators</strong>: when the window opens, the running mutators are removed and instant mutators switched off. When it closes, the up-to-three winners start at once, INSTANT fires one instant mutator immediately and keeps them coming, and CLEAR keeps the match mutator-free.</li><li><strong>gameoptions / serveroptions / botoptions</strong>: winning values are written to their cvars at once. If any winning row has <code>\"restart\" \"1\"</code>, the server runs <code>changelevel</code> to the current map, which starts a fresh match on the same map without end-of-game votes.</li></ul><h3 id=\"cvars\">RTV cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-rtvtime\"><td><code>mp_rtvtime</code></td><td>60</td><td>seconds</td><td>How long a request collects signatures.</td></tr><tr id=\"mp-rtvcooldown\"><td><code>mp_rtvcooldown</code></td><td>10</td><td>seconds, 0 = none</td><td>Wait after each RTV and after map start. Negative values count as 0.</td></tr><tr id=\"mp-voting\"><td><code>mp_voting</code></td><td>15</td><td>seconds</td><td>Length of the RTV window once opened; 0 disables RTV.</td></tr><tr id=\"mp-voteidleclose\"><td><code>mp_voteidleclose</code></td><td>5</td><td>seconds, 0 = off</td><td>With 3 or more human voters, the RTV window closes this long after the last vote once only one player has not voted (it also closes 2 seconds after everyone has voted).</td></tr></tbody></table><h3 id=\"command-menu\">From the command menu</h3><p>Hold the command-menu key (<code>+commandmenu</code>, <kbd>;</kbd> in the default keys) and open <strong>Voting</strong> (<code>commandmenu.txt</code>): \"End of Game Vote\" (<code>say vote</code>), \"RTV Game Mode\" (<code>say gamemodes</code>), \"RTV Map\", \"RTV Mutators\", \"RTV Game Options\", \"RTV Server Options\" and \"RTV Bot Options\". A bind works too:</p><pre>bind F5 \"say maps\"\nbind F6 \"say mutators\"</pre>",
+   "entries": [
+    {
+     "anchor": "keywords",
+     "name": "RTV keywords",
+     "summary": "The seven chat keywords and what they open.",
+     "keywords": [
+      "keywords"
+     ]
+    },
+    {
+     "anchor": "kw-gamemodes",
+     "name": "gamemodes (chat)",
+     "summary": "RTV for the game mode.",
+     "keywords": [
+      "gamemodes"
+     ]
+    },
+    {
+     "anchor": "kw-maps",
+     "name": "maps (chat)",
+     "summary": "RTV for the map.",
+     "keywords": [
+      "maps"
+     ]
+    },
+    {
+     "anchor": "kw-mutators",
+     "name": "mutators (chat)",
+     "summary": "RTV for mutators.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "kw-gameoptions",
+     "name": "gameoptions (chat)",
+     "summary": "RTV for game options.",
+     "keywords": [
+      "gameoptions"
+     ]
+    },
+    {
+     "anchor": "kw-serveroptions",
+     "name": "serveroptions (chat)",
+     "summary": "RTV for server options.",
+     "keywords": [
+      "serveroptions"
+     ]
+    },
+    {
+     "anchor": "kw-botoptions",
+     "name": "botoptions (chat)",
+     "summary": "RTV for bot options.",
+     "keywords": [
+      "botoptions"
+     ]
+    },
+    {
+     "anchor": "kw-vote",
+     "name": "vote / rtv (chat)",
+     "summary": "Request to end the match now.",
+     "keywords": [
+      "vote",
+      "rtv"
+     ]
+    },
+    {
+     "anchor": "majority",
+     "name": "RTV majority",
+     "summary": "Half the humans plus one.",
+     "keywords": [
+      "majority",
+      "needed"
+     ]
+    },
+    {
+     "anchor": "example",
+     "name": "RTV example",
+     "summary": "A map RTV in chat.",
+     "keywords": [
+      "example"
+     ]
+    },
+    {
+     "anchor": "gate",
+     "name": "One RTV at a time",
+     "summary": "Startup cooldown, collecting, voting, cooldown.",
+     "keywords": [
+      "cooldown",
+      "gate"
+     ]
+    },
+    {
+     "anchor": "plain-vote",
+     "name": "Plain vote request",
+     "summary": "Ends the match for the end-of-game votes.",
+     "keywords": [
+      "vote",
+      "rtv"
+     ]
+    },
+    {
+     "anchor": "limits",
+     "name": "When RTV does not work",
+     "summary": "mp_voting 0, intermission, chat flood.",
+     "keywords": [
+      "not working"
+     ]
+    },
+    {
+     "anchor": "results",
+     "name": "After an RTV vote",
+     "summary": "What each RTV result changes.",
+     "keywords": [
+      "results"
+     ]
+    },
+    {
+     "anchor": "mp-rtvtime",
+     "name": "mp_rtvtime",
+     "summary": "Signature collection time.",
+     "keywords": [
+      "mp_rtvtime"
+     ]
+    },
+    {
+     "anchor": "mp-rtvcooldown",
+     "name": "mp_rtvcooldown",
+     "summary": "Cooldown between RTVs.",
+     "keywords": [
+      "mp_rtvcooldown"
+     ]
+    },
+    {
+     "anchor": "mp-voteidleclose",
+     "name": "mp_voteidleclose (RTV)",
+     "summary": "Idle close of an RTV window.",
+     "keywords": [
+      "mp_voteidleclose",
+      "idle close"
+     ]
+    },
+    {
+     "anchor": "command-menu",
+     "name": "Voting command menu",
+     "summary": "Voting entries in commandmenu.txt.",
+     "keywords": [
+      "commandmenu",
+      "bind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-game-mode",
+   "title": "Game mode vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 150,
+   "summary": "Voting the next game mode: the 19 modes plus RANDOM, vote numbers, the result and the gamemodes RTV.",
+   "keywords": [
+    "game mode vote",
+    "gamemode vote",
+    "gameplay vote",
+    "gamemodes",
+    "mp_gamemode",
+    "mp_teamplay",
+    "random mode",
+    "VOTE GAMEMODE",
+    "modes txt",
+    "mode description",
+    "mp_randomgamemodes",
+    "next gameplay mode",
+    "surprise me",
+    "teamplay vote",
+    "game type"
+   ],
+   "html": "<p>The game mode vote is the first end-of-game window, and the window of the <code>gamemodes</code> RTV. It offers all 19 <a href=\"#/p/game-modes\">game modes</a> plus RANDOM. Every player picks one; the most votes win.</p><h3 id=\"choices\">The choices and their vote numbers</h3><p>The number is what the button sends (<code>vote &lt;n&gt;</code>); it is the <code>GAME_*</code> constant plus one. The chat name is what the result announcement uses.</p><table class=\"cmds\"><thead><tr><th>vote</th><th>Button</th><th>Short name (mp_gamemode)</th><th>Constant</th><th>Name in chat</th></tr></thead><tbody><tr id=\"id-ffa\"><td>1</td><td><a href=\"#/p/mode-ffa\">FREE FOR ALL</a></td><td><code>ffa</code></td><td><code>GAME_FFA</code></td><td>Deathmatch</td></tr><tr id=\"id-arena\"><td>2</td><td><a href=\"#/p/mode-arena\">1 VS. 1</a></td><td><code>arena</code></td><td><code>GAME_ARENA</code></td><td>1 vs. 1</td></tr><tr id=\"id-lms\"><td>3</td><td><a href=\"#/p/mode-lms\">BATTLE ROYAL</a></td><td><code>lms</code></td><td><code>GAME_LMS</code></td><td>Battle Royale</td></tr><tr id=\"id-busters\"><td>4</td><td><a href=\"#/p/mode-busters\">BUSTERS</a></td><td><code>busters</code></td><td><code>GAME_BUSTERS</code></td><td>Busters</td></tr><tr id=\"id-chilldemic\"><td>5</td><td><a href=\"#/p/mode-chilldemic\">CHILLDEMIC</a></td><td><code>chilldemic</code></td><td><code>GAME_CHILLDEMIC</code></td><td>Chilldemic</td></tr><tr id=\"id-coldskull\"><td>6</td><td><a href=\"#/p/mode-coldskull\">COLD SKULLS</a></td><td><code>coldskull</code></td><td><code>GAME_COLDSKULL</code></td><td>Cold Skulls</td></tr><tr id=\"id-coldspot\"><td>7</td><td><a href=\"#/p/mode-coldspot\">COLDSPOT</a></td><td><code>coldspot</code></td><td><code>GAME_COLDSPOT</code></td><td>Cold Spot</td></tr><tr id=\"id-ctc\"><td>8</td><td><a href=\"#/p/mode-ctc\">CATCH THE CHUMTOAD</a></td><td><code>ctc</code></td><td><code>GAME_CTC</code></td><td>Capture The Chumtoad</td></tr><tr id=\"id-ctf\"><td>9</td><td><a href=\"#/p/mode-ctf\">CTF</a></td><td><code>ctf</code></td><td><code>GAME_CTF</code></td><td>Capture The Flag</td></tr><tr id=\"id-gungame\"><td>10</td><td><a href=\"#/p/mode-gungame\">GUNGAME</a></td><td><code>gungame</code></td><td><code>GAME_GUNGAME</code></td><td>GunGame</td></tr><tr id=\"id-horde\"><td>11</td><td><a href=\"#/p/mode-horde\">HORDE</a></td><td><code>horde</code></td><td><code>GAME_HORDE</code></td><td>Horde</td></tr><tr id=\"id-instagib\"><td>12</td><td><a href=\"#/p/mode-instagib\">INSTAGIB</a></td><td><code>instagib</code></td><td><code>GAME_INSTAGIB</code></td><td>Instagib</td></tr><tr id=\"id-jvs\"><td>13</td><td><a href=\"#/p/mode-jvs\">JESUS VS. SANTA</a></td><td><code>jvs</code></td><td><code>GAME_ICEMAN</code></td><td>Jesus vs. Santa</td></tr><tr id=\"id-kts\"><td>14</td><td><a href=\"#/p/mode-kts\">KICK THE SNOWBALL</a></td><td><code>kts</code></td><td><code>GAME_KTS</code></td><td>Kick the Snowball</td></tr><tr id=\"id-loot\"><td>15</td><td><a href=\"#/p/mode-loot\">LOOT</a></td><td><code>loot</code></td><td><code>GAME_LOOT</code></td><td>Loot</td></tr><tr id=\"id-prophunt\"><td>16</td><td><a href=\"#/p/mode-prophunt\">PROPHUNT</a></td><td><code>prophunt</code></td><td><code>GAME_PROPHUNT</code></td><td>Prop Hunt</td></tr><tr id=\"id-shidden\"><td>17</td><td><a href=\"#/p/mode-shidden\">SHIDDEN</a></td><td><code>shidden</code></td><td><code>GAME_SHIDDEN</code></td><td>Shidden</td></tr><tr id=\"id-snowball\"><td>18</td><td><a href=\"#/p/mode-snowball\">SNOWBALL FIGHT</a></td><td><code>snowball</code></td><td><code>GAME_SNOWBALL</code></td><td>Snowball Fight</td></tr><tr id=\"id-teamplay\"><td>19</td><td><a href=\"#/p/mode-teamplay\">TEAMPLAY</a></td><td><code>teamplay</code></td><td><code>GAME_TEAMPLAY</code></td><td>Teamplay</td></tr><tr id=\"id-random\"><td>20</td><td>RANDOM</td><td><code>random</code></td><td>-</td><td>one of the 19 modes, chosen evenly at random</td></tr></tbody></table><h3 id=\"descriptions\">Mode descriptions</h3><p>Hover over a button to read the mode's description, loaded by the client from <code>modes/&lt;short name&gt;.txt</code> in the game folder (<code>modes/random.txt</code> for RANDOM). To change what players read, edit those files; they are plain text.</p><h3 id=\"result\">The result</h3><ul><li>Winner announced: \"[VOTE] Capture The Flag is the next gameplay mode with 3 votes!\" RANDOM first prints \"Randomizing gameplay mode...\"</li><li>The server runs <code>mp_teamplay 0</code> and <code>mp_gamemode &lt;short name&gt;</code>. The new rules are installed when the next map loads (<code>CWorld::SetGameMode</code>, then <code>InstallGameRules</code>).</li><li>The following game options vote already shows the rows for the mode that just won.</li><li>No votes at all: \"Not enough votes received for gameplay.\" and <code>mp_gamemode</code> is left alone, so the current mode carries on.</li><li>Ties are settled at random.</li></ul><div class=\"note\" id=\"teamplay-result\"><strong>Teamplay result.</strong> When TEAMPLAY wins, the server writes <code>mp_gamemode teamplay</code> and <code>mp_teamplay 1</code> (end-of-game vote and <code>gamemodes</code> RTV, <code>dlls/multiplay_gamerules.cpp</code>), and the next map loads with the Teamplay rules. Fixed in v1.3: v1.2 wrote <code>mp_gamemode 0</code>, which <code>CWorld::SetGameMode</code> read as mode index 0 (ffa), so a Teamplay vote loaded Free For All.</div><h3 id=\"rtv\">The gamemodes RTV</h3><p>Type <code>gamemodes</code> in chat (see <a href=\"#/p/vote-rtv\">RTV</a>). The same window opens mid-match for <code>mp_voting</code> seconds; each player's window closes 2 seconds after they vote. With a winner, chat shows \"RTV success! Gameplay mode changing to X. Ending game to intermission...\", the match ends, the end-of-game votes are skipped, and after <code>mp_chattime</code> the server moves on to the next map of <code>mapcycle.txt</code> with the new mode.</p><h3 id=\"random-modes\">mp_randomgamemodes overrides the vote</h3><p>With <code>mp_randomgamemodes 1</code>, every map start replaces <code>mp_gamemode</code> with a random mode (<code>dlls/world.cpp:774</code>), so the result of a game mode vote is thrown away. Leave it at 0 (the default) on voting servers.</p><div class=\"tip\">Each mode except ffa also runs <code>exec &lt;mode&gt;.cfg</code> at map start (for example <code>ctf.cfg</code>). The game ships none, but a host can add one to give a mode its own settings. Anything set there is applied after the votes and wins over a voted game option.</div>",
+   "entries": [
+    {
+     "anchor": "choices",
+     "name": "Game mode vote numbers",
+     "summary": "The 20 choices and their vote numbers.",
+     "keywords": [
+      "vote numbers",
+      "ids"
+     ]
+    },
+    {
+     "anchor": "id-random",
+     "name": "RANDOM game mode",
+     "summary": "Picks one of the 19 modes at random.",
+     "keywords": [
+      "random"
+     ]
+    },
+    {
+     "anchor": "descriptions",
+     "name": "Mode descriptions in the vote",
+     "summary": "modes/<mode>.txt shown on hover.",
+     "keywords": [
+      "modes",
+      "description"
+     ]
+    },
+    {
+     "anchor": "result",
+     "name": "Game mode vote result",
+     "summary": "mp_gamemode set, applied on next map.",
+     "keywords": [
+      "result",
+      "mp_gamemode"
+     ]
+    },
+    {
+     "anchor": "teamplay-result",
+     "name": "Teamplay vote result",
+     "summary": "A Teamplay win loads Teamplay (fixed in v1.3; v1.2 loaded Free For All).",
+     "keywords": [
+      "teamplay",
+      "bug",
+      "fixed"
+     ]
+    },
+    {
+     "anchor": "rtv",
+     "name": "gamemodes RTV",
+     "summary": "Mid-match game mode vote that ends the match.",
+     "keywords": [
+      "gamemodes",
+      "rtv"
+     ]
+    },
+    {
+     "anchor": "random-modes",
+     "name": "mp_randomgamemodes and votes",
+     "summary": "Random modes replace the voted mode.",
+     "keywords": [
+      "mp_randomgamemodes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-map",
+   "title": "Map vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 160,
+   "summary": "Voting the next map: the list from mapcycle.txt, size tags, vote numbers, RANDOM and the maps RTV.",
+   "keywords": [
+    "map vote",
+    "next map",
+    "mapcycle",
+    "mapcycle.txt",
+    "mapcyclefile",
+    "size",
+    "small",
+    "medium",
+    "large",
+    "mega",
+    "map size",
+    "MAX_SERVER_MAPS",
+    "128 maps",
+    "random map",
+    "VOTE MAP",
+    "maps",
+    "BuildServerMapList",
+    "defroster",
+    "quadfrost",
+    "minplayers",
+    "maxplayers",
+    "map rotation"
+   ],
+   "html": "<p>The map vote is the last end-of-game window, and the window of the <code>maps</code> RTV. Its choices are not built into the game: they are the maps listed in the server's map cycle file (<code>mapcyclefile</code>, normally <code>mapcycle.txt</code>), plus RANDOM.</p><h3 id=\"list\">How the map list is built</h3><p><code>BuildServerMapList()</code> (<code>dlls/multiplay_gamerules.cpp</code>) reads the file named by the <code>mapcyclefile</code> cvar and, for each line:</p><ul><li>takes the first word as the map name (up to 31 characters) and an optional second word as an info string such as <code>\\size\\large</code>;</li><li>skips maps the server does not have (\"Skipping X from mapcycle, not a valid map\" in the console);</li><li>skips duplicates (case does not matter);</li><li>stops after <strong>128 maps</strong> (<code>MAX_SERVER_MAPS</code>).</li></ul><p>The list is then sorted alphabetically (case-insensitive) and sent to every player when they connect (see <a href=\"#/p/vote-networking\">networking</a>). The console prints \"BuildServerMapList: N maps loaded from mapcycle.txt\".</p><h3 id=\"size\">Map size tags</h3><p>Add <code>\\size\\&lt;tag&gt;</code> after a map name to label its button. The tag is only a label for voters (nothing else in the game reads it):</p><table class=\"cmds\"><thead><tr><th>Tag</th><th>MAP_SIZE_*</th><th>Notes</th></tr></thead><tbody><tr><td><code>small</code></td><td>0</td><td>e.g. depot, frosty, training</td></tr><tr><td><code>medium</code></td><td>1</td><td>default when the tag is missing or unknown</td></tr><tr><td><code>large</code></td><td>2</td><td>e.g. bounce2, catacombs, thetemple</td></tr><tr><td><code>mega</code></td><td>3</td><td>e.g. canyon, drift, snow_camp</td></tr></tbody></table><pre>// mapcycle.txt\nfrosty \\size\\small\nfrostmill \\size\\medium\ncanyon \\size\\mega</pre><h3 id=\"shipped\">The shipped map list</h3><p>The <code>mapcycle.txt</code> that ships with v1.3 lists 39 of the 41 maps. <code>defroster</code> and <code>quadfrost</code> are installed but were taken out of the rotation in v1.1 (<code>changelog.txt</code>), so they never appear in the vote; add them to the file if you want them. Sorted as the vote shows them, with the vote number each button sends:</p><table class=\"cmds\"><thead><tr><th>vote</th><th>Map</th><th>Size tag</th></tr></thead><tbody><tr><td>1</td><td><code>bounce2</code></td><td>large</td></tr><tr><td>2</td><td><code>canyon</code></td><td>mega</td></tr><tr><td>3</td><td><code>catacombs</code></td><td>large</td></tr><tr><td>4</td><td><code>chillworks</code></td><td>large</td></tr><tr><td>5</td><td><code>cold_base</code></td><td>medium</td></tr><tr><td>6</td><td><code>coldice</code></td><td>medium</td></tr><tr><td>7</td><td><code>comet</code></td><td>medium</td></tr><tr><td>8</td><td><code>cryotamination</code></td><td>large</td></tr><tr><td>9</td><td><code>datafloe</code></td><td>medium</td></tr><tr><td>10</td><td><code>depot</code></td><td>small</td></tr><tr><td>11</td><td><code>doublefrost</code></td><td>medium</td></tr><tr><td>12</td><td><code>drift</code></td><td>mega</td></tr><tr><td>13</td><td><code>fences</code></td><td>medium</td></tr><tr><td>14</td><td><code>focus</code></td><td>large</td></tr><tr><td>15</td><td><code>frost_party</code></td><td>large</td></tr><tr><td>16</td><td><code>frostfire</code></td><td>mega</td></tr><tr><td>17</td><td><code>frostmill</code></td><td>medium</td></tr><tr><td>18</td><td><code>frosty</code></td><td>small</td></tr><tr><td>19</td><td><code>frozen_bunker</code></td><td>small</td></tr><tr><td>20</td><td><code>frozenwarehouse</code></td><td>medium</td></tr><tr><td>21</td><td><code>furrow</code></td><td>small</td></tr><tr><td>22</td><td><code>glacialcore</code></td><td>small</td></tr><tr><td>23</td><td><code>glupshitto</code></td><td>small</td></tr><tr><td>24</td><td><code>ice_pit</code></td><td>medium</td></tr><tr><td>25</td><td><code>latenightxmas</code></td><td>medium</td></tr><tr><td>26</td><td><code>overflow</code></td><td>medium</td></tr><tr><td>27</td><td><code>rimewaste</code></td><td>large</td></tr><tr><td>28</td><td><code>snow_camp</code></td><td>mega</td></tr><tr><td>29</td><td><code>snowcross</code></td><td>medium</td></tr><tr><td>30</td><td><code>snowtransit</code></td><td>medium</td></tr><tr><td>31</td><td><code>snowyard</code></td><td>small</td></tr><tr><td>32</td><td><code>stalkyard2</code></td><td>small</td></tr><tr><td>33</td><td><code>storm</code></td><td>medium</td></tr><tr><td>34</td><td><code>suspension</code></td><td>small</td></tr><tr><td>35</td><td><code>thechill</code></td><td>medium</td></tr><tr><td>36</td><td><code>themill</code></td><td>medium</td></tr><tr><td>37</td><td><code>thetemple</code></td><td>large</td></tr><tr><td>38</td><td><code>training</code></td><td>small</td></tr><tr><td>39</td><td><code>training2</code></td><td>medium</td></tr><tr><td>40</td><td>RANDOM</td><td>one of the maps above</td></tr></tbody></table><p>See <a href=\"#/p/maps-list\">all 41 maps</a> for what each map is.</p><h3 id=\"ids\">Vote numbers</h3><p>Maps are numbered 1 to N in alphabetical order; RANDOM is N + 1, although the window shows it in the first cell. The numbers therefore change whenever the map list changes.</p><h3 id=\"result\">The result</h3><ul><li>\"[VOTE] frostmill is the next map with 4 votes!\" RANDOM first prints \"Randomizing map...\" and then picks any listed map at random.</li><li>When the level changes, <code>ChangeLevel()</code> uses the voted map instead of the next <code>mapcycle.txt</code> entry.</li><li>No votes: \"Not enough votes received for next map. Using mapcycle.txt.\" and the normal rotation decides.</li><li>Ties are settled at random.</li></ul><h3 id=\"cycle-rules\">Map cycle rules and voting</h3><p>The rotation itself (used when nobody votes) still reads <code>mapcycle.txt</code> the Half-Life way: an info string after the map name can hold <code>\\minplayers\\N</code> and <code>\\maxplayers\\N</code>, which limit when the rotation picks that map, and every other key/value pair becomes a server command after the level change. Note two side effects:</p><ul><li>The <code>\\size\\large</code> tag is such a pair, so a map reached through the rotation also issues the console command <code>size large</code>, which does nothing.</li><li>The commands of the rotation's next entry run after every level change, even when the map vote chose a different map. Do not put settings that should follow a vote (such as <code>mp_gamemode</code>) into <code>mapcycle.txt</code> rules.</li></ul><h3 id=\"reload\">Editing the list on a running server</h3><p>The list is built once and only rebuilt when it is empty or the <code>mapcyclefile</code> cvar names a different file. Saving a new <code>mapcycle.txt</code> while the server runs does not change the vote until the server is restarted, but switching the cvar does:</p><pre>mapcyclefile mapcycle_small.txt</pre><p>Players receive the list when they connect and at every level change, but the server uses the new list at once. Change the cvar shortly before a level change: a map vote held later on the same map would show players the old buttons while the server counts by the new numbering.</p><h3 id=\"rtv\">The maps RTV</h3><p>Type <code>maps</code> in chat (see <a href=\"#/p/vote-rtv\">RTV</a>). The map window opens mid-match for <code>mp_voting</code> seconds; each player's window closes 2 seconds after they vote. With a winner, chat shows \"RTV success! Map changing to X. Ending game to intermission...\", the match ends, the end-of-game votes are skipped and after <code>mp_chattime</code> the server changes to that map in the same game mode. With no maps in the list the RTV answers \"No maps available to vote on.\"</p>",
+   "entries": [
+    {
+     "anchor": "list",
+     "name": "How the map vote list is built",
+     "summary": "From mapcyclefile, valid, unique, sorted, max 128.",
+     "keywords": [
+      "mapcycle",
+      "BuildServerMapList"
+     ]
+    },
+    {
+     "anchor": "size",
+     "name": "Map size tags",
+     "summary": "\\size\\small, medium, large, mega.",
+     "keywords": [
+      "size",
+      "small",
+      "medium",
+      "large",
+      "mega"
+     ]
+    },
+    {
+     "anchor": "shipped",
+     "name": "Shipped map vote list",
+     "summary": "The 39 maps of the stock mapcycle.txt.",
+     "keywords": [
+      "mapcycle.txt"
+     ]
+    },
+    {
+     "anchor": "ids",
+     "name": "Map vote numbers",
+     "summary": "Alphabetical, RANDOM last.",
+     "keywords": [
+      "vote numbers"
+     ]
+    },
+    {
+     "anchor": "result",
+     "name": "Map vote result",
+     "summary": "Voted map, or the rotation when nobody votes.",
+     "keywords": [
+      "result"
+     ]
+    },
+    {
+     "anchor": "cycle-rules",
+     "name": "Map cycle rules and voting",
+     "summary": "minplayers, maxplayers and commands in mapcycle.txt.",
+     "keywords": [
+      "minplayers",
+      "maxplayers"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Changing the map list live",
+     "summary": "Rebuilt only when mapcyclefile changes.",
+     "keywords": [
+      "reload",
+      "mapcyclefile"
+     ]
+    },
+    {
+     "anchor": "rtv",
+     "name": "maps RTV",
+     "summary": "Mid-match map vote that ends the match.",
+     "keywords": [
+      "maps",
+      "rtv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-mutators",
+   "title": "Mutator vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 170,
+   "summary": "Voting mutators: the top three win, plus the RANDOM, INSTANT and CLEAR buttons, mode filters and the mutators RTV.",
+   "keywords": [
+    "mutator vote",
+    "mutators",
+    "vote mutator",
+    "RANDOM",
+    "INSTANT",
+    "CLEAR",
+    "no mutators please",
+    "sv_mutatorlist",
+    "sv_instantmutators",
+    "sv_chaosfilter",
+    "RandomizeMutator",
+    "MutatorAllowed",
+    "top three",
+    "chaos",
+    "instant mutators",
+    "hidden mutators",
+    "slowmo",
+    "speedup",
+    "topsyturvy",
+    "itemsexplode",
+    "explosiveai",
+    "mutators rtv"
+   ],
+   "html": "<p>The mutator vote is the fourth end-of-game window, and the window of the <code>mutators</code> RTV. Every player picks one button; the <strong>three</strong> most-voted choices become the mutators. Besides the 134 timed mutators (see <a href=\"#/p/mutators\">how mutators work</a> and the <a href=\"#/p/mutator-list\">mutator list</a>) the window has three special buttons: <strong>RANDOM</strong>, <strong>INSTANT</strong> and <strong>CLEAR</strong>.</p><h3 id=\"buttons\">The buttons</h3><table class=\"cmds\"><thead><tr><th>Button</th><th>vote number</th><th>Effect</th></tr></thead><tbody><tr id=\"btn-mutator\"><td>any mutator, e.g. <code>chaos</code>, <code>999</code></td><td>1-134 (v1.3 index)</td><td>That timed mutator.</td></tr><tr id=\"btn-random\"><td>RANDOM</td><td>135</td><td>The server picks a real mutator for you (see below).</td></tr><tr id=\"btn-instant\"><td>INSTANT (\"swapped stats, tripmines, etc.\")</td><td>136</td><td>Turns on <a href=\"#/p/instant-mutators\">instant mutators</a> (<code>sv_instantmutators 1</code>).</td></tr><tr id=\"btn-clear\"><td>CLEAR (\"No mutators, please.\")</td><td>137</td><td>No mutators at all, if it gets at least as many votes as the leading choice.</td></tr></tbody></table><p>The numbers are those of v1.3: the mutator list is alphabetical and is renumbered whenever a mutator is added, so RANDOM, INSTANT and CLEAR move too. In configs and binds, prefer mutator names.</p><h3 id=\"tally\">How the winners are chosen</h3><ol><li>Votes are counted per button. CLEAR is set aside; the other buttons (mutators, RANDOM, INSTANT) are ranked and the top three with at least one vote are kept. On equal counts the lower vote number ranks higher (alphabetical order, so CHAOS first, RANDOM and INSTANT after every mutator).</li><li><strong>CLEAR wins</strong> when it has votes and ties or beats the top choice: no mutators and no instant mutators. \"CLEAR wins with N votes. No mutators next map.\"</li><li>Each RANDOM in the top three is replaced by a random mutator (\"Randomizing mutator mode #1...\"). It may repeat a mutator already chosen.</li><li>If INSTANT is in the top three, <code>sv_instantmutators</code> becomes 1, otherwise 0; INSTANT takes one of the three places, so at most two timed mutators come with it.</li><li>The remaining winners are written to <code>sv_mutatorlist</code> as <code>\"name 0;name 0;name 0\"</code> and announced: <code>[VOTE] \"chaos\", \"999\" and \"astronaut\" are the next mutators!</code></li><li>No votes at all: \"Not enough votes received for mutators.\" and instant mutators are switched off.</li></ol><h3 id=\"random\">What RANDOM can pick</h3><p><code>RandomizeMutator()</code> draws any of the 134 timed mutators (including CHAOS) and rejects a mutator the running mode does not allow, or one named in <code>sv_chaosfilter</code> (default <code>itemsexplode;</code>; the filter is used when it is longer than two characters and is matched as a substring). After three rejected draws it settles on CHAOS.</p><h3 id=\"filters\">Mode filters</h3><p>The window lists the same mutators in every mode; it is not filtered. The filtering happens when the mutators are applied: each mode rejects mutators it cannot use (<code>MutatorAllowed</code>, see <a href=\"#/p/mutators\">mutators</a>), and a voted mutator that the next mode does not allow simply never starts. RANDOM and the bots only pick mutators that the mode allows, checked against the rules running at that moment: at the end of the game that is the mode just played, not the one voted for next.</p><h3 id=\"hidden\">Mutators without a button</h3><p>Five mutators are left out of the window by the client (<code>cl_dll/vgui_VoteMutatorWindow.cpp</code>): <code>explosiveai</code>, <code>itemsexplode</code>, <code>slowmo</code>, <code>speedup</code> and <code>topsyturvy</code>. Players cannot click them, but RANDOM and bot votes can still produce all of them except those in <code>sv_chaosfilter</code> (and <code>vote &lt;number&gt;</code> typed in the console still counts).</p><h3 id=\"end-of-game\">At the end of the game</h3><p>The result is stored in <code>sv_mutatorlist</code> and <code>sv_instantmutators</code>; the mutator system starts the listed mutators one after another on the next map, and with INSTANT on, an instant mutator fires every <code>sv_mutatortime</code> seconds (clamped to 10-120, default 30). Messages: \"... are the next mutators!\", \"INSTANT MUTATORS enabled for next map.\", \"No mutator selected for next map.\"</p><h3 id=\"rtv\">The mutators RTV</h3><p>Type <code>mutators</code> in chat (see <a href=\"#/p/vote-rtv\">RTV</a>). Note the order of events:</p><ol><li>As soon as the window opens, <strong>all running mutators are removed</strong> (<code>sv_addmutator clear</code>) and <code>sv_instantmutators</code> is set to 0.</li><li>About 1.5 seconds after a player votes, the server closes that player's window.</li><li>When the vote ends, the winners start right away. INSTANT fires one instant mutator immediately and keeps the timer running; CLEAR keeps the match clean: \"CLEAR wins with N votes. No mutators, please!\" Messages say \"new\" instead of \"next\": <code>[VOTE] \"chaos\" is the new mutator!</code></li></ol><div class=\"tip\">Vote from the console with the v1.3 numbers: <code>vote 137</code> for CLEAR, <code>vote 136</code> for INSTANT, <code>vote 135</code> for RANDOM, or a mutator's index from the <a href=\"#/p/mutator-list\">mutator list</a>.</div>",
+   "entries": [
+    {
+     "anchor": "buttons",
+     "name": "Mutator vote buttons",
+     "summary": "Mutators, RANDOM, INSTANT, CLEAR and their numbers.",
+     "keywords": [
+      "buttons"
+     ]
+    },
+    {
+     "anchor": "btn-random",
+     "name": "RANDOM (mutator vote)",
+     "summary": "Server picks an allowed mutator.",
+     "keywords": [
+      "random"
+     ]
+    },
+    {
+     "anchor": "btn-instant",
+     "name": "INSTANT (mutator vote)",
+     "summary": "Turns on instant mutators.",
+     "keywords": [
+      "instant",
+      "sv_instantmutators"
+     ]
+    },
+    {
+     "anchor": "btn-clear",
+     "name": "CLEAR (mutator vote)",
+     "summary": "No mutators if it ties or beats the leader.",
+     "keywords": [
+      "clear",
+      "no mutators"
+     ]
+    },
+    {
+     "anchor": "tally",
+     "name": "How mutator winners are chosen",
+     "summary": "Top three, CLEAR, RANDOM, INSTANT rules.",
+     "keywords": [
+      "top three",
+      "tally"
+     ]
+    },
+    {
+     "anchor": "random",
+     "name": "What RANDOM can pick",
+     "summary": "Allowed, not filtered by sv_chaosfilter, else CHAOS.",
+     "keywords": [
+      "sv_chaosfilter"
+     ]
+    },
+    {
+     "anchor": "filters",
+     "name": "Mode filters and the mutator vote",
+     "summary": "Window unfiltered; disallowed mutators never start.",
+     "keywords": [
+      "MutatorAllowed"
+     ]
+    },
+    {
+     "anchor": "hidden",
+     "name": "Mutators without a vote button",
+     "summary": "explosiveai, itemsexplode, slowmo, speedup, topsyturvy.",
+     "keywords": [
+      "hidden"
+     ]
+    },
+    {
+     "anchor": "end-of-game",
+     "name": "Mutator vote at end of game",
+     "summary": "Applied on the next map.",
+     "keywords": [
+      "next map"
+     ]
+    },
+    {
+     "anchor": "rtv",
+     "name": "mutators RTV",
+     "summary": "Clears running mutators, winners start at once.",
+     "keywords": [
+      "mutators",
+      "rtv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-game-options",
+   "title": "Game options vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 180,
+   "summary": "Voting per-mode settings such as frag, score, time and round limits from gameoptions.txt; every shipped row.",
+   "keywords": [
+    "game options",
+    "gameoptions",
+    "gameoptions.txt",
+    "game options vote",
+    "frag limit",
+    "time limit",
+    "round limit",
+    "score limit",
+    "friendly fire",
+    "mp_fraglimit",
+    "mp_timelimit",
+    "mp_roundlimit",
+    "mp_scorelimit",
+    "mp_friendlyfire",
+    "mp_roundtimelimit",
+    "restart",
+    "per mode options",
+    "gameoptions rtv",
+    "option vote"
+   ],
+   "html": "<p>The game options vote is the second end-of-game window, and the window of the <code>gameoptions</code> RTV. Each row changes one server cvar, such as the frag limit or the number of rounds, and each row is voted on separately. The rows come from <code>gameoptions.txt</code> in the game folder and every row belongs to one game mode (or to all modes with <code>\"game\" \"*\"</code>), so players only see the settings that make sense for the mode they are about to play. At the end of the game that is the mode that just won the game mode vote; in an RTV it is the mode being played.</p><h3 id=\"shipped\">The shipped rows, by mode</h3><p>v1.3 ships 58 rows covering all 19 modes. \"Default\" is the cvar's built-in default (from <code>dlls/game.cpp</code>), which applies until a vote or the host changes it. Rows marked <strong>restart</strong> restart the map when they win an RTV vote.</p><h4 id=\"mode-ffa\"><a href=\"#/p/mode-ffa\">Deathmatch</a> (<code>ffa</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 frags = <code>15</code>, 25 frags = <code>25</code>, 50 frags = <code>50</code></td><td><code>0</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 min = <code>10</code>, 30 min = <code>30</code>, 45 min = <code>45</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-arena\"><a href=\"#/p/mode-arena\">1 vs. 1</a> (<code>arena</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>2 min = <code>2</code>, 3 min = <code>3</code>, 5 min = <code>5</code></td><td><code>5</code></td></tr><tr><td>Round Fraglimit</td><td><code>mp_roundfraglimit</code></td><td>1 frag = <code>1</code>, 3 frags = <code>3</code>, 10 frags = <code>10</code></td><td><code>5</code></td></tr></tbody></table><h4 id=\"mode-lms\"><a href=\"#/p/mode-lms\">Battle Royale</a> (<code>lms</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>2 min = <code>2</code>, 3 min = <code>3</code>, 5 min = <code>5</code></td><td><code>5</code></td></tr><tr><td>Start With Lives <strong>(restart)</strong></td><td><code>mp_startwithlives</code></td><td>1 Life = <code>1</code>, 5 Lives = <code>5</code>, 10 Lives = <code>10</code></td><td><code>5</code></td></tr><tr><td>Royale Teamplay <strong>(restart)</strong></td><td><code>mp_royaleteam</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td></tr><tr><td>Outside Safe Damage</td><td><code>mp_royaledamage</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-busters\"><a href=\"#/p/mode-busters\">Busters</a> (<code>busters</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Buster count</td><td><code>mp_busterscount</code></td><td>1 buster = <code>1</code>, 2 busters = <code>2</code>, 3 busters = <code>3</code></td><td><code>1</code></td></tr><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>25 Points = <code>25</code>, 50 Points = <code>50</code>, 75 Points = <code>75</code></td><td><code>100</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-chilldemic\"><a href=\"#/p/mode-chilldemic\">Chilldemic</a> (<code>chilldemic</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-coldskull\"><a href=\"#/p/mode-coldskull\">Cold Skulls</a> (<code>coldskull</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_fraglimit</code></td><td>25 Skulls = <code>25</code>, 50 Skulls = <code>50</code>, 75 Skulls = <code>75</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-coldspot\"><a href=\"#/p/mode-coldspot\">Cold Spot</a> (<code>coldspot</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>25 Points = <code>25</code>, 50 Points = <code>50</code>, 75 Points = <code>75</code></td><td><code>100</code></td></tr><tr><td>Cold Spot Time</td><td><code>mp_coldspottime</code></td><td>10 secs = <code>10</code>, 30 secs = <code>30</code>, 60 secs = <code>60</code></td><td><code>30</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-ctc\"><a href=\"#/p/mode-ctc\">Capture The Chumtoad</a> (<code>ctc</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Toad count</td><td><code>mp_ctctoadcount</code></td><td>1 toad = <code>1</code>, 2 toads = <code>2</code>, 3 toads = <code>3</code></td><td><code>1</code></td></tr><tr><td>Seconds per point</td><td><code>mp_ctcsecondsforpoint</code></td><td>5 secs = <code>5</code>, 10 secs = <code>10</code>, 20 secs = <code>20</code></td><td><code>10</code></td></tr><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>10 Points = <code>10</code>, 25 Points = <code>25</code>, 50 Points = <code>50</code></td><td><code>100</code></td></tr></tbody></table><h4 id=\"mode-ctf\"><a href=\"#/p/mode-ctf\">Capture The Flag</a> (<code>ctf</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>3 Points = <code>3</code>, 10 Points = <code>10</code>, 15 Points = <code>15</code></td><td><code>100</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-gungame\"><a href=\"#/p/mode-gungame\">GunGame</a> (<code>gungame</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Start level</td><td><code>mp_ggstartlevel</code></td><td>Level One = <code>0</code>, Level Ten = <code>9</code>, Level Thirty = <code>29</code>, Level Forty = <code>39</code></td><td><code>0</code></td></tr><tr><td>Steal level</td><td><code>mp_ggsteallevel</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td></tr><tr><td>Frags per Weapon</td><td><code>mp_ggfrags</code></td><td>1 Frag = <code>1</code>, 3 Frags = <code>3</code>, 5 Frags = <code>5</code></td><td><code>1</code></td></tr><tr><td>Suicide Loss</td><td><code>mp_ggsuicide</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 min = <code>10</code>, 30 min = <code>30</code>, 45 min = <code>45</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-horde\"><a href=\"#/p/mode-horde\">Horde</a> (<code>horde</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>25 Points = <code>25</code>, 50 Points = <code>50</code>, 75 Points = <code>75</code></td><td><code>100</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>3 min = <code>3</code>, 5 min = <code>5</code>, 7 min = <code>7</code></td><td><code>5</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-instagib\"><a href=\"#/p/mode-instagib\">Instagib</a> (<code>instagib</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 frags = <code>15</code>, 25 frags = <code>25</code>, 50 frags = <code>50</code></td><td><code>0</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 min = <code>10</code>, 30 min = <code>30</code>, 45 min = <code>45</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-jvs\"><a href=\"#/p/mode-jvs\">Jesus vs. Santa</a> (<code>jvs</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>3 min = <code>3</code>, 5 min = <code>5</code>, 7 min = <code>7</code></td><td><code>5</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-kts\"><a href=\"#/p/mode-kts\">Kick the Snowball</a> (<code>kts</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>3 Points = <code>3</code>, 10 Points = <code>10</code>, 15 Points = <code>15</code></td><td><code>100</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 min = <code>10</code>, 30 min = <code>30</code>, 45 min = <code>45</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-loot\"><a href=\"#/p/mode-loot\">Loot</a> (<code>loot</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>2 min = <code>2</code>, 3 min = <code>3</code>, 5 min = <code>5</code></td><td><code>5</code></td></tr><tr><td>Score Limit</td><td><code>mp_scorelimit</code></td><td>3 Points = <code>3</code>, 10 Points = <code>10</code>, 15 Points = <code>15</code></td><td><code>100</code></td></tr></tbody></table><h4 id=\"mode-prophunt\"><a href=\"#/p/mode-prophunt\">Prop Hunt</a> (<code>prophunt</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>3 min = <code>3</code>, 5 min = <code>5</code>, 7 min = <code>7</code></td><td><code>5</code></td></tr><tr><td>Hunter Life Damage</td><td><code>mp_hunterselfcost</code></td><td>1 Health = <code>1</code>, 5 Health = <code>5</code>, 10 Health = <code>10</code></td><td><code>1</code></td></tr><tr><td>Prop Hide Time</td><td><code>mp_prophunttime</code></td><td>10 secs = <code>10</code>, 30 secs = <code>30</code>, 60 secs = <code>60</code></td><td><code>30</code></td></tr><tr><td>Prop Starting Health</td><td><code>mp_prophealth</code></td><td>10 Health = <code>10</code>, 20 Health = <code>20</code>, 60 Health = <code>60</code></td><td><code>20</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-shidden\"><a href=\"#/p/mode-shidden\">Shidden</a> (<code>shidden</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Round Limit</td><td><code>mp_roundlimit</code></td><td>3 Rounds = <code>3</code>, 10 Rounds = <code>10</code>, 15 Rounds = <code>15</code></td><td><code>10</code></td></tr><tr><td>Round Timelimit</td><td><code>mp_roundtimelimit</code></td><td>3 min = <code>3</code>, 5 min = <code>5</code>, 7 min = <code>7</code></td><td><code>5</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-snowball\"><a href=\"#/p/mode-snowball\">Snowball Fight</a> (<code>snowball</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>5 frags = <code>5</code>, 10 frags = <code>10</code>, 25 frags = <code>25</code></td><td><code>0</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>5 min = <code>5</code>, 10 min = <code>10</code>, 15 min = <code>15</code></td><td><code>0</code></td></tr></tbody></table><h4 id=\"mode-teamplay\"><a href=\"#/p/mode-teamplay\">Teamplay</a> (<code>teamplay</code>)</h4><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th></tr></thead><tbody><tr><td>Frag Limit</td><td><code>mp_fraglimit</code></td><td>15 frags = <code>15</code>, 25 frags = <code>25</code>, 50 frags = <code>50</code></td><td><code>0</code></td></tr><tr><td>Time Limit</td><td><code>mp_timelimit</code></td><td>10 min = <code>10</code>, 30 min = <code>30</code>, 45 min = <code>45</code></td><td><code>0</code></td></tr><tr><td>Friendly Fire</td><td><code>mp_friendlyfire</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td></tr></tbody></table><div class=\"note\">In the Cold Skulls block the row is titled \"Round Limit\" but it sets <code>mp_fraglimit</code>, which Cold Skulls uses as the number of skulls to collect (the labels say \"25 Skulls\" and so on); at its default of 0 Cold Skulls plays to 100.</div><h3 id=\"when\">When a voted value takes effect</h3><ul><li><strong>End of game</strong>: the cvars are set when the window closes, before the level changes, so the next map starts with them. The restart flag is ignored.</li><li><strong>RTV</strong>: the cvars are set the moment the vote closes. Many are read continuously (the frag and time limits are checked every frame), others only at the next round or map. If any winning row is marked restart, the server runs <code>changelevel</code> to the current map so they all apply to a fresh match.</li><li>A voted value stays until something changes it: another vote, the host, or a config that runs at map start. Anything in a <code>&lt;mode&gt;.cfg</code> (which the game runs for every mode except ffa) or, on a listen server, in <code>listenserver.cfg</code> (run at every map start) is applied after the vote and overrides it.</li></ul><h3 id=\"rtv\">The gameoptions RTV</h3><p>Type <code>gameoptions</code> in chat (see <a href=\"#/p/vote-rtv\">RTV</a>). The window shows the rows of the current mode; your window closes 2 seconds after you have voted on every row. If the mode has no rows, only the player who started the request is told: \"No game options available for the current mode.\"</p><h3 id=\"customize\">Changing the rows</h3><p>Edit <code>gameoptions.txt</code> to add, remove or change rows; the format, the limits and the checks are on <a href=\"#/p/vote-option-files\">Option file format</a>. An example that adds a row for every mode (weapons stay after pickup) and, by editing the existing Instagib block, a fourth frag limit choice (a second block with the same cvar for the same mode would be skipped as a duplicate):</p><pre>\"Weapons Stay\"\n{\n\t\"game\"  \"*\"\n\t\"cvar\"  \"mp_weaponstay\"\n\t\"Off\" \"0\"\n\t\"On\"  \"1\"\n}\n\n\"Frag Limit\"\n{\n\t\"game\"     \"instagib\"\n\t\"cvar\"     \"mp_fraglimit\"\n\t\"15 frags\" \"15\"\n\t\"25 frags\" \"25\"\n\t\"50 frags\" \"50\"\n\t\"75 frags\" \"75\"\n}</pre><p>A <code>\"*\"</code> row appears in every mode, in file order among that mode's own rows.</p><div class=\"warn\">The file is read once per server run (see <a href=\"#/p/vote-option-files/reload\">reloading</a>). Restart the server after editing it. Avoid cvars that the game resets at every map start, such as <code>sv_gravity</code> (set to 800 in <code>CWorld::Precache</code>): an end-of-game vote on them is overwritten before the next match begins.</div>",
+   "entries": [
+    {
+     "anchor": "shipped",
+     "name": "Shipped game option rows",
+     "summary": "All rows of gameoptions.txt by mode.",
+     "keywords": [
+      "gameoptions.txt"
+     ]
+    },
+    {
+     "anchor": "mode-ffa",
+     "name": "Game options: Deathmatch",
+     "summary": "2 vote rows for Deathmatch.",
+     "keywords": [
+      "ffa",
+      "mp_fraglimit",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "mode-arena",
+     "name": "Game options: 1 vs. 1",
+     "summary": "3 vote rows for 1 vs. 1.",
+     "keywords": [
+      "arena",
+      "mp_roundfraglimit",
+      "mp_roundlimit",
+      "mp_roundtimelimit"
+     ]
+    },
+    {
+     "anchor": "mode-lms",
+     "name": "Game options: Battle Royale",
+     "summary": "6 vote rows for Battle Royale.",
+     "keywords": [
+      "lms",
+      "mp_friendlyfire",
+      "mp_roundlimit",
+      "mp_roundtimelimit",
+      "mp_royaledamage",
+      "mp_royaleteam",
+      "mp_startwithlives"
+     ]
+    },
+    {
+     "anchor": "mode-busters",
+     "name": "Game options: Busters",
+     "summary": "3 vote rows for Busters.",
+     "keywords": [
+      "busters",
+      "mp_busterscount",
+      "mp_friendlyfire",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-chilldemic",
+     "name": "Game options: Chilldemic",
+     "summary": "2 vote rows for Chilldemic.",
+     "keywords": [
+      "chilldemic",
+      "mp_friendlyfire",
+      "mp_roundlimit"
+     ]
+    },
+    {
+     "anchor": "mode-coldskull",
+     "name": "Game options: Cold Skulls",
+     "summary": "1 vote rows for Cold Skulls.",
+     "keywords": [
+      "coldskull",
+      "mp_fraglimit"
+     ]
+    },
+    {
+     "anchor": "mode-coldspot",
+     "name": "Game options: Cold Spot",
+     "summary": "3 vote rows for Cold Spot.",
+     "keywords": [
+      "coldspot",
+      "mp_coldspottime",
+      "mp_friendlyfire",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-ctc",
+     "name": "Game options: Capture The Chumtoad",
+     "summary": "3 vote rows for Capture The Chumtoad.",
+     "keywords": [
+      "ctc",
+      "mp_ctcsecondsforpoint",
+      "mp_ctctoadcount",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-ctf",
+     "name": "Game options: Capture The Flag",
+     "summary": "2 vote rows for Capture The Flag.",
+     "keywords": [
+      "ctf",
+      "mp_friendlyfire",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-gungame",
+     "name": "Game options: GunGame",
+     "summary": "5 vote rows for GunGame.",
+     "keywords": [
+      "gungame",
+      "mp_ggfrags",
+      "mp_ggstartlevel",
+      "mp_ggsteallevel",
+      "mp_ggsuicide",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "mode-horde",
+     "name": "Game options: Horde",
+     "summary": "4 vote rows for Horde.",
+     "keywords": [
+      "horde",
+      "mp_friendlyfire",
+      "mp_roundlimit",
+      "mp_roundtimelimit",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-instagib",
+     "name": "Game options: Instagib",
+     "summary": "2 vote rows for Instagib.",
+     "keywords": [
+      "instagib",
+      "mp_fraglimit",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "mode-jvs",
+     "name": "Game options: Jesus vs. Santa",
+     "summary": "3 vote rows for Jesus vs. Santa.",
+     "keywords": [
+      "jvs",
+      "mp_friendlyfire",
+      "mp_roundlimit",
+      "mp_roundtimelimit"
+     ]
+    },
+    {
+     "anchor": "mode-kts",
+     "name": "Game options: Kick the Snowball",
+     "summary": "2 vote rows for Kick the Snowball.",
+     "keywords": [
+      "kts",
+      "mp_scorelimit",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "mode-loot",
+     "name": "Game options: Loot",
+     "summary": "3 vote rows for Loot.",
+     "keywords": [
+      "loot",
+      "mp_roundlimit",
+      "mp_roundtimelimit",
+      "mp_scorelimit"
+     ]
+    },
+    {
+     "anchor": "mode-prophunt",
+     "name": "Game options: Prop Hunt",
+     "summary": "6 vote rows for Prop Hunt.",
+     "keywords": [
+      "prophunt",
+      "mp_friendlyfire",
+      "mp_hunterselfcost",
+      "mp_prophealth",
+      "mp_prophunttime",
+      "mp_roundlimit",
+      "mp_roundtimelimit"
+     ]
+    },
+    {
+     "anchor": "mode-shidden",
+     "name": "Game options: Shidden",
+     "summary": "3 vote rows for Shidden.",
+     "keywords": [
+      "shidden",
+      "mp_friendlyfire",
+      "mp_roundlimit",
+      "mp_roundtimelimit"
+     ]
+    },
+    {
+     "anchor": "mode-snowball",
+     "name": "Game options: Snowball Fight",
+     "summary": "2 vote rows for Snowball Fight.",
+     "keywords": [
+      "snowball",
+      "mp_fraglimit",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "mode-teamplay",
+     "name": "Game options: Teamplay",
+     "summary": "3 vote rows for Teamplay.",
+     "keywords": [
+      "teamplay",
+      "mp_fraglimit",
+      "mp_friendlyfire",
+      "mp_timelimit"
+     ]
+    },
+    {
+     "anchor": "when",
+     "name": "When game options take effect",
+     "summary": "End of game, RTV, restart flag, overriding configs.",
+     "keywords": [
+      "restart",
+      "apply"
+     ]
+    },
+    {
+     "anchor": "rtv",
+     "name": "gameoptions RTV",
+     "summary": "Mid-match vote on the current mode's rows.",
+     "keywords": [
+      "gameoptions",
+      "rtv"
+     ]
+    },
+    {
+     "anchor": "customize",
+     "name": "Changing the game option rows",
+     "summary": "Editing gameoptions.txt, with an example.",
+     "keywords": [
+      "edit",
+      "example"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-server-options",
+   "title": "Server options vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 190,
+   "summary": "Voting global server settings from serveroptions.txt: grappling hook, runes, fall damage, random weapon, flips, spawn protection.",
+   "keywords": [
+    "server options",
+    "serveroptions",
+    "serveroptions.txt",
+    "server options vote",
+    "mp_grapplinghook",
+    "mp_allowrunes",
+    "mp_falldamage",
+    "mp_randomweapon",
+    "sv_acrobatics",
+    "mp_spawnprotectiontime",
+    "grappling hook",
+    "runes",
+    "flips",
+    "spawn protection",
+    "fall damage",
+    "random weapon",
+    "serveroptions rtv"
+   ],
+   "html": "<p>The server options vote is the third end-of-game window, and the window of the <code>serveroptions</code> RTV. It works like the <a href=\"#/p/vote-game-options\">game options vote</a>, but its rows come from <code>serveroptions.txt</code> and are the same in every game mode (the file may not use the <code>\"game\"</code> key).</p><h3 id=\"shipped\">The shipped rows</h3><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr id=\"row-mp-grapplinghook\"><td>Grappling Hook</td><td><code>mp_grapplinghook</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td><td>Off-hand <a href=\"#/p/grappling-hook\">grappling hook</a> for everyone.</td></tr><tr id=\"row-mp-allowrunes\"><td>Runes</td><td><code>mp_allowrunes</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td><td><a href=\"#/p/runes\">Runes</a> spawn on the map.</td></tr><tr id=\"row-mp-falldamage\"><td>Fall Damage</td><td><code>mp_falldamage</code></td><td>Normal = <code>0</code>, Realistic = <code>1</code></td><td><code>0</code></td><td>Fall damage: 0 = a fixed 10 points for a hard landing, 1 = grows with the fall speed (\"Realistic\").</td></tr><tr id=\"row-mp-randomweapon\"><td>Random Weapon</td><td><code>mp_randomweapon</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>0</code></td><td>Players spawn with a random weapon.</td></tr><tr id=\"row-sv-acrobatics\"><td>Flips</td><td><code>sv_acrobatics</code></td><td>Off = <code>0</code>, On = <code>1</code></td><td><code>1</code></td><td>Flips, slides and wall climbing (<a href=\"#/p/acrobatics\">acrobatics</a>).</td></tr><tr id=\"row-mp-spawnprotectiontime\"><td>Spawn Protect Time</td><td><code>mp_spawnprotectiontime</code></td><td>None = <code>0</code>, 3 secs = <code>3</code>, 5 secs = <code>5</code>, 10 secs = <code>10</code></td><td><code>3</code></td><td>Seconds of damage protection after spawning.</td></tr></tbody></table><h3 id=\"when\">When the result applies</h3><p>At the end of the game every row with votes sets its cvar when the window closes, ready for the next map; rows nobody voted on stay as they are. In the <code>serveroptions</code> RTV the values change the moment the vote closes, and a winning row with <code>\"restart\" \"1\"</code> (none in the shipped file) restarts the current map. If the file is missing or has no valid rows, the end-of-game window is skipped (\"No server options to vote on.\") and the RTV answers \"No server options available.\"</p><h3 id=\"customize\">Adding rows</h3><p>Any registered server cvar can be offered. Example: let players vote on weapons staying after pickup (<code>mp_weaponstay</code>):</p><pre>\"Weapons Stay\"\n{\n    \"cvar\"     \"mp_weaponstay\"\n    \"restart\"  \"0\"\n    \"Off\" \"0\"\n    \"On\"  \"1\"\n}</pre><p>The format and the limits (64 rows) are on <a href=\"#/p/vote-option-files\">Option file format</a>. In v1.2 the \"Bots Melee\" row moved from this file to <code>botoptions.txt</code>.</p>",
+   "entries": [
+    {
+     "anchor": "shipped",
+     "name": "Shipped server option rows",
+     "summary": "The six rows of serveroptions.txt.",
+     "keywords": [
+      "serveroptions.txt"
+     ]
+    },
+    {
+     "anchor": "row-mp-grapplinghook",
+     "name": "Server option: Grappling Hook",
+     "summary": "Sets mp_grapplinghook.",
+     "keywords": [
+      "mp_grapplinghook"
+     ]
+    },
+    {
+     "anchor": "row-mp-allowrunes",
+     "name": "Server option: Runes",
+     "summary": "Sets mp_allowrunes.",
+     "keywords": [
+      "mp_allowrunes"
+     ]
+    },
+    {
+     "anchor": "row-mp-falldamage",
+     "name": "Server option: Fall Damage",
+     "summary": "Sets mp_falldamage.",
+     "keywords": [
+      "mp_falldamage"
+     ]
+    },
+    {
+     "anchor": "row-mp-randomweapon",
+     "name": "Server option: Random Weapon",
+     "summary": "Sets mp_randomweapon.",
+     "keywords": [
+      "mp_randomweapon"
+     ]
+    },
+    {
+     "anchor": "row-sv-acrobatics",
+     "name": "Server option: Flips",
+     "summary": "Sets sv_acrobatics.",
+     "keywords": [
+      "sv_acrobatics"
+     ]
+    },
+    {
+     "anchor": "row-mp-spawnprotectiontime",
+     "name": "Server option: Spawn Protect Time",
+     "summary": "Sets mp_spawnprotectiontime.",
+     "keywords": [
+      "mp_spawnprotectiontime"
+     ]
+    },
+    {
+     "anchor": "when",
+     "name": "When server options apply",
+     "summary": "End of game or RTV.",
+     "keywords": [
+      "apply"
+     ]
+    },
+    {
+     "anchor": "customize",
+     "name": "Adding server option rows",
+     "summary": "Example row for mp_weaponstay.",
+     "keywords": [
+      "edit",
+      "example"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-bot-options",
+   "title": "Bot options vote",
+   "category": "Voting",
+   "section": "What you vote on",
+   "order": 200,
+   "summary": "The mid-match botoptions RTV: bot count, accuracy, melee, hook and whether bots vote, from botoptions.txt.",
+   "keywords": [
+    "bot options",
+    "botoptions",
+    "botoptions.txt",
+    "bot options vote",
+    "sv_defaultbots",
+    "sv_botaccuracy",
+    "sv_botsmelee",
+    "sv_bots_hook",
+    "sv_botsvote",
+    "bot count",
+    "bot accuracy",
+    "bots melee",
+    "bots hook",
+    "grave bot",
+    "votebotopt",
+    "botoptions rtv"
+   ],
+   "html": "<p>The bot options vote changes how the <a href=\"#/p/bots-overview\">bots</a> behave. Unlike the other votes it is <strong>never</strong> part of the end-of-game sequence: it only opens when the majority types <code>botoptions</code> in chat during a match (<a href=\"#/p/vote-rtv\">RTV</a>). Its rows come from <code>botoptions.txt</code>, which holds at most 16 rows and, like <code>serveroptions.txt</code>, may not use the <code>\"game\"</code> key.</p><h3 id=\"shipped\">The shipped rows</h3><table class=\"cmds\"><thead><tr><th>Row title</th><th>Cvar</th><th>Choices (label = value)</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr id=\"row-sv-defaultbots\"><td>Bot Count</td><td><code>sv_defaultbots</code></td><td>Zero = <code>0</code>, Three = <code>3</code>, Six = <code>6</code>, Twelve = <code>12</code></td><td><code>0</code></td><td>How many bots Grave Bot keeps on the server. 0 removes every bot and stops automatic bot management; a number above 0 adds or kicks bots one at a time until that many are in.</td></tr><tr id=\"row-sv-botaccuracy\"><td>Bot Accuracy</td><td><code>sv_botaccuracy</code></td><td>Deadly = <code>0</code>, Default = <code>1</code>, Sloppy = <code>2</code></td><td><code>1</code></td><td>Bot aim: 0 deadly, 1 default, 2 sloppy (sets Grave Bot's aim difficulty).</td></tr><tr id=\"row-sv-botsmelee\"><td>Bots Melee</td><td><code>sv_botsmelee</code></td><td>No = <code>0</code>, Yes = <code>1</code></td><td><code>1</code></td><td>Bots may switch to melee weapons.</td></tr><tr id=\"row-sv-bots-hook\"><td>Bots Hook</td><td><code>sv_bots_hook</code></td><td>No = <code>0</code>, Yes = <code>1</code></td><td><code>1</code></td><td>Bots use the grappling hook.</td></tr><tr id=\"row-sv-botsvote\"><td>Bots Vote</td><td><code>sv_botsvote</code></td><td>No = <code>0</code>, Yes = <code>1</code></td><td><code>1</code></td><td>Bots take part in votes (a Cold Ice cvar, see <a href=\"#/p/vote-bots\">bots and voting</a>).</td></tr></tbody></table><div class=\"note\">All rows except \"Bots Vote\" use cvars that Grave Bot registers (Grave Bot's source, a separate repository: <code>dlls/dll.cpp</code>). When the server runs without Grave Bot those cvars do not exist and their rows are skipped when the file is read (\"cvar ... is not registered, skipped\"), leaving only \"Bots Vote\".</div><h3 id=\"when\">When the result applies</h3><p>The values are written the moment the vote closes. Grave Bot reacts on its own: it checks the bot count every few seconds and the aim setting every frame. A row with <code>\"restart\" \"1\"</code> (none in the shipped file) restarts the current map after the vote, unless the vote was cut short by the end of the match. Bots vote in this window too, as long as <code>sv_botsvote</code> is 1 when it opens, including on the \"Bots Vote\" row itself.</p><h3 id=\"delivery\">How clients get the rows</h3><p>The bot options list is the last of the vote lists sent to a connecting player, held back five seconds after they join, since it is only needed for an RTV. If the window opens before it has arrived, the window shows \"Waiting for bot-options manifest...\" and fills in as soon as the list lands. See <a href=\"#/p/vote-networking\">networking</a>.</p><h3 id=\"other\">Other replies</h3><ul><li>\"Bot options can only be voted on during a match.\" (single player or non-multiplayer rules)</li><li>\"No bot options available.\" (file missing or empty; only the player who started the request sees it)</li><li>\"No bot-options vote is currently open.\" (a <code>votebotopt</code> command outside the vote)</li></ul>",
+   "entries": [
+    {
+     "anchor": "shipped",
+     "name": "Shipped bot option rows",
+     "summary": "The five rows of botoptions.txt.",
+     "keywords": [
+      "botoptions.txt"
+     ]
+    },
+    {
+     "anchor": "row-sv-defaultbots",
+     "name": "Bot option: Bot Count",
+     "summary": "Sets sv_defaultbots.",
+     "keywords": [
+      "sv_defaultbots"
+     ]
+    },
+    {
+     "anchor": "row-sv-botaccuracy",
+     "name": "Bot option: Bot Accuracy",
+     "summary": "Sets sv_botaccuracy.",
+     "keywords": [
+      "sv_botaccuracy"
+     ]
+    },
+    {
+     "anchor": "row-sv-botsmelee",
+     "name": "Bot option: Bots Melee",
+     "summary": "Sets sv_botsmelee.",
+     "keywords": [
+      "sv_botsmelee"
+     ]
+    },
+    {
+     "anchor": "row-sv-bots-hook",
+     "name": "Bot option: Bots Hook",
+     "summary": "Sets sv_bots_hook.",
+     "keywords": [
+      "sv_bots_hook"
+     ]
+    },
+    {
+     "anchor": "row-sv-botsvote",
+     "name": "Bot option: Bots Vote",
+     "summary": "Sets sv_botsvote.",
+     "keywords": [
+      "sv_botsvote"
+     ]
+    },
+    {
+     "anchor": "when",
+     "name": "When bot options apply",
+     "summary": "Immediately; Grave Bot picks them up.",
+     "keywords": [
+      "apply"
+     ]
+    },
+    {
+     "anchor": "delivery",
+     "name": "Bot options delivery to clients",
+     "summary": "Sent 5 s after joining.",
+     "keywords": [
+      "manifest"
+     ]
+    },
+    {
+     "anchor": "other",
+     "name": "Bot options replies",
+     "summary": "Messages when the vote cannot run.",
+     "keywords": [
+      "messages"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-option-files",
+   "title": "Option file format",
+   "category": "Voting",
+   "section": "Hosting & configuration",
+   "order": 220,
+   "summary": "How gameoptions.txt, serveroptions.txt and botoptions.txt are written, checked, loaded and debugged.",
+   "keywords": [
+    "gameoptions.txt",
+    "serveroptions.txt",
+    "botoptions.txt",
+    "option file",
+    "format",
+    "keyvalues",
+    "game",
+    "cvar",
+    "restart",
+    "title",
+    "options",
+    "label",
+    "value",
+    "parse error",
+    "gameoptions_status",
+    "serveroptions_status",
+    "botoptions_status",
+    "MAX_GAME_OPTIONS",
+    "MAX_BOT_OPTIONS",
+    "64 items",
+    "reload",
+    "hot reload",
+    "BuildGameOptionsList",
+    "forbidden characters"
+   ],
+   "html": "<p><code>gameoptions.txt</code>, <code>serveroptions.txt</code> and <code>botoptions.txt</code> in the game folder define the rows of the three option votes. They share one format: a list of blocks in the KeyValues style used by Valve's text files. The server parses them (<code>BuildGameOptionsList</code> and <code>BuildGlobalOptionsList</code> in <code>dlls/multiplay_gamerules.cpp</code>), checks every row, and streams the accepted rows to the players. The cvar names and values never leave the server in a usable form: a vote only says \"row 2, option 3\".</p><h3 id=\"format\">Block format</h3><pre>\"Title shown in the window\"\n{\n    \"game\"     \"ctf\"            // gameoptions.txt only: a mode short name or \"*\"\n    \"cvar\"     \"mp_scorelimit\"  // the cvar to set\n    \"restart\"  \"0\"              // optional, 1 = restart the map after an RTV win\n    \"3 Points\" \"3\"              // label  value   (2 to 5 of these)\n    \"10 Points\" \"10\"\n}</pre><p>Every key that is not <code>game</code>, <code>cvar</code>, <code>restart</code>, <code>title</code> or <code>options</code> (letter case ignored) is an option: the key is the button label and its value is what the cvar is set to. Options appear in file order. <code>//</code> starts a comment.</p><h3 id=\"keys\">Keys</h3><table class=\"cmds\"><thead><tr><th>Key</th><th>Meaning</th></tr></thead><tbody><tr id=\"key-title\"><td>(block header)</td><td>The quoted text before <code>{</code> is the row title (up to 63 characters; longer is cut off).</td></tr><tr id=\"key-game\"><td><code>game</code></td><td>gameoptions.txt only, required: one of <code>ffa arena lms busters chilldemic coldskull coldspot ctc ctf gungame horde instagib jvs kts loot prophunt shidden snowball teamplay</code> (any case) or <code>*</code> for every mode. In serveroptions.txt and botoptions.txt the key is an error and the row is skipped.</td></tr><tr id=\"key-cvar\"><td><code>cvar</code></td><td>Required. Letters, digits and <code>_</code> only, at most 31 characters, and the cvar must already be registered when the file is read.</td></tr><tr id=\"key-restart\"><td><code>restart</code></td><td>Optional, default 0. Any non-zero number means: if this row's vote is won in an RTV, restart the current map (<code>changelevel</code> to the same map). Ignored at the end of the game. Shown as \"(restart)\" after the title.</td></tr><tr id=\"key-title-key\"><td><code>title</code></td><td>Optional, older style: replaces the block header as title (must be 1-63 characters, otherwise ignored with a log line).</td></tr><tr id=\"key-options\"><td><code>options</code></td><td>Optional, older style: a nested block of label/value pairs, <code>\"options\" { \"Off\" \"0\" \"On\" \"1\" }</code>, equivalent to writing the pairs directly. Labels inside it must be 1-23 characters.</td></tr><tr id=\"key-label\"><td>\"<em>label</em>\" \"<em>value</em>\"</td><td>One option. Label up to 23 characters, value up to 31; an empty value <code>\"\"</code> means \"use the label as the value\".</td></tr></tbody></table><h3 id=\"checks\">Checks and limits</h3><p>Every row is checked when the file is read; a row that fails is skipped with a line in the console and in the <code>*_status</code> output:</p><ul><li>2 to 5 options (<code>MAX_GAME_OPTION_VALUES</code>); a sixth or later option is ignored.</li><li>Labels shorter than 24 characters, values shorter than 32, titles shorter than 64, cvar names shorter than 32.</li><li>Values may not contain <code>;</code> <code>\"</code> <code>\\</code> <code>$</code> or line breaks. Values are set with <code>CVAR_SET_STRING</code>, never through the console parser, and are checked again before they are applied.</li><li>The cvar must be registered (so rows for Grave Bot cvars are skipped when the bot DLL is not loaded).</li><li>No duplicate rows: in gameoptions.txt the same cvar may appear once per mode tag; in the other two files once per file.</li><li>The row must fit in one network message: (bytes of game tag, cvar, title, all labels and values, each +1) + 2 + a 5-byte header must not exceed 188 bytes. Long labels on five options can hit this; see <a href=\"#/p/vote-networking/budget\">wire budget</a>.</li><li>At most <strong>64 rows</strong> in gameoptions.txt and serveroptions.txt, <strong>16</strong> in botoptions.txt; extra blocks are skipped with \"reached N-item cap, ignoring remaining entries\".</li><li>A stray <code>{</code> or <code>}</code> where a title is expected is logged and skipped; a title not followed by <code>{</code> stops the parser.</li></ul><div class=\"warn\">Because <code>title</code>, <code>game</code>, <code>cvar</code>, <code>restart</code> and <code>options</code> are keys, an option cannot be labelled with one of those words (in any case): <code>\"Restart\" \"1\"</code> is read as the restart flag, not as a button.</div><h3 id=\"order\">Row order</h3><p>Rows keep their file order. The game options window shows, for the mode being voted, every row whose <code>game</code> matches or is <code>*</code>, in file order. Server and bot option windows show every row.</p><h3 id=\"reload\">When the files are read</h3><p>Each file is read the first time it is needed after the server starts (at the first player connection or the first vote) and then kept until the game library is unloaded, in practice until the server is restarted. Editing the files while the server runs has no effect. A missing file is not an error: \"[GameOptions] gameoptions.txt not present; vote phase disabled.\" and that vote is skipped; a missing (or zero-byte) file is looked for again every time it is needed, so adding it later works without a restart. After loading, the console shows \"[GameOptions] Loaded N item(s) from gameoptions.txt (E error(s), 0 warning(s))\" (likewise \"[ServerOptions]\" and \"[BotOptions]\"); with errors it adds \"Use 'gameoptions_status' for details.\"</p><h3 id=\"status\">Checking a file: *_status</h3><p>On a listen server (as the host) or with <code>sv_cheats 1</code>, type in the console:</p><pre>gameoptions_status\nserveroptions_status\nbotoptions_status</pre><p>Each prints the revision, how many rows were loaded, the number of parse errors, up to 16 logged problems with their line numbers, and every loaded row with the cvar's current value:</p><pre>[ServerOptions] revision=1, loaded=6, parse-errors=0\n  #1 cvar=mp_grapplinghook value=\"1\" restart=0 title=\"Grappling Hook\" opts=2\n  ...</pre><p><code>gameoptions_status</code> also shows the game tag of each row and the current mode; <code>botoptions_status</code> shows <code>loaded=N/16</code>. Anyone else gets \"... not authorized (listenserver host or sv_cheats only)\".</p><h3 id=\"examples\">Examples</h3><p>A five-choice row for every mode, using an empty value to reuse the label:</p><pre>\"Time Limit\"\n{\n    \"game\" \"*\"\n    \"cvar\" \"mp_timelimit\"\n    \"5\"  \"\"\n    \"10\" \"\"\n    \"20\" \"\"\n    \"30\" \"\"\n    \"60\" \"\"\n}</pre><p>The older nested style, still accepted:</p><pre>\"Friendly Fire\"\n{\n    \"game\" \"teamplay\"\n    \"cvar\" \"mp_friendlyfire\"\n    \"options\"\n    {\n        \"Off\" \"0\"\n        \"On\"  \"1\"\n    }\n}</pre><p>A row that will be rejected (value with a semicolon, and only one option):</p><pre>\"Bad\"\n{\n    \"cvar\" \"mp_timelimit\"\n    \"Ten; quit\" \"10;quit\"\n}</pre><div class=\"note\">Cvars of your own (for example from a server plugin) work as long as they are registered before the file is read, which happens at the first connection or vote, not at server start.</div>",
+   "entries": [
+    {
+     "anchor": "format",
+     "name": "Option block format",
+     "summary": "Title, braces, keys and label/value pairs.",
+     "keywords": [
+      "format",
+      "block"
+     ]
+    },
+    {
+     "anchor": "keys",
+     "name": "Option file keys",
+     "summary": "game, cvar, restart, title, options, labels.",
+     "keywords": [
+      "keys"
+     ]
+    },
+    {
+     "anchor": "key-game",
+     "name": "game key",
+     "summary": "Mode short name or *; gameoptions.txt only.",
+     "keywords": [
+      "game",
+      "*"
+     ]
+    },
+    {
+     "anchor": "key-cvar",
+     "name": "cvar key",
+     "summary": "The registered cvar a row sets.",
+     "keywords": [
+      "cvar"
+     ]
+    },
+    {
+     "anchor": "key-restart",
+     "name": "restart key",
+     "summary": "Restart the map after an RTV win.",
+     "keywords": [
+      "restart"
+     ]
+    },
+    {
+     "anchor": "key-title-key",
+     "name": "title key",
+     "summary": "Older way to set the row title.",
+     "keywords": [
+      "title"
+     ]
+    },
+    {
+     "anchor": "key-options",
+     "name": "options block",
+     "summary": "Older nested label/value block.",
+     "keywords": [
+      "options"
+     ]
+    },
+    {
+     "anchor": "key-label",
+     "name": "Option labels and values",
+     "summary": "Button label and cvar value.",
+     "keywords": [
+      "label",
+      "value"
+     ]
+    },
+    {
+     "anchor": "checks",
+     "name": "Option file checks and limits",
+     "summary": "Counts, lengths, characters, duplicates, wire size.",
+     "keywords": [
+      "limits",
+      "caps",
+      "errors"
+     ]
+    },
+    {
+     "anchor": "order",
+     "name": "Option row order",
+     "summary": "File order; mode rows plus * rows.",
+     "keywords": [
+      "order"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "When option files are read",
+     "summary": "Once per server run; edits need a restart.",
+     "keywords": [
+      "reload",
+      "hot reload",
+      "restart server"
+     ]
+    },
+    {
+     "anchor": "status",
+     "name": "Option file status commands",
+     "summary": "gameoptions_status and friends.",
+     "keywords": [
+      "gameoptions_status",
+      "serveroptions_status",
+      "botoptions_status"
+     ]
+    },
+    {
+     "anchor": "examples",
+     "name": "Option file examples",
+     "summary": "Five-choice row, nested style, rejected row.",
+     "keywords": [
+      "example"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-commands",
+   "title": "Vote commands and cvars",
+   "category": "Voting",
+   "section": "Hosting & configuration",
+   "order": 230,
+   "summary": "Console commands for voting (vote, voteopt, votesrvopt, votebotopt, *_resend, *_status) and the voting cvars.",
+   "keywords": [
+    "vote",
+    "voteopt",
+    "votesrvopt",
+    "votebotopt",
+    "gameoptions_resend",
+    "serveroptions_resend",
+    "botoptions_resend",
+    "gameoptions_status",
+    "serveroptions_status",
+    "botoptions_status",
+    "mp_voting",
+    "mp_rtvtime",
+    "mp_rtvcooldown",
+    "sv_botsvote",
+    "mp_chattime",
+    "mapcyclefile",
+    "console",
+    "commands",
+    "bind vote",
+    "votegameplay",
+    "votemap",
+    "votemutator",
+    "endgame",
+    "mp_voteidleclose",
+    "invalid vote"
+   ],
+   "html": "<p>Everything the vote windows do can also be done from the console, and a few commands exist for hosts. Client commands are typed in the console (or bound to keys) and handled by the server in <code>ClientCommand()</code> (<code>dlls/client.cpp</code>). Chat keywords are listed on <a href=\"#/p/vote-rtv\">Rock the vote</a>.</p><h3 id=\"casting\">Casting votes</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr id=\"cmd-vote\"><td><code>vote &lt;n&gt;</code></td><td>Vote for choice <em>n</em> in the open single-pick window: game mode (1-19, 20 RANDOM), map (1-N, N+1 RANDOM) or mutator (v1.3 index 1-134, 135 RANDOM, 136 INSTANT, 137 CLEAR). Any other number, or <code>vote</code> with none of these windows open, is ignored. Replies <code>[VOTE] You voted for \"X\". Waiting for others to tally vote.</code> Typed in chat, the word <code>vote</code> is the RTV request instead.</td></tr><tr id=\"cmd-voteopt\"><td><code>voteopt &lt;row&gt; &lt;option&gt;</code></td><td>Game options: pick option <em>option</em> (1-5) on row <em>row</em> (1 = first row in the window). Replies <code>[VOTE] You voted \"10 Points\" on Score Limit.</code> Without an open game options vote: \"No game-options vote is currently open.\"</td></tr><tr id=\"cmd-votesrvopt\"><td><code>votesrvopt &lt;row&gt; &lt;option&gt;</code></td><td>The same for the server options window.</td></tr><tr id=\"cmd-votebotopt\"><td><code>votebotopt &lt;row&gt; &lt;option&gt;</code></td><td>The same for the bot options window (RTV only).</td></tr></tbody></table><p>All four share one limit: one accepted vote command per player every 0.5 seconds. Bad arguments print <code>usage: voteopt &lt;itemIndex&gt; &lt;optionIndex&gt;</code> (and likewise). Row or option numbers out of range are ignored, and so is a <code>vote</code> number outside the open window's range: it is not stored or announced, does not count as voted for early or idle close, and only leaves a line in the server's developer console. Changed in v1.3: v1.2 stored any number, replied \"random\" and counted it for early close.</p><pre>// vote CLEAR in the mutator window, then \"On\" for the second server option row\nvote 137\nvotesrvopt 2 2</pre><h3 id=\"resend\">Re-requesting the option lists: *_resend</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr id=\"cmd-gameoptions-resend\"><td><code>gameoptions_resend</code></td><td>Ask the server to stream the game options list to you again.</td></tr><tr id=\"cmd-serveroptions-resend\"><td><code>serveroptions_resend</code></td><td>The same for the server options list.</td></tr><tr id=\"cmd-botoptions-resend\"><td><code>botoptions_resend</code></td><td>The same for the bot options list (sent at once, without the 5-second join delay).</td></tr></tbody></table><p>Each has its own 5-second cooldown per player (\"gameoptions_resend: cooldown 3.2s\"). The client sends these by itself when a vote window opens with a list revision it does not have, or when a list changes in the middle of a transfer, so players rarely need them.</p><h3 id=\"status\">Diagnostics: *_status</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr id=\"cmd-gameoptions-status\"><td><code>gameoptions_status</code></td><td>Parser report for gameoptions.txt plus every row, its mode tag and current cvar value, and the current mode.</td></tr><tr id=\"cmd-serveroptions-status\"><td><code>serveroptions_status</code></td><td>Parser report and rows of serveroptions.txt.</td></tr><tr id=\"cmd-botoptions-status\"><td><code>botoptions_status</code></td><td>Parser report and rows of botoptions.txt (loads the file if it was not loaded yet).</td></tr></tbody></table><p>Allowed for the host of a listen server (player slot 1 on a non-dedicated server) or for anyone when <code>sv_cheats</code> is not 0. See <a href=\"#/p/vote-option-files/status\">Option file format</a> for the output.</p><h3 id=\"cvars\">Server cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-mp-voting\"><td><code>mp_voting</code></td><td>15</td><td>0 / 1-9 / 10-255</td><td>Vote window length. 0 disables all voting and RTV; under 10 disables only the end-of-game votes.</td></tr><tr id=\"cvar-mp-voteidleclose\"><td><code>mp_voteidleclose</code></td><td>5</td><td>seconds, 0 = off</td><td>With 3 or more human voters, once all but one have voted, close the vote this many seconds after the last vote. 0 waits for everyone. The Create Server dialog offers 0-30.</td></tr><tr id=\"cvar-mp-rtvtime\"><td><code>mp_rtvtime</code></td><td>60</td><td>seconds</td><td>Time an RTV request has to reach a majority.</td></tr><tr id=\"cvar-mp-rtvcooldown\"><td><code>mp_rtvcooldown</code></td><td>10</td><td>seconds</td><td>Pause after each RTV and at map start; 0 = none.</td></tr><tr id=\"cvar-sv-botsvote\"><td><code>sv_botsvote</code></td><td>1</td><td>0 / 1</td><td>Bots vote in every window.</td></tr><tr id=\"cvar-mp-chattime\"><td><code>mp_chattime</code></td><td>5</td><td>1-120</td><td>Intermission time after the last vote (clamped to 1-120).</td></tr><tr id=\"cvar-mapcyclefile\"><td><code>mapcyclefile</code></td><td><code>mapcycle.txt</code></td><td>file name</td><td>Engine cvar: the file the map vote list and rotation are read from.</td></tr></tbody></table><h3 id=\"related\">Related cvars the votes write</h3><table class=\"cmds\"><thead><tr><th>Cvar</th><th>Relation to voting</th></tr></thead><tbody><tr><td><code>mp_gamemode</code></td><td>Set by the game mode vote (see <a href=\"#/p/vote-game-mode\">game mode vote</a>).</td></tr><tr><td><code>mp_teamplay</code></td><td>Set to 0, or to 1 when Teamplay wins.</td></tr><tr><td><code>sv_mutatorlist</code></td><td>Mutators queued by the mutator vote (<a data-search=\"sv_mutatorlist\">more</a>).</td></tr><tr><td><code>sv_instantmutators</code></td><td>1 when INSTANT is among the winners (<a href=\"#/p/instant-mutators\">instant mutators</a>).</td></tr><tr><td><code>sv_addmutator</code></td><td>The mutator RTV sends <code>sv_addmutator clear</code> when its window opens.</td></tr><tr><td><code>sv_chaosfilter</code></td><td>Mutators RANDOM and bots never pick (default <code>itemsexplode;</code>).</td></tr><tr><td><code>mp_randomgamemodes</code></td><td>When 1, replaces the voted game mode at every map start.</td></tr></tbody></table><p>All server cvars are listed on <a href=\"#/p/cvar-list\">the cvar list</a>.</p><h3 id=\"debug\">Debug-build commands</h3><p>Builds compiled with <code>_DEBUG</code> also accept <code>votegameplay</code>, <code>votemap</code> and <code>votemutator</code> (open that window for everyone for 10 seconds, without counting) and <code>endgame</code> (end the match). They do not exist in the release DLLs.</p>",
+   "entries": [
+    {
+     "anchor": "cmd-vote",
+     "name": "vote <n>",
+     "summary": "Vote in a single-pick window.",
+     "keywords": [
+      "vote"
+     ]
+    },
+    {
+     "anchor": "cmd-voteopt",
+     "name": "voteopt",
+     "summary": "Vote on a game options row.",
+     "keywords": [
+      "voteopt"
+     ]
+    },
+    {
+     "anchor": "cmd-votesrvopt",
+     "name": "votesrvopt",
+     "summary": "Vote on a server options row.",
+     "keywords": [
+      "votesrvopt"
+     ]
+    },
+    {
+     "anchor": "cmd-votebotopt",
+     "name": "votebotopt",
+     "summary": "Vote on a bot options row.",
+     "keywords": [
+      "votebotopt"
+     ]
+    },
+    {
+     "anchor": "cmd-gameoptions-resend",
+     "name": "gameoptions_resend",
+     "summary": "Re-request the game options list.",
+     "keywords": [
+      "gameoptions_resend",
+      "resend"
+     ]
+    },
+    {
+     "anchor": "cmd-serveroptions-resend",
+     "name": "serveroptions_resend",
+     "summary": "Re-request the server options list.",
+     "keywords": [
+      "serveroptions_resend",
+      "resend"
+     ]
+    },
+    {
+     "anchor": "cmd-botoptions-resend",
+     "name": "botoptions_resend",
+     "summary": "Re-request the bot options list.",
+     "keywords": [
+      "botoptions_resend",
+      "resend"
+     ]
+    },
+    {
+     "anchor": "cmd-gameoptions-status",
+     "name": "gameoptions_status",
+     "summary": "Game options parser report.",
+     "keywords": [
+      "gameoptions_status",
+      "status"
+     ]
+    },
+    {
+     "anchor": "cmd-serveroptions-status",
+     "name": "serveroptions_status",
+     "summary": "Server options parser report.",
+     "keywords": [
+      "serveroptions_status",
+      "status"
+     ]
+    },
+    {
+     "anchor": "cmd-botoptions-status",
+     "name": "botoptions_status",
+     "summary": "Bot options parser report.",
+     "keywords": [
+      "botoptions_status",
+      "status"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-voting",
+     "name": "mp_voting (cvar)",
+     "summary": "Vote window length, on/off.",
+     "keywords": [
+      "mp_voting"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-voteidleclose",
+     "name": "mp_voteidleclose (cvar)",
+     "summary": "Idle close when one of 3+ players has not voted.",
+     "keywords": [
+      "mp_voteidleclose",
+      "idle close"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-rtvtime",
+     "name": "mp_rtvtime (cvar)",
+     "summary": "RTV signature time.",
+     "keywords": [
+      "mp_rtvtime"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-rtvcooldown",
+     "name": "mp_rtvcooldown (cvar)",
+     "summary": "RTV cooldown.",
+     "keywords": [
+      "mp_rtvcooldown"
+     ]
+    },
+    {
+     "anchor": "cvar-sv-botsvote",
+     "name": "sv_botsvote (cvar)",
+     "summary": "Bots vote.",
+     "keywords": [
+      "sv_botsvote"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-chattime",
+     "name": "mp_chattime (cvar)",
+     "summary": "Chat time after the votes.",
+     "keywords": [
+      "mp_chattime"
+     ]
+    },
+    {
+     "anchor": "cvar-mapcyclefile",
+     "name": "mapcyclefile (cvar)",
+     "summary": "File of the map vote list.",
+     "keywords": [
+      "mapcyclefile"
+     ]
+    },
+    {
+     "anchor": "related",
+     "name": "Cvars written by votes",
+     "summary": "mp_gamemode, sv_mutatorlist and others.",
+     "keywords": [
+      "sv_mutatorlist",
+      "sv_instantmutators"
+     ]
+    },
+    {
+     "anchor": "debug",
+     "name": "Debug-only vote commands",
+     "summary": "votegameplay, votemap, votemutator, endgame.",
+     "keywords": [
+      "debug"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-bots",
+   "title": "Bots and voting",
+   "category": "Voting",
+   "section": "Hosting & configuration",
+   "order": 240,
+   "summary": "How and when bots vote, what they pick, and how sv_botsvote controls them.",
+   "keywords": [
+    "bots vote",
+    "bot voting",
+    "sv_botsvote",
+    "ScheduleBotVotes",
+    "ProcessBotVotes",
+    "grave bot",
+    "bots outvote",
+    "bot delay",
+    "BOT_VOTE_MAX_DELAY",
+    "bot clear chance",
+    "bots"
+   ],
+   "html": "<p>With <code>sv_botsvote 1</code> (the default) the <a href=\"#/p/bots-overview\">bots</a> vote in every window, end-of-game and RTV alike, and their votes appear in the tallies like anyone else's. Since v1.2 they no longer vote instantly: each bot \"reads\" the window first, so humans see the tallies fill up naturally. The code is <code>ScheduleBotVotes()</code> and <code>ProcessBotVotes()</code> in <code>dlls/multiplay_gamerules.cpp</code>; it is Cold Ice code, not Grave Bot code.</p><h3 id=\"timing\">When bots vote</h3><ul><li>When a window opens, every bot gets a random delay between 0.75 and 4.5 seconds (the average of two random rolls, so most bots vote in the middle).</li><li>With short windows (<code>mp_voting</code> below 9) the 4.5 seconds shrink to half the window, but never below 0.5 seconds.</li><li>In option windows a bot votes row by row, 0.25 to 0.7 seconds apart; any rows still left at the 4.5-second mark are voted at once.</li></ul><h3 id=\"choices\">What bots pick</h3><table class=\"cmds\"><thead><tr><th>Window</th><th>Bot choice</th></tr></thead><tbody><tr><td>Game mode</td><td>Any of the 20 buttons at random, RANDOM included.</td></tr><tr><td>Map</td><td>Any map or RANDOM at random.</td></tr><tr><td>Mutators</td><td>CLEAR 5% of the time; otherwise a random timed mutator that the running mode allows and <code>sv_chaosfilter</code> does not exclude (the same draw as RANDOM). Bots never press RANDOM or INSTANT.</td></tr><tr><td>Game, server and bot options</td><td>A random option on every row.</td></tr></tbody></table><h3 id=\"counting\">How bots count</h3><ul><li>Bot votes count in the tally exactly like human votes. On a server with few humans and many bots, the bots can outvote the humans; set <code>sv_botsvote 0</code> if that is not wanted (or let players vote it away with the \"Bots Vote\" row of the <a href=\"#/p/vote-bot-options\">bot options</a>).</li><li>Bots cannot sign RTV requests and are not counted for the RTV majority, so one human with bots can start any RTV alone.</li><li>Early close and idle close wait until every bot has voted, but bots never keep a window open longer than their 4.5 seconds.</li><li>Switching <code>sv_botsvote</code> to 0 while a window is open drops the bot votes that were still pending; votes already cast stay.</li></ul>",
+   "entries": [
+    {
+     "anchor": "timing",
+     "name": "When bots vote",
+     "summary": "0.75 to 4.5 seconds after a window opens.",
+     "keywords": [
+      "delay",
+      "timing"
+     ]
+    },
+    {
+     "anchor": "choices",
+     "name": "What bots vote for",
+     "summary": "Random choices; 5% CLEAR in the mutator vote.",
+     "keywords": [
+      "random",
+      "clear"
+     ]
+    },
+    {
+     "anchor": "counting",
+     "name": "How bot votes count",
+     "summary": "Full votes, but no RTV signatures.",
+     "keywords": [
+      "majority",
+      "sv_botsvote"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-messages",
+   "title": "Vote chat messages",
+   "category": "Voting",
+   "section": "Hosting & configuration",
+   "order": 250,
+   "summary": "Every vote message from titles.txt, grouped by when it appears.",
+   "keywords": [
+    "vote messages",
+    "chat messages",
+    "titles.txt",
+    "CI_Vote",
+    "[VOTE]",
+    "not enough votes received",
+    "vote success",
+    "we need votes",
+    "all votes are in",
+    "tie breaker",
+    "leaving cvar",
+    "rtv cooldown is active",
+    "another rtv is in progress",
+    "is the next map",
+    "next mutators",
+    "localization",
+    "translation",
+    "waiting on one player",
+    "idle close"
+   ],
+   "html": "<p>Every vote message is a token in <code>titles.txt</code> (and its German, Russian and Spanish copies), so the text can be translated or changed without touching the code. The server sends the token; each client prints it in its own language, with a <code>[HH:MM]</code> timestamp in front. <code>%s</code> marks a value filled in by the game. Search for a line you saw in chat to find out what triggered it.</p><h3 id=\"msg-rtv\">RTV requests in chat</h3><p>Printed while players sign an RTV request.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_SinglePersonGetsThe</code></td><td>[VOTE] Single person gets the vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"vote\" to rock the vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS2</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"mutators\" to vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS3</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"gamemodes\" to vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS4</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"maps\" to vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS5</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"gameoptions\" to vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS6</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"serveroptions\" to vote.</td></tr><tr><td><code>CI_Vote_WeNeedVoteS7</code></td><td>[VOTE] We need %s vote(s) in %s seconds. Others, type \"botoptions\" to vote.</td></tr><tr><td><code>CI_Vote_Voted</code></td><td>[VOTE] %s voted (%s / %s)</td></tr><tr><td><code>CI_Vote_VoteSuccess</code></td><td>[VOTE] Vote success!</td></tr><tr><td><code>CI_Vote_GamemodesVoteSuccess</code></td><td>[VOTE] Gamemodes vote success!</td></tr><tr><td><code>CI_Vote_MapsVoteSuccess</code></td><td>[VOTE] Maps vote success!</td></tr><tr><td><code>CI_Vote_MutatorVoteSuccess</code></td><td>[VOTE] Mutator vote success!</td></tr><tr><td><code>CI_Vote_GameOptionsVoteSuccess</code></td><td>[VOTE] Game-options vote success!</td></tr><tr><td><code>CI_Vote_ServerOptionsVoteSuccess</code></td><td>[VOTE] Server-options vote success!</td></tr><tr><td><code>CI_Vote_BotOptionsVoteSuccess</code></td><td>[VOTE] Bot-options vote success!</td></tr></tbody></table><h3 id=\"msg-refused\">RTV refused</h3><p>Sent only to the player whose RTV could not start.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_RtvIsOnlyAvailable</code></td><td>[VOTE] RTV is only available during a match. Use the end of game votes.</td></tr><tr><td><code>CI_Vote_AnotherRtvIsIn</code></td><td>[VOTE] Another RTV is in progress (%s). Wait %s second(s) before starting another.</td></tr><tr><td><code>CI_Vote_AnotherRtvIsIn2</code></td><td>[VOTE] Another RTV is in progress (%s vote open). Wait %s second(s) before starting another.</td></tr><tr><td><code>CI_Vote_RtvCooldownIsActive</code></td><td>[VOTE] RTV cooldown is active after %s. Wait %s second(s) before starting another.</td></tr><tr><td><code>CI_Vote_BotOptionsCanOnly</code></td><td>[VOTE] Bot options can only be voted on during a match.</td></tr><tr><td><code>CI_Vote_NoMapsAvailableTo</code></td><td>[VOTE] No maps available to vote on.</td></tr><tr><td><code>CI_Vote_NoGameOptionsAvailable</code></td><td>[VOTE] No game options available for the current mode.</td></tr><tr><td><code>CI_Vote_NoServerOptionsAvailable</code></td><td>[VOTE] No server options available.</td></tr><tr><td><code>CI_Vote_NoBotOptionsAvailable</code></td><td>[VOTE] No bot options available.</td></tr></tbody></table><h3 id=\"msg-cast\">Casting a vote</h3><p>Replies to your own vote commands.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_YouVotedForWaiting</code></td><td>[VOTE] You voted for \"%s\". Waiting for others to tally vote.</td></tr><tr><td><code>CI_Vote_YouVotedOn</code></td><td>[VOTE] You voted \"%s\" on %s.</td></tr><tr><td><code>CI_Vote_NoGameOptionsVote</code></td><td>[VOTE] No game-options vote is currently open.</td></tr><tr><td><code>CI_Vote_NoServerOptionsVote</code></td><td>[VOTE] No server-options vote is currently open.</td></tr><tr><td><code>CI_Vote_NoBotOptionsVote</code></td><td>[VOTE] No bot-options vote is currently open.</td></tr><tr><td><code>CI_Vote_AllVotesAreIn</code></td><td>[VOTE] All votes are in. Closing the vote early.</td></tr><tr><td><code>CI_Vote_IdleClose</code></td><td>[VOTE] Waiting on one player. The vote closes after %s seconds without a new vote.</td></tr></tbody></table><h3 id=\"msg-endgame\">End-of-game results</h3><p>Announced when an end-of-game window closes.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_NotEnoughVotesReceived</code></td><td>[VOTE] Not enough votes received for gameplay.</td></tr><tr><td><code>CI_Vote_RandomizingGameplayMode</code></td><td>[VOTE] Randomizing gameplay mode...</td></tr><tr><td><code>CI_Vote_IsTheNextGameplay</code></td><td>[VOTE] %s is the next gameplay mode with %s votes!</td></tr><tr><td><code>CI_Vote_NoGameOptionsTo</code></td><td>[VOTE] No game options to vote on for current mode.</td></tr><tr><td><code>CI_Vote_NoServerOptionsTo</code></td><td>[VOTE] No server options to vote on.</td></tr><tr><td><code>CI_Vote_ClearWinsWithVotes</code></td><td>[VOTE] CLEAR wins with %s votes. No mutators next map.</td></tr><tr><td><code>CI_Vote_NotEnoughVotesReceived2</code></td><td>[VOTE] Not enough votes received for mutators.</td></tr><tr><td><code>CI_Vote_RandomizingMutatorMode1</code></td><td>[VOTE] Randomizing mutator mode #1...</td></tr><tr><td><code>CI_Vote_RandomizingMutatorMode2</code></td><td>[VOTE] Randomizing mutator mode #2...</td></tr><tr><td><code>CI_Vote_RandomizingMutatorMode3</code></td><td>[VOTE] Randomizing mutator mode #3...</td></tr><tr><td><code>CI_Vote_AndAreTheNext</code></td><td>[VOTE] \"%s\", \"%s\" and \"%s\" are the next mutators!</td></tr><tr><td><code>CI_Vote_AndAreTheNext2</code></td><td>[VOTE] \"%s\" and \"%s\" are the next mutators!</td></tr><tr><td><code>CI_Vote_IsTheNextMutator</code></td><td>[VOTE] \"%s\" is the next mutator with %s votes!</td></tr><tr><td><code>CI_Vote_InstantMutatorsEnabledFor</code></td><td>[VOTE] INSTANT MUTATORS enabled for next map.</td></tr><tr><td><code>CI_Vote_NoMutatorSelectedFor</code></td><td>[VOTE] No mutator selected for next map.</td></tr><tr><td><code>CI_Vote_NotEnoughVotesReceived3</code></td><td>[VOTE] Not enough votes received for next map. Using mapcycle.txt.</td></tr><tr><td><code>CI_Vote_RandomizingMap</code></td><td>[VOTE] Randomizing map...</td></tr><tr><td><code>CI_Vote_IsTheNextMap</code></td><td>[VOTE] %s is the next map with %s votes!</td></tr></tbody></table><h3 id=\"msg-rtvresult\">RTV results</h3><p>Announced when an RTV window closes.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_NotEnoughVotesReceived4</code></td><td>[VOTE] Not enough votes received for gameplay RTV.</td></tr><tr><td><code>CI_Vote_RtvSuccessGameplayMode</code></td><td>[VOTE] RTV success! Gameplay mode changing to %s. Ending game to intermission...</td></tr><tr><td><code>CI_Vote_NotEnoughVotesReceived5</code></td><td>[VOTE] Not enough votes received for maps RTV.</td></tr><tr><td><code>CI_Vote_RtvSuccessMapChanging</code></td><td>[VOTE] RTV success! Map changing to %s. Ending game to intermission...</td></tr><tr><td><code>CI_Vote_ClearWinsWithVotes2</code></td><td>[VOTE] CLEAR wins with %s votes. No mutators, please!</td></tr><tr><td><code>CI_Vote_AndAreTheNew</code></td><td>[VOTE] \"%s\", \"%s\" and \"%s\" are the new mutators!</td></tr><tr><td><code>CI_Vote_AndAreTheNew2</code></td><td>[VOTE] \"%s\" and \"%s\" are the new mutators!</td></tr><tr><td><code>CI_Vote_IsTheNewMutator</code></td><td>[VOTE] \"%s\" is the new mutator!</td></tr><tr><td><code>CI_Vote_NoMutatorSelected</code></td><td>[VOTE] No mutator selected.</td></tr><tr><td><code>CI_Vote_InstantMutatorsEnabled</code></td><td>[VOTE] INSTANT MUTATORS enabled.</td></tr></tbody></table><h3 id=\"msg-options\">Option row results</h3><p>One line per row of a game, server or bot options vote.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_Vote_Result</code></td><td>[VOTE] %s: %s</td></tr><tr><td><code>CI_Vote_ResultTie</code></td><td>[VOTE] %s: %s (tie breaker)</td></tr><tr><td><code>CI_Vote_NoVotesOnLeaving</code></td><td>[VOTE] No votes on %s, leaving cvar.</td></tr><tr><td><code>CI_Vote_InternalErrorApplyingValue</code></td><td>[VOTE] internal error applying %s, value rejected.</td></tr><tr><td><code>CI_Vote_CvarGoneSkipped</code></td><td>[VOTE] %s: cvar gone, skipped.</td></tr></tbody></table><h3 id=\"msg-window\">Window texts</h3><p>Headers and placeholders drawn in the vote windows.</p><table class=\"cmds\"><thead><tr><th>Token</th><th>Text (English)</th></tr></thead><tbody><tr><td><code>CI_VoteHdr</code></td><td>%s | Your Vote: %s | Time Left: %s</td></tr><tr><td><code>CI_VoteHdr_For</code></td><td>%s for %s | Your Vote: %s | Time Left: %s</td></tr><tr><td><code>CI_VoteHdr_Game</code></td><td>Game Options for %s | Items: %s | Time Left: %s</td></tr><tr><td><code>CI_VoteHdr_Server</code></td><td>Server Options for %s | Items: %s | Time Left: %s</td></tr><tr><td><code>CI_VoteHdr_Bot</code></td><td>Bot Options for %s | Items: %s | Time Left: %s</td></tr><tr><td><code>CI_Vote_None</code></td><td>None</td></tr><tr><td><code>CI_Vote_WaitGame</code></td><td>Waiting for game-options manifest...</td></tr><tr><td><code>CI_Vote_WaitServer</code></td><td>Waiting for server-options manifest...</td></tr><tr><td><code>CI_Vote_WaitBot</code></td><td>Waiting for bot-options manifest...</td></tr><tr><td><code>CI_Vote_NoModeDesc</code></td><td>Gamemode description not available.</td></tr></tbody></table><p>The window titles <code>Title_VoteGameplay</code> (\"VOTE GAMEMODE\"), <code>Title_VoteMap</code> (\"VOTE MAP\") and <code>Title_VoteMutator</code> (\"VOTE MUTATOR\") and the mutator descriptions <code>CI_MD_&lt;name&gt;</code> are in the same file.</p>",
+   "entries": [
+    {
+     "anchor": "msg-rtv",
+     "name": "Vote messages: RTV requests in chat",
+     "summary": "Printed while players sign an RTV request.",
+     "keywords": [
+      "rtv requests in chat"
+     ]
+    },
+    {
+     "anchor": "msg-refused",
+     "name": "Vote messages: RTV refused",
+     "summary": "Sent only to the player whose RTV could not start.",
+     "keywords": [
+      "rtv refused"
+     ]
+    },
+    {
+     "anchor": "msg-cast",
+     "name": "Vote messages: Casting a vote",
+     "summary": "Replies to your own vote commands.",
+     "keywords": [
+      "casting a vote"
+     ]
+    },
+    {
+     "anchor": "msg-endgame",
+     "name": "Vote messages: End-of-game results",
+     "summary": "Announced when an end-of-game window closes.",
+     "keywords": [
+      "end-of-game results"
+     ]
+    },
+    {
+     "anchor": "msg-rtvresult",
+     "name": "Vote messages: RTV results",
+     "summary": "Announced when an RTV window closes.",
+     "keywords": [
+      "rtv results"
+     ]
+    },
+    {
+     "anchor": "msg-options",
+     "name": "Vote messages: Option row results",
+     "summary": "One line per row of a game, server or bot options vote.",
+     "keywords": [
+      "option row results"
+     ]
+    },
+    {
+     "anchor": "msg-window",
+     "name": "Vote messages: Window texts",
+     "summary": "Headers and placeholders drawn in the vote windows.",
+     "keywords": [
+      "window texts"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-networking",
+   "title": "How vote data reaches clients",
+   "category": "Voting",
+   "section": "Under the hood",
+   "order": 260,
+   "summary": "Map list and option manifests: paced streaming, the 188-byte wire budget, revisions, resends and the vote user messages.",
+   "keywords": [
+    "manifest",
+    "networking",
+    "user message",
+    "wire budget",
+    "192 bytes",
+    "188 bytes",
+    "chunk",
+    "MapList",
+    "GameOpts",
+    "SrvOpts",
+    "BotOpts",
+    "VoteOpts",
+    "VoteFor",
+    "VOptFor",
+    "revision",
+    "resend",
+    "MANIFEST_STREAM_INTERVAL",
+    "BOT_OPTIONS_SEND_DELAY",
+    "PumpClientManifestSends",
+    "reliable channel",
+    "overflow"
+   ],
+   "html": "<p>The vote windows need data the client does not ship with: the server's map list and the three option lists. The server sends them as <strong>manifests</strong>, chunked user messages, to every human player who connects, and the windows are opened and closed with small messages that carry only numbers. This page is for server operators and modders; the code is in <code>dlls/multiplay_gamerules.cpp</code> (<code>PumpClientManifestSends</code>, <code>WriteGlobalOptionsChunk</code>) and <code>cl_dll/vgui_TeamFortressViewport.cpp</code> (<code>MsgFunc_MapList</code>, <code>MsgFunc_GameOpts</code>, ...).</p><h3 id=\"pacing\">Streaming at connect</h3><ul><li>On every <code>InitHUD</code> (each connection and level change) a human player is queued for all four manifests.</li><li>Each player gets at most one chunk every 0.1 seconds (<code>MANIFEST_STREAM_INTERVAL</code>), and only one manifest streams at a time, in this order: map list, game options, server options, bot options. This keeps a connecting player's reliable channel from overflowing.</li><li>The bot options manifest waits until 5 seconds after <code>InitHUD</code> (<code>BOT_OPTIONS_SEND_DELAY</code>), since it is only needed for an RTV; a bot options vote that opens earlier releases it at once.</li><li>Bots get nothing. A player who disconnects is dropped from the queue.</li></ul><h3 id=\"budget\">Wire budget</h3><p>A Half-Life user message carries at most 192 bytes. The option manifests fill each chunk up to 188 bytes (<code>GAME_OPTIONS_CHUNK_BUDGET_BYTES</code> = 192 - 4) with as many whole rows as fit after a 5-byte header. A row that cannot fit in a chunk on its own is rejected when the file is read (\"serialized size N exceeds 188-byte message budget, skipped\"). A row's size is the length of each string plus one (game tag for game options only, cvar, title, every label and every value) plus two bytes (restart flag, option count). The biggest shipped row takes 98 of the 188 bytes. The map list sends 4 maps per chunk.</p><h3 id=\"layout\">Chunk layouts</h3><table class=\"cmds\"><thead><tr><th>Message</th><th>Layout</th></tr></thead><tbody><tr><td><code>MapList</code></td><td>BYTE seq, BYTE isLast, BYTE total, BYTE count; then per map: BYTE size, STRING name</td></tr><tr><td><code>GameOpts</code></td><td>BYTE revision, BYTE seq, BYTE isLast, BYTE total, BYTE count; per row: STRING game, STRING cvar, STRING title, BYTE restart, BYTE options; per option: STRING label, STRING value</td></tr><tr><td><code>SrvOpts</code>, <code>BotOpts</code></td><td>as GameOpts, without the game string</td></tr></tbody></table><p>The client keeps only the titles, labels, game tags and restart flags; cvar names and values are read and thrown away. Votes are sent back as row and option numbers, which the server turns into cvar values itself.</p><h3 id=\"revision\">Revisions and resends</h3><p>Every option manifest carries a revision byte that goes up each time the server parses the file (normally once per server run, so it is usually 1). Every chunk repeats it. The client:</p><ul><li>throws a half-received list away and sends <code>*_resend</code> when a chunk arrives with a different revision;</li><li>when a window opens with a revision it does not have (or before the list is complete), sends <code>*_resend</code> once and shows the \"Waiting for ... manifest...\" placeholder. The bot options window fills itself in when the list arrives; the game and server options windows build their rows only when they open.</li></ul><p>Before it opens a game or server options window, the server also restarts the stream for every player whose last complete manifest has an old revision.</p><h3 id=\"messages\">Vote user messages</h3><table class=\"cmds\"><thead><tr><th>Message</th><th>Size</th><th>Content</th></tr></thead><tbody><tr><td><code>VoteGame</code></td><td>1</td><td>BYTE timer (0 closes) - opens the game mode window</td></tr><tr><td><code>VoteMap</code></td><td>var</td><td>BYTE timer, BYTE mode - opens the map window</td></tr><tr><td><code>VoteMutator</code></td><td>var</td><td>BYTE timer, BYTE mode - opens the mutator window</td></tr><tr><td><code>VoteOpts</code>, <code>VoteSrvOp</code>, <code>VoteBotOp</code></td><td>var</td><td>BYTE revision, BYTE timer, BYTE count, count x BYTE row index, BYTE mode, BYTE flags (bit 0: close the window 2 s after the local player has voted every row, used for RTV)</td></tr><tr><td><code>VoteFor</code></td><td>3</td><td>BYTE player, SHORT choice - one player's pick in a single-pick window</td></tr><tr><td><code>VOptFor</code>, <code>SOptFor</code>, <code>BOptFor</code></td><td>3</td><td>BYTE player, BYTE row, BYTE option (both 1-based)</td></tr><tr><td><code>MapList</code>, <code>GameOpts</code>, <code>SrvOpts</code>, <code>BotOpts</code></td><td>var</td><td>the manifests above</td></tr></tbody></table><p>All are registered in <code>LinkUserMessages()</code> (<code>dlls/player.cpp</code>). Sounds use the shared <code>PlayCSound</code> message (<code>gmsgPlayClientSound</code>). The timer is a byte, hence the 255-second ceiling for <code>mp_voting</code>.</p><h3 id=\"client-limits\">Client-side limits</h3><p>The client holds up to 128 maps plus RANDOM (<code>MAX_CLIENT_MAPS</code> 129), 64 game option rows, 64 server option rows and 16 bot option rows, each with up to 5 options: the same caps as the server.</p>",
+   "entries": [
+    {
+     "anchor": "pacing",
+     "name": "Manifest streaming at connect",
+     "summary": "One chunk per 0.1 s, one manifest at a time.",
+     "keywords": [
+      "pacing",
+      "connect"
+     ]
+    },
+    {
+     "anchor": "budget",
+     "name": "Option row wire budget",
+     "summary": "188 bytes per chunk; oversized rows rejected.",
+     "keywords": [
+      "budget",
+      "188"
+     ]
+    },
+    {
+     "anchor": "layout",
+     "name": "Manifest chunk layouts",
+     "summary": "MapList, GameOpts, SrvOpts, BotOpts.",
+     "keywords": [
+      "layout"
+     ]
+    },
+    {
+     "anchor": "revision",
+     "name": "Manifest revisions and resends",
+     "summary": "Revision byte and automatic resend.",
+     "keywords": [
+      "revision",
+      "resend"
+     ]
+    },
+    {
+     "anchor": "messages",
+     "name": "Vote user messages",
+     "summary": "Every vote message and its content.",
+     "keywords": [
+      "VoteGame",
+      "VoteMap",
+      "VoteMutator"
+     ]
+    },
+    {
+     "anchor": "client-limits",
+     "name": "Client-side vote limits",
+     "summary": "128 maps, 64/64/16 rows.",
+     "keywords": [
+      "limits"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vote-quirks",
+   "title": "Voting quirks and troubleshooting",
+   "category": "Voting",
+   "section": "Under the hood",
+   "order": 270,
+   "summary": "Known oddities of the v1.3 vote code and fixes for common voting problems.",
+   "keywords": [
+    "quirks",
+    "bugs",
+    "troubleshooting",
+    "teamplay vote",
+    "substring",
+    "devoted",
+    "player name",
+    "hot reload",
+    "reload",
+    "cooldown",
+    "mutator rtv clears",
+    "tie",
+    "tie breaker",
+    "mp_randomgamemodes",
+    "listenserver.cfg",
+    "mode cfg",
+    "waiting for manifest",
+    "vote not working",
+    "no vote",
+    "problems",
+    "idle close",
+    "mp_voteidleclose"
+   ],
+   "html": "<p>Oddities of the v1.3 voting code worth knowing, followed by answers to common problems. Each is taken from the code; file references point into the SDK.</p><h3 id=\"teamplay\">Teamplay votes load Teamplay (fixed in v1.3)</h3><p>In v1.2 a TEAMPLAY win wrote <code>mp_gamemode 0</code>, which the next map read as mode index 0 (ffa), so the vote loaded Free For All. v1.3 writes <code>mp_gamemode teamplay</code>, and the vote works as expected (see the <a href=\"#/p/vote-game-mode/teamplay-result\">game mode vote</a>).</p><h3 id=\"substring\">Keywords match anywhere in the chat line</h3><p>RTV keywords are found with a case-insensitive substring search over the whole chat line the server builds, which includes the sender's <strong>name</strong>. So:</p><ul><li>\"I am devoted to this map\" contains <code>vote</code> and signs the request to end the match.</li><li>A player named \"Voter\" or \"Maps4Life\" signs the matching request with <em>every</em> chat line they send.</li><li><code>vote maps</code> signs both the end-the-match request and the map request.</li></ul><p>The time stamp and the <code>(TEAM)</code> prefix contain no keyword, so they are harmless.</p><h3 id=\"reload\">Option files are not hot-reloaded</h3><p>The comments at the top of <code>gameoptions.txt</code> and <code>serveroptions.txt</code> promise that the file is re-read at map start and whenever it is saved. The code reads each file once per server run (<code>EnsureGameOptionsList</code> only builds when nothing was loaded yet); restart the server after editing. The map list behaves the same way unless the <code>mapcyclefile</code> cvar is changed (see <a href=\"#/p/vote-map/reload\">map vote</a>).</p><h3 id=\"cycle-rules\">Map cycle rules run after a voted map</h3><p>Key/value rules after a map name in <code>mapcycle.txt</code> are executed after every level change for the rotation's next entry, even when the map vote chose another map, and the stock <code>\\size\\</code> tags become a harmless <code>size ...</code> command. See <a href=\"#/p/vote-map/cycle-rules\">map cycle rules</a>.</p><h3 id=\"cooldown\">The RTV cooldown starts late</h3><p>After an RTV ends, the cooldown does not start at once: the next keyword anyone types starts it and is refused, even if the last vote ended minutes ago. Set <code>mp_rtvcooldown 0</code> if that gets in the way.</p><h3 id=\"mutator-rtv\">A mutator RTV wipes the current mutators first</h3><p>The running mutators are removed when the mutator RTV window <em>opens</em>. If nobody then votes, the match carries on with no mutators at all.</p><h3 id=\"mutator-filter\">Disallowed mutators in the window</h3><p>The mutator window lists every votable mutator in every mode. A mutator the mode filters out can win the vote and then silently never start. RANDOM may also repeat a mutator that won on its own, and at the end of the game RANDOM checks the mode just played, not the next one.</p><h3 id=\"mutator-count\">\"... is the next mutator with N votes\" can show the wrong N</h3><p>With a single winning mutator, the message prints the vote count of the top-ranked choice, which may have been INSTANT (<code>dlls/multiplay_gamerules.cpp:816</code>).</p><h3 id=\"ties\">Ties</h3><p>In the game mode and map votes, ties are broken by successive coin flips, which favours the later of three or more tied choices. In the mutator vote, equal counts are ranked by vote number, so alphabetically earlier mutators win ties and RANDOM and INSTANT lose to any mutator with as many votes. Option rows pick evenly among tied options.</p><h3 id=\"overrides\">Things that undo a vote</h3><ul><li><code>mp_randomgamemodes 1</code> replaces the voted mode at map start.</li><li><code>&lt;mode&gt;.cfg</code> files (run for every mode except ffa) and, on listen servers, <code>listenserver.cfg</code> (run at every map start) are applied after the votes.</li><li>Cvars the game resets at map start, such as <code>sv_gravity</code>, cannot be changed for the next map by an end-of-game vote.</li></ul><h3 id=\"short-votes\">Short votes and the level change</h3><p>When 5 x <code>mp_voting</code> + 10 + <code>mp_chattime</code> is under 120 seconds (<code>mp_voting</code> 10-20 with the default chat time of 5, so this includes the default <code>mp_voting 15</code>), the level only changes when someone presses fire, jump, duck or use, or 120 seconds after the match ended.</p><h3 id=\"leavers\">Votes of players who left still count</h3><p>Ballots belong to player slots and are only cleared when someone new connects into the slot, so the pick of a player who voted and then disconnected stays in the tally (RTV signatures, by contrast, only count players who are still there).</p><h3 id=\"vote-anytime\">\"vote\" with no window open is ignored</h3><p>The <code>vote</code> console command is only recorded while a game mode, mutator or map window (end-of-game or RTV) is open and the number is one of its buttons. Otherwise there is no chat reply (only a line in the server's developer console) and nothing is stored, so it cannot count towards early or idle close. Changed in v1.3: v1.2 accepted any number at any time and answered \"You voted for ...\".</p><h3 id=\"waiting\">\"Waiting for game-options manifest...\" stays</h3><p>If the game or server options window opens before your copy of the list has arrived, it keeps showing the placeholder for that vote even after the list arrives (only the bot options window refreshes itself). You can still vote with <code>voteopt</code> / <code>votesrvopt</code>.</p><h3 id=\"trouble\">Troubleshooting</h3><table class=\"cmds\"><thead><tr><th>Problem</th><th>Likely cause</th></tr></thead><tbody><tr><td>No vote windows at the end of the match</td><td><code>mp_voting</code> is below 10 (or 0), or a <code>gamemodes</code>/<code>maps</code> RTV won during the match.</td></tr><tr><td>Typing <code>maps</code> does nothing</td><td><code>mp_voting</code> is 0, the match is over, or you are typing faster than one chat line per second.</td></tr><tr><td>\"RTV cooldown is active after startup\"</td><td>The first <code>mp_rtvcooldown</code> seconds of each map; wait.</td></tr><tr><td>The game options window is skipped</td><td>The mode that won has no rows in <code>gameoptions.txt</code>, or the file failed to load. Check <code>gameoptions_status</code>.</td></tr><tr><td>My new row does not appear</td><td>Restart the server; then run <code>*_status</code> and read the logged line for that row (length, characters, unregistered cvar, duplicate, wire budget).</td></tr><tr><td>A map is missing from the vote</td><td>It is not in <code>mapcycle.txt</code> (like defroster and quadfrost), is not installed on the server, or the list passed 128 maps.</td></tr><tr><td>The vote closed before I voted</td><td>Everyone else had voted, and no new vote came for <code>mp_voteidleclose</code> seconds (3 or more players). Raise it, or set it to 0 to always wait.</td></tr><tr><td>Bots always win the vote</td><td>Set <code>sv_botsvote 0</code>, or have players vote \"Bots Vote: No\" with <code>botoptions</code>.</td></tr><tr><td>The voted value was gone on the next map</td><td>A config ran at map start (<code>&lt;mode&gt;.cfg</code>, <code>listenserver.cfg</code>) or the game resets that cvar.</td></tr></tbody></table>",
+   "entries": [
+    {
+     "anchor": "teamplay",
+     "name": "Teamplay vote (fixed in v1.3)",
+     "summary": "v1.2 loaded Free For All; v1.3 loads Teamplay.",
+     "keywords": [
+      "teamplay"
+     ]
+    },
+    {
+     "anchor": "substring",
+     "name": "RTV keywords match anywhere",
+     "summary": "Names and words containing keywords sign RTVs.",
+     "keywords": [
+      "substring",
+      "name"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Option files not hot-reloaded",
+     "summary": "Restart the server after edits.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "cycle-rules",
+     "name": "Map cycle rules after a voted map",
+     "summary": "Rules still run.",
+     "keywords": [
+      "mapcycle"
+     ]
+    },
+    {
+     "anchor": "cooldown",
+     "name": "RTV cooldown starts late",
+     "summary": "Counted from the next attempt.",
+     "keywords": [
+      "cooldown"
+     ]
+    },
+    {
+     "anchor": "mutator-rtv",
+     "name": "Mutator RTV wipes mutators",
+     "summary": "Cleared when the window opens.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mutator-filter",
+     "name": "Disallowed mutators in the vote",
+     "summary": "They can win and never start.",
+     "keywords": [
+      "filter"
+     ]
+    },
+    {
+     "anchor": "mutator-count",
+     "name": "Wrong vote count in mutator message",
+     "summary": "Prints the top choice's count.",
+     "keywords": [
+      "message"
+     ]
+    },
+    {
+     "anchor": "ties",
+     "name": "Vote ties",
+     "summary": "How each vote breaks ties.",
+     "keywords": [
+      "tie"
+     ]
+    },
+    {
+     "anchor": "overrides",
+     "name": "Things that undo a vote",
+     "summary": "Random modes, configs, reset cvars.",
+     "keywords": [
+      "override"
+     ]
+    },
+    {
+     "anchor": "short-votes",
+     "name": "Short votes and the level change",
+     "summary": "Waits for a key press or 120 s.",
+     "keywords": [
+      "mp_voting",
+      "changelevel"
+     ]
+    },
+    {
+     "anchor": "leavers",
+     "name": "Votes of players who left",
+     "summary": "Still counted until the slot is reused.",
+     "keywords": [
+      "disconnect"
+     ]
+    },
+    {
+     "anchor": "vote-anytime",
+     "name": "vote with no window open",
+     "summary": "Ignored since v1.3, like out-of-range numbers.",
+     "keywords": [
+      "vote"
+     ]
+    },
+    {
+     "anchor": "waiting",
+     "name": "Waiting for manifest placeholder",
+     "summary": "Does not refill for game/server options.",
+     "keywords": [
+      "manifest"
+     ]
+    },
+    {
+     "anchor": "trouble",
+     "name": "Voting troubleshooting",
+     "summary": "Common problems and causes.",
+     "keywords": [
+      "help",
+      "problem"
+     ]
+    }
+   ]
+  }
+ ]
+}

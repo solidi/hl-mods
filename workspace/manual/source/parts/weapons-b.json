@@ -1,0 +1,1495 @@
+{
+ "part": "weapons-b",
+ "pages": [
+  {
+   "id": "weapon-glock",
+   "title": "Silenced Handgun (Glock / PPK)",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 300,
+   "summary": "The spawn pistol: semi-automatic 9mm handgun with a 17-round clip, 12 damage per shot and a screw-on silencer.",
+   "keywords": [
+    "glock",
+    "ppk",
+    "silenced handgun",
+    "handgun",
+    "pistol",
+    "9mm",
+    "weapon_glock",
+    "weapon_9mmhandgun",
+    "silencer",
+    "suppressor",
+    "CGlock",
+    "hl_wpn_glock",
+    "v_dual_handgun",
+    "handgun_bond",
+    "james bond",
+    "spawn weapon",
+    "mp_spawnweaponlist",
+    "slot 2",
+    "sidearm",
+    "underwater"
+   ],
+   "icon": "weapon_9mmhandgun",
+   "html": "<p>The <strong>Silenced Handgun</strong> (a PPK, the mod's take on Half-Life's 9mm Glock) is the pistol every player gets on spawn in a default multiplayer game. It is a quick, accurate, semi-automatic sidearm with a screw-on silencer on the secondary fire, and it is the only gun in slot 2 that still fires underwater. Pick up a second one and you get the <a href=\"#/p/weapon-dual-glock\">Dual Silencers</a>.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classnames</th><td><code>weapon_9mmhandgun</code>, alias <code>weapon_glock</code> (both become <code>weapon_9mmhandgun</code> on spawn)</td></tr><tr><th>Class / source</th><td><code>CGlock</code>, <code>dlls/wpn_shared/hl_wpn_glock.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_GLOCK</code> = 8</td></tr><tr><th>HUD slot / position</th><td>2 / 1st (<code>iSlot 1</code>, <code>iPosition 0</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max carry 250 (<code>_9MM_MAX_CARRY</code>), shared with Mag 60, SMG, MP5, chaingun</td></tr><tr><th>Clip</th><td>17 (<code>GLOCK_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>34 rounds (<code>GLOCK_DEFAULT_GIVE</code>): 17 loaded + 17 spare</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr id=\"f-damage\"><th>Damage</th><td>12 per bullet (<code>sk_plr_9mm_bullet</code>); 36 on a headshot (&times;3, <code>sk_player_head</code>)</td></tr><tr><th>Rate of fire</th><td>one shot per click, at most every 0.3 s (200 rounds/min)</td></tr><tr><th>Spread</th><td>0.03 (about a 3.4&deg; cone); 1&deg; with iron sights held</td></tr><tr><th>Range</th><td>8192 units, hitscan</td></tr><tr><th>Reload</th><td>1.5 s</td></tr><tr><th>Secondary</th><td>attach / remove silencer (2.65 s)</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-glock\">Dual Silencers</a> (<code>weapon_dual_glock</code>)</td></tr><tr><th>Auto-switch weight</th><td>11</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li><strong>On spawn:</strong> <a data-search=\"mp_spawnweaponlist\"><code>mp_spawnweaponlist</code></a> defaults to <code>weapon_9mmhandgun</code>, so in a normal multiplayer game you spawn with fists, a melee weapon (random in Free for All, the crowbar elsewhere), this pistol and 68 extra 9mm rounds (17 in the clip, 85 spare). A map's <code>game_player_equip</code> replaces this default loadout.</li><li><strong>On maps:</strong> five of the 41 stock maps place it (cold_base, drift, focus, overflow, snow_camp; 10 in all). In multiplayer, when a map-placed weapon from the \"hand\" group is picked up, the copy that respawns there is rolled at random from that group (handgun, dual glocks, Desert Eagle, dual Desert Eagles, magnum, Mag 60, dual SMGs, sawed-off, dual sawed-offs, Zapgun; a missing comma in the list means the dual Mag 60s and the SMG never come out of it), unless <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a> (a random dual) or Snowball mode (a snowball) applies.</li><li><strong>Gun Game:</strong> it is level 1, the first weapon of the ladder (<a href=\"#/p/mode-gungame\">Gun Game</a>).</li><li><strong>Single player:</strong> Half-Life's own handgun pickups and the pistol dropped by dead security guards are this weapon in <a href=\"#/p/single-player\">ice_v1_3_sp</a>.</li><li>Console (with cheats): <code>give weapon_9mmhandgun</code>; select it with <code>use weapon_9mmhandgun</code> (<code>use weapon_glock</code> does <em>not</em> work, because the entity is renamed).</li><li>It is not in the list used by <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a> / the randomweapon mutator, but the instant mutators <code>randomweapon</code> and <code>roulette</code> can roll it.</li></ul><h3 id=\"primary\">Primary fire: shoot</h3><p>One 9mm bullet per click. The gun is semi-automatic: holding the button fires once; click again for the next shot (0.3 s minimum between shots). The view kicks 2&ndash;4&deg; up, sideways and in roll. When the last round leaves the clip, the \"last shot\" animation plays and, with no spare ammo, the HEV suit says you are out of ammo. Dry-firing clicks every 0.2 s; with spare ammo and no buttons held the pistol reloads by itself.</p><p>Unlike every other gun in slot 2, the handgun has <strong>no underwater check</strong>: it keeps firing when you are fully submerged.</p><h3 id=\"silencer\">Secondary fire: silencer</h3><p>Press attack2 to screw the silencer on (or off). The pistol dips out of view (the <code>HOLSTER_BOND</code> animation, with the <code>handgun_bond.wav</code> cue), comes back 2.5 s later with or without the silencer, and you cannot shoot for 2.65 s. The state flips the moment you press the button.</p><ul><li><strong>Silenced:</strong> plays <code>handgun_silenced.wav</code>, a dim muzzle flash and a quiet \"gun volume\" (200 instead of 600) for monsters' hearing. Damage, spread and rate are unchanged.</li><li>The silencer is a body group of the view model (body 9). A full redraw (switching away and back) <strong>removes the silencer</strong>; a \"low-key\" redraw after a kick, punch or other off-hand move keeps it.</li><li>The first time you draw the pistol a pro tip says \"Use secondary attack to attach a silencer\".</li></ul><h3 id=\"iron-sights\">Iron sights</h3><p>Holding <a href=\"#/p/iron-sights\">+ironsight</a> (<kbd>I</kbd>) tightens the spread to a 1&deg; cone on the server and stops idle animations. There is no aim-down-sights view for this pistol, though: its view model is <code>v_dual_handgun.mdl</code>, and the client skips every <code>v_dual_*</code> model when it moves the gun to the sights (<code>V_IronSight</code> in <code>cl_dll/view.cpp</code>). You get the accuracy without the zoom.</p><h3 id=\"reload\">Reload and ammo</h3><p>Reload takes 1.5 s whether the clip is empty or not (one animation for both). 9mm ammo comes from <a data-search=\"ammo_9mmclip\"><code>ammo_9mmclip</code></a> / <code>ammo_glockclip</code> (17 rounds), <a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a> (50) and <code>ammo_9mmbox</code> (200), and from any 9mm weapon you walk over while you already carry it.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>Walking over a second handgun while you hold one gives you <a href=\"#/p/weapon-dual-glock\">Dual Silencers</a> and selects them. Press <kbd>N</kbd> (<code>impulse 205</code>) to swap between the single pistol and the duals; it does nothing if you do not own the duals. Unlike the Desert Eagle or the SMG, picking up the second handgun does not print the \"You picked up a dual weapon\" hint. The <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator also hands you the duals.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the handgun as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 1 (of 49). Weapons there come with four times their default ammo (136 rounds).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong> and <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>: you can't have it (Instagib allows only fists, Zapgun and hornet gun; Snowball turns weapons on the map into snowballs or ammo runes).</li><li><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: singles can't be given and are replaced by random duals on the map; the default spawn pistol is therefore refused.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> also triples the silencer toggle: three toggles in 0.3 s, so the silencer still ends up flipped.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: every <code>sk_plr_*</code> bullet value becomes 900, so any hit kills; view models switch to the gold skin.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-9mm-bullet\"><td><code>sk_plr_9mm_bullet1/2/3</code></td><td>12 (skill.cfg)</td><td>number</td><td>Damage per bullet for each skill level (registered as 0; <code>skill.cfg</code> sets 12).</td></tr><tr id=\"cvar-sk-player-head\"><td><code>sk_player_head1/2/3</code></td><td>3 (skill.cfg)</td><td>multiplier</td><td>Headshot multiplier for players (registered default 2; <code>skill.cfg</code> sets 3). Chest, stomach, arms and legs are 1.</td></tr><tr id=\"cvar-mp-spawnweaponlist\"><td><a data-search=\"mp_spawnweaponlist\"><code>mp_spawnweaponlist</code></a></td><td><code>weapon_9mmhandgun</code></td><td>semicolon list</td><td>Weapons given on spawn. Remove the handgun from it to spawn without a pistol.</td></tr><tr id=\"cvar-sv-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0&ndash;2</td><td>1 = infinite clip and reserve, 2 = infinite reserve.</td></tr><tr id=\"cvar-sv-disallowlist\"><td><a data-search=\"sv_disallowlist\"><code>sv_disallowlist</code></a></td><td>(empty)</td><td>text</td><td>Classnames that can't be given, e.g. <code>weapon_9mmhandgun</code>.</td></tr><tr id=\"cvar-cl-gunsmoke\"><td><a data-search=\"cl_gunsmoke\"><code>cl_gunsmoke</code></a></td><td>1</td><td>0/1</td><td>Client: muzzle smoke puffs.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_dual_handgun.mdl</code>, shared with the Dual Silencers: the single pistol shows only the right gun (body 0, or 9 with the silencer). HD version in <code>ice_v1_3_hd/models/</code>. 30 skin families (6 weapon skins &times; 5 sleeves) chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> and <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>.</li><li>World model <code>w_weapons.mdl</code> body 7, player model <code>p_weapons.mdl</code>; third-person animation set \"onehanded\".</li><li>It is the only slot-2 weapon flagged single-handed (<code>ITEM_FLAG_SINGLE_HAND</code>): force grab works without putting it away, the off-hand punch ignores its fire timer, off-hand grenades show the throwing hand, blast hits raise your off hand, and with auto-taunt on you taunt after a kill when nobody else is within 1024 units.</li><li>HUD list <code>sprites/weapon_9mmhandgun.txt</code> (pak0): weapon picture from <code>640hud1</code>/<code>640hud4</code> at 0,45 (170&times;45), ammo icon from <code>640hud7</code>. Kill-feed icon <code>d_9mmhandgun</code>.</li><li>Names: \"Silenced Handgun\" in the HUD pickup title, the GoldenEye-style scoreboard and the key-binding menu (<code>#Ice_PPK</code>).</li></ul><h3 id=\"sounds\">Sounds and voice-overs</h3><ul><li><code>handgun.wav</code> / <code>handgun_silenced.wav</code>: shots (pitch 98&ndash;101).</li><li><code>handgun_selected.wav</code>: announcer line on draw; <code>handgun_bond.wav</code>: the silencer cue (the PPK is James Bond's pistol). Both are model events, muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0; with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code> the HEV-voiced <code>sound/hev/handgun_selected.wav</code> plays instead.</li><li><code>default_draw.wav</code> on draw; Half-Life's <code>items/9mmclip1.wav</code> and <code>9mmclip2.wav</code> during the reload.</li><li>The spectators' \"Surprise me\" button can play <code>handgun_selected.wav</code> too.</li></ul><h3 id=\"bots\">How bots use it</h3><p>In Grave Bot's source (a separate repository) the handgun is <code>VALVE_WEAPON_GLOCK</code> with priority 9 (the lowest of slot 2; lower numbers are preferred), usable at any range and underwater. Bots fire the primary 70% of the time and the secondary 30% of the time within 256 units, which for this pistol means they fiddle with the silencer at close range. They wait 0.2 s (plus a skill-based random delay) between shots and treat a reload as 1.5 s.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked with <code>LINK_ENTITY_TO_CLASS</code> only when <code>SILENCER</code> is defined (it is, in both project files). <code>Spawn()</code> renames the entity to <code>weapon_9mmhandgun</code> (\"hack to allow for old names\"), so <code>pszName</code> and the HUD list are always <code>weapon_9mmhandgun</code>.</li><li>The silencer state is stored in <code>m_chargeReady</code> (0 or 9 = view-model body) and sent to the client in <code>iuser1</code>; <code>HUD_WeaponsPostThink</code> forces body 9 when it re-syncs animations.</li><li>Client prediction: <code>g_Glock</code> in <code>cl_dll/hl/hl_weapons.cpp</code>. Event <code>events/glock1.sc</code> (Half-Life's file) &rarr; <code>EV_FireGlock1</code> in <code>cl_dll/ev_hldm.cpp</code>: <code>bparam1</code> = last round, <code>bparam2</code> = silenced (picks the sound).</li><li><code>ammo_glockclip</code> / <code>ammo_9mmclip</code> (<code>CGlockAmmo</code>) live in the same file.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>No visual iron sights (see above), although the Beta 1 changelog lists the PPK as iron-sight capable. The view model's first two attachments also sit at the origin, so it could not aim down the sights even without the <code>v_dual_</code> exclusion.</li><li><code>Reload()</code> calls <code>DefaultReload</code> with identical arguments in both branches of its empty/non-empty test.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Tap, don't hold: the click rate is the limit, and a steady 3 clicks per second with headshots is 108 damage per second.</li><li>Hold <kbd>I</kbd> while shooting at range for the 1&deg; cone.</li><li>Fit the silencer before a fight, not during it: 2.65 s without shooting is a long time in Cold Ice.</li><li>Underwater, this is the gun to switch to.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Handgun classnames",
+     "summary": "weapon_9mmhandgun and its alias weapon_glock.",
+     "keywords": [
+      "weapon_glock",
+      "weapon_9mmhandgun"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Handgun damage",
+     "summary": "12 per bullet, 36 on a headshot.",
+     "keywords": [
+      "sk_plr_9mm_bullet",
+      "damage"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the handgun",
+     "summary": "Spawn loadout, maps, Gun Game level 1, give and use commands.",
+     "keywords": [
+      "spawn",
+      "give",
+      "use"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Handgun: primary fire",
+     "summary": "Semi-automatic 9mm shot every 0.3 s; fires underwater.",
+     "keywords": [
+      "fire",
+      "semi-auto"
+     ]
+    },
+    {
+     "anchor": "silencer",
+     "name": "Handgun: silencer (secondary fire)",
+     "summary": "Attach or remove the silencer; quieter, dimmer shots.",
+     "keywords": [
+      "silencer",
+      "attack2",
+      "suppressor"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Handgun: iron sights",
+     "summary": "1 degree spread with +ironsight, but no aim-down-sights view.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Handgun: reload and ammo",
+     "summary": "1.5 s reload; 9mm pickups.",
+     "keywords": [
+      "reload",
+      "ammo_9mmclip",
+      "ammo_glockclip"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Handgun: Dual Silencers (impulse 205)",
+     "summary": "Second pickup gives the duals; impulse 205 swaps.",
+     "keywords": [
+      "impulse 205",
+      "dual glock",
+      "weapon_dual_glock"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Handgun: throwing it (impulse 216)",
+     "summary": "Thrown pistol explodes after 2 s for 100 damage.",
+     "keywords": [
+      "impulse 216",
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Handgun in game modes and mutators",
+     "summary": "Gun Game, Instagib, Snowball, dualsonly, goldenguns, triplebang and more.",
+     "keywords": [
+      "goldenguns",
+      "triplebang",
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Handgun cvars",
+     "summary": "Skill damage cvars, spawn list, infinite ammo.",
+     "keywords": [
+      "sk_plr_9mm_bullet",
+      "mp_spawnweaponlist"
+     ]
+    },
+    {
+     "anchor": "cvar-mp-spawnweaponlist",
+     "name": "mp_spawnweaponlist and the handgun",
+     "summary": "Default spawn list contains weapon_9mmhandgun.",
+     "keywords": [
+      "mp_spawnweaponlist"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Handgun models, skins and HUD",
+     "summary": "v_dual_handgun.mdl, single-handed flag, HUD list weapon_9mmhandgun.txt.",
+     "keywords": [
+      "cl_weaponmodel",
+      "weapon_9mmhandgun.txt",
+      "single hand"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Handgun sounds",
+     "summary": "handgun.wav, handgun_silenced.wav, handgun_selected.wav, handgun_bond.wav.",
+     "keywords": [
+      "handgun.wav",
+      "handgun_silenced.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the handgun",
+     "summary": "Grave Bot priority 9, toggles the silencer at close range.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Handgun for modders",
+     "summary": "CGlock source, m_chargeReady silencer body, events/glock1.sc.",
+     "keywords": [
+      "EV_FireGlock1",
+      "glock1.sc",
+      "m_chargeReady"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Handgun bugs and oddities",
+     "summary": "No visual iron sights; duplicate reload branch.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Handgun tips",
+     "summary": "Click rate, iron sights, when to fit the silencer.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-python",
+   "title": "44 Magnum Revolver (Python / .357)",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 310,
+   "summary": "Six-shot .357 revolver: 40 damage per shot, 120 on a headshot, laser-sight scope body and 40-degree zoom in multiplayer.",
+   "keywords": [
+    "python",
+    "357",
+    ".357",
+    "magnum",
+    "44 magnum",
+    "revolver",
+    "weapon_357",
+    "weapon_python",
+    "CPython",
+    "zoom",
+    "scope",
+    "laser sight",
+    "v_357",
+    "pistol",
+    "sk_plr_357_bullet",
+    "slot 2",
+    "revolver_fire"
+   ],
+   "icon": "weapon_357",
+   "html": "<p>The <strong>44 Magnum Revolver</strong> is Cold Ice's version of Half-Life's .357 Python: six rounds, 40 damage each, a laser-sight/scope body group in multiplayer and a zoom on the secondary fire. One headshot (120) kills an unarmoured player. It has no dual version.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classnames</th><td><code>weapon_357</code>, alias <code>weapon_python</code> (both become <code>weapon_357</code> on spawn)</td></tr><tr><th>Class / source</th><td><code>CPython</code>, <code>dlls/python.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_PYTHON</code> = 9</td></tr><tr><th>HUD slot / position</th><td>2 / 2nd (<code>iSlot 1</code>, <code>iPosition 1</code>)</td></tr><tr><th>Ammo</th><td><code>357</code>, max carry 250 (<code>_357_MAX_CARRY</code>), shared with the Desert Eagles and the sniper rifle</td></tr><tr><th>Clip</th><td>6 (<code>PYTHON_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>12 rounds (<code>PYTHON_DEFAULT_GIVE</code>): 6 loaded + 6 spare</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr id=\"f-damage\"><th>Damage</th><td>40 per bullet (<code>sk_plr_357_bullet</code>); 120 on a headshot</td></tr><tr><th>Rate of fire</th><td>one shot per click, at most every 0.3 s</td></tr><tr><th>Spread</th><td>3&deg; cone; 1&deg; with iron sights held</td></tr><tr><th>Range</th><td>8192 units, hitscan</td></tr><tr><th>Reload</th><td>2.4 s</td></tr><tr><th>Secondary</th><td>zoom to a 40&deg; field of view (multiplayer only)</td></tr><tr><th>Dual version</th><td>none</td></tr><tr><th>Auto-switch weight</th><td>12</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li><strong>On maps:</strong> the most common slot-2 weapon by far: 37 of the 41 stock maps place <code>weapon_357</code> (73 in total), and overflow also has one <code>weapon_python</code>. Because <code>Spawn()</code> renames the entity to <code>weapon_357</code> while the respawn randomizer's \"hand\" list looks for <code>weapon_python</code>, a picked-up magnum always respawns as a magnum (other hand weapons can still roll into a magnum).</li><li><a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a> / the randomweapon mutator and the instant mutators <code>randomweapon</code> and <code>roulette</code> can hand it out.</li><li><strong>Gun Game:</strong> level 5.</li><li>Console: <code>give weapon_357</code>; select with <code>use weapon_357</code> (<code>use weapon_python</code> does not work).</li></ul><h3 id=\"primary\">Primary fire: shoot</h3><p>One .357 bullet per click, semi-automatic, 0.3 s minimum between shots, with a big 10&ndash;15&deg; view kick. It does not fire underwater (empty click). With an empty clip, a fresh click starts the reload; holding the trigger on empty plays <code>weapons/357_cock1.wav</code>.</p><h3 id=\"zoom\">Secondary fire: zoom</h3><p>In multiplayer, attack2 toggles a zoom to a 40&deg; field of view (0.5 s between toggles). Reloading or putting the gun away cancels it. In single player the secondary does nothing and the laser/scope body group is hidden. While zoomed, the random rocket/grenade/snowball throws of the <a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a> mutators are suppressed.</p><h3 id=\"iron-sights\">Iron sights</h3><p>Holding <a href=\"#/p/iron-sights\">+ironsight</a> tightens the spread from 3&deg; to 1&deg; and brings the revolver up to the sights (the view model has the iron-sight attachments). The first time you draw the magnum a pro tip reminds you: \"Use ironsights, press I or bind +ironsight\".</p><h3 id=\"reload\">Reload and ammo</h3><p>Reload takes 2.4 s and refills all six chambers. .357 rounds come from <a data-search=\"ammo_357\"><code>ammo_357</code></a> (6 rounds) and from Desert Eagles or sniper rifles you walk over.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>There is none. <code>impulse 205</code> does nothing with the magnum, and the <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator skips it. With <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a> on, magnums on the map are replaced by random dual weapons.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the magnum as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 5 (48 rounds with the Gun Game ammo bonus).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>: not available.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three shots per click; the zoom toggles three times (ending zoomed).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: every <code>sk_plr_*</code> bullet value becomes 900, so any hit kills; view models switch to the gold skin.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-357-bullet\"><td><code>sk_plr_357_bullet1/2/3</code></td><td>40 (skill.cfg)</td><td>number</td><td>Damage per bullet; also used by the Desert Eagles.</td></tr><tr id=\"cvar-sk-player-head\"><td><code>sk_player_head1/2/3</code></td><td>3 (skill.cfg)</td><td>multiplier</td><td>Headshot multiplier.</td></tr><tr id=\"cvar-sv-infiniteammo\"><td><a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a></td><td>0</td><td>0&ndash;2</td><td>Infinite ammo modes.</td></tr><tr id=\"cvar-cl-gunsmoke\"><td><a data-search=\"cl_gunsmoke\"><code>cl_gunsmoke</code></a></td><td>1</td><td>0/1</td><td>Client: muzzle smoke.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_357.mdl</code> (HD version in <code>ice_v1_3_hd</code>); body 1 in multiplayer shows the <code>python_lasersight</code> scope part (cosmetic, there is no laser dot); 30 skin families for <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> &times; <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>.</li><li>World model <code>w_weapons.mdl</code> body 8; player animation set \"python\".</li><li>HUD list: Cold Ice ships no <code>weapon_357.txt</code>; Half-Life's file from <code>valve/sprites</code> is used, and its coordinates point into Cold Ice's own restyled <code>640hud</code> sheets. Kill-feed icon <code>d_357</code>.</li><li>Names: \"44 Magnum Revolver\" (pickup title), \"44 Magnum\" (scoreboard), <code>#Ice_Revolver</code> (key-binding menu).</li></ul><h3 id=\"sounds\">Sounds and voice-overs</h3><ul><li><code>revolver_fire.wav</code> (shot), <code>revolver_draw.wav</code> (draw), <code>357_selected.wav</code> (announcer on draw, muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0; <code>hev/357_selected.wav</code> with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>).</li><li>Half-Life's <code>weapons/357_reload1.wav</code> (reload) and <code>weapons/357_cock1.wav</code> (dry fire).</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot's table lists it as <code>weapon_357</code>, priority 7, from 30 to 2048 units, never underwater, primary fire only, about 0.75 s between shots plus a skill-based delay, reload treated as 2.4 s.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>REVOLVER</code>. <code>Spawn()</code> renames the entity to <code>weapon_357</code> (\"hack to allow for old names\"), so the HUD list read is always <code>weapon_357.txt</code>.</li><li>Multiplayer is detected with <code>g_pGameRules-&gt;IsMultiplayer()</code> on the server and <code>bIsMultiplayer()</code> on the client to pick body 1 and allow the zoom.</li><li>Prediction: <code>g_Python</code> in <code>hl_weapons.cpp</code> (forces body 1 in multiplayer when it re-syncs the animation). Event <code>events/python.sc</code> (Half-Life's) &rarr; <code>EV_FirePython</code>.</li><li><code>ammo_357</code> (<code>CPythonAmmo</code>) is defined in <code>python.cpp</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The weapon-respawn table in <code>CBasePlayerItem::Respawn</code> (<code>dlls/weapons.cpp</code>, \"hand\" group) lists <code>weapon_python</code>, which never matches the real classname <code>weapon_357</code>: placed magnums are never swapped for random hand weapons.</li><li><code>weapons/357_shot1.wav</code> and <code>357_shot2.wav</code> are precached but never played (the event uses <code>revolver_fire.wav</code>); <code>w_357ammobox.mdl</code> is precached but unused.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>40 &times; 3 = 120: a single headshot kills a 100-health player without armour.</li><li>Zoom (attack2) plus iron sights gives a cheap sniper; remember the zoom drops when you reload.</li><li>Six rounds go fast: reload behind cover, it takes 2.4 s.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Magnum classnames",
+     "summary": "weapon_357 and its alias weapon_python.",
+     "keywords": [
+      "weapon_357",
+      "weapon_python"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Magnum damage",
+     "summary": "40 per bullet, 120 on a headshot.",
+     "keywords": [
+      "sk_plr_357_bullet"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the magnum",
+     "summary": "On 37 maps, random weapon lists, Gun Game level 5.",
+     "keywords": [
+      "maps",
+      "give"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Magnum: primary fire",
+     "summary": "Semi-automatic .357 shot, 0.3 s cycle, no underwater fire.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "zoom",
+     "name": "Magnum: zoom (secondary fire)",
+     "summary": "Toggles a 40 degree zoom in multiplayer.",
+     "keywords": [
+      "zoom",
+      "attack2",
+      "fov"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Magnum: iron sights",
+     "summary": "1 degree spread and aim-down-sights view.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Magnum: reload and ammo",
+     "summary": "2.4 s reload; ammo_357 gives 6.",
+     "keywords": [
+      "reload",
+      "ammo_357"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Magnum: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Magnum: throwing it (impulse 216)",
+     "summary": "Thrown revolver explodes after 2 s.",
+     "keywords": [
+      "impulse 216",
+      "throw"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Magnum in game modes and mutators",
+     "summary": "Gun Game, goldenguns, triplebang and others.",
+     "keywords": [
+      "goldenguns",
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Magnum cvars",
+     "summary": "sk_plr_357_bullet and related cvars.",
+     "keywords": [
+      "sk_plr_357_bullet"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Magnum models and HUD",
+     "summary": "v_357.mdl laser body, Half-Life's weapon_357.txt HUD list.",
+     "keywords": [
+      "v_357",
+      "weapon_357.txt"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Magnum sounds",
+     "summary": "revolver_fire.wav, revolver_draw.wav, 357_selected.wav.",
+     "keywords": [
+      "revolver_fire.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the magnum",
+     "summary": "Grave Bot priority 7, 30-2048 units.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Magnum for modders",
+     "summary": "CPython, REVOLVER define, EV_FirePython.",
+     "keywords": [
+      "EV_FirePython",
+      "python.sc"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Magnum bugs and oddities",
+     "summary": "Respawn table name mismatch; unused shot sounds.",
+     "keywords": [
+      "bug",
+      "respawn"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Magnum tips",
+     "summary": "One-headshot kills, zoom plus iron sights.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-deagle",
+   "title": "Desert Eagle",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 320,
+   "summary": "Nine-round .357 pistol: 40 damage per shot, 1.7 s reload, no secondary; doubles up into the Dual Desert Eagles.",
+   "keywords": [
+    "deagle",
+    "desert eagle",
+    "weapon_deagle",
+    "CDeagle",
+    "pistol",
+    "357",
+    "magnum",
+    "v_deagle",
+    "deagle_fire",
+    "dual deagle",
+    "impulse 205",
+    "slot 2",
+    "hand cannon"
+   ],
+   "icon": "weapon_deagle",
+   "html": "<p>The <strong>Desert Eagle</strong> hits as hard as the magnum (40 per shot) but holds nine rounds and reloads in 1.7 s. It has no secondary fire. A second one gives you the <a href=\"#/p/weapon-dual-deagle\">Dual Desert Eagles</a>.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_deagle</code></td></tr><tr><th>Class / source</th><td><code>CDeagle</code>, <code>dlls/deagle.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_DEAGLE</code> = 10</td></tr><tr><th>HUD slot / position</th><td>2 / 3rd (<code>iSlot 1</code>, <code>iPosition 2</code>)</td></tr><tr><th>Ammo</th><td><code>357</code>, max carry 250</td></tr><tr><th>Clip</th><td>9 (<code>DEAGLE_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>18 rounds (<code>DEAGLE_DEFAULT_GIVE</code>): 9 loaded + 9 spare</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr id=\"f-damage\"><th>Damage</th><td>40 per bullet (<code>sk_plr_357_bullet</code>); 120 on a headshot</td></tr><tr><th>Rate of fire</th><td>one shot per click, at most every 0.3 s</td></tr><tr><th>Spread</th><td>3&deg; cone; 1&deg; with iron sights</td></tr><tr><th>Range</th><td>8192 units, hitscan</td></tr><tr><th>Reload</th><td>1.7 s</td></tr><tr><th>Secondary</th><td>none</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-deagle\">Dual Desert Eagles</a> (<code>weapon_dual_deagle</code>)</td></tr><tr><th>Auto-switch weight</th><td>13</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li>No stock map places it. You get it from the hand-weapon respawn randomizer (a picked-up handgun, Desert Eagle, Mag 60, sawed-off, Zapgun or dual pistol can respawn as one), <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a> / the randomweapon mutator, the <code>randomweapon</code> and <code>roulette</code> instant mutators, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a>, and Gun Game (level 3).</li><li>Console: <code>give weapon_deagle</code>, <code>use weapon_deagle</code>.</li></ul><h3 id=\"primary\">Primary fire: shoot</h3><p>Semi-automatic .357 shot, 0.3 s minimum cycle, 10&ndash;15&deg; upward kick plus 5&ndash;7&deg; yaw and roll. The last round plays the slide-locked \"shoot empty\" animation. It does not fire underwater. On an empty clip a fresh click reloads; holding the trigger clicks with <code>357_cock1.wav</code>.</p><h3 id=\"secondary\">Secondary fire</h3><p>The Desert Eagle has no secondary attack (<code>CDeagle</code> does not override <code>SecondaryAttack</code>). Pressing attack2 only triggers the generic per-attack mutator effects (such as <a data-search=\"pushy\"><code>pushy</code></a> or the random throws of <a data-search=\"rockets\"><code>rockets</code></a>).</p><h3 id=\"iron-sights\">Iron sights</h3><p><a href=\"#/p/iron-sights\">+ironsight</a> brings the pistol to the sights and narrows the spread to 1&deg;.</p><h3 id=\"reload\">Reload and ammo</h3><p>1.7 s whether empty or not (the empty reload uses the <code>reload_noshot</code> animation). Ammo: <a data-search=\"ammo_357\"><code>ammo_357</code></a> (6), magnums, sniper rifles and dual Desert Eagles.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>A second Desert Eagle (picked up while you hold one) gives you the <a href=\"#/p/weapon-dual-deagle\">Dual Desert Eagles</a>, selects them and, once per life, prints \"[Game] You picked up a dual weapon. Swap between dual and single using \"impulse 205\".\" Press <kbd>N</kbd> to switch between the two. The <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator also upgrades it.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the Desert Eagle as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 3 (72 rounds).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>, <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: the single Desert Eagle is not available.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: every <code>sk_plr_*</code> bullet value becomes 900, so any hit kills; view models switch to the gold skin.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-357-bullet\"><td><code>sk_plr_357_bullet1/2/3</code></td><td>40 (skill.cfg)</td><td>number</td><td>Damage per bullet (shared with the magnum).</td></tr><tr id=\"cvar-sk-player-head\"><td><code>sk_player_head1/2/3</code></td><td>3 (skill.cfg)</td><td>multiplier</td><td>Headshot multiplier.</td></tr><tr id=\"cvar-cl-gunsmoke\"><td><a data-search=\"cl_gunsmoke\"><code>cl_gunsmoke</code></a></td><td>1</td><td>0/1</td><td>Client: muzzle smoke.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_deagle.mdl</code> (HD in <code>ice_v1_3_hd</code>), 30 skin families. World model <code>w_weapons.mdl</code> body 9, animation set \"python\".</li><li>HUD list <code>sprites/weapon_deagle.txt</code>: picture in <code>640hudof01</code>/<code>640hudof02</code> at 0,90. Kill-feed icon <code>d_deagle</code>. Names: \"Desert Eagle\" everywhere.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>deagle_fire.wav</code>, <code>deagle_deploy.wav</code>, <code>deagle_selected.wav</code> (announcer, <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a>; HEV version with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>).</li><li>Reload uses Half-Life's <code>items/9mmclip1.wav</code>/<code>9mmclip2.wav</code>; the pak's <code>deagle_reload1-3.wav</code> are only used by the dual models.</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 6, 30&ndash;2048 units, not underwater, primary only, about 0.75 s between shots, reload 1.7 s.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>DEAGLE</code>. <code>Spawn()</code> re-sets the classname to <code>weapon_deagle</code>.</li><li>Prediction: <code>g_Deagle</code>. Event <code>events/deagle.sc</code> &rarr; <code>EV_FireDeagle</code> (<code>bparam1</code> = last round).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>weapon_deagle.txt</code> defines a \"zoom\" crosshair although the Desert Eagle cannot zoom.</li><li>The idle code alternates between entries named \"idle1\" and \"fidget\" that actually play the model's idle1/idle2 sequences.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Nine 40-damage rounds per clip makes it the best single pistol for damage per reload (360).</li><li>Grab a second one as soon as you can: the duals double your output.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Desert Eagle classname",
+     "summary": "weapon_deagle.",
+     "keywords": [
+      "weapon_deagle"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Desert Eagle damage",
+     "summary": "40 per bullet, 120 on a headshot.",
+     "keywords": [
+      "sk_plr_357_bullet"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the Desert Eagle",
+     "summary": "Respawn randomizer, random weapon lists, Gun Game level 3.",
+     "keywords": [
+      "give"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Desert Eagle: primary fire",
+     "summary": "Semi-automatic .357 shot every 0.3 s.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Desert Eagle: no secondary fire",
+     "summary": "attack2 does nothing of its own.",
+     "keywords": [
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Desert Eagle: iron sights",
+     "summary": "1 degree spread and sight view.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Desert Eagle: reload and ammo",
+     "summary": "1.7 s reload, 357 ammo.",
+     "keywords": [
+      "reload",
+      "ammo_357"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Desert Eagle: dual version (impulse 205)",
+     "summary": "Second pickup gives Dual Desert Eagles.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_deagle"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Desert Eagle: throwing it (impulse 216)",
+     "summary": "Explodes 2 s after the throw.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Desert Eagle in game modes and mutators",
+     "summary": "Gun Game level 3, goldenguns, triplebang.",
+     "keywords": [
+      "goldenguns"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Desert Eagle cvars",
+     "summary": "sk_plr_357_bullet.",
+     "keywords": [
+      "sk_plr_357_bullet"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Desert Eagle models and HUD",
+     "summary": "v_deagle.mdl, weapon_deagle.txt.",
+     "keywords": [
+      "v_deagle",
+      "weapon_deagle.txt"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Desert Eagle sounds",
+     "summary": "deagle_fire.wav, deagle_deploy.wav, deagle_selected.wav.",
+     "keywords": [
+      "deagle_fire.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the Desert Eagle",
+     "summary": "Grave Bot priority 6.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Desert Eagle for modders",
+     "summary": "CDeagle, EV_FireDeagle, events/deagle.sc.",
+     "keywords": [
+      "EV_FireDeagle"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Desert Eagle oddities",
+     "summary": "Unused zoom crosshair entry.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Desert Eagle tips",
+     "summary": "Damage per clip, get the duals.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-mag60",
+   "title": "Mag 60 (Blade's Automatic Handgun)",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 330,
+   "summary": "Full-auto 9mm pistol with a 22-round magazine and a sideways grip that fires faster, with Blade voice-over cameos.",
+   "keywords": [
+    "mag60",
+    "mag 60",
+    "blade",
+    "weapon_mag60",
+    "CMag60",
+    "automatic pistol",
+    "machine pistol",
+    "sideways",
+    "gangster grip",
+    "rotate",
+    "9mm",
+    "voiceover",
+    "mag60_blade",
+    "slot 2",
+    "dual mag60"
+   ],
+   "icon": "weapon_mag60",
+   "html": "<p><strong>Blade's Mag 60 Automatic Handgun</strong> is a fully automatic 9mm pistol with a 22-round magazine. Its secondary fire twists it sideways, gangster style: faster but sloppier fire, with a voice-over cameo (the files are named after Blade lines) each time. A second one gives the <a href=\"#/p/weapon-dual-mag60\">dual Mag 60s</a>.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_mag60</code></td></tr><tr><th>Class / source</th><td><code>CMag60</code>, <code>dlls/mag60.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_MAG60</code> = 11</td></tr><tr><th>HUD slot / position</th><td>2 / 4th (<code>iSlot 1</code>, <code>iPosition 3</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max carry 250</td></tr><tr><th>Clip</th><td>22 (<code>MAG60_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>44 rounds (<code>MAG60_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr id=\"f-damage\"><th>Damage</th><td>12 per bullet (<code>sk_plr_9mm_bullet</code>); 36 on a headshot</td></tr><tr id=\"f-rate\"><th>Rate of fire</th><td>upright 0.20 s (300/min); sideways 0.125 s (480/min); full-auto while held</td></tr><tr id=\"f-spread\"><th>Spread</th><td>upright 0.01 (about 1.1&deg;); sideways 0.03 (about 3.4&deg;); 1&deg; with iron sights</td></tr><tr><th>Range</th><td>8192 units, hitscan</td></tr><tr><th>Reload</th><td>1.4 s</td></tr><tr><th>Secondary</th><td>rotate sideways / upright (0.5 s)</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-mag60\">Dual Mag 60s</a> (<code>weapon_dual_mag60</code>)</td></tr><tr><th>Auto-switch weight</th><td>14</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li>No stock map places it. Sources: the hand-weapon respawn randomizer, <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>, the randomweapon/roulette instant mutators, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a> and Gun Game (level 6).</li><li>Console: <code>give weapon_mag60</code>, <code>use weapon_mag60</code>.</li></ul><h3 id=\"primary\">Primary fire: automatic</h3><p>Hold the trigger for automatic fire: a shot every 0.2 s upright (60 damage per second) or every 0.125 s sideways (96 per second). Each shot kicks the view 2&deg; up. No underwater fire. Dry fire clicks every 0.2 s.</p><h3 id=\"rotate\">Secondary fire: sideways grip</h3><p>Attack2 rotates the pistol down to a sideways grip, or back up (0.5 s, during which you can't fire). Sideways:</p><ul><li>cycle 0.125 s instead of 0.20 s, spread 0.03 instead of 0.01;</li><li>\"quiet\" gun volume and dim flash for monsters' hearing (the sound you hear is the same <code>mag60_fire.wav</code>);</li><li>the sideways shoot and reload animations play, and idle animations stop;</li><li>putting the gun away resets it to upright.</li></ul><p>With <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a> on, rotating down plays one of six Blade lines and rotating up (or drawing the gun) one of six others (see Sounds).</p><h3 id=\"iron-sights\">Iron sights</h3><p><a href=\"#/p/iron-sights\">+ironsight</a> gives the sight view and a 1&deg; spread in either grip, so iron sights plus the sideways grip is the fast and accurate combination.</p><h3 id=\"reload\">Reload and ammo</h3><p>1.4 s, with a sideways animation when rotated. 9mm from <a data-search=\"ammo_9mmclip\"><code>ammo_9mmclip</code></a> (17), <a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a> (50), <code>ammo_9mmbox</code> (200) and other 9mm guns.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>A second Mag 60 gives (and selects) the <a href=\"#/p/weapon-dual-mag60\">Dual Mag 60s</a>; <kbd>N</kbd> (<code>impulse 205</code>) swaps. No \"dual weapon\" hint is printed for the Mag 60. <a data-search=\"dualwield\"><code>dualwield</code></a> upgrades it too.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the Mag 60 as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 6 (176 rounds).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>, <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: not available.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: each shot becomes three; the rotate button flips the grip three times (it ends rotated).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: every <code>sk_plr_*</code> bullet value becomes 900, so any hit kills; view models switch to the gold skin.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-9mm-bullet\"><td><code>sk_plr_9mm_bullet1/2/3</code></td><td>12 (skill.cfg)</td><td>number</td><td>Damage per bullet.</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a></td><td>1</td><td>0/1</td><td>Server: allows the Blade lines on draw and rotate.</td></tr><tr id=\"cvar-cl-announcehumor\"><td><a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a></td><td>1</td><td>0/1</td><td>Client: the \"selected\" announcer line on draw.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_mag60.mdl</code> (HD in <code>ice_v1_3_hd</code>); world model <code>w_weapons.mdl</code> body 10; animation set \"onehanded\".</li><li>HUD list <code>sprites/weapon_mag60.txt</code>: picture <code>640hudof05</code>/<code>640hudof06</code> at 0,0. Kill-feed icon <code>d_mag60</code>. Names: \"Blade's Mag 60 Automatic Handgun\" (pickup), \"Mag 60\" (scoreboard).</li></ul><h3 id=\"sounds\">Sounds and voice-overs</h3><ul><li><code>mag60_fire.wav</code> (shots), <code>default_draw.wav</code>, <code>mag60_selected.wav</code> (announcer).</li><li>Blade cameos (server, <code>CHAN_VOICE</code>, <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a>): rotate up / draw: <code>mag60_blade_arrangement</code>, <code>_nature</code>, <code>_capable</code>, <code>_uphill</code>, <code>_topping</code>, <code>_pass</code>; rotate down: <code>mag60_blade_music</code>, <code>_suckaheads</code>, <code>_frost</code>, <code>_usethem</code>, <code>_trigger</code>, <code>_dead</code>. Holstering cuts the line off.</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 6, any range, not underwater, holds the trigger (in short bursts beyond 350 units), and 30% of the time within 256 units presses attack2, flipping the grip.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>MAG60</code>. Grip state <code>m_iRotated</code> (not saved, not sent to the client: client prediction tracks it on its own).</li><li>Event <code>events/mag60.sc</code> &rarr; <code>EV_FireMag60</code> (<code>bparam2</code> = sideways).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>EV_FireMag60</code> has separate branches for the sideways and upright sounds, but both play <code>mag60_fire.wav</code>.</li><li>The view model still contains an <code>add_silencer</code> sequence and a silencer body part the code never uses, and <code>weapon_mag60.txt</code> defines a \"zoom\" crosshair.</li><li><code>sound/mag60_turok.wav</code> is in pak0 but nothing plays it.</li><li>In the respawn randomizer's \"hand\" list a missing comma glues <code>\"weapon_dual_mag60\" \"weapon_smg\"</code> together, so the dual Mag 60s never come out of it (the single Mag 60 does).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Rotate sideways and hold iron sights: 480 rounds/min at a 1&deg; cone.</li><li>22 rounds last 2.75 s sideways; count your bursts.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Mag 60 classname",
+     "summary": "weapon_mag60.",
+     "keywords": [
+      "weapon_mag60"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Mag 60 damage",
+     "summary": "12 per bullet.",
+     "keywords": [
+      "damage"
+     ]
+    },
+    {
+     "anchor": "f-rate",
+     "name": "Mag 60 rate of fire",
+     "summary": "0.20 s upright, 0.125 s sideways.",
+     "keywords": [
+      "rate"
+     ]
+    },
+    {
+     "anchor": "f-spread",
+     "name": "Mag 60 spread",
+     "summary": "0.01 upright, 0.03 sideways.",
+     "keywords": [
+      "spread"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the Mag 60",
+     "summary": "Random lists, respawn randomizer, Gun Game level 6.",
+     "keywords": [
+      "give"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Mag 60: primary fire",
+     "summary": "Automatic 9mm fire.",
+     "keywords": [
+      "fire",
+      "automatic"
+     ]
+    },
+    {
+     "anchor": "rotate",
+     "name": "Mag 60: sideways grip (secondary fire)",
+     "summary": "Rotate for faster, wider fire and Blade lines.",
+     "keywords": [
+      "sideways",
+      "rotate",
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Mag 60: iron sights",
+     "summary": "1 degree spread in either grip.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Mag 60: reload and ammo",
+     "summary": "1.4 s, 9mm.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Mag 60: dual version (impulse 205)",
+     "summary": "Second pickup gives Dual Mag 60s.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_mag60"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Mag 60: throwing it (impulse 216)",
+     "summary": "Explodes after 2 s.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Mag 60 in game modes and mutators",
+     "summary": "Gun Game, triplebang, goldenguns.",
+     "keywords": [
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Mag 60 cvars",
+     "summary": "Damage, voice-overs.",
+     "keywords": [
+      "mp_allowvoiceovers"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Mag 60 models and HUD",
+     "summary": "v_mag60.mdl, weapon_mag60.txt.",
+     "keywords": [
+      "v_mag60"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Mag 60 sounds and Blade voice-overs",
+     "summary": "Twelve Blade lines on draw and rotate.",
+     "keywords": [
+      "blade",
+      "mag60_blade",
+      "voiceover"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the Mag 60",
+     "summary": "Grave Bot priority 6.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Mag 60 for modders",
+     "summary": "m_iRotated, EV_FireMag60.",
+     "keywords": [
+      "EV_FireMag60"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Mag 60 oddities",
+     "summary": "Same sound both grips, unused silencer parts, orphan mag60_turok.wav, respawn list comma.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Mag 60 tips",
+     "summary": "Sideways plus iron sights.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-smg",
+   "title": "SMG (Hans Gruber's Submachine Gun)",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 340,
+   "summary": "25-round 9mm submachine gun with full-auto, burst and single modes and Hans Gruber voice-overs.",
+   "keywords": [
+    "smg",
+    "submachine gun",
+    "hans gruber",
+    "gruber",
+    "die hard",
+    "weapon_smg",
+    "CSMG",
+    "burst",
+    "fire mode",
+    "full auto",
+    "single shot",
+    "9mm",
+    "sk_plr_9mmAR_bullet",
+    "voiceover",
+    "slot 2",
+    "machine gun"
+   ],
+   "icon": "weapon_smg",
+   "html": "<p><strong>Hans Gruber's Submachine Gun</strong> is a 25-round 9mm SMG with three fire modes (full auto, four-round bursts, single shots) selected with the secondary fire, and the Die Hard villain commenting on your choices. A second SMG gives the <a href=\"#/p/weapon-dual-smg\">dual SMGs</a>.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_smg</code></td></tr><tr><th>Class / source</th><td><code>CSMG</code>, <code>dlls/smg.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_SMG</code> = 12</td></tr><tr><th>HUD slot / position</th><td>2 / 5th (<code>iSlot 1</code>, <code>iPosition 4</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max carry 250</td></tr><tr><th>Clip</th><td>25 (<code>SMG_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>100 rounds (<code>SMG_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>1</td></tr><tr id=\"f-damage\"><th>Damage</th><td>12 per bullet (<code>sk_plr_9mmAR_bullet</code>, the MP5 value); 36 on a headshot</td></tr><tr id=\"f-rate\"><th>Rate of fire</th><td>full auto 0.1 s (600/min); burst: 4 shots 0.1 s apart then 0.5 s; single 0.5 s</td></tr><tr><th>Spread</th><td>6&deg; cone; 1&deg; with iron sights</td></tr><tr><th>Range</th><td>8192 units, hitscan; tracer every 2nd round</td></tr><tr><th>Reload</th><td>1.5 s</td></tr><tr><th>Secondary</th><td>cycle fire mode (2 s before the next change)</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-smg\">Dual SMGs</a> (<code>weapon_dual_smg</code>)</td></tr><tr><th>Auto-switch weight</th><td>15</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li>No stock map places it, and the hand-weapon respawn randomizer can never produce it (see Bugs). Sources: <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>, the randomweapon/roulette instant mutators, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a>, the single SMG that comes with a picked-up pair of dual SMGs, and Gun Game (level 8).</li><li>Console: <code>give weapon_smg</code>, <code>use weapon_smg</code>.</li></ul><h3 id=\"primary\">Primary fire</h3><table class=\"cmds\"><thead><tr><th>Mode</th><th>How to get it</th><th>Behaviour</th></tr></thead><tbody><tr id=\"mode-full\"><td>Full auto</td><td>default after every draw</td><td>One shot every 0.1 s while held: 120 damage per second.</td></tr><tr id=\"mode-burst\"><td>Burst</td><td>1st press of attack2</td><td>Four shots 0.1 s apart, then a 0.5 s pause; holding the trigger repeats the cycle (60 damage per second). Releasing does not reset the count.</td></tr><tr id=\"mode-single\"><td>Single</td><td>2nd press of attack2</td><td>One shot every 0.5 s (holding keeps firing at that rate).</td></tr></tbody></table><p>The view kicks 5&ndash;7&deg; per shot. No underwater fire; an empty clip just clicks.</p><h3 id=\"fire-mode\">Secondary fire: change fire mode</h3><p>Attack2 cycles full &rarr; burst &rarr; single &rarr; full, plays the \"select\" animation with <code>smg_select.wav</code> and, with <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a> on, a Hans Gruber line. The next mode change is possible after 2 s (firing is not blocked). There is no HUD indicator: listen for the click or count your shots. Every draw resets the SMG to full auto.</p><h3 id=\"iron-sights\">Iron sights</h3><p><a href=\"#/p/iron-sights\">+ironsight</a> shrinks the spread from 6&deg; to 1&deg; and gives the sight view: the SMG becomes a laser at mid range.</p><h3 id=\"reload\">Reload and ammo</h3><p>1.5 s. 9mm from <a data-search=\"ammo_9mmclip\"><code>ammo_9mmclip</code></a>, <a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a>, <code>ammo_9mmbox</code> and other 9mm guns.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>A second SMG gives and selects the <a href=\"#/p/weapon-dual-smg\">dual SMGs</a> with the once-per-life \"You picked up a dual weapon\" hint; <kbd>N</kbd> swaps. Picking up dual SMGs without a single also gives you a single SMG.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the SMG as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 8 (ammo capped at 250).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>, <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: not available.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three shots per trigger pull, and the mode button advances three times, which brings you back to the same mode: <strong>you can't change fire mode under triplebang</strong>.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: every <code>sk_plr_*</code> bullet value becomes 900, so any hit kills; view models switch to the gold skin.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-9mmar-bullet\"><td><code>sk_plr_9mmAR_bullet1/2/3</code></td><td>12 (skill.cfg)</td><td>number</td><td>Damage per bullet (shared with the MP5 and the dual SMGs).</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a></td><td>1</td><td>0/1</td><td>Server: Hans Gruber lines on draw and mode change.</td></tr><tr id=\"cvar-cl-announcehumor\"><td><a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a></td><td>1</td><td>0/1</td><td>Client: announcer on draw.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_smg.mdl</code> (HD in <code>ice_v1_3_hd</code>); world <code>w_weapons.mdl</code> body 11; animation set \"mp5\".</li><li>HUD list <code>sprites/weapon_smg.txt</code>: <code>640hudof05</code>/<code>06</code> at 0,45. Kill-feed icon <code>d_smg</code>. Names: \"Hans Gruber's Submachine gun\" (pickup), \"SMG\" (scoreboard).</li></ul><h3 id=\"sounds\">Sounds and voice-overs</h3><ul><li><code>smg_fire.wav</code> (pitch 94&ndash;109), <code>smg_select.wav</code> (mode switch), Half-Life's <code>items/cliprelease1.wav</code> / <code>clipinsert1.wav</code> (reload).</li><li>Hans Gruber (server, <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a>, on draw and on every mode change): <code>smg_selected</code>, <code>smg_gruber_nolossoflife</code> (listed twice, so it comes up twice as often), <code>_nicesuit</code>, <code>_doitmyself</code>, <code>_shes</code>, <code>_shootglass</code>, <code>_timemagazine</code>, <code>_hohoho</code>, <code>_troublesome</code>.</li><li>The draw also plays <code>smg_selected.wav</code> as the client announcer (<a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a>).</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 6, primary up to 786 units (held, in bursts past 350 units), and 30% of the time between 300 and 600 units it presses attack2, i.e. changes fire mode.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>SMG</code>. Fire mode in <code>m_sMode</code> (<code>FULL</code>, <code>BURST</code>, <code>SINGLE</code>), burst counter <code>m_sFireCount</code>.</li><li><code>CSMG::iItemSlot()</code> returns 3: that is only the inventory bucket in <code>m_rgpPlayerItems</code>, not the HUD slot (which comes from <code>GetItemInfo</code>: <code>iSlot 1</code>).</li><li>Event <code>events/smg.sc</code> &rarr; <code>EV_FireSmg</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The respawn randomizer's \"hand\" list in <code>CBasePlayerItem::Respawn</code> (<code>dlls/weapons.cpp</code>) misses a comma, gluing <code>\"weapon_dual_mag60\" \"weapon_smg\"</code> into one invalid name: the SMG is never rolled there (rolling the glued name just respawns the original weapon).</li><li>Burst mode is \"four shots then a pause\" rather than a real per-press burst.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Full auto plus iron sights is the default and usually the best choice.</li><li>25 rounds last 2.5 s on full auto: let go between targets.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "SMG classname",
+     "summary": "weapon_smg.",
+     "keywords": [
+      "weapon_smg"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "SMG damage",
+     "summary": "12 per bullet (sk_plr_9mmAR_bullet).",
+     "keywords": [
+      "sk_plr_9mmAR_bullet"
+     ]
+    },
+    {
+     "anchor": "f-rate",
+     "name": "SMG rate of fire",
+     "summary": "600/min full auto; burst and single rates.",
+     "keywords": [
+      "rate"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the SMG",
+     "summary": "Random lists, Gun Game level 8.",
+     "keywords": [
+      "give"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "SMG: primary fire",
+     "summary": "Full auto, burst and single modes.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "mode-full",
+     "name": "SMG full-auto mode",
+     "summary": "One shot every 0.1 s.",
+     "keywords": [
+      "full auto"
+     ]
+    },
+    {
+     "anchor": "mode-burst",
+     "name": "SMG burst mode",
+     "summary": "Four shots then a 0.5 s pause.",
+     "keywords": [
+      "burst"
+     ]
+    },
+    {
+     "anchor": "mode-single",
+     "name": "SMG single-shot mode",
+     "summary": "One shot every 0.5 s.",
+     "keywords": [
+      "single"
+     ]
+    },
+    {
+     "anchor": "fire-mode",
+     "name": "SMG: change fire mode (secondary)",
+     "summary": "attack2 cycles full, burst, single.",
+     "keywords": [
+      "fire mode",
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "SMG: iron sights",
+     "summary": "6 to 1 degree spread.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "SMG: reload and ammo",
+     "summary": "1.5 s, 9mm.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "SMG: dual version (impulse 205)",
+     "summary": "Second pickup gives dual SMGs.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_smg"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "SMG: throwing it (impulse 216)",
+     "summary": "Explodes after 2 s.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "SMG in game modes and mutators",
+     "summary": "triplebang locks the fire mode.",
+     "keywords": [
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "SMG cvars",
+     "summary": "sk_plr_9mmAR_bullet, mp_allowvoiceovers.",
+     "keywords": [
+      "mp_allowvoiceovers"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "SMG models and HUD",
+     "summary": "v_smg.mdl, weapon_smg.txt.",
+     "keywords": [
+      "v_smg"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "SMG sounds and Hans Gruber lines",
+     "summary": "smg_fire.wav and nine Gruber lines.",
+     "keywords": [
+      "gruber",
+      "voiceover"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the SMG",
+     "summary": "Grave Bot priority 6.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "SMG for modders",
+     "summary": "m_sMode, iItemSlot 3, EV_FireSmg.",
+     "keywords": [
+      "EV_FireSmg",
+      "iItemSlot"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "SMG bugs",
+     "summary": "Respawn list missing comma.",
+     "keywords": [
+      "bug",
+      "respawn"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "SMG tips",
+     "summary": "Full auto with iron sights.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-dual-smg",
+   "title": "Dual SMGs (Hans Gruber's Submachine Guns)",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 350,
+   "summary": "Two SMGs firing two bullets per round every 0.1 s; a dual weapon that lives in HUD slot 2.",
+   "keywords": [
+    "dual smg",
+    "dual smgs",
+    "akimbo",
+    "weapon_dual_smg",
+    "CDualSMG",
+    "hans gruber",
+    "submachine guns",
+    "two smgs",
+    "slot 2",
+    "dual wield",
+    "impulse 205",
+    "mp_dualsonly",
+    "9mm"
+   ],
+   "icon": "weapon_dual_smg",
+   "html": "<p><strong>Hans Gruber's Submachine Guns</strong>: two SMGs at once. Every 0.1 s both guns fire, two bullets for a single round of ammo, with a tighter spread than one SMG. It is the strongest bullet hose of slot 2.</p><div class=\"note\"><strong>Why is a dual weapon in slot 2?</strong> The dual pistols, shotguns and wrench report HUD slot 6 (<code>iSlot 5</code>) in their <code>GetItemInfo</code>; <code>CDualSMG::GetItemInfo</code> reports <code>iSlot 1</code>, position 5, so the dual SMGs sit in HUD slot 2 right after the single SMG. (<code>CDualSMG::iItemSlot()</code> returns 6, but that number is only the internal inventory bucket, not the HUD slot.) Press <kbd>2</kbd> to find them, not <kbd>6</kbd>.</div><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_dual_smg</code></td></tr><tr><th>Class / source</th><td><code>CDualSMG</code>, <code>dlls/dual_smg.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_DUAL_SMG</code> = 43</td></tr><tr id=\"f-slot\"><th>HUD slot / position</th><td>2 / 6th (<code>iSlot 1</code>, <code>iPosition 5</code>)</td></tr><tr><th>Ammo</th><td><code>9mm</code>, max carry 250</td></tr><tr><th>Clip</th><td>50 (2 &times; <code>SMG_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>200 rounds (2 &times; <code>SMG_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>1 (for 2 bullets)</td></tr><tr id=\"f-damage\"><th>Damage</th><td>2 bullets &times; 12 (<code>sk_plr_9mmAR_bullet</code>) = 24 per shot; 240 per second</td></tr><tr><th>Rate of fire</th><td>0.1 s (600 shots/min), full auto</td></tr><tr><th>Spread</th><td>3&deg; cone (no iron-sight bonus)</td></tr><tr><th>Range</th><td>8192 units, hitscan; tracer every 2nd bullet</td></tr><tr><th>Reload</th><td>2.8 s</td></tr><tr><th>Secondary</th><td>none</td></tr><tr><th>Single version</th><td><a href=\"#/p/weapon-smg\">SMG</a> (<code>weapon_smg</code>)</td></tr><tr><th>Auto-switch weight</th><td>30</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li>Pick up a second <a href=\"#/p/weapon-smg\">SMG</a> while holding one, or let the <a data-search=\"dualwield\"><code>dualwield</code></a> instant mutator upgrade your SMG.</li><li>It is one of the duals rolled by <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a> (both for the spawn replacements and the respawn randomizer), it is in the hand-weapon respawn group, <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>'s list, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a>, and Gun Game (level 9).</li><li>No stock map places it. Console: <code>give weapon_dual_smg</code>, <code>use weapon_dual_smg</code>.</li></ul><h3 id=\"primary\">Primary fire: both guns</h3><p>Hold the trigger: every 0.1 s both SMGs fire one bullet each (two hitscan bullets in one 3&deg; cone) and only one round leaves the magazine, so 50 rounds give 100 bullets over 5 s. Each bullet is 12 damage, a shot is 24, and two headshots in one shot are 72. There are no fire modes; holding fires continuously. No underwater fire. Weighted 30, it beats every slot-3 and most slot-4 weapons in the auto-switch order.</p><h3 id=\"secondary\">Secondary fire</h3><p>None. Attack2 only triggers generic mutator effects.</p><h3 id=\"iron-sights\">Iron sights</h3><p>No effect on accuracy: the dual SMG code ignores the iron-sight button for spread (it only stops idle animations), and the client never moves <code>v_dual_*</code> models to the sights.</p><h3 id=\"reload\">Reload and ammo</h3><p>2.8 s for the two magazines. 9mm from <a data-search=\"ammo_9mmclip\"><code>ammo_9mmclip</code></a>, <a data-search=\"ammo_9mmAR\"><code>ammo_9mmAR</code></a>, <code>ammo_9mmbox</code>.</p><h3 id=\"single\">Single version (impulse 205)</h3><p><kbd>N</kbd> (<code>impulse 205</code>) selects the single <a href=\"#/p/weapon-smg\">SMG</a> (if you own one) and back. When you pick up dual SMGs without owning a single SMG, the game gives you one as well (except where singles are refused, e.g. <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>) and keeps the duals selected.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the pair of SMGs as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 9.</li><li><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: allowed and spawned in place of single weapons.</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>: not available.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per bullet, so any hit kills.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-9mmar-bullet\"><td><code>sk_plr_9mmAR_bullet1/2/3</code></td><td>12 (skill.cfg)</td><td>number</td><td>Damage per bullet.</td></tr><tr id=\"cvar-mp-dualsonly\"><td><a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a></td><td>0</td><td>0/1</td><td>Only dual weapons (plus fists and the throwable melee weapons).</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a></td><td>1</td><td>0/1</td><td>Hans Gruber line on draw.</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_dual_smg.mdl</code> (HD in <code>ice_v1_3_hd</code>), only two attachments (one per muzzle); world <code>w_weapons.mdl</code> body 42; animation set \"akimbo\".</li><li>HUD list <code>sprites/weapon_dual_smg.txt</code>: <code>640hudof05</code>/<code>06</code> at 0,90. Kill-feed icon <code>d_dual_smg</code>. Names: \"Hans Gruber's Submachine guns\", \"Dual SMGs\" (scoreboard), <code>#Ice_DualSmg</code>.</li></ul><h3 id=\"sounds\">Sounds and voice-overs</h3><ul><li><code>smg_fire.wav</code> twice per shot (weapon and item channels), two shells ejected.</li><li>Hans Gruber line on draw (same ten-entry list as the SMG, <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a>).</li><li>The draw animation's announcer event asks for <code>dual_smg_selected.wav</code>, which pak0 only has as <code>sound/hev/dual_smg_selected.wav</code>: it is heard only with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>.</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 3 (the most wanted weapon of slot 2), up to 786 units, primary only, reload treated as 2.8 s. Its table does not mark it \"hold trigger\", so bots fire it in taps.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>DUALSMG</code>. <code>FireBulletsPlayer( 2, ..., VECTOR_CONE_3DEGREES, 8192, BULLET_PLAYER_MP5, 2, ...)</code>.</li><li><code>ProvideSingleItem</code> gives <code>weapon_smg</code>; <code>SwapDualWeapon</code> selects it.</li><li>Event <code>events/dual_smg.sc</code> &rarr; <code>EV_FireDualSmg</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>HUD slot 2 instead of 6 (see the note above); harmless, but unlike the other duals.</li><li>Missing root announcer file <code>dual_smg_selected.wav</code>.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Twice the bullets per round of ammo: the most ammo-efficient automatic in the game.</li><li>Fight close: the 3&deg; cone can't be tightened.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Dual SMG classname",
+     "summary": "weapon_dual_smg.",
+     "keywords": [
+      "weapon_dual_smg"
+     ]
+    },
+    {
+     "anchor": "f-slot",
+     "name": "Why the dual SMGs are in slot 2",
+     "summary": "GetItemInfo reports iSlot 1, position 5.",
+     "keywords": [
+      "slot",
+      "iSlot",
+      "hud"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Dual SMG damage",
+     "summary": "24 per shot, 240 per second.",
+     "keywords": [
+      "damage"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the dual SMGs",
+     "summary": "Second SMG, dualwield, dualsonly, Gun Game level 9.",
+     "keywords": [
+      "dualwield"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Dual SMGs: primary fire",
+     "summary": "Two bullets per round every 0.1 s.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Dual SMGs: no secondary",
+     "summary": "attack2 has no function.",
+     "keywords": [
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Dual SMGs: iron sights",
+     "summary": "No effect.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Dual SMGs: reload",
+     "summary": "2.8 s.",
+     "keywords": [
+      "reload"
+     ]
+    },
+    {
+     "anchor": "single",
+     "name": "Dual SMGs: single version (impulse 205)",
+     "summary": "Swap to one SMG.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Dual SMGs: throwing (impulse 216)",
+     "summary": "Explodes after 2 s.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Dual SMGs in modes and mutators",
+     "summary": "dualsonly, Gun Game, goldenguns.",
+     "keywords": [
+      "mp_dualsonly"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Dual SMG cvars",
+     "summary": "Damage, dualsonly.",
+     "keywords": [
+      "mp_dualsonly"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Dual SMG models and HUD",
+     "summary": "v_dual_smg.mdl, weapon_dual_smg.txt.",
+     "keywords": [
+      "v_dual_smg"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Dual SMG sounds",
+     "summary": "smg_fire.wav twice, Gruber line.",
+     "keywords": [
+      "smg_fire.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the dual SMGs",
+     "summary": "Grave Bot priority 3.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Dual SMGs for modders",
+     "summary": "CDualSMG, EV_FireDualSmg.",
+     "keywords": [
+      "EV_FireDualSmg"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Dual SMG oddities",
+     "summary": "Slot 2, missing announcer file.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Dual SMG tips",
+     "summary": "Ammo efficiency, close range.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-sawedoff",
+   "title": "Sawed-Off Shotgun",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 360,
+   "summary": "Two-shell coach gun: 8 pellets per barrel at 20 each, double-barrel blast and a 500 u/s knockback for shotgun jumps.",
+   "keywords": [
+    "sawedoff",
+    "sawed-off",
+    "sawed off",
+    "sawn-off",
+    "coach gun",
+    "double barrel",
+    "weapon_sawedoff",
+    "CSawedOff",
+    "shotgun",
+    "buckshot",
+    "knockback",
+    "shotgun jump",
+    "sk_plr_buckshot",
+    "slot 2",
+    "cowboy"
+   ],
+   "icon": "weapon_sawedoff",
+   "html": "<p>The <strong>Sawed-Off Shotgun</strong> is a two-shell coach gun that lives in the pistol slot. The primary fires one barrel (alternating right and left), the secondary fires both. Every shot throws you back 500 units/s, which makes it a shotgun-jump tool as much as a weapon. A second one gives the <a href=\"#/p/weapon-dual-sawedoff\">dual sawed-offs</a>.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_sawedoff</code></td></tr><tr><th>Class / source</th><td><code>CSawedOff</code>, <code>dlls/sawedoff.cpp</code></td></tr><tr><th>Weapon id</th><td><code>WEAPON_SAWEDOFF</code> = 13</td></tr><tr><th>HUD slot / position</th><td>2 / 7th (<code>iSlot 1</code>, <code>iPosition 6</code>)</td></tr><tr><th>Ammo</th><td><code>buckshot</code>, max carry 250, shared with the shotguns, 12 gauge and USAS</td></tr><tr><th>Clip</th><td>2 (<code>SAWEDOFF_MAX_CLIP</code>)</td></tr><tr><th>Comes with</th><td>24 shells (<code>SHOTGUN_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per shot</th><td>1 (primary), 2 (secondary)</td></tr><tr id=\"f-damage\"><th>Damage</th><td>20 per pellet (<code>sk_plr_buckshot</code>): 8 pellets = 160 max (primary), 16 pellets = 320 max (secondary)</td></tr><tr><th>Rate of fire</th><td>primary 0.5 s, secondary 0.75 s; one shot per click</td></tr><tr id=\"f-spread\"><th>Spread</th><td>primary 10&deg;&times;5&deg; (5&deg; with iron sights); secondary 20&deg;&times;5&deg; (7&deg; with iron sights)</td></tr><tr><th>Range</th><td>2048 units</td></tr><tr id=\"f-knockback\"><th>Knockback</th><td>500 units/s backwards per shot, along your view</td></tr><tr><th>Reload</th><td>1.9 s (both shells)</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-sawedoff\">Dual Sawed-Offs</a> (<code>weapon_dual_sawedoff</code>)</td></tr><tr><th>Auto-switch weight</th><td>16</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li>No stock map places it. Sources: the hand-weapon respawn randomizer, <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>, the randomweapon/roulette instant mutators, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a>, Gun Game (level 10).</li><li>The <a data-search=\"cowboy\"><code>cowboy</code></a> mutator hands everyone the dual version.</li><li>Console: <code>give weapon_sawedoff</code>, <code>use weapon_sawedoff</code>.</li></ul><h3 id=\"primary\">Primary fire: one barrel</h3><p>Eight pellets of 20 in a 10&deg; wide, 5&deg; tall pattern, alternating barrels. 0.5 s before the next shot, a 15&ndash;17&deg; kick, and a push of 500 units/s opposite to where you look. One shot per click. On an empty gun the click starts the reload. No underwater fire.</p><h3 id=\"secondary\">Secondary fire: both barrels</h3><p>Needs two shells loaded (with one, the click reloads instead). Sixteen pellets in a 20&deg;&times;5&deg; pattern, up to 320 damage, a 20&ndash;22&deg; kick, and the same 500 units/s push. 0.75 s before you can fire again.</p><h3 id=\"shotgun-jump\">Shotgun jumping</h3><p>The push is applied along your full view direction, so firing straight down launches you upward at 500 units/s, nearly twice a normal jump. Fire one barrel down for a boost, the other at your target. Mid-air, firing backwards gives a burst of speed.</p><h3 id=\"iron-sights\">Iron sights</h3><p><a href=\"#/p/iron-sights\">+ironsight</a> changes the pattern to a round 5&deg; cone (primary) or 7&deg; cone (secondary): much tighter sideways, a little taller for the double. The view model supports the sight view.</p><h3 id=\"reload\">Reload and ammo</h3><p>1.9 s loads both shells; you can't start it until the recoil of the last shot is over. Buckshot comes from <a data-search=\"ammo_buckshot\"><code>ammo_buckshot</code></a> (12) and any buckshot weapon.</p><h3 id=\"dual\">Dual version (impulse 205)</h3><p>A second sawed-off gives and selects the <a href=\"#/p/weapon-dual-sawedoff\">Dual Sawed-Offs</a> (no hint message); <kbd>N</kbd> swaps; <a data-search=\"dualwield\"><code>dualwield</code></a> upgrades it.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the sawed-off as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier).</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 10 (96 shells).</li><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>, <strong><a href=\"#/p/mode-snowball\">Snowball</a></strong>, <a data-search=\"mp_dualsonly\"><code>mp_dualsonly</code></a>: not available.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: three blasts per click for the shell cost of one, and three double blasts for two shells (three pushes too).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: 900 per pellet.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: every trigger pull fires three times, 0.15 s apart, for the ammo of one shot (this also applies to the secondary fire).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a> multiply every cycle, reload and deploy time by 0.33; <a data-search=\"slowweapons\"><code>slowweapons</code></a> multiplies them by 3 (by 6 in single player).</li><li><a data-search=\"noreload\"><code>noreload</code></a>: reloading is impossible; you fire what is in the clip.</li><li><a data-search=\"infiniteammo\"><code>infiniteammo</code></a> (or <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> 2) keeps your reserve full; <code>sv_infiniteammo 1</code> also refills the clip every frame.</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a> (or <a data-search=\"sv_slowbullets\"><code>sv_slowbullets</code></a>): each bullet becomes a visible tracer projectile flying at 500&ndash;700 units/s with the same damage, launched straight ahead from a point jittered &plusmn;8 units around your view (spread is ignored).</li><li><a data-search=\"firebullets\"><code>firebullets</code></a>: bullet hits also set the victim on fire. <a data-search=\"pushy\"><code>pushy</code></a>: every attack shoves you backwards. <a data-search=\"autoaim\"><code>autoaim</code></a>: strong autoaim on every gun.</li><li><a data-search=\"rockets\"><code>rockets</code></a>, <a data-search=\"grenades\"><code>grenades</code></a> and <a data-search=\"snowballs\"><code>snowballs</code></a>: each attack has a 1-in-11 chance to also throw a rocket, grenade or snowball (not while zoomed).</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: you get the finger gun, and every shot from a gun that uses ammo (or the Zapgun) also hurts <em>you</em> as blast damage equal to the weapon's stored damage value. <a data-search=\"dealter\"><code>dealter</code></a> and <a data-search=\"ricochet\"><code>ricochet</code></a> replace normal fire with farts or discs.</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-buckshot\"><td><code>sk_plr_buckshot1/2/3</code></td><td>20 (skill.cfg)</td><td>number</td><td>Damage per pellet.</td></tr><tr id=\"cvar-cl-gunsmoke\"><td><a data-search=\"cl_gunsmoke\"><code>cl_gunsmoke</code></a></td><td>1</td><td>0/1</td><td>Client: smoke from the barrels after a shot (first person).</td></tr><tr id=\"cvar-cl-bulletsmoke\"><td><a data-search=\"cl_bulletsmoke\"><code>cl_bulletsmoke</code></a></td><td>1</td><td>0/1</td><td>Client: hot sparks flying from the pellets (blue in the ice visual style).</td></tr></tbody></table><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_sawedoff.mdl</code> (HD in <code>ice_v1_3_hd</code>); world <code>w_weapons.mdl</code> body 12; animation set \"shotgun\".</li><li>HUD list <code>sprites/weapon_sawedoff.txt</code>: <code>640hudof13</code>/<code>14</code> at 0,45. Kill-feed icon <code>d_sawedoff</code> (defined for 640 only). Names: \"Sawed-Off Shotgun\", \"Sawed-Off\".</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>sawedoff.wav</code> (once for one barrel, twice for both; pitch 85&ndash;116), <code>sawedoff_click.wav</code> and Half-Life's <code>weapons/sshell2.wav</code>, <code>sshell3.wav</code> and <code>reload1.wav</code> in the reload.</li><li>The draw announcer asks for <code>sawedoff_selected.wav</code>, which pak0 has only under <code>sound/hev/</code>: heard only with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>.</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 8, up to 300 units for both fires, 100% primary in its table, reload treated as 3.0 s.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>SAWEDOFF</code>. <code>m_iAltFire</code> alternates the barrel and is sent as <code>bparam1</code>.</li><li>Events <code>events/sawedoff1.sc</code> &rarr; <code>EV_FireSawedOff</code>, <code>events/sawedoff2.sc</code> &rarr; <code>EV_FireSawedOffDouble</code>; the client uses <code>BULLET_PLAYER_BUCKSHOT_SPECIAL</code> for the sparks.</li><li>Barrel smoke is drawn in <code>HUD_WeaponsPostThink</code> (<code>hl_weapons.cpp</code>).</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The default give uses <code>SHOTGUN_DEFAULT_GIVE</code> (24); there is no sawed-off constant.</li><li>The pellet range is 2048 units, a quarter of the pistols'.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Double barrel point-blank kills anything without armour (320).</li><li>Use the push: fire down to jump, or back away from a melee rush while shooting.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Sawed-off classname",
+     "summary": "weapon_sawedoff.",
+     "keywords": [
+      "weapon_sawedoff"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Sawed-off damage",
+     "summary": "160 or 320 max.",
+     "keywords": [
+      "sk_plr_buckshot"
+     ]
+    },
+    {
+     "anchor": "f-spread",
+     "name": "Sawed-off spread",
+     "summary": "10x5 and 20x5 degree patterns.",
+     "keywords": [
+      "spread"
+     ]
+    },
+    {
+     "anchor": "f-knockback",
+     "name": "Sawed-off knockback",
+     "summary": "500 u/s push per shot.",
+     "keywords": [
+      "knockback"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the sawed-off",
+     "summary": "Random lists, Gun Game level 10, cowboy.",
+     "keywords": [
+      "give",
+      "cowboy"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Sawed-off: one barrel",
+     "summary": "8 pellets, 0.5 s.",
+     "keywords": [
+      "fire"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Sawed-off: both barrels",
+     "summary": "16 pellets, 0.75 s.",
+     "keywords": [
+      "double",
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "shotgun-jump",
+     "name": "Sawed-off shotgun jumping",
+     "summary": "Fire down to launch upward.",
+     "keywords": [
+      "jump",
+      "boost"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Sawed-off: iron sights",
+     "summary": "5 and 7 degree cones.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Sawed-off: reload and ammo",
+     "summary": "1.9 s, buckshot.",
+     "keywords": [
+      "reload",
+      "ammo_buckshot"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Sawed-off: dual version (impulse 205)",
+     "summary": "Second pickup gives the duals.",
+     "keywords": [
+      "impulse 205",
+      "weapon_dual_sawedoff"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Sawed-off: throwing (impulse 216)",
+     "summary": "Explodes after 2 s.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Sawed-off in modes and mutators",
+     "summary": "triplebang, goldenguns, Gun Game.",
+     "keywords": [
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Sawed-off cvars",
+     "summary": "sk_plr_buckshot, gun smoke, sparks.",
+     "keywords": [
+      "cl_bulletsmoke",
+      "cl_gunsmoke"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Sawed-off models and HUD",
+     "summary": "v_sawedoff.mdl, weapon_sawedoff.txt.",
+     "keywords": [
+      "v_sawedoff"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Sawed-off sounds",
+     "summary": "sawedoff.wav, missing announcer file.",
+     "keywords": [
+      "sawedoff.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the sawed-off",
+     "summary": "Grave Bot priority 8, under 300 units.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Sawed-off for modders",
+     "summary": "m_iAltFire, events, barrel smoke.",
+     "keywords": [
+      "EV_FireSawedOff"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Sawed-off oddities",
+     "summary": "Shotgun default give, short range.",
+     "keywords": [
+      "bug"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Sawed-off tips",
+     "summary": "Point blank, use the push.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weapon-zapgun",
+   "title": "Zapgun",
+   "category": "Weapons",
+   "section": "Slot 2: pistols & SMGs",
+   "order": 370,
+   "summary": "Ammo-free instakill bolt pistol of Instagib, with a three-bolt burst and a stun laser on the reload button.",
+   "keywords": [
+    "zapgun",
+    "zap gun",
+    "zapper",
+    "weapon_zapgun",
+    "CZapgun",
+    "instagib",
+    "instakill",
+    "one hit kill",
+    "stun laser",
+    "daze",
+    "triple zap",
+    "burst",
+    "tracer",
+    "bolt",
+    "CTracer",
+    "slot 2",
+    "laser"
+   ],
+   "icon": "weapon_zapgun",
+   "html": "<p>The <strong>Zapgun</strong> is the Instagib gun: an ammo-free pistol that fires glowing bolts which kill whatever living thing they touch. The secondary fires a three-bolt burst, and the reload button fires a hitscan stun laser that dazes players. It is in HUD slot 2 but mostly turns up in <a href=\"#/p/mode-instagib\">Instagib</a> and under the <a data-search=\"instagib\"><code>instagib</code></a> mutator.</p><table class=\"facts\"><tr id=\"f-classname\"><th>Classname</th><td><code>weapon_zapgun</code></td></tr><tr><th>Class / source</th><td><code>CZapgun</code>, <code>dlls/zapgun.cpp</code> (bolt: <code>CTracer</code>, <code>dlls/effects.cpp</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_ZAPGUN</code> = 51</td></tr><tr><th>HUD slot / position</th><td>2 / 8th (<code>iSlot 1</code>, <code>iPosition 7</code>)</td></tr><tr><th>Ammo</th><td>none: unlimited, no clip, never reloads</td></tr><tr id=\"f-damage\"><th>Damage</th><td>bolt: instant kill (internal damage 900, above the 200 instakill threshold); stun laser: 1 &times; hit-group multiplier</td></tr><tr id=\"f-rate\"><th>Rate of fire</th><td>primary 0.30 s; burst 3 bolts 0.2 s apart, 0.62 s lockout; laser 0.55 s</td></tr><tr id=\"f-speed\"><th>Bolt speed</th><td>1200&ndash;1500 units/s, no gravity, lives 10 s</td></tr><tr><th>Spread</th><td>0.03 primary, 0.04 burst, 1&deg; with iron sights (visual only, see Bugs)</td></tr><tr><th>Secondary</th><td>three-bolt burst</td></tr><tr><th>Reload button</th><td>stun laser (hitscan, 8192 units)</td></tr><tr><th>Dual version</th><td>none</td></tr><tr><th>Auto-switch weight</th><td>0</td></tr></table><h3 id=\"getting-it\">Getting it</h3><ul><li><strong><a href=\"#/p/mode-instagib\">Instagib</a>:</strong> everyone spawns with it (plus fists) and can't be given anything else but the hornet gun.</li><li><strong><a data-search=\"instagib\"><code>instagib</code></a> mutator:</strong> gives it to every living player and selects it.</li><li>Gun Game level 13 (the last \"hand\" level), the hand-weapon respawn randomizer, <a data-search=\"mp_randomweapon\"><code>mp_randomweapon</code></a>, the randomweapon/roulette instant mutators, <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a>.</li><li>No stock map places it. Console: <code>give weapon_zapgun</code>, <code>use weapon_zapgun</code>.</li></ul><h3 id=\"primary\">Primary fire: zap</h3><p>One bolt per click (semi-automatic, 0.30 s cycle). The bolt is a <code>tracer</code> entity with a particle trail (<code>tracer_fire.aur</code>) flying at 1200&ndash;1500 units/s. What it touches:</p><ul><li>a living player or monster that can take damage: <strong>killed outright</strong>, without gibs, bypassing armour, runes and health. Players in god mode (including spawn protection), the dead and spectators are immune;</li><li>a teammate the game rules don't let you hurt: the bolt simply disappears;</li><li>the world: a ricochet sound (<code>weapons/ric1.wav</code>) and sparks.</li></ul><p>Bolts are projectiles: lead moving targets. They pass through portals of the <a href=\"#/p/weapon-ashpod\">portal gun</a>. No underwater fire (0.15 s lockout).</p><h3 id=\"burst\">Secondary fire: triple zap</h3><p>Fires three bolts 0.2 s apart (the first at once), then locks both fires for 0.62 s. The follow-up bolts are fired by the server; switching weapons or going underwater cancels the rest of the burst.</p><h3 id=\"stun-laser\">Reload button: stun laser</h3><p>Press reload (<kbd>R</kbd>) to fire an instant red beam (blue in the ice visual style) 8192 units straight ahead (no autoaim). It deals 1 damage (times the hit-group multiplier) to whatever damageable thing it hits, and a player it hits is <strong>dazed</strong>: frozen in place for 1.8&ndash;2.5 s (unable to move, fire or use the off-hand moves) with a yellow screen flash. A new daze only starts when less than 0.5 s of the current one is left. Players who can't be frozen (god mode, Jesus in Jesus vs Santa, those the rules protect) are not dazed. 0.55 s before the next shot; it fires only on a fresh press, holding does nothing. A pro tip on first draw says: \"Use RELOAD button to fire a stun laser\".</p><h3 id=\"iron-sights\">Iron sights</h3><p><a href=\"#/p/iron-sights\">+ironsight</a> gives the sight view and sets the spread value to 1&deg;, but see Bugs: the spread never changes where bolts fly.</p><h3 id=\"dual\">Dual version and throwing</h3><p>The Zapgun has no dual version; <code>impulse 205</code> does nothing.</p><h3 id=\"throwing\">Throwing it (impulse 216)</h3><p>Press <kbd>O</kbd> (bound to <code>impulse 216</code>) to hurl the Zapgun as a live explosive. The gun leaves your hands as a <code>monster_throwweapon</code> that shows the same <code>w_weapons.mdl</code> body, flies forward at 400&ndash;600 units/s with half gravity and blows up <strong>2 seconds</strong> later with a vest-style explosion of half of <a data-search=\"sk_plr_vest\"><code>sk_plr_vest</code></a>: <strong>100 damage, 250-unit radius</strong> with the shipped <code>skill.cfg</code> (450 damage, 1125 units under <a data-search=\"goldenguns\"><code>goldenguns</code></a>). The kill feed credits the blast to the vest. The weapon itself is destroyed, not dropped: its loaded clip is lost, your reserve ammo stays in your pocket, and you switch to your next best weapon. You can throw again after 0.55 s (times the weapon speed multiplier). You can't throw it in Instagib, where weapon drops and throws are disabled.</p><ul><li>Throwing is refused with \"Throw is disabled in this gamemode.\" in Snowball, Instagib, Gun Game, Kick the Snowball and Capture the Chumtoad, by the buster in Busters, by props in Prop Hunt and in Loot before the round starts. It is also off while the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator runs.</li><li>The <a data-search=\"hotfingers\"><code>hotfingers</code></a> instant mutator makes everyone throw the weapon in their hands this way.</li></ul><h3 id=\"modes-mutators\">Game modes and mutators</h3><ul><li><strong><a href=\"#/p/mode-instagib\">Instagib</a></strong>: the only gun. The mode bans the instagib, 999, berserker, maxpack, noreload, plumber, busters, cowboy, firestarter, portal, railguns, randomweapon, rocketcrowbar, slowbullets and vested mutators, and the strength, protect, vampire and regen runes.</li><li><strong><a href=\"#/p/mode-gungame\">Gun Game</a></strong>: level 13.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the Zapgun entirely (one bolt per click).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a> changes nothing: bolts already kill; the stun laser stays at 1 damage.</li><li><a data-search=\"dontshoot\"><code>dontshoot</code></a>: each zap also hits <em>you</em> for 9999 blast damage (the Zapgun's stored damage value).</li><li><a data-search=\"slowbullets\"><code>slowbullets</code></a>, <a data-search=\"firebullets\"><code>firebullets</code></a>, <a data-search=\"infiniteammo\"><code>infiniteammo</code></a>, <a data-search=\"noreload\"><code>noreload</code></a> and the bullet-damage cvars don't affect it (it fires no bullets and uses no ammo).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"slowweapons\"><code>slowweapons</code></a> scale its cycle times (not the 0.2 s gap inside a burst).</li></ul><h3 id=\"cvars\">Cvars that affect it</h3><p>No damage cvar: the bolt damage (900) and the laser damage (1) are hard-coded. Related: <a data-search=\"mp_gamemode\"><code>mp_gamemode</code></a> <code>instagib</code>, the <a data-search=\"instagib\"><code>instagib</code></a> mutator, <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> / <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (laser colour), <a data-search=\"cl_gunsmoke\"><code>cl_gunsmoke</code></a>.</p><h3 id=\"models\">Models, skins and HUD</h3><ul><li>View model <code>models/v_zapgun.mdl</code> (HD in <code>ice_v1_3_hd</code>); world <code>w_weapons.mdl</code> body 50; animation set \"onehanded\". Bolt model: <code>w_items.mdl</code> body 10.</li><li>Laser sprites <code>sprites/xbeam1.spr</code> and <code>sprites/blueflare1.spr</code>.</li><li>HUD list <code>sprites/weapon_zapgun.txt</code>: <code>640hudof15</code>/<code>16</code> at 0,135 (it still defines an ammo icon). Kill-feed icon <code>d_zapgun</code> (640 only). Names: \"Zapgun\".</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>zapgun.wav</code> (burst bolts pitched up 6&ndash;16%), <code>railgun_fire2.wav</code> (stun laser), <code>weapons/ric1.wav</code> (bolt on a wall).</li><li>The draw announcer asks for <code>zapgun_selected.wav</code>, which exists only as <code>sound/hev/zapgun_selected.wav</code>: heard only with <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> <code>hev</code>.</li></ul><h3 id=\"bots\">How bots use it</h3><p>Grave Bot: priority 4, primary only, up to 1024 units, flagged \"hold the trigger\". Because the Zapgun is semi-automatic, a bot holding the trigger only gets the first zap until it lets go (its burst pauses beyond 350 units do let go). Grave Bot also presses reload after 5 s without seeing an enemy, which with the Zapgun fires the stun laser.</p><h3 id=\"modding\">For modders</h3><ul><li>Linked under <code>ZAPGUN</code>. Timings are constants at the top of <code>zapgun.cpp</code> (<code>ZAPGUN_PRIMARY_CYCLE</code> 0.30, <code>ZAPGUN_BURST_CYCLE</code> 0.62, <code>ZAPGUN_LASER_CYCLE</code> 0.55, <code>ZAPGUN_BURST_SHOT_GAP</code> 0.20, <code>ZAPGUN_BURST_SHOT_COUNT</code> 3).</li><li><code>AcceptReload()</code> returns TRUE so <code>ItemPostFrame</code> calls <code>Reload()</code> on a no-clip weapon; <code>Reload()</code> checks <code>m_afButtonPressed</code> for the press edge.</li><li>Bolt: <code>CTracer::CreateTracer(src, dir, owner, speed, 900, classname)</code>; <code>TracerTouch</code> kills when <code>pev-&gt;dmg &gt; 200</code>, otherwise does normal damage (that branch is what <a data-search=\"slowbullets\"><code>slowbullets</code></a> bullets use). Laser: <code>TraceAttack</code> with <code>DMG_NEVERGIB | DMG_CONFUSE | DMG_ENERGYBEAM</code>; <code>DMG_CONFUSE</code> calls <code>Confuse()</code> in <code>player.cpp</code>.</li><li>Client: the burst's follow-up shots are predicted as two delayed events (0.2 s and 0.4 s). Events <code>events/zapgun.sc</code> &rarr; <code>EV_FireZapgun</code> (<code>bparam1</code> = burst shot), <code>events/zapgun_laser.sc</code> &rarr; <code>EV_FireZapgunLaser</code>.</li></ul><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><strong>Spread is cosmetic.</strong> <code>FireZapProjectile</code> computes a spread direction and gives it to the event and to <code>CreateTracer</code> as the bolt's angles, but <code>CreateTracer</code> sets the velocity from <code>gpGlobals-&gt;v_forward</code> (your aim), so bolts always fly dead centre. The iron-sight bonus therefore does nothing.</li><li>The Zapgun is listed both in the triplebang \"skip\" list and in the \"timed burst\" list; the skip wins.</li><li>The view model carries leftover silencer sequences (one plays <code>handgun_bond.wav</code>) and a clip part, unused.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Instagib is about leading targets: bolts take a few frames to arrive.</li><li>Stun laser first, then a zap: a dazed player can't dodge for about two seconds.</li><li>Use the burst to cover a doorway or a corner.</li></ul>",
+   "entries": [
+    {
+     "anchor": "f-classname",
+     "name": "Zapgun classname",
+     "summary": "weapon_zapgun.",
+     "keywords": [
+      "weapon_zapgun"
+     ]
+    },
+    {
+     "anchor": "f-damage",
+     "name": "Zapgun damage",
+     "summary": "Bolts kill outright; laser does 1.",
+     "keywords": [
+      "instakill"
+     ]
+    },
+    {
+     "anchor": "f-rate",
+     "name": "Zapgun rate of fire",
+     "summary": "0.30 s, burst, laser timings.",
+     "keywords": [
+      "rate"
+     ]
+    },
+    {
+     "anchor": "f-speed",
+     "name": "Zapgun bolt speed",
+     "summary": "1200-1500 units per second.",
+     "keywords": [
+      "projectile"
+     ]
+    },
+    {
+     "anchor": "getting-it",
+     "name": "Getting the Zapgun",
+     "summary": "Instagib mode and mutator, Gun Game level 13.",
+     "keywords": [
+      "instagib"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Zapgun: primary fire",
+     "summary": "Instakill bolt every 0.3 s.",
+     "keywords": [
+      "zap",
+      "bolt"
+     ]
+    },
+    {
+     "anchor": "burst",
+     "name": "Zapgun: triple zap (secondary)",
+     "summary": "Three bolts 0.2 s apart.",
+     "keywords": [
+      "burst",
+      "attack2"
+     ]
+    },
+    {
+     "anchor": "stun-laser",
+     "name": "Zapgun: stun laser (reload)",
+     "summary": "Hitscan beam that dazes players for about 2 s.",
+     "keywords": [
+      "stun",
+      "daze",
+      "reload",
+      "laser"
+     ]
+    },
+    {
+     "anchor": "iron-sights",
+     "name": "Zapgun: iron sights",
+     "summary": "Sight view; spread change is cosmetic.",
+     "keywords": [
+      "ironsight"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Zapgun: no dual version",
+     "summary": "impulse 205 does nothing.",
+     "keywords": [
+      "impulse 205"
+     ]
+    },
+    {
+     "anchor": "throwing",
+     "name": "Zapgun: throwing (impulse 216)",
+     "summary": "Explodes after 2 s; not in Instagib.",
+     "keywords": [
+      "impulse 216"
+     ]
+    },
+    {
+     "anchor": "modes-mutators",
+     "name": "Zapgun in game modes and mutators",
+     "summary": "Instagib bans, triplebang skip, dontshoot.",
+     "keywords": [
+      "instagib",
+      "triplebang"
+     ]
+    },
+    {
+     "anchor": "cvars",
+     "name": "Zapgun cvars",
+     "summary": "No damage cvar; related settings.",
+     "keywords": [
+      "mp_gamemode"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Zapgun models and HUD",
+     "summary": "v_zapgun.mdl, weapon_zapgun.txt.",
+     "keywords": [
+      "v_zapgun"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Zapgun sounds",
+     "summary": "zapgun.wav, railgun_fire2.wav.",
+     "keywords": [
+      "zapgun.wav"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and the Zapgun",
+     "summary": "Grave Bot priority 4; semi-auto quirk.",
+     "keywords": [
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "modding",
+     "name": "Zapgun for modders",
+     "summary": "Constants, AcceptReload, CTracer, events.",
+     "keywords": [
+      "CTracer",
+      "EV_FireZapgun"
+     ]
+    },
+    {
+     "anchor": "oddities",
+     "name": "Zapgun bugs",
+     "summary": "Spread is cosmetic.",
+     "keywords": [
+      "bug",
+      "spread"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Zapgun tips",
+     "summary": "Lead targets, stun then zap.",
+     "keywords": [
+      "tips"
+     ]
+    }
+   ]
+  }
+ ]
+}

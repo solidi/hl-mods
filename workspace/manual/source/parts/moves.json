@@ -1,0 +1,1795 @@
+{
+ "part": "moves",
+ "pages": [
+  {
+   "id": "acrobatics",
+   "title": "Acrobatics and off-hand moves",
+   "category": "Moves & Abilities",
+   "section": "Overview",
+   "order": 100,
+   "summary": "Overview of every Cold Ice move: what sv_acrobatics controls, triple-tapping (cl_kacro), the spinning camera (cl_antivomit), one-handed weapons and shared timers.",
+   "keywords": [
+    "acrobatics",
+    "sv_acrobatics",
+    "cl_kacro",
+    "cl_antivomit",
+    "moves",
+    "abilities",
+    "off-hand",
+    "offhand",
+    "triple tap",
+    "keyboard acrobatics",
+    "flip",
+    "slide",
+    "wall climb",
+    "hurricane kick",
+    "kick",
+    "punch",
+    "parkour",
+    "anti vomit",
+    "camera spin",
+    "single handed",
+    "cooldown",
+    "selaco"
+   ],
+   "html": "<p>Every Cold Ice player carries a toolbox of moves that work on top of whatever weapon is in hand: kicks and punches, a slide, flips and rolls, a spinning hurricane kick, wall climbing, an off-hand grenade, force grab, weapon throwing, a grappling hook, iron sights, taunts and a fake death. This page is the map of all of them: which server switch controls what, the two client options that change how they feel, the shared timers, and when the game refuses a move. Each move has its own page with the exact numbers.</p><h3 id=\"what-it-covers\">What sv_acrobatics switches on and off</h3><p>The server cvar <code>sv_acrobatics</code> (default <code>1</code>) controls the &quot;acrobatic&quot; group only. With <code>sv_acrobatics 0</code> these moves silently do nothing:</p><ul><li><a href=\"#/p/move-slide\">Slide</a> (<code>impulse 208</code> and the triple-tap of forward)</li><li><a href=\"#/p/move-flips\">Flips and rolls</a> (<code>impulse 210</code> to <code>impulse 213</code>, the triple-tap of left/right/back, and the flip at the end of a triple jump)</li><li><a href=\"#/p/move-hurricane-kick\">Hurricane kick</a> (<code>impulse 214</code> and the fists' reload)</li><li><a href=\"#/p/move-wall-climb\">Wall climb</a> (jump in front of a ledge)</li></ul><p>Everything else keeps working with <code>sv_acrobatics 0</code>: <a href=\"#/p/move-kick-punch\">kick and punch</a>, <a href=\"#/p/move-offhand-grenade\">off-hand grenade</a>, <a href=\"#/p/move-force-grab\">force grab</a>, <a href=\"#/p/move-throw-weapon\">weapon throw</a>, <a href=\"#/p/grappling-hook\">grappling hook</a> (it has its own switch), <a href=\"#/p/iron-sights\">iron sights</a>, the <a href=\"#/p/move-movement/double-jump\">double jump</a>, <a href=\"#/p/move-taunt\">taunt</a>, <a href=\"#/p/move-feign\">feign death</a> and <a href=\"#/p/move-holster\">holstering</a>.</p><div class=\"note\">The <a data-search=\"slide\">slide</a> mutator forces slides even when <code>sv_acrobatics</code> is 0: its forced slide skips the acrobatics check (<code>dlls/player.cpp</code>, <code>StartSelacoSlide</code>).</div><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sv-acrobatics\"><td><code>sv_acrobatics</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Allows slides, flips and rolls, the hurricane kick and wall climbing. Registered in <code>dlls/game.cpp</code>. Shown in Create Server as &quot;Allow Climb, Flips, and Slides&quot; and in the server-options vote (<code>serveroptions.txt</code>) as &quot;Flips&quot; (Off/On). It takes effect immediately, no restart.</td></tr></tbody></table><h3 id=\"cl-kacro\">Keyboard acrobatics (cl_kacro): triple-tapping</h3><p>Besides binding the impulses, you can trigger slides and flips by tapping a movement key three times quickly. This is on by default and is a per-player setting sent to the server in your userinfo.</p><table><thead><tr><th>Tap three times</th><th>Within</th><th>Does</th></tr></thead><tbody><tr><td><kbd>W</kbd> (<code>+forward</code>)</td><td>0.65 s</td><td><a href=\"#/p/move-slide\">Slide</a></td></tr><tr><td><kbd>D</kbd> (<code>+moveright</code>)</td><td>0.55 s</td><td><a href=\"#/p/move-flips\">Roll right</a></td></tr><tr><td><kbd>A</kbd> (<code>+moveleft</code>)</td><td>0.55 s</td><td><a href=\"#/p/move-flips\">Roll left</a></td></tr><tr><td><kbd>S</kbd> (<code>+back</code>)</td><td>0.55 s</td><td><a href=\"#/p/move-flips\">Back flip</a></td></tr></tbody></table><p>Two rules apply to both: you must be looking roughly level (less than 22 degrees up or down), and the three taps must all be the same key. There is no triple-tap for the front flip; use <code>impulse 213</code> or a running triple jump.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-kacro-cvar\"><td><code>cl_kacro</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved, userinfo). <code>0</code> turns the triple-tap detection off; bound impulses still work. Also in the command menu: Auto Options &gt; Keyboard Acrobatics. The old name in Beta 3 was <code>cl_keyboardacrobatics</code>.</td></tr></tbody></table><div class=\"tip\">If you strafe-dance by tapping <kbd>A</kbd>/<kbd>D</kbd> and keep rolling by accident, set <code>cl_kacro 0</code> and bind the impulses instead.</div><h3 id=\"cl-antivomit\">Anti-vomit (cl_antivomit): the spinning camera</h3><p>Flips and rolls spin your first-person camera a full turn so you feel the move: rolls spin 360 degrees around the view axis, flips 360 degrees head over heels, and the hurricane kick turns you 720 degrees around over 1.35 seconds (the others take about 1 second). While the spin plays, weapon sway and recoil kick on the view are paused.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-antivomit-cvar\"><td><code>cl_antivomit</code></td><td><code>0</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved). <code>1</code> stops the camera spin of flips, rolls and the hurricane kick, and also turns off every screen shake (explosions, the slide rumble, earthquakes) because the client then skips the engine's shake code (<code>cl_dll/view.cpp</code>). Command menu: Auto Options &gt; Anti-Vomit.</td></tr></tbody></table><p>In third person the camera never spins; the acrobatics messages are ignored there.</p><h3 id=\"offhand\">The off-hand: one-handed and two-handed weapons</h3><p>Many moves are &quot;off-hand&quot;: they use your free hand or a leg. Whether you keep your gun on screen depends on the weapon. Weapons flagged single-handed (<code>ITEM_FLAG_SINGLE_HAND</code>) leave a hand free: Ashpod (portal gun), Cannon, Chaingun, Chumtoad, Fingergun, Gauss, Glock, Hivehand (hornet gun), RPG, Railgun, Rocket Crowbar, Snowball, Snark, Vest, Vice and Wrench. With one of these, a punch, taunt, off-hand grenade or force grab plays with the free hand and the weapon stays ready.</p><p>With a two-handed weapon (shotgun, MP5, crowbar...) the punch, taunt and force grab briefly put the weapon away and draw it again afterwards. Kicks, slides, flips and the hurricane kick use your legs, so they never put the weapon away. When a one-handed player is hit by an explosion, the free hand is raised for a second as a shield (only a visual; the damage is not reduced).</p><h3 id=\"shared-cooldown\">Shared timers</h3><p>Most off-hand moves share one timer (<code>m_fOffhandTime</code>): a new move is refused until the last one is over. The grenade has a timer of its own, and the flips share another one.</p><table><thead><tr><th>Move</th><th>Blocks other off-hand moves for</th><th>Own cooldown</th></tr></thead><tbody><tr><td><a href=\"#/p/move-kick-punch\">Kick</a></td><td>0.55 s</td><td>-</td></tr><tr><td><a href=\"#/p/move-kick-punch\">Punch</a></td><td>0.55 s</td><td>-</td></tr><tr><td><a href=\"#/p/move-slide\">Slide</a></td><td>1.25 s (the slide's length)</td><td>-</td></tr><tr><td><a href=\"#/p/move-throw-weapon\">Weapon throw</a></td><td>0.55 s</td><td>-</td></tr><tr><td><a href=\"#/p/move-taunt\">Taunt</a></td><td>3.25 s</td><td>2 s before it can be cancelled or repeated</td></tr><tr><td><a href=\"#/p/move-force-grab\">Force grab</a></td><td>2.5 s (kick, punch, slide and throw wait for the grab)</td><td>2.5 s</td></tr><tr><td><a href=\"#/p/move-offhand-grenade\">Off-hand grenade</a></td><td>0.55 s, only with a one-handed weapon or holstered</td><td>0.75 s between grenades</td></tr><tr><td><a href=\"#/p/move-flips\">Flips and rolls</a></td><td>-</td><td>0.75 s (shared with the hurricane kick)</td></tr><tr><td><a href=\"#/p/move-hurricane-kick\">Hurricane kick</a></td><td>-</td><td>1.375 s (shared with flips)</td></tr></tbody></table><p>The weapon-speed mutators scale the kick, punch, throw and grenade timers: <a data-search=\"fastweapons\">fastweapons</a> and <a data-search=\"sildenafil\">sildenafil</a> multiply them by 0.33, <a data-search=\"slowweapons\">slowweapons</a> by 3 in multiplayer and by 6 in single player.</p><h3 id=\"blocked\">When the game refuses a move</h3><ul><li><strong>Frozen players</strong> (freeze gun, the Shidden fart freeze, Prop Hunt's hunter freeze, while feigning death): impulses 205 to 216 and 219 are ignored (<code>ImpulseCommands</code>).</li><li><strong>Props in <a href=\"#/p/mode-prophunt\">Prop Hunt</a></strong> cannot kick, punch, slide, flip or use the hook.</li><li><strong>Under water</strong> (fully submerged): no flips, rolls, hurricane kick or force grab.</li><li><strong>Mutators</strong>: <a data-search=\"nojump\">nojump</a> turns off flips, the hurricane kick, wall climbs and the double jump; <a data-search=\"ricochet\">ricochet</a> turns off force grab and weapon throwing; <a data-search=\"noclip\">noclip</a> and <a data-search=\"fly\">fly</a> turn off wall climbing.</li><li><strong>Game modes</strong> that forbid dropping weapons also forbid force grab and throwing (see <a href=\"#/p/move-force-grab/where\">Force grab</a>).</li>\n<li><strong>Reloading</strong>: <a href=\"#/p/move-kick-punch/cl-am\">auto-melee</a> does not kick or punch while your weapon is reloading, and a reload pressed during a punch is ignored until the punch ends (v1.3).</li></ul><h3 id=\"all-moves\">Every move and its page</h3><table><thead><tr><th>Move</th><th>Command</th><th>Default key</th><th>Needs sv_acrobatics</th></tr></thead><tbody><tr><td><a href=\"#/p/move-kick-punch\">Kick</a></td><td><code>impulse 206</code></td><td><kbd>K</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-kick-punch\">Punch</a></td><td><code>impulse 207</code></td><td><kbd>P</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-slide\">Slide</a></td><td><code>impulse 208</code></td><td><kbd>M</kbd></td><td>yes</td></tr><tr><td><a href=\"#/p/move-offhand-grenade\">Off-hand grenade</a></td><td><code>impulse 209</code></td><td><kbd>Q</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-flips\">Roll right / left</a></td><td><code>impulse 210</code> / <code>impulse 211</code></td><td><kbd>C</kbd> / <kbd>Z</kbd></td><td>yes</td></tr><tr><td><a href=\"#/p/move-flips\">Back flip / front flip</a></td><td><code>impulse 212</code> / <code>impulse 213</code></td><td><kbd>X</kbd> / <kbd>V</kbd></td><td>yes</td></tr><tr><td><a href=\"#/p/move-hurricane-kick\">Hurricane kick</a></td><td><code>impulse 214</code></td><td><kbd>B</kbd></td><td>yes</td></tr><tr><td><a href=\"#/p/move-force-grab\">Force grab</a></td><td><code>impulse 215</code></td><td><kbd>G</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-throw-weapon\">Throw weapon</a></td><td><code>impulse 216</code></td><td><kbd>O</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-holster\">Holster / draw</a></td><td><code>impulse 219</code></td><td><kbd>MOUSE3</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td><td><code>+hook</code></td><td><kbd>H</kbd></td><td>no (<code>mp_grapplinghook</code>)</td></tr><tr><td><a href=\"#/p/iron-sights\">Iron sights</a></td><td><code>+ironsight</code></td><td><kbd>I</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-wall-climb\">Wall climb</a></td><td><code>+jump</code> at a ledge</td><td><kbd>SPACE</kbd></td><td>yes</td></tr><tr><td><a href=\"#/p/move-movement/double-jump\">Double jump</a></td><td><code>+jump</code> in the air</td><td><kbd>SPACE</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-taunt\">Taunt</a></td><td><code>taunt</code></td><td><kbd>9</kbd></td><td>no</td></tr><tr><td><a href=\"#/p/move-feign\">Feign death</a></td><td><code>feign</code></td><td><kbd>8</kbd></td><td>no</td></tr></tbody></table><p>The full list with every hidden command is on <a href=\"#/p/move-impulses\">Move commands and default keys</a>; the numbers (damage, ranges, timers) are collected on <a href=\"#/p/move-at-a-glance\">Moves at a glance</a>.</p><h3 id=\"bots\">Bots and acrobatics</h3><p>Grave Bot bots get some help and some limits from the game code: they never wall climb and never auto-melee, but their flip hits and their kicks and punches of loose items reach 192 units instead of 64 or 96. How bots decide to kick, flip or hook is described in <a href=\"#/p/bots-overview\">Bots</a>.</p>",
+   "entries": [
+    {
+     "anchor": "what-it-covers",
+     "name": "What sv_acrobatics controls",
+     "summary": "Slides, flips and rolls, the hurricane kick and wall climb; nothing else.",
+     "keywords": [
+      "sv_acrobatics",
+      "acrobatics off"
+     ]
+    },
+    {
+     "anchor": "sv-acrobatics",
+     "name": "sv_acrobatics",
+     "summary": "Server cvar, default 1, votable as \"Flips\".",
+     "keywords": [
+      "sv_acrobatics",
+      "flips vote",
+      "allow climb flips slides"
+     ]
+    },
+    {
+     "anchor": "cl-kacro",
+     "name": "Triple-tap acrobatics",
+     "summary": "Tap forward three times to slide, left/right/back to roll or back flip.",
+     "keywords": [
+      "triple tap",
+      "double tap",
+      "keyboard acrobatics"
+     ]
+    },
+    {
+     "anchor": "cl-kacro-cvar",
+     "name": "cl_kacro",
+     "summary": "Client cvar, default 1: turns triple-tap slides and flips on or off.",
+     "keywords": [
+      "cl_kacro",
+      "cl_keyboardacrobatics"
+     ]
+    },
+    {
+     "anchor": "cl-antivomit",
+     "name": "Camera spin on flips",
+     "summary": "Rolls and flips spin the view 360 degrees, the hurricane kick 720.",
+     "keywords": [
+      "camera roll",
+      "motion sickness",
+      "spin"
+     ]
+    },
+    {
+     "anchor": "cl-antivomit-cvar",
+     "name": "cl_antivomit",
+     "summary": "Client cvar, default 0: 1 stops the camera spin and all screen shake.",
+     "keywords": [
+      "cl_antivomit",
+      "anti vomit",
+      "screen shake"
+     ]
+    },
+    {
+     "anchor": "offhand",
+     "name": "One-handed weapons and the off-hand",
+     "summary": "Which weapons stay on screen during punches, taunts, grenades and force grabs.",
+     "keywords": [
+      "single handed",
+      "ITEM_FLAG_SINGLE_HAND",
+      "off-hand",
+      "offhand"
+     ]
+    },
+    {
+     "anchor": "shared-cooldown",
+     "name": "Shared off-hand timer",
+     "summary": "Cooldowns of every move and how mutators scale them.",
+     "keywords": [
+      "cooldown",
+      "m_fOffhandTime",
+      "fastweapons",
+      "slowweapons"
+     ]
+    },
+    {
+     "anchor": "blocked",
+     "name": "When moves are refused",
+     "summary": "Frozen, props, under water, mutators and game modes.",
+     "keywords": [
+      "frozen",
+      "prop hunt",
+      "underwater",
+      "nojump"
+     ]
+    },
+    {
+     "anchor": "all-moves",
+     "name": "List of all moves",
+     "summary": "Every move with its command, default key and page.",
+     "keywords": [
+      "impulse",
+      "binds",
+      "keys"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots and acrobatics",
+     "summary": "Bots never wall climb or auto-melee; they get a larger hit radius.",
+     "keywords": [
+      "grave bot",
+      "bots"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-at-a-glance",
+   "title": "Moves at a glance (numbers)",
+   "category": "Moves & Abilities",
+   "section": "Overview",
+   "order": 110,
+   "summary": "Damage, reach, speeds and cooldowns of every move in two tables, with the skill cvars that set them.",
+   "keywords": [
+    "damage",
+    "numbers",
+    "stats",
+    "cooldown",
+    "range",
+    "sk_plr_kick",
+    "sk_plr_fists",
+    "sk_plr_hook",
+    "sk_plr_hookspeed",
+    "sk_plr_cgrenade",
+    "sk_plr_hand_grenade",
+    "sk_plr_vest",
+    "skill.cfg",
+    "kick damage",
+    "slide damage",
+    "flip damage",
+    "moves table",
+    "frames",
+    "speed"
+   ],
+   "html": "<p>All the numbers of the moves on one page, read from the v1.3 code. Damage values are base damage before armour and hit location: a kick or punch that lands on the head is multiplied by <code>sk_player_head</code> (3 in the shipped <code>skill.cfg</code>). Distances are in Half-Life units (a standing player is 72 units tall). &quot;Kick damage&quot; means the cvar <code>sk_plr_kick</code> (20 in <code>skill.cfg</code>); slides and flips use multiples of it, so changing that one cvar rescales them all.</p><h3 id=\"damage\">Damage and reach</h3><table><thead><tr><th>Move</th><th>Damage</th><th>Reach</th><th>Extra effects</th></tr></thead><tbody><tr id=\"kick\"><td><a href=\"#/p/move-kick-punch\">Kick</a></td><td><code>sk_plr_kick</code> = 20</td><td>96 units straight ahead</td><td>Knocks the target 200-300 u/s forward; kicking a wall pushes you 300 u/s back; loose items in a 96-unit, 45-degree cone are booted 600-800 u/s</td></tr><tr id=\"punch\"><td><a href=\"#/p/move-kick-punch\">Punch</a></td><td><code>sk_plr_fists</code> = 20</td><td>96 units</td><td>Knockback 100-200 u/s; punching a wall pushes you 300 u/s back; loose items within 64 units, 25-degree cone</td></tr><tr id=\"auto-melee\"><td><a href=\"#/p/move-kick-punch/cl-am\">Auto-melee</a></td><td>kick or punch</td><td>48 units</td><td>Every 0.75 s at most</td></tr><tr id=\"slide\"><td><a href=\"#/p/move-slide\">Slide</a></td><td>80 (kick x4) to the first thing hit, then 40 (kick x2) to one damageable thing within 64 units</td><td>64 units ahead while sliding</td><td>You move at 900 u/s; the victim is thrown 200-300 u/s forward and up</td></tr><tr id=\"flips\"><td><a href=\"#/p/move-flips\">Flip or roll</a></td><td>40 (kick x2) per hit, every 0.35 s, up to 3 hits</td><td>64 units around you (192 for bots)</td><td>Victim thrown 200-300 u/s forward and up</td></tr><tr id=\"hurricane\"><td><a href=\"#/p/move-hurricane-kick\">Hurricane kick</a></td><td>40 (kick x2) per hit, every 0.35 s, up to 4 hits</td><td>64 units around you (192 for bots)</td><td>Same throw as flips</td></tr><tr id=\"grenade\"><td><a href=\"#/p/move-offhand-grenade\">Off-hand grenade</a></td><td>100 (<code>sk_plr_cgrenade</code>) + 6 bomblets of 100 (<code>sk_plr_hand_grenade</code>)</td><td>Thrown up to 500 u/s</td><td>Fuse 4-6 s; bomblets 0.5-2.5 s; blast radius 2.5 x damage = 250</td></tr><tr id=\"throw\"><td><a href=\"#/p/move-throw-weapon\">Thrown weapon</a></td><td>100 (half of <code>sk_plr_vest</code> = 200)</td><td>Thrown 400-600 u/s</td><td>Explodes 2 s after the throw, radius 250</td></tr><tr id=\"forcegrab\"><td><a href=\"#/p/move-force-grab\">Force grab</a></td><td>0 (steals); 100 when you fling it back</td><td>8192-unit aim trace, items within 1024 units of the aim line</td><td>Flies to you at 400 u/s, back out at 1900 u/s</td></tr><tr id=\"hook\"><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td><td><code>sk_plr_hook</code> = 25 to monsters and objects; a hooked player is killed</td><td>Flies at <code>sk_plr_hookspeed</code> = 1600 u/s until it hits something</td><td>Hooked enemy players are dragged in and uppercut for a certain kill</td></tr></tbody></table><p>Slides and flips that hit someone frozen by the freeze gun, a freeze grenade or snow bombs shatter them: the hit gets 4 x the victim's (maximum) health added. Plain off-hand kicks and punches do not shatter.</p><h3 id=\"timing\">Timers and speeds</h3><table><thead><tr><th>Move</th><th>Value</th></tr></thead><tbody><tr><td>Kick / punch</td><td>0.55 s off-hand timer; the hit lands at once, the decal after 0.28 s</td></tr><tr><td>Slide</td><td>900 u/s for 1.25 s, needs more than 50 u/s speed and ground under you; field of view 105 while sliding</td></tr><tr><td>Flips and rolls</td><td>300 u/s in the flip direction + 400 u/s up; 0.75 s cooldown</td></tr><tr><td>Hurricane kick</td><td>Adds your horizontal speed again in the facing direction + 300 u/s up; 1.375 s cooldown</td></tr><tr><td>Wall climb</td><td>Pull-up speed capped at 300 u/s; indicator refreshed every 1.5 s</td></tr><tr><td>Double jump</td><td>Second jump with twice the jump height, once per jump</td></tr><tr><td>Off-hand grenade</td><td>0.75 s between throws</td></tr><tr><td>Force grab</td><td>2.5 s cooldown; the grabbed object gives up after 5 s</td></tr><tr><td>Weapon throw</td><td>0.55 s off-hand timer; explodes after 2 s</td></tr><tr><td>Grappling hook</td><td><code>mp_grapplinghookdeploytime</code> (1.0 s) between hooks; a drag on a player gives up after 2.5 s</td></tr><tr><td>Taunt</td><td>3.25 s long, cancellable or repeatable after 2 s, +5 health if below 150</td></tr><tr><td>Feign death</td><td>1 s between lying down and getting up; only on the ground below 100 u/s</td></tr><tr><td>Holster</td><td>Monsters ignore you until 5 s after you last hurt one</td></tr></tbody></table><h3 id=\"skill-cvars\">Skill cvars used by the moves</h3><p>These are read from <code>skill.cfg</code> (the <code>1</code>/<code>2</code>/<code>3</code> suffix is the skill level; Cold Ice ships the same value for all three). Change them like any skill cvar, e.g. <code>sk_plr_kick3 40</code> on a server running <code>skill 3</code>.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sk-plr-kick\"><td><code>sk_plr_kick1/2/3</code></td><td><code>20</code></td><td>number</td><td>Kick damage; slides use x4 and x2, flips and the hurricane kick x2.</td></tr><tr id=\"sk-plr-fists\"><td><code>sk_plr_fists1/2/3</code></td><td><code>20</code></td><td>number</td><td>Punch damage (also the Fists weapon).</td></tr><tr id=\"sk-plr-hook\"><td><code>sk_plr_hook1/2/3</code></td><td><code>25</code></td><td>number</td><td>Grappling hook damage to monsters and breakables.</td></tr><tr id=\"sk-plr-hookspeed\"><td><code>sk_plr_hookspeed1/2/3</code></td><td><code>1600</code></td><td>units/s</td><td>Flight speed of the hook.</td></tr><tr id=\"sk-plr-cgrenade\"><td><code>sk_plr_cgrenade1/2/3</code></td><td><code>100</code></td><td>number</td><td>Off-hand (cluster) grenade blast.</td></tr><tr id=\"sk-plr-hand-grenade\"><td><code>sk_plr_hand_grenade1/2/3</code></td><td><code>100</code></td><td>number</td><td>Each of the six cluster bomblets.</td></tr><tr id=\"sk-plr-vest\"><td><code>sk_plr_vest1/2/3</code></td><td><code>200</code></td><td>number</td><td>Vest blast; a thrown weapon explodes for half of it.</td></tr></tbody></table>",
+   "entries": [
+    {
+     "anchor": "damage",
+     "name": "Damage and reach of every move",
+     "summary": "One table with the damage and range of each move.",
+     "keywords": [
+      "damage table",
+      "range"
+     ]
+    },
+    {
+     "anchor": "kick",
+     "name": "Kick numbers",
+     "summary": "20 damage, 96 units, knockback 200-300.",
+     "keywords": [
+      "kick damage"
+     ]
+    },
+    {
+     "anchor": "punch",
+     "name": "Punch numbers",
+     "summary": "20 damage, 96 units.",
+     "keywords": [
+      "punch damage"
+     ]
+    },
+    {
+     "anchor": "slide",
+     "name": "Slide numbers",
+     "summary": "900 u/s, 80 + 40 damage.",
+     "keywords": [
+      "slide damage"
+     ]
+    },
+    {
+     "anchor": "flips",
+     "name": "Flip numbers",
+     "summary": "40 per hit, every 0.35 s.",
+     "keywords": [
+      "flip damage"
+     ]
+    },
+    {
+     "anchor": "hurricane",
+     "name": "Hurricane kick numbers",
+     "summary": "40 per hit, up to 4 hits.",
+     "keywords": [
+      "hurricane damage"
+     ]
+    },
+    {
+     "anchor": "grenade",
+     "name": "Off-hand grenade numbers",
+     "summary": "Cluster grenade 100 plus six bomblets.",
+     "keywords": [
+      "grenade damage",
+      "cluster"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Thrown weapon numbers",
+     "summary": "Explodes after 2 s for 100.",
+     "keywords": [
+      "throw damage"
+     ]
+    },
+    {
+     "anchor": "forcegrab",
+     "name": "Force grab numbers",
+     "summary": "Reach and flight speeds.",
+     "keywords": [
+      "force grab range"
+     ]
+    },
+    {
+     "anchor": "hook",
+     "name": "Grappling hook numbers",
+     "summary": "1600 u/s, 25 damage, lethal on players.",
+     "keywords": [
+      "hook damage",
+      "hook speed"
+     ]
+    },
+    {
+     "anchor": "timing",
+     "name": "Timers and speeds",
+     "summary": "Cooldowns, speeds and durations of every move.",
+     "keywords": [
+      "cooldowns",
+      "speeds"
+     ]
+    },
+    {
+     "anchor": "skill-cvars",
+     "name": "Skill cvars for moves",
+     "summary": "sk_plr_kick, sk_plr_fists, sk_plr_hook and friends.",
+     "keywords": [
+      "sk_plr_kick",
+      "sk_plr_fists",
+      "sk_plr_hook",
+      "skill.cfg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-impulses",
+   "title": "Move commands and default keys",
+   "category": "Moves & Abilities",
+   "section": "Overview",
+   "order": 120,
+   "summary": "Every impulse and command for the moves (impulse 205-219, +hook, +ironsight, taunt, feign...) with default keys and bind examples.",
+   "keywords": [
+    "impulse",
+    "binds",
+    "keys",
+    "default keys",
+    "kb_def.lst",
+    "impulse 205",
+    "impulse 206",
+    "impulse 207",
+    "impulse 208",
+    "impulse 209",
+    "impulse 210",
+    "impulse 211",
+    "impulse 212",
+    "impulse 213",
+    "impulse 214",
+    "impulse 215",
+    "impulse 216",
+    "impulse 217",
+    "impulse 218",
+    "impulse 219",
+    "+hook",
+    "+ironsight",
+    "taunt",
+    "feign",
+    "bind",
+    "controls",
+    "keyboard"
+   ],
+   "html": "<p>Cold Ice's moves are console commands and impulses, so you can bind them to any key. The default keys come from <code>gfx/shell/kb_def.lst</code> (used when you reset your keys in Options &gt; Keyboard, where the moves are listed under &quot;COLD ICE EXTRAS&quot;). Bind them like any command:</p><pre>bind \"k\" \"impulse 206\"      // kick\nbind \"MOUSE4\" \"impulse 208\" // slide\nbind \"h\" \"+hook\"            // grappling hook (hold)\nbind \"i\" \"+ironsight\"       // iron sights (hold)\nbind \"9\" \"taunt\"</pre><h3 id=\"impulses\">Impulses</h3><table><thead><tr><th>Command</th><th>Default key</th><th>Does</th><th>Page</th></tr></thead><tbody><tr id=\"impulse-205\"><td><code>impulse 205</code></td><td><kbd>N</kbd></td><td>Swap between the single and dual version of the weapon, if you have it</td><td><a data-search=\"impulse 205\">Dual weapons</a></td></tr><tr id=\"impulse-206\"><td><code>impulse 206</code></td><td><kbd>K</kbd></td><td>Kick</td><td><a href=\"#/p/move-kick-punch\">Kick and punch</a></td></tr><tr id=\"impulse-207\"><td><code>impulse 207</code></td><td><kbd>P</kbd></td><td>Punch</td><td><a href=\"#/p/move-kick-punch\">Kick and punch</a></td></tr><tr id=\"impulse-208\"><td><code>impulse 208</code></td><td><kbd>M</kbd></td><td>Slide</td><td><a href=\"#/p/move-slide\">Slide</a></td></tr><tr id=\"impulse-209\"><td><code>impulse 209</code></td><td><kbd>Q</kbd></td><td>Throw an off-hand grenade (uses hand grenade ammo)</td><td><a href=\"#/p/move-offhand-grenade\">Off-hand grenade</a></td></tr><tr id=\"impulse-210\"><td><code>impulse 210</code></td><td><kbd>C</kbd></td><td>Roll right</td><td><a href=\"#/p/move-flips\">Flips and rolls</a></td></tr><tr id=\"impulse-211\"><td><code>impulse 211</code></td><td><kbd>Z</kbd></td><td>Roll left</td><td><a href=\"#/p/move-flips\">Flips and rolls</a></td></tr><tr id=\"impulse-212\"><td><code>impulse 212</code></td><td><kbd>X</kbd></td><td>Back flip</td><td><a href=\"#/p/move-flips\">Flips and rolls</a></td></tr><tr id=\"impulse-213\"><td><code>impulse 213</code></td><td><kbd>V</kbd></td><td>Front flip</td><td><a href=\"#/p/move-flips\">Flips and rolls</a></td></tr><tr id=\"impulse-214\"><td><code>impulse 214</code></td><td><kbd>B</kbd></td><td>Hurricane kick</td><td><a href=\"#/p/move-hurricane-kick\">Hurricane kick</a></td></tr><tr id=\"impulse-215\"><td><code>impulse 215</code></td><td><kbd>G</kbd></td><td>Force grab (press again to fling the grabbed object)</td><td><a href=\"#/p/move-force-grab\">Force grab</a></td></tr><tr id=\"impulse-216\"><td><code>impulse 216</code></td><td><kbd>O</kbd></td><td>Throw the weapon in your hands as an explosive</td><td><a href=\"#/p/move-throw-weapon\">Throwing weapons</a></td></tr><tr id=\"impulse-217\"><td><code>impulse 217</code></td><td>none</td><td>Fire the grappling hook (same as pressing <code>+hook</code>)</td><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td></tr><tr id=\"impulse-218\"><td><code>impulse 218</code></td><td>none</td><td>Release the grappling hook (same as <code>-hook</code>)</td><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td></tr><tr id=\"impulse-219\"><td><code>impulse 219</code></td><td><kbd>MOUSE3</kbd></td><td>Holster or draw your weapon</td><td><a href=\"#/p/move-holster\">Holstering</a></td></tr></tbody></table><div class=\"note\"><code>impulse 217</code> and <code>impulse 218</code> are not listed in <code>client_commands.txt</code> but exist in the code (<code>dlls/player.cpp</code>, <code>ImpulseCommands</code>). They are handy for scripts because an impulse can be put in an alias, while <code>+hook</code> needs a key held.</div><h3 id=\"commands\">Commands</h3><table><thead><tr><th>Command</th><th>Default key</th><th>Does</th><th>Page</th></tr></thead><tbody><tr id=\"plus-hook\"><td><code>+hook</code> / <code>-hook</code></td><td><kbd>H</kbd></td><td>Hold to fire and hang on the grappling hook, release to let go</td><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td></tr><tr id=\"plus-ironsight\"><td><code>+ironsight</code> / <code>-ironsight</code></td><td><kbd>I</kbd></td><td>Hold to aim down the sights</td><td><a href=\"#/p/iron-sights\">Iron sights</a></td></tr><tr id=\"cmd-taunt\"><td><code>taunt</code></td><td><kbd>9</kbd></td><td>Taunt (press again after 2 s to cancel)</td><td><a href=\"#/p/move-taunt\">Taunting</a></td></tr><tr id=\"cmd-feign\"><td><code>feign</code></td><td><kbd>8</kbd></td><td>Fake your death; type it again to get up</td><td><a href=\"#/p/move-feign\">Feigning death</a></td></tr><tr id=\"cmd-drop\"><td><code>drop</code></td><td>none</td><td>Drop the weapon in your hands in a weapon box (no explosion)</td><td><a href=\"#/p/move-throw-weapon/drop\">Throwing weapons</a></td></tr><tr id=\"cmd-drop-rune\"><td><code>drop_rune</code></td><td><kbd>J</kbd></td><td>Drop the rune you carry</td><td><a href=\"#/p/runes\">Runes</a></td></tr><tr id=\"cmd-thirdperson\"><td><code>thirdperson</code> / <code>firstperson</code></td><td>none</td><td>Switch the camera (refused while <code>cl_thirdcamera</code> is 0)</td><td><a href=\"#/p/move-third-person\">Third person</a></td></tr><tr id=\"cmd-spectate\"><td><code>spectate</code></td><td>none</td><td>Become a spectator (when the server allows it)</td><td><a href=\"#/p/move-spectating\">Spectating</a></td></tr></tbody></table><h3 id=\"command-menu\">The command menu</h3><p>The <code>+commandmenu</code> menu (<kbd>;</kbd>) has an &quot;Actions&quot; page with Taunt, Feign Death and Holster Weapon, and an &quot;Auto Options&quot; page with Auto Melee (<code>cl_am</code>), Auto Taunt (<code>cl_at</code>), Keyboard Acrobatics (<code>cl_kacro</code>) and Anti-Vomit (<code>cl_antivomit</code>). Its view options also hold the Wallclimb Indicator and the Thirdperson Camera switches. The whole menu is described in <a data-search=\"commandmenu.txt\">the command menu page</a>.</p><h3 id=\"tips\">Default-key mix-ups in the tips</h3><p>Two in-game tips in <code>titles.txt</code> name the wrong key: the feign tip says &quot;press 7&quot; and the taunt tip says &quot;press 8&quot;, but the shipped defaults are <kbd>8</kbd> for <code>feign</code> and <kbd>9</kbd> for <code>taunt</code> (<kbd>7</kbd> is weapon slot 7).</p>",
+   "entries": [
+    {
+     "anchor": "impulses",
+     "name": "Impulse list",
+     "summary": "Every Cold Ice impulse with its default key.",
+     "keywords": [
+      "impulse list",
+      "impulse 205",
+      "impulse 219"
+     ]
+    },
+    {
+     "anchor": "impulse-205",
+     "name": "impulse 205",
+     "summary": "Swap single/dual weapon.",
+     "keywords": [
+      "dual swap"
+     ]
+    },
+    {
+     "anchor": "impulse-206",
+     "name": "impulse 206",
+     "summary": "Kick.",
+     "keywords": [
+      "kick bind"
+     ]
+    },
+    {
+     "anchor": "impulse-207",
+     "name": "impulse 207",
+     "summary": "Punch.",
+     "keywords": [
+      "punch bind"
+     ]
+    },
+    {
+     "anchor": "impulse-208",
+     "name": "impulse 208",
+     "summary": "Slide.",
+     "keywords": [
+      "slide bind"
+     ]
+    },
+    {
+     "anchor": "impulse-209",
+     "name": "impulse 209",
+     "summary": "Off-hand grenade.",
+     "keywords": [
+      "grenade bind"
+     ]
+    },
+    {
+     "anchor": "impulse-210",
+     "name": "impulse 210",
+     "summary": "Roll right.",
+     "keywords": [
+      "roll right"
+     ]
+    },
+    {
+     "anchor": "impulse-211",
+     "name": "impulse 211",
+     "summary": "Roll left.",
+     "keywords": [
+      "roll left"
+     ]
+    },
+    {
+     "anchor": "impulse-212",
+     "name": "impulse 212",
+     "summary": "Back flip.",
+     "keywords": [
+      "back flip"
+     ]
+    },
+    {
+     "anchor": "impulse-213",
+     "name": "impulse 213",
+     "summary": "Front flip.",
+     "keywords": [
+      "front flip"
+     ]
+    },
+    {
+     "anchor": "impulse-214",
+     "name": "impulse 214",
+     "summary": "Hurricane kick.",
+     "keywords": [
+      "hurricane"
+     ]
+    },
+    {
+     "anchor": "impulse-215",
+     "name": "impulse 215",
+     "summary": "Force grab.",
+     "keywords": [
+      "force grab"
+     ]
+    },
+    {
+     "anchor": "impulse-216",
+     "name": "impulse 216",
+     "summary": "Throw weapon.",
+     "keywords": [
+      "throw"
+     ]
+    },
+    {
+     "anchor": "impulse-217",
+     "name": "impulse 217",
+     "summary": "Hidden: fire the grappling hook.",
+     "keywords": [
+      "hook impulse"
+     ]
+    },
+    {
+     "anchor": "impulse-218",
+     "name": "impulse 218",
+     "summary": "Hidden: release the grappling hook.",
+     "keywords": [
+      "release hook"
+     ]
+    },
+    {
+     "anchor": "impulse-219",
+     "name": "impulse 219",
+     "summary": "Holster or draw.",
+     "keywords": [
+      "holster bind",
+      "mouse3"
+     ]
+    },
+    {
+     "anchor": "commands",
+     "name": "Move commands",
+     "summary": "+hook, +ironsight, taunt, feign, drop, thirdperson, spectate.",
+     "keywords": [
+      "+hook",
+      "+ironsight",
+      "taunt",
+      "feign"
+     ]
+    },
+    {
+     "anchor": "command-menu",
+     "name": "Command menu actions",
+     "summary": "Actions and Auto Options pages of the command menu.",
+     "keywords": [
+      "commandmenu",
+      "auto options"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Wrong keys in tips",
+     "summary": "The feign and taunt tips name keys 7 and 8; the defaults are 8 and 9.",
+     "keywords": [
+      "press 7",
+      "press 8"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-movement",
+   "title": "Running, jumping and gravity",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 150,
+   "summary": "How Cold Ice movement differs from Half-Life: double jump, triple-jump flip, sv_jumpheight, haste, sprint pose, gravity, long jump and movement mutators.",
+   "keywords": [
+    "movement",
+    "running",
+    "jumping",
+    "double jump",
+    "triple jump",
+    "sv_jumpheight",
+    "jump height",
+    "sprint",
+    "sprinting",
+    "speed",
+    "haste",
+    "gravity",
+    "sv_gravity",
+    "long jump",
+    "bunny hop",
+    "pm_shared",
+    "pm_shared.c",
+    "fall damage",
+    "snow footsteps",
+    "friction",
+    "wall run",
+    "superjump",
+    "astronaut",
+    "crouch",
+    "walk"
+   ],
+   "html": "<p>Cold Ice moves like Half-Life deathmatch with extras: a double jump, a flip at the end of a running triple jump, a long jump that works in any direction, snow footsteps and a pile of mutators that bend gravity and controls. The movement code lives in <code>pm_shared/pm_shared.c</code> (shared by server and client so movement is predicted) plus <code>CBasePlayer::Jump</code> in <code>dlls/player.cpp</code>. There is no sprint key and no wall running.</p><h3 id=\"running\">Running, walking and crouching</h3><p>Your top speed is the engine's <code>sv_maxspeed</code> together with your own <code>cl_forwardspeed</code>/<code>cl_sidespeed</code>/<code>cl_backspeed</code>. Cold Ice does not change the base speed. Holding <code>+speed</code> (<kbd>SHIFT</kbd>, &quot;Walk&quot;) walks, and crouching moves at one third of the speed, as in Half-Life.</p><p>Haste raises the speed you accelerate to by half (x1.5). It comes from the Haste rune (see <a href=\"#/p/runes\">Runes</a>), the <a data-search=\"megarun\">megarun</a> mutator, and some game-mode roles: props in <a href=\"#/p/mode-prophunt\">Prop Hunt</a>, Jesus in <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>, the skeletons in <a href=\"#/p/mode-chilldemic\">Chilldemic</a> and the dealters in <a href=\"#/p/mode-shidden\">Shidden</a>.</p><h3 id=\"sprint\">Sprinting (the view-model pose)</h3><p>Running is the normal pace; there is no separate sprint button. New in v1.2, your view weapon reacts when you run flat out: after half a second of moving forward at 210 u/s or more (the same speed at which footsteps switch to running), the weapon swings inward and down into a sprint pose, and it snaps back when you fire, reload, crouch, aim with iron sights, swim, flip, or slow down. Dual weapons and third person do not use the pose. This is only a visual; it does not change your speed.</p><h3 id=\"jump\">Jumping and sv_jumpheight</h3><p>A jump launches you upward at the square root of 2 x 800 x <code>sv_jumpheight</code>. With the default height of 45 that is about 268 u/s, which carries you 45 units up under normal gravity. Because the formula uses a fixed 800 rather than <code>sv_gravity</code>, a lower gravity makes you jump higher and a higher gravity lower.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sv-jumpheight\"><td><code>sv_jumpheight</code></td><td><code>45</code></td><td>whole units</td><td>Height of a normal jump. Changes take effect on the next frame for everyone. The movement code reads it as a whole number, so 45.9 acts as 45. The <a data-search=\"superjump\">superjump</a> mutator sets it to 299 while it runs (and back to 45 afterwards) and removes fall damage. In Create Server as &quot;Jump Height&quot;.</td></tr></tbody></table><h3 id=\"double-jump\">Double jump</h3><p>Press jump again while in the air and you jump a second time, with twice the jump height: your upward speed is set to about 380 u/s (with the default height), whatever it was before. You get one air jump per jump; landing gives it back, but not sooner than one second after the last one. The second jump plays a footstep. If you are crouched in the air the second jump is a normal-height jump. The double jump is part of the movement code and does not depend on <code>sv_acrobatics</code>.</p><div class=\"tip\">A double jump at the top of your first jump gives the most height: about 45 + 90 = 135 units with the default settings.</div><h3 id=\"triple-jump\">Triple jump flip</h3><p>A third press of jump in the air, while you are moving faster than 100 u/s horizontally, turns into a flip in the direction you are travelling: forward gives a front flip, backward a back flip, sideways a roll. The flip launches you at 300 u/s that way and 400 u/s up and deals flip damage to anyone close (see <a href=\"#/p/move-flips\">Flips and rolls</a>). It needs <code>sv_acrobatics 1</code>. The in-game tip calls it &quot;three times while running to perform a frontflip&quot;; that is the forward case.</p><h3 id=\"long-jump\">Long jump</h3><p>With a long jump module (the map item <a data-search=\"item_longjump\">item_longjump</a>, or the <a data-search=\"longjump\">longjump</a> instant mutator), crouch and jump while moving faster than 50 u/s. Since v1.1 the long jump follows the direction you are actually moving (forward, back, sideways or diagonal) instead of only where you face: 560 u/s horizontally and about 299 u/s up. Standing still it launches you the way you face.</p><h3 id=\"bunny-hopping\">Bunny hopping</h3><p>Valve's bunny-hop limit is unchanged: if you jump while faster than 1.7 times your maximum speed, your speed is cut to 65% of that limit.</p><h3 id=\"gravity\">Gravity</h3><p>World gravity is the engine cvar <code>sv_gravity</code> (800). On top of it each player has a gravity scale:</p><table><thead><tr><th>Source</th><th>Effect</th></tr></thead><tbody><tr><td><a data-search=\"astronaut\">astronaut</a></td><td>Sets <code>sv_gravity</code> to 199 while it runs, then back to 800</td></tr><tr><td><a data-search=\"heavy\">heavy</a></td><td>Doubles gravity for everyone: low jumps, hard landings</td></tr><tr><td><a data-search=\"stomponhead\">stomponhead</a></td><td>Sets player gravity to 0.7</td></tr><tr><td>Dealters in <a href=\"#/p/mode-shidden\">Shidden</a></td><td>Player gravity 0.7</td></tr><tr><td><a data-search=\"vvvvvv\">vvvvvv</a></td><td>Jumping flips your gravity so you walk on the ceiling; jump again to fall back</td></tr><tr><td>Gravity rune (<a href=\"#/p/runes\">Runes</a>)</td><td>Player gravity 0.6</td></tr><tr><td><a href=\"#/p/grappling-hook\">Grappling hook</a></td><td>Hanging at the end of the rope cancels gravity; letting go sets your gravity back to 1</td></tr></tbody></table><div class=\"warn\">Letting go of the grappling hook resets your gravity scale to 1, which also cancels the gravity rune's low gravity until you walk through a <code>trigger_gravity</code> or pick the rune up again (<code>CHook::KillHook</code> in <code>dlls/grapplinghook.cpp</code>).</div><h3 id=\"falling\">Falling</h3><p>Fall damage follows the server's <a data-search=\"mp_falldamage\">mp_falldamage</a> setting as in Half-Life; the <a data-search=\"superjump\">superjump</a> mutator turns it off. Anyone falling faster than 800 u/s screams (a scientist scream, at most every 10 seconds).</p><h3 id=\"footsteps\">Footsteps and snow</h3><p>Cold Ice adds a snow surface: textures marked <code>N</code> in the material list play <code>player/pl_snow1.wav</code> to <code>pl_snow4.wav</code> footsteps. Players flagged as props (Prop Hunt props) and everyone during the <a data-search=\"tinnitus\">tinnitus</a> mutator make no footstep or swimming sounds, and spectators make none.</p><h3 id=\"friction\">Friction</h3><p>The movement code resets your friction to normal after every move in multiplayer as well (Valve did this only in single player), so friction-changing map triggers and the <a data-search=\"ice\">ice</a> mutator (friction 0.3) behave the same in both. A slide sets a very low friction while it lasts.</p><h3 id=\"mutators\">Mutators that change movement</h3><p>These timed mutators (see <a href=\"#/p/mutator-list\">the mutator list</a>) act on movement. Those marked with * do not affect bots, which follow their waypoints.</p><table><thead><tr><th>Mutator</th><th>Effect on movement</th></tr></thead><tbody><tr><td><a data-search=\"autorun\">autorun</a> *</td><td>You always run forward; you can only steer and strafe</td></tr><tr><td><a data-search=\"backwards\">backwards</a> *</td><td>Forward/back and left/right are swapped</td></tr><tr><td><a data-search=\"fly\">fly</a> *</td><td>Noclip-style flight that still collides; jump rises, crouch sinks; no wall climb</td></tr><tr><td><a data-search=\"nojump\">nojump</a></td><td>No jumping (swimming up still works), no double jump, flips, hurricane kick or wall climb</td></tr><tr><td><a data-search=\"noduck\">noduck</a></td><td>No crouching</td></tr><tr><td><a data-search=\"ducked\">ducked</a></td><td>Everyone is forced to crouch</td></tr><tr><td><a data-search=\"planted\">planted</a></td><td>You cannot move or jump while a fire button is held</td></tr><tr><td><a data-search=\"pinball\">pinball</a></td><td>Running hard into a wall (150 u/s or more) bounces you back at 1.5 x the speed, at least 450 u/s</td></tr><tr><td><a data-search=\"pogo\">pogo</a></td><td>Every landing jumps again</td></tr><tr><td><a data-search=\"hitstun\">hitstun</a></td><td>Getting hurt stops you dead for a moment</td></tr><tr><td><a data-search=\"heavy\">heavy</a></td><td>Double gravity</td></tr><tr><td><a data-search=\"astronaut\">astronaut</a></td><td>Low gravity (199)</td></tr><tr><td><a data-search=\"superjump\">superjump</a></td><td>Jump height 299, no fall damage</td></tr><tr><td><a data-search=\"megarun\">megarun</a></td><td>Haste (x1.5 speed)</td></tr><tr><td><a data-search=\"bigfoot\">bigfoot</a></td><td>Step height 192 instead of 18: you walk up walls of crates</td></tr><tr><td><a data-search=\"vvvvvv\">vvvvvv</a></td><td>Jump flips gravity</td></tr><tr><td><a data-search=\"ice\">ice</a></td><td>Slippery floors</td></tr><tr><td><a data-search=\"slide\">slide</a></td><td>You slide all the time</td></tr><tr><td><a data-search=\"minime\">minime</a></td><td>Half-size players</td></tr></tbody></table><h3 id=\"no-wall-run\">Things that are not there</h3><p>There is no wall running (the call to a <code>WallrunThink</code> function is commented out in <code>PreThink</code>) and no sprint button or stamina. Ledges are handled by the <a href=\"#/p/move-wall-climb\">wall climb</a> instead.</p>",
+   "entries": [
+    {
+     "anchor": "running",
+     "name": "Running speed and haste",
+     "summary": "Base speed is the engine's; haste is x1.5.",
+     "keywords": [
+      "sv_maxspeed",
+      "haste",
+      "speed",
+      "walk",
+      "crouch"
+     ]
+    },
+    {
+     "anchor": "sprint",
+     "name": "Sprint pose",
+     "summary": "The view weapon swings into a sprint pose after 0.5 s at 210 u/s.",
+     "keywords": [
+      "sprint",
+      "sprinting",
+      "run pose"
+     ]
+    },
+    {
+     "anchor": "jump",
+     "name": "Jumping",
+     "summary": "Jump speed is sqrt(2 x 800 x sv_jumpheight).",
+     "keywords": [
+      "jump height"
+     ]
+    },
+    {
+     "anchor": "sv-jumpheight",
+     "name": "sv_jumpheight",
+     "summary": "Server cvar, default 45, whole units.",
+     "keywords": [
+      "sv_jumpheight",
+      "jumpheight"
+     ]
+    },
+    {
+     "anchor": "double-jump",
+     "name": "Double jump",
+     "summary": "A second jump in the air with twice the height.",
+     "keywords": [
+      "double jump",
+      "air jump"
+     ]
+    },
+    {
+     "anchor": "triple-jump",
+     "name": "Triple jump flip",
+     "summary": "The third jump while moving flips you in your direction of travel.",
+     "keywords": [
+      "triple jump"
+     ]
+    },
+    {
+     "anchor": "long-jump",
+     "name": "Long jump in any direction",
+     "summary": "560 u/s in the direction you move.",
+     "keywords": [
+      "long jump",
+      "longjump",
+      "item_longjump"
+     ]
+    },
+    {
+     "anchor": "bunny-hopping",
+     "name": "Bunny hop limit",
+     "summary": "Valve's 1.7x speed cap is unchanged.",
+     "keywords": [
+      "bunny hop",
+      "bhop"
+     ]
+    },
+    {
+     "anchor": "gravity",
+     "name": "Gravity sources",
+     "summary": "sv_gravity, mutators, the gravity rune and the hook.",
+     "keywords": [
+      "sv_gravity",
+      "low gravity"
+     ]
+    },
+    {
+     "anchor": "falling",
+     "name": "Fall damage and screams",
+     "summary": "mp_falldamage; screaming above 800 u/s.",
+     "keywords": [
+      "fall damage",
+      "scream"
+     ]
+    },
+    {
+     "anchor": "footsteps",
+     "name": "Snow footsteps",
+     "summary": "Texture type N plays snow steps.",
+     "keywords": [
+      "snow",
+      "footsteps",
+      "pl_snow"
+     ]
+    },
+    {
+     "anchor": "friction",
+     "name": "Friction",
+     "summary": "Friction is reset after each move in multiplayer too.",
+     "keywords": [
+      "friction",
+      "ice"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Movement mutators",
+     "summary": "autorun, backwards, fly, nojump, pinball, pogo and more.",
+     "keywords": [
+      "autorun",
+      "pogo",
+      "pinball",
+      "fly"
+     ]
+    },
+    {
+     "anchor": "no-wall-run",
+     "name": "No wall run",
+     "summary": "Wall running is not in v1.3.",
+     "keywords": [
+      "wall run",
+      "wallrun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-wall-climb",
+   "title": "Wall climb",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 160,
+   "summary": "Press jump in front of a ledge to pull yourself up: what counts as a ledge, the climb indicator and cl_wallclimbindicator.",
+   "keywords": [
+    "wall climb",
+    "wallclimb",
+    "climb",
+    "ledge",
+    "mantle",
+    "parkour",
+    "cl_wallclimbindicator",
+    "wallclimb.spr",
+    "wallclimb.cpp",
+    "ClimbingPhysics",
+    "pull up",
+    "crate",
+    "sv_acrobatics",
+    "climbing"
+   ],
+   "html": "<p>Walk up to a ledge, press jump, and you pull yourself up and over it. Wall climbing (a 1999-mod favourite rebuilt for the remaster) works on any solid ledge, including crates, and is part of the acrobatics group switched by <code>sv_acrobatics</code>.</p><h3 id=\"how\">How to climb</h3><ol><li>Face a wall or crate whose top edge is roughly between your chest and a little above your head.</li><li>When the climb indicator appears at the top of your screen, press jump (<kbd>SPACE</kbd>).</li><li>Keep facing the ledge: you are pulled up and forward onto the top, your hands appear on screen and you hear <code>wallclimb.wav</code>.</li></ol><p>Pressing back, left or right cancels the climb, and so does turning more than 90 degrees away from the ledge. The climb also cannot start while you hold back, while you are on a ladder, or while your weapon is busy: during the half second after a climb starts, while switching weapons or while reloading.</p><h3 id=\"what-counts\">What counts as a ledge</h3><p>The server checks the space in front of you every frame (<code>CBasePlayer::ClimbingPhysics</code>): either a wall within 40 units in front of your face with a surface to stand on 40 units ahead whose top is at most about 96 units above your feet (you are 72 tall) and free space above it, or an obstacle that stays below your face but rises above about 54 units (chest height). Lower obstacles are simply jumped. The pull-up moves you toward the top at no more than 300 u/s and ends when there is floor under you and nothing in front.</p><h3 id=\"indicator\">The climb indicator</h3><p>While a climbable ledge is in front of you, the server tells your client every 1.5 seconds and the HUD draws <code>sprites/wallclimb.spr</code> at the top centre of the screen in your HUD colour for about a second (<code>cl_dll/wallclimb.cpp</code>). It is not drawn while spectating.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-wallclimbindicator\"><td><code>cl_wallclimbindicator</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved). <code>0</code> hides the climb indicator; climbing still works. Command menu: Wallclimb Indicator.</td></tr></tbody></table><h3 id=\"limits\">When you cannot climb</h3><ul><li><code>sv_acrobatics 0</code> on the server.</li><li>Spectators and bots: Grave Bot bots never wall climb.</li><li>The <a data-search=\"noclip\">noclip</a>, <a data-search=\"fly\">fly</a> and <a data-search=\"vvvvvv\">vvvvvv</a> mutators, and <a data-search=\"nojump\">nojump</a> (jump is taken away, so the climb cannot start).</li><li>During a flip or roll (until its 0.75 s timer runs out) and while your weapon is busy (<code>m_flNextAttack</code>): switching, reloading, or right after the last climb.</li></ul><p>A holstered player climbs too; the climbing hands are shown and nothing is drawn afterwards (see <a href=\"#/p/move-holster\">Holstering</a>). The <a data-search=\"topsyturvy\">topsyturvy</a> single-player mutator turns the checks upside down with the view.</p><div class=\"tip\">The chainsaw's secondary attack is a different way up walls: hold it against a wall to climb (see <a href=\"#/p/weapon-chainsaw\">Chainsaw</a>).</div>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to wall climb",
+     "summary": "Face a ledge and press jump.",
+     "keywords": [
+      "climb",
+      "ledge",
+      "mantle"
+     ]
+    },
+    {
+     "anchor": "what-counts",
+     "name": "Climbable ledges",
+     "summary": "Ledge tops about 36-96 units above your feet.",
+     "keywords": [
+      "ledge height"
+     ]
+    },
+    {
+     "anchor": "indicator",
+     "name": "Climb indicator",
+     "summary": "sprites/wallclimb.spr shows when a climb is possible.",
+     "keywords": [
+      "wallclimb.spr",
+      "hint"
+     ]
+    },
+    {
+     "anchor": "cl-wallclimbindicator",
+     "name": "cl_wallclimbindicator",
+     "summary": "Client cvar, default 1, shows the climb hint.",
+     "keywords": [
+      "cl_wallclimbindicator"
+     ]
+    },
+    {
+     "anchor": "limits",
+     "name": "When climbing is blocked",
+     "summary": "sv_acrobatics 0, bots, noclip/fly/vvvvvv/nojump, during flips.",
+     "keywords": [
+      "cannot climb"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-slide",
+   "title": "Slide",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 170,
+   "summary": "The Selaco slide (impulse 208 or triple-tap forward): 900 u/s along the floor, 80 + 40 kick damage, and the slide mutator.",
+   "keywords": [
+    "slide",
+    "selaco",
+    "selaco slide",
+    "impulse 208",
+    "slide kick",
+    "power slide",
+    "sliding",
+    "trepang",
+    "fear",
+    "triple tap",
+    "slide mutator",
+    "sv_acrobatics",
+    "v_dual_leg",
+    "slide_on_gravel"
+   ],
+   "html": "<p>The slide (called the Selaco slide in the code, after the games Fear, Trepang2 and Selaco that inspired it) shoots you along the floor feet first at 900 u/s for a moment, ducked low with a wider view, and kicks whatever you crash into. You can keep firing while you slide.</p><h3 id=\"how\">How to slide</h3><ul><li>Press <code>impulse 208</code> (default <kbd>M</kbd>), or</li><li>tap forward three times within 0.65 s while looking roughly level (with <code>cl_kacro 1</code>, the default).</li></ul><p>You must be on the ground and already moving faster than 50 u/s. The slide goes the way your body faces.</p><h3 id=\"what-happens\">What happens during a slide</h3><table class=\"facts\"><tr><th>Speed</th><td>900 u/s in the facing direction, with almost no friction (0.05)</td></tr><tr><th>Duration</th><td>1.25 s (it also blocks other off-hand moves for that time)</td></tr><tr><th>View</th><td>Field of view 105, eye height lowered to crouch level, a screen shake and a 15-degree tilt</td></tr><tr><th>Sound</th><td><code>slide_on_gravel.wav</code>; the legs appear on screen (<code>models/v_dual_leg.mdl</code>)</td></tr><tr><th>Hit, first contact</th><td>80 damage (4 x <code>sk_plr_kick</code>) to the first thing within 64 units ahead; a living target is thrown 200-300 u/s forward and up</td></tr><tr><th>Hit, splash</th><td>Then 40 damage (2 x <code>sk_plr_kick</code>) to one damageable thing within 64 units (often the same victim)</td></tr><tr><th>After a hit</th><td>Your speed is halved and friction returns (0.5 after a body, 0.7 after a wall)</td></tr></table><p>Running into a wall hard enough to change your speed by more than 300 u/s also counts as a hit: your speed is halved and the splash damage is dealt. Frozen targets shatter (the hit gains 4 x their health). A slide only hits once.</p><h3 id=\"blocked\">When you cannot slide</h3><ul><li><code>sv_acrobatics 0</code> (except the slide mutator, below).</li><li>In the air, below 50 u/s, already sliding, or during another off-hand move.</li><li>While a <a href=\"#/p/move-force-grab\">force grab</a> is active or cooling down (2.5 s).</li><li>While charging a throw with the crowbar, combat knife, wrench or dual wrenches.</li><li>As a prop in <a href=\"#/p/mode-prophunt\">Prop Hunt</a>.</li></ul><h3 id=\"slide-mutator\">The slide mutator</h3><p>The <a data-search=\"slide\">slide</a> mutator makes everyone slide continuously: each slide starts as soon as the last one ends, in the direction of the movement keys you hold (forward if none). These forced slides ignore <code>sv_acrobatics</code>, the speed limit and the weapon checks, but still need ground under you; the triple-tap is turned off while it runs. When the mutator ends, a forced slide stops at once. Under <a data-search=\"minime\">minime</a> your view is not lowered.</p><div class=\"tip\">Slide into a doorway to take out a camper's legs, then jump out of the slide with a double jump.</div>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to slide",
+     "summary": "impulse 208 or tap forward three times.",
+     "keywords": [
+      "impulse 208",
+      "triple tap forward"
+     ]
+    },
+    {
+     "anchor": "what-happens",
+     "name": "Slide speed and damage",
+     "summary": "900 u/s for 1.25 s; 80 + 40 damage.",
+     "keywords": [
+      "slide damage",
+      "900"
+     ]
+    },
+    {
+     "anchor": "blocked",
+     "name": "When you cannot slide",
+     "summary": "Air, slow, force grab, charging melee throws, props.",
+     "keywords": [
+      "cannot slide"
+     ]
+    },
+    {
+     "anchor": "slide-mutator",
+     "name": "slide mutator",
+     "summary": "Everyone slides all the time.",
+     "keywords": [
+      "slide mutator",
+      "selaco loops"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-flips",
+   "title": "Flips and rolls",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 180,
+   "summary": "Roll right/left, back flip and front flip (impulse 210-213 or triple-tapping): launch speeds, 40-damage hits while spinning, and the rules.",
+   "keywords": [
+    "flip",
+    "flips",
+    "roll",
+    "rolls",
+    "back flip",
+    "backflip",
+    "front flip",
+    "frontflip",
+    "roll left",
+    "roll right",
+    "impulse 210",
+    "impulse 211",
+    "impulse 212",
+    "impulse 213",
+    "dodge",
+    "triple tap",
+    "triple jump",
+    "cartwheel",
+    "sv_acrobatics"
+   ],
+   "html": "<p>Flips and rolls throw you through the air with your legs out: any enemy close to you while you spin takes kick damage again and again. There are four of them, each with its own impulse.</p><h3 id=\"moves\">The four flips</h3><table><thead><tr><th>Move</th><th>Impulse</th><th>Key</th><th>Triple-tap</th><th>Launch</th></tr></thead><tbody><tr id=\"roll-right\"><td>Roll right</td><td><code>impulse 210</code></td><td><kbd>C</kbd></td><td><kbd>D</kbd> x3</td><td>300 u/s right + 400 u/s up</td></tr><tr id=\"roll-left\"><td>Roll left</td><td><code>impulse 211</code></td><td><kbd>Z</kbd></td><td><kbd>A</kbd> x3</td><td>300 u/s left + 400 u/s up</td></tr><tr id=\"back-flip\"><td>Back flip</td><td><code>impulse 212</code></td><td><kbd>X</kbd></td><td><kbd>S</kbd> x3</td><td>300 u/s back + 400 u/s up</td></tr><tr id=\"front-flip\"><td>Front flip</td><td><code>impulse 213</code></td><td><kbd>V</kbd></td><td>none</td><td>300 u/s forward + 400 u/s up</td></tr></tbody></table><p>The triple-tap needs <code>cl_kacro 1</code> (default), three presses of the same key within 0.55 s and a roughly level view. A running <a href=\"#/p/move-movement/triple-jump\">triple jump</a> ends in whichever flip matches your direction of travel. The launch replaces your current speed.</p><h3 id=\"hits\">Damage while flipping</h3><p>For 0.75 s after the flip starts, every 0.35 s the game picks a living target (a player or monster) within 64 units of you (192 for bots) and hits it for 40 damage (2 x <code>sk_plr_kick</code>), throwing it 200-300 u/s forward and up. That is up to three hits per flip. A miss plays a whoosh. Frozen targets shatter, and with <code>mp_meleedrop 1</code> a player you hit drops the weapon in their hands (not fists).</p><h3 id=\"rules\">Rules</h3><ul><li>Needs <code>sv_acrobatics 1</code>.</li><li>You must be on the ground, or at the third jump of a triple jump.</li><li>0.75 s between flips; the hurricane kick shares the timer.</li><li>Not fully under water, not under the <a data-search=\"nojump\">nojump</a> mutator, not as a prop in Prop Hunt.</li><li>The camera spins with the flip unless <code>cl_antivomit</code> is 1 (see <a href=\"#/p/acrobatics/cl-antivomit\">Acrobatics</a>).</li></ul><div class=\"tip\">Roll sideways past an enemy at close range: you dodge their aim and land up to three 40-point kicks on the way.</div>",
+   "entries": [
+    {
+     "anchor": "moves",
+     "name": "Flip list",
+     "summary": "Roll right/left, back flip, front flip.",
+     "keywords": [
+      "impulse 210",
+      "impulse 211",
+      "impulse 212",
+      "impulse 213"
+     ]
+    },
+    {
+     "anchor": "roll-right",
+     "name": "Roll right",
+     "summary": "impulse 210, or tap right three times.",
+     "keywords": [
+      "roll right",
+      "impulse 210"
+     ]
+    },
+    {
+     "anchor": "roll-left",
+     "name": "Roll left",
+     "summary": "impulse 211, or tap left three times.",
+     "keywords": [
+      "roll left",
+      "impulse 211"
+     ]
+    },
+    {
+     "anchor": "back-flip",
+     "name": "Back flip",
+     "summary": "impulse 212, or tap back three times.",
+     "keywords": [
+      "backflip",
+      "impulse 212"
+     ]
+    },
+    {
+     "anchor": "front-flip",
+     "name": "Front flip",
+     "summary": "impulse 213 or a running triple jump.",
+     "keywords": [
+      "frontflip",
+      "impulse 213"
+     ]
+    },
+    {
+     "anchor": "hits",
+     "name": "Flip damage",
+     "summary": "40 per hit every 0.35 s for 0.75 s.",
+     "keywords": [
+      "flip damage",
+      "kick flip"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Flip rules",
+     "summary": "On the ground, 0.75 s apart, sv_acrobatics 1.",
+     "keywords": [
+      "flip cooldown"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-hurricane-kick",
+   "title": "Hurricane kick",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 190,
+   "summary": "The spinning jump kick (impulse 214 or the fists' reload): up to four 40-damage hits in 1.375 s.",
+   "keywords": [
+    "hurricane kick",
+    "hurricane",
+    "tatsumaki",
+    "spin kick",
+    "impulse 214",
+    "street fighter",
+    "fists reload",
+    "fists_hurricane",
+    "jump kick",
+    "sv_acrobatics"
+   ],
+   "html": "<p>The hurricane kick is a spinning jump kick in the style of the Street Fighter move: you leap forward, whirl around twice with a leg out and kick everyone close to you several times.</p><h3 id=\"how\">How to do it</h3><ul><li>Press <code>impulse 214</code> (default <kbd>B</kbd>), or</li><li>press reload with the <a href=\"#/p/weapon-fists\">Fists</a> in your hands.</li></ul><p>It works on the ground and in the air. Your horizontal speed is added again in the direction you face and you get 300 u/s more upward speed, so the faster you run, the further you fly.</p><h3 id=\"effects\">What it does</h3><table class=\"facts\"><tr><th>Hits</th><td>Every 0.35 s for 1.375 s: 40 damage (2 x <code>sk_plr_kick</code>) to a living target within 64 units (192 for bots), up to four hits</td></tr><tr><th>Knockback</th><td>Each hit throws the victim 200-300 u/s forward and up</td></tr><tr><th>Cooldown</th><td>1.375 s, shared with flips and rolls</td></tr><tr><th>Sound and view</th><td><code>fists_hurricane.wav</code>; the camera turns 720 degrees over 1.35 s (unless <code>cl_antivomit 1</code>)</td></tr><tr><th>Spawn protection</th><td>Using it ends your spawn protection</td></tr><tr><th>Frozen targets</th><td>Shatter (the hit gains 4 x their health)</td></tr></table><h3 id=\"rules\">Rules</h3><p>Needs <code>sv_acrobatics 1</code>; refused fully under water and under the <a data-search=\"nojump\">nojump</a> mutator (it launches you upward, which counts as a jump). With <code>mp_meleedrop 1</code> the players you hit drop their weapons.</p>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to hurricane kick",
+     "summary": "impulse 214 or reload with the fists.",
+     "keywords": [
+      "impulse 214",
+      "fists reload"
+     ]
+    },
+    {
+     "anchor": "effects",
+     "name": "Hurricane kick damage",
+     "summary": "Up to four 40-damage hits in 1.375 s.",
+     "keywords": [
+      "hurricane damage"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "Hurricane kick rules",
+     "summary": "sv_acrobatics, not under water, not with nojump.",
+     "keywords": [
+      "nojump"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "grappling-hook",
+   "title": "Grappling hook",
+   "category": "Moves & Abilities",
+   "section": "Movement",
+   "order": 200,
+   "summary": "The off-hand grappling hook (+hook): how it pulls and hangs, the lethal 'Get over here' drag on players, mp_grapplinghook, deploy time, mp_grabsky and skyhook.",
+   "keywords": [
+    "grappling hook",
+    "grapple",
+    "hook",
+    "+hook",
+    "-hook",
+    "impulse 217",
+    "impulse 218",
+    "mp_grapplinghook",
+    "mp_grapplinghookdeploytime",
+    "mp_grabsky",
+    "skyhook",
+    "sk_plr_hook",
+    "sk_plr_hookspeed",
+    "grapplinghook.cpp",
+    "grapple_hook",
+    "get over here",
+    "scorpion",
+    "rope",
+    "swing",
+    "deploy time",
+    "grappling",
+    "offhand hook"
+   ],
+   "html": "<p>Every player has an off-hand grappling hook: hold <code>+hook</code> to fire a hook on a rope, get pulled to wherever it sticks and hang there until you let go. It does not use a weapon slot or ammo, and it doubles as a weapon: hook an enemy player and you drag them in Scorpion-style (&quot;Get over here!&quot;) for a finishing uppercut. The hook is in <code>dlls/grapplinghook.cpp</code> (entity <code>grapple_hook</code>).</p><h3 id=\"using\">Using the hook</h3><ol><li>Aim and press and hold <code>+hook</code> (default <kbd>H</kbd>). The hook flies out at 1600 u/s (<code>sk_plr_hookspeed</code>) with a blue rope behind it.</li><li>When it sticks in a wall, ceiling or object you are pulled toward it: your speed is three times the distance to the hook (fast from far away, slowing as you arrive).</li><li>Within 50 units of the hook you stop and hang in place, without gravity, as long as you hold the key.</li><li>Release <code>+hook</code> to let go and fall normally.</li></ol><p>You can shoot while you fly and hang. The next hook can be fired <code>mp_grapplinghookdeploytime</code> seconds (1.0 by default) after the last one was fired. Firing the hook ends your spawn protection. The hidden impulses <code>impulse 217</code> (fire) and <code>impulse 218</code> (release) do the same as <code>+hook</code> and <code>-hook</code>.</p><pre>bind \"h\" \"+hook\"\n// or, for an alias-based script:\nalias hookon \"impulse 217\"\nalias hookoff \"impulse 218\"</pre><h3 id=\"fatal-pull\">Hooking a player: Get over here!</h3><p>If the hook touches a player you are allowed to damage (not a teammate unless friendly fire allows it), it becomes a fatal pull:</p><ul><li>You shout <code>get_over_here.wav</code>. The victim loses control, passes through walls and is dragged toward a point just in front of you at 550 u/s plus 4 u/s for every unit of distance, at most 1400 u/s.</li><li>Once they are within 48 units you throw an automatic uppercut (<code>fists_shoryuken.wav</code>): you hop 300 u/s up, the victim is launched 900 u/s up and 180 u/s forward and takes damage equal to their health plus their maximum health plus 200 (and 10000 more if that was not enough). In practice it always kills.</li><li>The drag gives up after 2.5 s, or when either of you dies, becomes a spectator, or you release the key.</li></ul><p>Hitting a monster or a breakable does <code>sk_plr_hook</code> (25) damage instead; the hook then disappears and you must release and press again.</p><h3 id=\"sky\">Hooking the sky (mp_grabsky)</h3><p>With <code>mp_grabsky 1</code> (default) the hook sticks to sky brushes like any wall. With <code>mp_grabsky 0</code> the game checks what you aim at (up to 4096 units) and refuses with &quot;Cannot grapple sky!&quot; if it is the sky. The same cvar also stops the Ashpod's portals from opening on the sky (see <a href=\"#/p/weapon-ashpod\">Ashpod</a>).</p><p>The <a data-search=\"skyhook\">skyhook</a> mutator is the cruel opposite: once a second the game checks 96 units in front of you and above you, and if either touches a sky texture you are gibbed. Hooking to the sky under skyhook is a short trip.</p><h3 id=\"cvars\">Server settings</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-grapplinghook\"><td><code>mp_grapplinghook</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Allows the hook. With 0, <code>+hook</code> prints &quot;[System] Grappling hook is disabled.&quot; in the console. Votable in the server-options vote (&quot;Grappling Hook&quot;); Create Server &quot;Grappling Hook&quot;.</td></tr><tr id=\"mp-grapplinghookdeploytime\"><td><code>mp_grapplinghookdeploytime</code></td><td><code>1.0</code></td><td>seconds</td><td>Time between firing one hook and the next. Create Server &quot;Hook Deploy Time (sec.)&quot;.</td></tr><tr id=\"mp-grabsky\"><td><code>mp_grabsky</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Allows hooking (and portalling to) sky surfaces. Create Server &quot;Grapple/Portal to Sky&quot;.</td></tr><tr id=\"sk-hook\"><td><code>sk_plr_hook1/2/3</code></td><td><code>25</code></td><td>number</td><td>Damage to monsters and objects (<code>skill.cfg</code>).</td></tr><tr id=\"sk-hookspeed\"><td><code>sk_plr_hookspeed1/2/3</code></td><td><code>1600</code></td><td>units/s</td><td>Flight speed of the hook (<code>skill.cfg</code>).</td></tr></tbody></table><h3 id=\"where\">Where the hook is not allowed</h3><ul><li><strong>Single player</strong> (<a href=\"#/p/single-player\">ice_v1_3_sp</a> and any <code>deathmatch 0</code> game): the single-player rules never allow the hook, whatever <code>mp_grapplinghook</code> says. (The readme's &quot;Don't forget you have an off-handed grapple hook&quot; applies to multiplayer.)</li><li><strong><a href=\"#/p/mode-prophunt\">Prop Hunt</a></strong>: props cannot use it; hunters can.</li><li><strong><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a></strong>: not while you carry the chumtoad.</li><li><strong>Spectators</strong> and dead players cannot fire it.</li></ul><p>Bots use the hook in combat when <a data-search=\"sv_bots_hook\">sv_bots_hook</a> is on (see <a href=\"#/p/bots-overview\">Bots</a>).</p><div class=\"warn\">Letting go of the hook resets your gravity to normal, which cancels the gravity rune's low gravity (see <a href=\"#/p/move-movement/gravity\">Gravity</a>).</div>",
+   "entries": [
+    {
+     "anchor": "using",
+     "name": "Using the grappling hook",
+     "summary": "Hold +hook to fire, get pulled and hang; release to let go.",
+     "keywords": [
+      "+hook",
+      "-hook",
+      "hang",
+      "rope"
+     ]
+    },
+    {
+     "anchor": "fatal-pull",
+     "name": "Get over here (hooking players)",
+     "summary": "A hooked enemy is dragged in and killed by an uppercut.",
+     "keywords": [
+      "get over here",
+      "scorpion",
+      "uppercut",
+      "shoryuken"
+     ]
+    },
+    {
+     "anchor": "sky",
+     "name": "mp_grabsky and skyhook",
+     "summary": "Hooking the sky, and the skyhook mutator that kills on sky contact.",
+     "keywords": [
+      "mp_grabsky",
+      "skyhook",
+      "sky"
+     ]
+    },
+    {
+     "anchor": "mp-grapplinghook",
+     "name": "mp_grapplinghook",
+     "summary": "Server cvar, default 1, allows the hook.",
+     "keywords": [
+      "mp_grapplinghook"
+     ]
+    },
+    {
+     "anchor": "mp-grapplinghookdeploytime",
+     "name": "mp_grapplinghookdeploytime",
+     "summary": "Seconds between hooks, default 1.0.",
+     "keywords": [
+      "mp_grapplinghookdeploytime",
+      "deploy time"
+     ]
+    },
+    {
+     "anchor": "mp-grabsky",
+     "name": "mp_grabsky",
+     "summary": "Allow hooking the sky, default 1.",
+     "keywords": [
+      "mp_grabsky"
+     ]
+    },
+    {
+     "anchor": "sk-hook",
+     "name": "sk_plr_hook",
+     "summary": "Hook damage to monsters and objects, 25.",
+     "keywords": [
+      "sk_plr_hook"
+     ]
+    },
+    {
+     "anchor": "sk-hookspeed",
+     "name": "sk_plr_hookspeed",
+     "summary": "Hook flight speed, 1600.",
+     "keywords": [
+      "sk_plr_hookspeed"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Where the hook is disabled",
+     "summary": "Single player, Prop Hunt props, CtC chumtoad carrier, spectators.",
+     "keywords": [
+      "single player hook",
+      "prop hunt",
+      "ctc"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-kick-punch",
+   "title": "Kick and punch",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 230,
+   "summary": "Off-hand kick (impulse 206) and punch (impulse 207): damage, knockback, kicking grenades, picking items up with +use, auto-melee (cl_am) and mp_meleedrop.",
+   "keywords": [
+    "kick",
+    "punch",
+    "melee",
+    "impulse 206",
+    "impulse 207",
+    "cl_am",
+    "auto melee",
+    "mp_meleedrop",
+    "mp_interactiveitems",
+    "interactive items",
+    "pick up grenade",
+    "+use",
+    "throw back",
+    "knockback",
+    "disarm",
+    "offhand melee",
+    "boot",
+    "fist",
+    "leg",
+    "sk_plr_kick",
+    "sk_plr_fists",
+    "volatile",
+    "punch reload",
+    "stuck punch",
+    "punch animation loop"
+   ],
+   "html": "<p>Your leg and your free fist are always available, whatever you hold, even with the weapon holstered: <code>impulse 206</code> kicks and <code>impulse 207</code> punches. Both knock people back, kick grenades and snarks away, can knock weapons out of hands, and can fire automatically when an enemy is in your face. A frag with them shows a kick or fists icon in the kill feed.</p><h3 id=\"kick\">Kick (impulse 206)</h3><table class=\"facts\"><tr><th>Key</th><td><kbd>K</kbd> (<code>impulse 206</code>)</td></tr><tr><th>Damage</th><td><code>sk_plr_kick</code> = 20 (head hits x3)</td></tr><tr><th>Reach</th><td>96 units straight ahead</td></tr><tr><th>Knockback</th><td>Target lifted off the ground and pushed 200-300 u/s forward</td></tr><tr><th>Recoil</th><td>Kicking a wall or crate pushes you 300 u/s backwards (forwards if the surface uses a special render mode, such as glass)</td></tr><tr><th>Timer</th><td>0.55 s off-hand timer (x0.33 with fastweapons, x3 with slowweapons)</td></tr><tr><th>Weapon</th><td>Stays in your hands; your leg appears on screen (<code>models/v_leg.mdl</code>)</td></tr></table><p>You cannot kick while crouched, while another off-hand move or a force grab is running, as a prop in Prop Hunt, or while holding the <a href=\"#/p/weapon-nuke\">Tactical Nuke</a> (it refuses kicks and punches). With the <a data-search=\"volatile\">volatile</a> mutator every kick that connects also explodes for kick damage in a 75-unit radius.</p><div class=\"tip\">The wall recoil is a movement trick: kick a wall while airborne to bounce away from it.</div><h3 id=\"punch\">Punch (impulse 207)</h3><table class=\"facts\"><tr><th>Key</th><td><kbd>P</kbd> (<code>impulse 207</code>)</td></tr><tr><th>Damage</th><td><code>sk_plr_fists</code> = 20 (head hits x3)</td></tr><tr><th>Reach</th><td>96 units</td></tr><tr><th>Knockback</th><td>100-200 u/s forward; punching a wall pushes you 300 u/s back</td></tr><tr><th>Timer</th><td>0.55 s off-hand timer; the fist comes back after 0.28 s</td></tr><tr><th>Weapon</th><td>One-handed weapons stay up and you punch with the free hand. A two-handed weapon is put away, you punch with <code>models/v_fists.mdl</code>, and the weapon returns after 0.28 s; its next shot waits 0.3 s. A two-handed weapon must also be ready to fire to allow the punch.</td></tr></table><p id=\"punch-reload\">While a punch is in flight, pressing reload does nothing; reload again once the fist is back. Changed in v1.3: in v1.2 a reload or weapon switch during a punch could leave the punch animation looping on screen.</p>\n<p>The list of one-handed weapons is on <a href=\"#/p/acrobatics/offhand\">Acrobatics</a>. With the <a data-search=\"ricochet\">ricochet</a> mutator no weapon is put away for a punch.</p><h3 id=\"items\">Kicking and punching loose objects</h3><p>Live grenades, satchels, chumtoads, snarks, barrels, gibs and the Kick the Snowball ball are &quot;interactive items&quot;. A kick boots the best-aimed one within 96 units (in a 45-degree cone) 600-800 u/s forward and 400-600 u/s up; a punch knocks one within 64 units (25-degree cone) 400-600 u/s forward and 300-500 u/s up. Both give the item half gravity and friction. Bots reach 192 units.</p><h3 id=\"pick-up\">Picking items up and throwing them back (+use)</h3><p>Look at an interactive item within 64 units and press <code>+use</code> (<kbd>E</kbd>): you hold it in front of you. Then:</p><ul><li>press <code>+use</code> again to toss it (100-200 u/s, with a punch animation),</li><li>kick to hurl it hard (700-900 u/s),</li><li>punch, slide or flip to throw it (300-500 u/s),</li><li>holster, switch weapons or reload to drop it (100 u/s).</li></ul><p>A grenade you are holding still explodes on its own timer, so do not hold it long.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-interactiveitems\"><td><code>mp_interactiveitems</code></td><td><code>grenade;monster_satchel;monster_chumtoad;monster_snark;monster_barrel;gib;kts_snowball</code></td><td>classnames separated by ;</td><td>Which entity classnames can be picked up, kicked and punched. The test looks for the classname inside this text, so keep the list to whole classnames. Create Server &quot;Interactive Items&quot;.</td></tr></tbody></table><h3 id=\"cl-am\">Auto-melee (cl_am)</h3><p>With <code>cl_am 1</code> (default) the game kicks or punches for you (randomly one or the other) when a living enemy player or monster is within 48 units straight ahead, at most every 0.75 s. When nobody is there, it kicks an interactive item within 96 units in front of you. Teammates and god-mode targets are left alone, and a <a href=\"#/p/move-holster/monsters\">holstered</a> player does not auto-hit monsters. Auto-melee waits while your weapon is reloading (including a shotgun loading shell by shell), so it never cancels a reload (new in v1.3).</p><p>Auto-melee is off for bots, frozen or hit-stunned players, in <a href=\"#/p/mode-prophunt\">Prop Hunt</a> and <a href=\"#/p/mode-kts\">Kick the Snowball</a>, in <a href=\"#/p/mode-gungame\">GunGame</a> while you hold the knife (the last level), and for a dealter (a hidden player) in <a href=\"#/p/mode-shidden\">Shidden</a> holding the knife.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-am-cvar\"><td><code>cl_am</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved, userinfo): automatic kick or punch at close range. Command menu: Auto Options &gt; Auto Melee.</td></tr></tbody></table><h3 id=\"meleedrop\">Knocking weapons out of hands (mp_meleedrop)</h3><p>With <code>mp_meleedrop 1</code>, an enemy player hit by your kick, punch, flip, roll or hurricane kick drops the weapon in their hands as a weapon box (fists are never dropped). The tip &quot;Kicks knock weapons out of hands&quot; that appears on your first kick refers to this setting.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-meleedrop\"><td><code>mp_meleedrop</code></td><td><code>0</code></td><td><code>0</code> / <code>1</code></td><td>Kicks, punches, flips and the hurricane kick make players drop their weapon. Always off in single player. Create Server &quot;Melee Attacks Drop Weapons&quot;.</td></tr></tbody></table><h3 id=\"modes\">Game-mode details</h3><ul><li><a href=\"#/p/mode-gungame\">GunGame</a>: a frag with an off-hand kick or punch (or the fists' punch) scores nothing; <a data-search=\"mp_ggsteallevel\">mp_ggsteallevel</a> steals a level only with a knife kill (the knife entity must be the inflictor, <code>gungame_gamerules.cpp:375</code>), not with a punch as <code>server_commands.txt</code> says.</li><li>Kicking, punching or using the hurricane kick ends your spawn protection.</li><li>Off-hand kicks and punches do not shatter frozen players; slides, flips and the hurricane kick do.</li></ul>",
+   "entries": [
+    {
+     "anchor": "kick",
+     "name": "Kick (impulse 206)",
+     "summary": "20 damage, 96 units, knockback and wall recoil.",
+     "keywords": [
+      "impulse 206",
+      "kick"
+     ]
+    },
+    {
+     "anchor": "punch",
+     "name": "Punch (impulse 207)",
+     "summary": "20 damage, 96 units; two-handed weapons are put away briefly.",
+     "keywords": [
+      "impulse 207",
+      "punch"
+     ]
+    },
+    {
+     "anchor": "items",
+     "name": "Kicking loose objects",
+     "summary": "Boot grenades, snarks, barrels and the KTS ball.",
+     "keywords": [
+      "kick grenade",
+      "interactive"
+     ]
+    },
+    {
+     "anchor": "pick-up",
+     "name": "Pick up and throw back",
+     "summary": "+use picks up interactive items; kick or punch to throw.",
+     "keywords": [
+      "+use",
+      "pick up grenade",
+      "throw back"
+     ]
+    },
+    {
+     "anchor": "mp-interactiveitems",
+     "name": "mp_interactiveitems",
+     "summary": "Server list of interactive classnames.",
+     "keywords": [
+      "mp_interactiveitems"
+     ]
+    },
+    {
+     "anchor": "cl-am",
+     "name": "Auto-melee",
+     "summary": "Automatic kick or punch at 48 units.",
+     "keywords": [
+      "auto melee",
+      "automelee"
+     ]
+    },
+    {
+     "anchor": "cl-am-cvar",
+     "name": "cl_am",
+     "summary": "Client cvar, default 1, auto-melee.",
+     "keywords": [
+      "cl_am"
+     ]
+    },
+    {
+     "anchor": "meleedrop",
+     "name": "Knocking weapons out of hands",
+     "summary": "mp_meleedrop makes melee hits drop the victim's weapon.",
+     "keywords": [
+      "disarm",
+      "drop weapon"
+     ]
+    },
+    {
+     "anchor": "mp-meleedrop",
+     "name": "mp_meleedrop",
+     "summary": "Server cvar, default 0.",
+     "keywords": [
+      "mp_meleedrop"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Kick and punch in game modes",
+     "summary": "GunGame scoring, spawn protection, frozen targets.",
+     "keywords": [
+      "gungame",
+      "spawn protection"
+     ]
+    },
+    {
+     "anchor": "punch-reload",
+     "name": "Punch and reload",
+     "summary": "Reload is ignored until the punch ends; auto-melee waits for a reload to finish.",
+     "keywords": [
+      "reload",
+      "punch",
+      "auto melee",
+      "stuck animation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-offhand-grenade",
+   "title": "Off-hand grenade",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 240,
+   "summary": "Throw a cluster grenade without switching weapons (impulse 209): ammo, timing, fuse and damage.",
+   "keywords": [
+    "grenade",
+    "offhand grenade",
+    "off-hand grenade",
+    "impulse 209",
+    "cluster grenade",
+    "throw grenade",
+    "hand grenade",
+    "sk_plr_cgrenade",
+    "bomblet",
+    "quick grenade",
+    "Q"
+   ],
+   "html": "<p>If you carry hand grenades you can lob one at any time without switching weapons: <code>impulse 209</code> (default <kbd>Q</kbd>) throws an off-hand cluster grenade.</p><h3 id=\"use\">Using it</h3><ul><li>It costs one &quot;Hand Grenade&quot; round, the ammo of the <a href=\"#/p/weapon-handgrenade\">Cluster Grenades</a> weapon. With none, nothing happens.</li><li>0.75 s between throws (scaled by the weapon-speed mutators).</li><li>The throw follows Half-Life's grenade arc: aim higher to throw further; the speed is at most 500 u/s plus your own speed.</li><li>With a one-handed weapon, or holstered, your hand and grenade are shown and other off-hand moves wait 0.55 s; with a two-handed weapon the grenade simply flies out.</li><li>It works while holstered and with any weapon; you keep firing your gun.</li></ul><h3 id=\"grenade\">The grenade</h3><table class=\"facts\"><tr><th>Type</th><td>Cluster grenade (bounces, half gravity)</td></tr><tr><th>Fuse</th><td>A random 4 to 6 seconds after the throw</td></tr><tr><th>Blast</th><td><code>sk_plr_cgrenade</code> = 100 damage, radius 250</td></tr><tr><th>Bomblets</th><td>Six grenades burst out in random directions and explode 0.5-2.5 s later, <code>sk_plr_hand_grenade</code> = 100 damage each</td></tr><tr><th>Sound</th><td><code>grenade_throw.wav</code></td></tr></table><p>Unlike the cluster grenades weapon's own contact grenades, the off-hand grenade does not explode on touching a player; it bounces. Enemies can kick it back or pick it up with <code>+use</code> (see <a href=\"#/p/move-kick-punch/items\">Kick and punch</a>).</p><h3 id=\"related\">Related</h3><ul><li>The <a data-search=\"grenades\">grenades</a> mutator gives every attack a random chance to throw one of these grenades for free.</li><li><a href=\"#/p/mode-snowball\">Snowball Arena</a> lets you trade snowballs for off-hand grenades, and props in <a href=\"#/p/mode-prophunt\">Prop Hunt</a> throw grenades with <kbd>Q</kbd>.</li><li>Frozen players cannot throw.</li></ul>",
+   "entries": [
+    {
+     "anchor": "use",
+     "name": "Throwing the off-hand grenade",
+     "summary": "impulse 209, uses hand grenade ammo, 0.75 s apart.",
+     "keywords": [
+      "impulse 209",
+      "throw grenade"
+     ]
+    },
+    {
+     "anchor": "grenade",
+     "name": "Off-hand grenade damage",
+     "summary": "Cluster grenade 100, six bomblets of 100.",
+     "keywords": [
+      "cluster grenade",
+      "bomblets"
+     ]
+    },
+    {
+     "anchor": "related",
+     "name": "Grenade mutator and modes",
+     "summary": "grenades mutator, Snowball Arena, Prop Hunt.",
+     "keywords": [
+      "grenades mutator"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-force-grab",
+   "title": "Force grab",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 250,
+   "summary": "impulse 215: steal an enemy's weapon or pull weapons, items, runes and ammo to you, then press again to fling it; cooldowns and where it is disabled.",
+   "keywords": [
+    "force grab",
+    "forcegrab",
+    "impulse 215",
+    "telekinesis",
+    "steal weapon",
+    "tractor",
+    "pull item",
+    "odetojoy",
+    "ode to joy",
+    "v_forcegrab",
+    "monster_grabweapon",
+    "your weapon has been taken",
+    "jedi",
+    "repel"
+   ],
+   "html": "<p>Force grab (<code>impulse 215</code>, default <kbd>G</kbd>) pulls things to you with an invisible tractor beam set to Ode to Joy: an enemy's weapon right out of their hands, or any weapon, item, ammo, rune or weapon box lying in the map. Press it again while the object flies to fling it at someone instead.</p><h3 id=\"grab\">Grabbing</h3><ol><li>Aim and press <code>impulse 215</code>. A two-handed weapon is put away and your hand reaches out (<code>models/v_forcegrab.mdl</code>), with a choir (<code>heaven.wav</code>).</li><li>The game traces your aim up to 8192 units. If it hits an enemy player holding anything but fists, that weapon vanishes from their hands (&quot;Your weapon has been taken!&quot;) and flies to you.</li><li>Otherwise it searches along your aim line for the first weapon, item, ammo, rune or weapon box within 32 units of the line, up to 1024 units away. That object rises 64 units and floats to you.</li><li>If nothing is found, it keeps searching every 0.25 s while the grab lasts (2.5 s), so you can sweep your aim across the room.</li></ol><p>The object travels at 400 u/s to the tune of <code>odetojoy.wav</code>. When it reaches you it is picked up as if you had walked over it (a stolen weapon is given to you and drawn); a map item respawns at its own spot later. If it has not arrived after 5 seconds, or you die, it is lost.</p><h3 id=\"repel\">Flinging it back</h3><p>Press <code>impulse 215</code> again while the object is on its way and it shoots off in the direction you are aiming at 1900 u/s (<code>weapons/glauncher.wav</code>). The first player it hits takes 100 damage; anything else simply stops it.</p><h3 id=\"ball\">The Kick the Snowball ball</h3><p>The code also knows how to grab the big ball of <a href=\"#/p/mode-kts\">Kick the Snowball</a> (when it rolls slower than 75 u/s and nobody holds it) and fling it with a second press. In v1.3 this cannot happen: Kick the Snowball forbids dropping weapons, and force grab checks that rule first, so it is refused with &quot;Forcegrab disabled in this gamemode.&quot; before the ball is looked for.</p><h3 id=\"timing\">Timers and side effects</h3><ul><li>2.5 s cooldown. During the grab and the cooldown you cannot kick, punch, slide or throw your weapon, and you cannot draw a weapon. Catching the object ends the cooldown at once.</li><li>It shares the off-hand timer: it is refused while another off-hand move runs.</li><li>Teammates are ignored, and so are players holding only fists.</li></ul><h3 id=\"where\">Where force grab is disabled</h3><p>Force grab, like <a href=\"#/p/move-throw-weapon\">weapon throwing</a>, is only allowed where the game mode lets players drop weapons. Elsewhere you see &quot;Forcegrab disabled in this gamemode.&quot;</p><ul><li><a href=\"#/p/single-player\">Single player</a> (the world-item search is multiplayer-only as well)</li><li><a href=\"#/p/mode-snowball\">Snowball Arena</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a> and <a href=\"#/p/mode-kts\">Kick the Snowball</a> (ball included, see above)</li><li>The buster in <a href=\"#/p/mode-busters\">Busters</a> and props in <a href=\"#/p/mode-prophunt\">Prop Hunt</a></li><li><a href=\"#/p/mode-loot\">Loot</a> before the round is in progress</li><li>Under the <a data-search=\"ricochet\">ricochet</a> mutator, and fully under water (silently)</li></ul>",
+   "entries": [
+    {
+     "anchor": "grab",
+     "name": "How force grab works",
+     "summary": "Steal an enemy's weapon or pull items along your aim.",
+     "keywords": [
+      "impulse 215",
+      "steal weapon"
+     ]
+    },
+    {
+     "anchor": "repel",
+     "name": "Fling it back",
+     "summary": "Press again to shoot the object at 1900 u/s for 100 damage.",
+     "keywords": [
+      "repel",
+      "fling"
+     ]
+    },
+    {
+     "anchor": "ball",
+     "name": "Force grab and the KTS ball",
+     "summary": "Coded but unreachable in v1.3: KTS refuses force grab.",
+     "keywords": [
+      "kts",
+      "snowball",
+      "kts_snowball"
+     ]
+    },
+    {
+     "anchor": "timing",
+     "name": "Force grab cooldown",
+     "summary": "2.5 s; blocks kicks, punches, slides, throws and weapon draws.",
+     "keywords": [
+      "cooldown"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Where force grab is disabled",
+     "summary": "Single player, some modes, ricochet, under water.",
+     "keywords": [
+      "forcegrab disabled"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-throw-weapon",
+   "title": "Throwing weapons",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 260,
+   "summary": "impulse 216 throws the weapon in your hands as a 2-second explosive (100 damage); what cannot be thrown, drop versus throw, and cl_awt.",
+   "keywords": [
+    "throw weapon",
+    "impulse 216",
+    "explosive throw",
+    "throw explosive",
+    "monster_throwweapon",
+    "cl_awt",
+    "auto throw",
+    "drop",
+    "drop weapon",
+    "hotfingers",
+    "yeet",
+    "throwing weapons"
+   ],
+   "html": "<p><code>impulse 216</code> (default <kbd>O</kbd>) throws the weapon in your hands as a live explosive: it spins away, bounces and blows up two seconds later. The weapon is gone from your inventory and you switch to your next best weapon.</p><h3 id=\"throw\">The throw</h3><table class=\"facts\"><tr><th>Speed</th><td>400-600 u/s forward, half gravity, loses 20% speed on each bounce</td></tr><tr><th>Explosion</th><td>2 s after the throw: 100 damage (half of <code>sk_plr_vest</code>), radius 250</td></tr><tr><th>Timer</th><td>0.55 s off-hand timer (scaled by the weapon-speed mutators)</td></tr><tr><th>Entity</th><td><code>monster_throwweapon</code> showing the weapon's world model</td></tr></table><h3 id=\"not-throwable\">What cannot be thrown</h3><ul><li>Fists, the Fingergun and the Vice (cigarettes), and the <a href=\"#/p/weapon-nuke\">Tactical Nuke</a>.</li><li>Nothing while holstered (there is nothing in your hands).</li><li>Nothing during a force grab or another off-hand move, or under the <a data-search=\"ricochet\">ricochet</a> mutator.</li><li>Nothing where the game mode forbids dropping weapons: single player, Snowball Arena, GunGame, Instagib, Capture the Chumtoad, Kick the Snowball, the buster in Busters, props in Prop Hunt and Loot before the round starts (&quot;Throw is disabled in this gamemode.&quot;).</li></ul><div class=\"note\">If the server runs <a data-search=\"mp_weaponstay\">mp_weaponstay</a> above 0, weapons cannot be dropped: the explosive still flies, but the weapon stays in your hands (<code>DropPlayerItem</code> returns early).</div><h3 id=\"drop\">Throwing versus dropping</h3><p>The plain <code>drop</code> command drops the weapon in a weapon box with half of its ammo (all of it for exhaustible weapons such as grenades), without any explosion. Melee weapons have their own throws on their secondary attack (crowbar, knife, wrench...), described on their weapon pages.</p><h3 id=\"cl-awt\">cl_awt (auto-throw on empty)</h3><p><code>client_commands.txt</code> lists <code>cl_awt [0|1]</code> (default 1) as &quot;auto throws weapon on empty&quot;. In the v1.3 code the check for it is only reached from an explicit <code>impulse 216</code> throw, and the automatic switch away from an empty weapon never asks for a throw, so the setting has no visible effect in this version.</p><h3 id=\"related\">Related</h3><p>The <a data-search=\"hotfingers\">hotfingers</a> instant mutator makes everyone throw the weapon in their hands at once.</p>",
+   "entries": [
+    {
+     "anchor": "throw",
+     "name": "Weapon throw",
+     "summary": "400-600 u/s, explodes after 2 s for 100 in a 250 radius.",
+     "keywords": [
+      "impulse 216",
+      "explosive throw"
+     ]
+    },
+    {
+     "anchor": "not-throwable",
+     "name": "Weapons that cannot be thrown",
+     "summary": "Fists, fingergun, vice, nuke; modes that forbid dropping.",
+     "keywords": [
+      "cannot throw"
+     ]
+    },
+    {
+     "anchor": "drop",
+     "name": "drop command",
+     "summary": "Drop a weapon box without an explosion.",
+     "keywords": [
+      "drop"
+     ]
+    },
+    {
+     "anchor": "cl-awt",
+     "name": "cl_awt",
+     "summary": "Listed as auto-throw on empty; has no effect in v1.3.",
+     "keywords": [
+      "cl_awt",
+      "auto throw"
+     ]
+    },
+    {
+     "anchor": "related",
+     "name": "hotfingers",
+     "summary": "Instant mutator: everyone throws their weapon.",
+     "keywords": [
+      "hotfingers"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "iron-sights",
+   "title": "Iron sights",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 270,
+   "summary": "+ironsight: which weapons have sights, the 15-degree zoom, reduced recoil, the tighter spread per weapon and the closeup mutator.",
+   "keywords": [
+    "iron sights",
+    "ironsight",
+    "ironsights",
+    "+ironsight",
+    "-ironsight",
+    "aim down sights",
+    "ads",
+    "zoom",
+    "accuracy",
+    "spread",
+    "closeup",
+    "IN_IRONSIGHT",
+    "default_fov",
+    "aiming",
+    "sights",
+    "scope"
+   ],
+   "html": "<p>Hold <code>+ironsight</code> (default <kbd>I</kbd>) to raise the weapon to your eye: the view zooms in a little, recoil and weapon sway calm down and, for many guns, the shots group much tighter. Release the key to lower the weapon. Iron sights are a client-side view effect plus a button the server reads when you fire (<code>IN_IRONSIGHT</code>).</p><h3 id=\"view\">What you see</h3><ul><li>The weapon moves to the sight position over a few frames and the field of view narrows by 15 degrees (from 90 to 75 with the default <code>default_fov</code>), with <code>ironsight_on.wav</code> and <code>ironsight_off.wav</code>.</li><li>View recoil (punch) is cut to one fifth, and weapon sway and the sprint pose are off while the key is held.</li><li>The weapon's idle animations are skipped so the sights stay still.</li></ul><h3 id=\"which\">Which weapons have sights</h3><p>The sight position comes from attachment points in the view model, so only models that have them show the aim-down-sights view and the zoom. In the standard models of <code>pak0.pak</code> these are:</p><p><a href=\"#/p/weapon-ashpod\">Ashpod</a>, <a href=\"#/p/weapon-cannon\">Cannon</a>, <a href=\"#/p/weapon-crossbow\">Crossbow</a>, <a href=\"#/p/weapon-deagle\">Desert Eagle</a>, <a href=\"#/p/weapon-fingergun\">Fingergun</a>, <a href=\"#/p/weapon-12gauge\">12 Gauge</a>, <a href=\"#/p/weapon-glauncher\">Grenade launcher</a>, <a href=\"#/p/weapon-handgrenade\">Hand grenade</a>, <a href=\"#/p/weapon-mag60\">Mag60</a>, <a href=\"#/p/weapon-mp5\">MP5</a>, <a href=\"#/p/weapon-python\">Python</a>, <a href=\"#/p/weapon-railgun\">Railgun</a>, <a href=\"#/p/weapon-sawedoff\">Sawed-off</a>, <a href=\"#/p/weapon-shotgun\">Shotgun</a>, <a href=\"#/p/weapon-smg\">SMG</a>, <a href=\"#/p/weapon-snowball\">Snowball</a>, <a href=\"#/p/weapon-usas\">USAS</a>, <a href=\"#/p/weapon-zapgun\">Zapgun</a>.</p><p>Dual weapons (<code>v_dual_*</code> models, which includes the Glock, Chaingun and RPG view models) and the flamethrowers never show sights, and iron sights do nothing in third person. The HD models in <code>ice_v1_3_hd</code> were not checked here.</p><h3 id=\"accuracy\">Accuracy while aiming</h3><p>The server tightens the spread of these weapons while the key is held, whether or not the model shows sights:</p><table><thead><tr><th>Weapon</th><th>Spread with iron sights</th><th>Normal spread</th></tr></thead><tbody><tr><td><a href=\"#/p/weapon-glock\">Glock</a></td><td>1 degree</td><td>depends on fire mode</td></tr><tr><td><a href=\"#/p/weapon-python\">Python</a></td><td>1 degree</td><td>3 degrees</td></tr><tr><td><a href=\"#/p/weapon-deagle\">Desert Eagle</a></td><td>1 degree</td><td>3 degrees</td></tr><tr><td><a href=\"#/p/weapon-mag60\">Mag60</a></td><td>1 degree</td><td>depends on fire mode</td></tr><tr><td><a href=\"#/p/weapon-smg\">SMG</a></td><td>1 degree</td><td>6 degrees</td></tr><tr><td><a href=\"#/p/weapon-chaingun\">Chaingun</a> / <a href=\"#/p/weapon-dual-chaingun\">Dual Chaingun</a></td><td>1 degree</td><td>depends on spin-up</td></tr><tr><td><a href=\"#/p/weapon-zapgun\">Zapgun</a></td><td>1 degree</td><td>depends on fire mode</td></tr><tr><td><a href=\"#/p/weapon-mp5\">MP5</a></td><td>2 degrees</td><td>6 degrees (3 in single player)</td></tr><tr><td><a href=\"#/p/weapon-shotgun\">Shotgun</a></td><td>3 degrees (5 for the double shot)</td><td>deathmatch shotgun cone (10 degrees in single player)</td></tr><tr><td><a href=\"#/p/weapon-12gauge\">12 Gauge</a></td><td>3 degrees</td><td>deathmatch shotgun cone</td></tr><tr><td><a href=\"#/p/weapon-usas\">USAS</a></td><td>5 degrees</td><td>deathmatch shotgun cone</td></tr><tr><td><a href=\"#/p/weapon-sawedoff\">Sawed-off</a></td><td>5 degrees (7 for the double barrel)</td><td>deathmatch shotgun cones</td></tr></tbody></table><p>Other weapons (crossbow, railgun, RPG, cannon, freeze gun...) only skip their idle animations while aiming. Each weapon page gives the details.</p><h3 id=\"closeup\">The closeup mutator</h3><p>The <a data-search=\"closeup\">closeup</a> mutator locks iron sights on for everyone while it runs; holding <code>+ironsight</code> then lowers the weapon instead. Sights turn off when it ends.</p><div class=\"tip\">Iron sights do not slow you down, so tap them for single precise shots and release to run.</div>",
+   "entries": [
+    {
+     "anchor": "view",
+     "name": "Iron sights view",
+     "summary": "15-degree zoom, one-fifth recoil, no sway.",
+     "keywords": [
+      "zoom",
+      "fov",
+      "recoil"
+     ]
+    },
+    {
+     "anchor": "which",
+     "name": "Weapons with iron sights",
+     "summary": "View models with sight attachments.",
+     "keywords": [
+      "supported weapons"
+     ]
+    },
+    {
+     "anchor": "accuracy",
+     "name": "Iron sights accuracy",
+     "summary": "Spread of each weapon while aiming.",
+     "keywords": [
+      "spread",
+      "accuracy",
+      "IN_IRONSIGHT"
+     ]
+    },
+    {
+     "anchor": "closeup",
+     "name": "closeup mutator",
+     "summary": "Iron sights locked on.",
+     "keywords": [
+      "closeup"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-holster",
+   "title": "Holstering (impulse 219 and mp_holsterweapons)",
+   "category": "Moves & Abilities",
+   "section": "Off-hand combat",
+   "order": 280,
+   "summary": "impulse 219 puts your weapon away (monsters leave you alone, off-hand moves still work); mp_holsterweapons is the separate weapon-switch delay.",
+   "keywords": [
+    "holster",
+    "holstering",
+    "impulse 219",
+    "mouse3",
+    "middle mouse",
+    "put away weapon",
+    "empty hands",
+    "unarmed",
+    "draw weapon",
+    "mp_holsterweapons",
+    "gentle",
+    "monsters ignore",
+    "peace",
+    "weapon switch delay"
+   ],
+   "html": "<p>New in v1.2: <code>impulse 219</code> (default <kbd>MOUSE3</kbd>, the middle mouse button) puts your weapon away so you walk around with empty hands. Press it again, or pick any weapon, to draw. While holstered, monsters leave you alone, and your kick, punch, off-hand grenade and wall climb still work.</p><h3 id=\"toggle\">Holstering and drawing</h3><ul><li>Press <code>impulse 219</code>: the weapon plays its holster animation and disappears; nothing is in your hands.</li><li>Press it again to draw the same weapon (or, if it can no longer be drawn, the first weapon you can draw, preferring one with ammo).</li><li>Selecting a weapon by slot, <code>lastinv</code> or <code>weapon_*</code> also draws it and ends the holster.</li><li>Picking up a better weapon does not draw it while you are holstered.</li><li>A <a href=\"#/p/move-force-grab\">force grab</a> that steals a weapon draws the stolen weapon.</li></ul><p>You cannot holster or draw while dead or spectating, while using a mounted gun, while climbing, sliding, kicking, punching, taunting or force grabbing (the move finishes first), or while the weapon refuses to be put away: a primed grenade or snowball, an RPG guiding a rocket with its laser, the egon of the buster in Busters, or the chumtoad in Capture the Chumtoad (&quot;Can't holster while carrying the chumtoad!&quot;).</p><h3 id=\"offhand\">What still works while holstered</h3><p>Kick, punch, the off-hand grenade, wall climbing and the slide and flips work as usual, with your hands and legs shown on screen. You cannot throw a weapon (nothing is in your hands) or fire. If you die while holstered, the holstered weapon is the one dropped.</p><h3 id=\"monsters\">Monsters leave you alone</h3><p>A holstered player counts as &quot;gentle&quot;: monsters do not pick you as an enemy and stop attacking you, in single player and in multiplayer (<a href=\"#/p/mode-horde\">Horde</a> included); turrets, barnacles, leeches and the Nihilanth respect it too. The truce ends for 5 seconds every time you hurt a monster (<code>HOLSTER_PROVOKE_TIME</code>). Monsters that belong to a player (your snarks, chumtoads and hornets) still fight for their owner, so player-versus-player play is unchanged, and the Capture the Chumtoad toad ignores the holster. <a href=\"#/p/move-kick-punch/cl-am\">Auto-melee</a> does not hit monsters while you are gentle; hitting one is your choice.</p><div class=\"tip\">In single player, holster to walk past a squad of grunts, then draw and open fire when you are in position. Remember that the first hit starts the 5-second window.</div><h3 id=\"mp-holsterweapons\">mp_holsterweapons: the weapon-switch delay</h3><p>Despite its name, the older server cvar <code>mp_holsterweapons</code> has nothing to do with <code>impulse 219</code>. It decides how weapon switching works:</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"mp-holsterweapons-cvar\"><td><code>mp_holsterweapons</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td><code>1</code>: when you switch weapons the old one plays its holster animation and you are empty-handed for 0.25 s (x the weapon-speed multiplier) before the new one is drawn (&quot;more realistic&quot;). <code>0</code>: the new weapon is drawn at once, as in Half-Life. Read by single player too. <a href=\"#/p/mode-gungame\">GunGame</a> always switches instantly. Create Server &quot;Holster Weapons&quot;.</td></tr></tbody></table><p><code>impulse 219</code> works the same with either value.</p>",
+   "entries": [
+    {
+     "anchor": "toggle",
+     "name": "Holster and draw",
+     "summary": "impulse 219 puts the weapon away; press again or pick a weapon to draw.",
+     "keywords": [
+      "impulse 219",
+      "mouse3",
+      "draw"
+     ]
+    },
+    {
+     "anchor": "offhand",
+     "name": "Moves while holstered",
+     "summary": "Kick, punch, grenade, wall climb still work.",
+     "keywords": [
+      "holstered kick"
+     ]
+    },
+    {
+     "anchor": "monsters",
+     "name": "Monsters ignore holstered players",
+     "summary": "Gentle until you hurt a monster; 5 s provoke window.",
+     "keywords": [
+      "peace",
+      "gentle",
+      "HOLSTER_PROVOKE_TIME",
+      "horde"
+     ]
+    },
+    {
+     "anchor": "mp-holsterweapons",
+     "name": "mp_holsterweapons",
+     "summary": "The weapon-switch delay, unrelated to impulse 219.",
+     "keywords": [
+      "weapon switch"
+     ]
+    },
+    {
+     "anchor": "mp-holsterweapons-cvar",
+     "name": "mp_holsterweapons cvar",
+     "summary": "Default 1: 0.25 s empty hands when switching.",
+     "keywords": [
+      "mp_holsterweapons"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-taunt",
+   "title": "Taunting",
+   "category": "Moves & Abilities",
+   "section": "Taunts, camera and spectating",
+   "order": 300,
+   "summary": "The taunt command: 3.25 s animation with a voice line and +5 health, the five taunt lines, auto-taunt (cl_at) and the winner's celebration.",
+   "keywords": [
+    "taunt",
+    "taunting",
+    "cl_at",
+    "auto taunt",
+    "emote",
+    "taunt01",
+    "v_taunt",
+    "voice line",
+    "celebrate",
+    "celebration",
+    "cam_winner",
+    "trash talk",
+    "cl_minfo"
+   ],
+   "html": "<p>The <code>taunt</code> command (default <kbd>9</kbd>) plays a taunt animation with a voice line and a caption, and even heals you a little. With <code>cl_at 1</code> you taunt automatically after a frag when nobody is around to punish you for it.</p><h3 id=\"how\">Taunting</h3><table class=\"facts\"><tr><th>Command</th><td><code>taunt</code> (default key <kbd>9</kbd>; command menu Actions &gt; Taunt)</td></tr><tr><th>Length</th><td>3.25 s</td></tr><tr><th>Bonus</th><td>+5 health if you have less than 150</td></tr><tr><th>View</th><td>Your hand does the taunt (<code>models/v_taunt.mdl</code>)</td></tr><tr><th>One-handed weapon</th><td>Stays up; you can keep shooting while you taunt</td></tr><tr><th>Two-handed weapon</th><td>Put away for the taunt; you cannot attack for 3.25 s</td></tr><tr><th>Cancel</th><td>Press <code>taunt</code> again (after 2 s) or select a weapon</td></tr></table><p>You cannot taunt while dead, feigning or sliding, or within 2 s of the last taunt press. For 2 s after a taunt press no weapon can be drawn, and for the full 3.25 s other off-hand moves (kick, punch, slide, throw, force grab, holster) wait; the off-hand grenade does not.</p><h3 id=\"lines\">Taunt lines</h3><p>Each taunt picks one of five lines at random. The caption is shown in the lower middle of the screen for players with <code>cl_minfo 1</code> (the default); <code>cl_minfo 0</code> hides it.</p><table><thead><tr><th>Caption</th><th>Sound</th></tr></thead><tbody><tr><td>I am proud to serve, and proud to die!</td><td><code>taunt01.wav</code></td></tr><tr><td>Nothing can stop me.</td><td><code>taunt02.wav</code></td></tr><tr><td>You died a horrible death!</td><td><code>taunt03.wav</code></td></tr><tr><td>Add another body to the corpse pile.</td><td><code>taunt04.wav</code></td></tr><tr><td>Nice try, now die.</td><td><code>taunt05.wav</code></td></tr></tbody></table><div class=\"note\">The player code holds twenty more taunt lines (&quot;Hold my beer, I'll fire the nuke.&quot; and friends), but v1.3 only ever picks the first five.</div><h3 id=\"cl-at\">Auto-taunt (cl_at)</h3><p>With <code>cl_at 1</code> (default) you taunt 0.75 s after fragging another player, but only when no other living player is within 1024 units and you hold a one-handed weapon, so the taunt never costs you your gun. A revive frag (from the <a data-search=\"revive\">revive</a> mutator) does not trigger it.</p><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-at-cvar\"><td><code>cl_at</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved, userinfo): automatic taunt after a frag when it is safe. Command menu: Auto Options &gt; Auto Taunt.</td></tr></tbody></table><h3 id=\"celebrate\">Winner celebration</h3><p>When you win a round in a round-based mode, capture the flag in Capture the Flag, or take another mode's victory, you celebrate: a victory animation and, for 6.5 s, a trophy camera icon (<code>cam_winner</code>) that switches you to <a href=\"#/p/move-third-person\">third person</a>.</p>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to taunt",
+     "summary": "taunt command: 3.25 s, +5 health, one-handed weapons keep firing.",
+     "keywords": [
+      "taunt command"
+     ]
+    },
+    {
+     "anchor": "lines",
+     "name": "Taunt lines",
+     "summary": "Five random captions with taunt01-05.wav.",
+     "keywords": [
+      "taunt01",
+      "taunt voice"
+     ]
+    },
+    {
+     "anchor": "cl-at",
+     "name": "Auto-taunt",
+     "summary": "Automatic taunt after a safe frag.",
+     "keywords": [
+      "auto taunt"
+     ]
+    },
+    {
+     "anchor": "cl-at-cvar",
+     "name": "cl_at",
+     "summary": "Client cvar, default 1.",
+     "keywords": [
+      "cl_at"
+     ]
+    },
+    {
+     "anchor": "celebrate",
+     "name": "Winner celebration",
+     "summary": "Round winners and flag capturers celebrate in third person.",
+     "keywords": [
+      "celebrate",
+      "cam_winner",
+      "victory"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-feign",
+   "title": "Feigning death",
+   "category": "Moves & Abilities",
+   "section": "Taunts, camera and spectating",
+   "order": 310,
+   "summary": "The feign command: drop as if dead and get up again; conditions, what you can do while down, and who is fooled.",
+   "keywords": [
+    "feign",
+    "feign death",
+    "fake death",
+    "play dead",
+    "dead",
+    "playing possum",
+    "sfeign",
+    "DEAD_FAKING",
+    "team fortress",
+    "bodydrop"
+   ],
+   "html": "<p>Type <code>feign</code> (default <kbd>8</kbd>) to drop to the floor as if you had been killed. Type it again to get up. It is the classic Team Fortress trick, kept from the 1999 mod.</p><h3 id=\"how\">Faking your death</h3><ul><li>You must be alive, standing on the ground and moving slower than 100 u/s.</li><li>You play the death animation, your view drops to the floor, a body-drop sound plays, your weapon is put away and empty &quot;dead&quot; hands are shown. Your hitbox shrinks to the crouch size.</li><li>While feigning you cannot move, draw a weapon, taunt or use the off-hand impulses, and your game does not fire your weapon.</li><li>Type <code>feign</code> again to stand up: the idle pose returns, a footstep plays and your weapon is drawn.</li><li>There is a 1-second wait between lying down and getting up.</li></ul><h3 id=\"who-is-fooled\">Who is fooled</h3><p>You are still alive: damage hurts you normally and a hit can kill you for real. Grave Bot bots ignore a feigning player who is more than 128 units away (Grave Bot's source, a separate repository, <code>bot_combat.cpp</code>); closer than that they see through it. Freeze-shatter finishers do not work on a feigning player.</p><div class=\"tip\">Feign behind a corner where the enemy expects a corpse, then stand up when they walk past. The 1-second wait means you should start getting up a little early.</div><div class=\"note\">The team-menu code still knows a &quot;feign silently&quot; button that sends <code>sfeign</code>, but the server has no such command and <code>commandmenu.txt</code> does not use it; the command menu's Feign Death item sends <code>feign</code>.</div>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to feign death",
+     "summary": "Type feign while standing still; type it again to get up.",
+     "keywords": [
+      "feign command",
+      "fake death"
+     ]
+    },
+    {
+     "anchor": "who-is-fooled",
+     "name": "Who is fooled by feigning",
+     "summary": "Bots farther than 128 units; damage still applies.",
+     "keywords": [
+      "bots",
+      "fooled"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-third-person",
+   "title": "Third-person camera",
+   "category": "Moves & Abilities",
+   "section": "Taunts, camera and spectating",
+   "order": 320,
+   "summary": "When Cold Ice switches you to third person (cam_ icons, celebration, thirdperson mutator), how to refuse it with cl_thirdcamera, and how the camera behaves.",
+   "keywords": [
+    "third person",
+    "thirdperson",
+    "3rd person",
+    "cl_thirdcamera",
+    "camera",
+    "firstperson",
+    "cam_",
+    "cam_winner",
+    "cam_flag",
+    "cam_loot",
+    "cam_buster",
+    "cam_zone",
+    "cam_prop",
+    "cam_danger",
+    "chase cam",
+    "over the shoulder",
+    "cam_idealdist"
+   ],
+   "html": "<p>Cold Ice switches you to a third-person camera at certain moments, mostly in game modes where it helps to see yourself and what is around you. You can refuse all of it with one client cvar.</p><h3 id=\"when\">When the game switches to third person</h3><p>The server switches the camera with a &quot;cam_&quot; status icon (shown in the bottom icon row); you return to first person when no cam icon is left:</p><table><thead><tr><th>Icon</th><th>When</th></tr></thead><tbody><tr><td><code>cam_winner</code></td><td>You won a round or scored (<a href=\"#/p/move-taunt/celebrate\">celebration</a>)</td></tr><tr><td><code>cam_buster</code></td><td>You hold the egon in <a href=\"#/p/mode-busters\">Busters</a></td></tr><tr><td><code>cam_chumtoad</code></td><td>You carry the chumtoad in <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a></td></tr><tr><td><code>cam_flag</code></td><td>You carry the flag in <a href=\"#/p/mode-ctf\">Capture the Flag</a></td></tr><tr><td><code>cam_virus</code></td><td>You became a skeleton in <a href=\"#/p/mode-chilldemic\">Chilldemic</a></td></tr><tr><td><code>cam_zone</code></td><td>You stand in the spot in <a href=\"#/p/mode-coldspot\">Cold Spot</a>, or are outside the safe zone in <a href=\"#/p/mode-lms\">Last Man Standing</a></td></tr><tr><td><code>cam_loot</code></td><td>You run with the loot in <a href=\"#/p/mode-loot\">Loot</a></td></tr><tr><td><code>cam_dribble</code></td><td>You dribble the ball in <a href=\"#/p/mode-kts\">Kick the Snowball</a></td></tr><tr><td><code>cam_prop</code></td><td>You are a prop in <a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr><tr><td><code>cam_danger</code></td><td>Your <a href=\"#/p/weapon-vest\">Vest</a> is armed</td></tr></tbody></table><p>The <a data-search=\"thirdperson\">thirdperson</a> mutator puts everyone in third person for its duration (some modes filter it out because they already use the camera).</p><h3 id=\"cl-thirdcamera\">cl_thirdcamera</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cl-thirdcamera-cvar\"><td><code>cl_thirdcamera</code></td><td><code>1</code></td><td><code>0</code> / <code>1</code></td><td>Client cvar (saved). <code>0</code> refuses every switch to third person: the game-mode cam icons, the celebration, the thirdperson mutator and the console command <code>thirdperson</code>. Command menu: Thirdperson Camera.</td></tr></tbody></table><h3 id=\"camera\">How the camera behaves</h3><ul><li>The camera sits behind you and slightly to the right (over the shoulder) and pulls closer when a wall is in the way.</li><li>When the camera is pushed close (by walls or a short distance), your own model turns see-through so you can still see past it; it turns solid again as the camera pulls back. Only you see this (v1.2).</li><li>Your view does not get recoil kicks in third person (v1.3), flips do not spin the camera, there are no iron sights, and the off-hand hands and legs are not drawn.</li><li>Under the thirdperson mutator your shots start from the over-the-shoulder position, so you aim from the camera's side.</li></ul><h3 id=\"commands\">Camera commands</h3><p>The standard Half-Life camera commands are available on the client: <code>thirdperson</code> and <code>firstperson</code>, <code>+camin</code>/<code>+camout</code> and <code>+camdistance</code> to change the distance (<code>c_mindistance</code> 30 to <code>c_maxdistance</code> 200), and <code>cam_idealdist</code> (60).</p>",
+   "entries": [
+    {
+     "anchor": "when",
+     "name": "When third person switches on",
+     "summary": "cam_ icons in game modes, celebration, vest, thirdperson mutator.",
+     "keywords": [
+      "cam_flag",
+      "cam_loot",
+      "cam_buster",
+      "cam_zone"
+     ]
+    },
+    {
+     "anchor": "cl-thirdcamera",
+     "name": "Refusing third person",
+     "summary": "cl_thirdcamera 0 blocks every switch.",
+     "keywords": [
+      "disable third person"
+     ]
+    },
+    {
+     "anchor": "cl-thirdcamera-cvar",
+     "name": "cl_thirdcamera",
+     "summary": "Client cvar, default 1.",
+     "keywords": [
+      "cl_thirdcamera"
+     ]
+    },
+    {
+     "anchor": "camera",
+     "name": "Third-person camera behaviour",
+     "summary": "Over the shoulder, see-through when close, no recoil.",
+     "keywords": [
+      "over the shoulder",
+      "see-through"
+     ]
+    },
+    {
+     "anchor": "commands",
+     "name": "Camera commands",
+     "summary": "thirdperson, firstperson, +camin, +camout, cam_idealdist.",
+     "keywords": [
+      "thirdperson",
+      "firstperson",
+      "cam_idealdist"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "move-spectating",
+   "title": "Spectating",
+   "category": "Moves & Abilities",
+   "section": "Taunts, camera and spectating",
+   "order": 330,
+   "summary": "Becoming a spectator (spectate, the join menu, allow_spectators), the spectator controls and modes, and what spectators cannot do.",
+   "keywords": [
+    "spectate",
+    "spectator",
+    "spectating",
+    "observer",
+    "allow_spectators",
+    "specmode",
+    "follownext",
+    "menu",
+    "auto_join",
+    "join_blue",
+    "join_red",
+    "chase cam",
+    "in-eye",
+    "roaming",
+    "limbo",
+    "watch"
+   ],
+   "html": "<p>Spectators fly around or follow players without taking part. In Cold Ice you also pass through a spectator &quot;limbo&quot; when you connect: every multiplayer mode shows the join menu first, and round-based modes keep newcomers watching until the next round.</p><h3 id=\"joining\">Joining and leaving</h3><table><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr id=\"cmd-spectate\"><td><code>spectate</code></td><td>Become a spectator. Allowed in round-based modes, from the join menu, or when the server sets <code>allow_spectators 1</code>. In a round-based mode an active player cannot leave mid-round (&quot;Cannot spectate mid-round...&quot;).</td></tr><tr id=\"cmd-menu\"><td><code>menu</code></td><td>Re-open the team-selection (join) menu; only while spectating</td></tr><tr id=\"cmd-auto-join\"><td><code>auto_join</code></td><td>Join the game. Non-round modes drop you in at once; round-based modes say &quot;You will play next round&quot;</td></tr><tr id=\"cmd-join-team\"><td><code>join_blue</code> / <code>join_red</code></td><td>Join a team from the menu in Capture the Flag, Cold Spot and Kick the Snowball</td></tr></tbody></table><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"allow-spectators\"><td><code>allow_spectators</code></td><td><code>0</code></td><td><code>0</code> / <code>1</code></td><td>Server cvar: lets players use <code>spectate</code> at any time in non-round-based modes. Round-based modes always allow it between rounds.</td></tr></tbody></table><h3 id=\"controls\">Spectator controls</h3><table><thead><tr><th>Input</th><th>Does</th></tr></thead><tbody><tr><td><code>+jump</code></td><td>Next camera mode: chase (free look) &gt; first person (in-eye) &gt; free roaming &gt; free overview map &gt; chase overview map &gt; chase</td></tr><tr><td><code>+attack</code></td><td>Follow the next player</td></tr><tr><td><code>+attack2</code></td><td>Follow the previous player</td></tr><tr><td><code>specmode</code> <em>n</em></td><td>Pick a mode directly: 2 chase free, 3 roaming, 4 in-eye, 5 map free, 6 map chase</td></tr><tr><td><code>follownext 0</code> / <code>follownext 1</code></td><td>Follow the next / previous player</td></tr></tbody></table><p>Switching to a player now puts you at their eye height looking where they look. Players who disconnected or are waiting to respawn are skipped. In first-person mode you see the player's off-hand moves (kicks, slides, force grabs) as they do. The spectator HUD, the picture-in-picture window and the overview maps are described in <a data-search=\"spectator\">the spectator HUD page</a>.</p><h3 id=\"limits\">What spectators cannot do</h3><p>Spectators cannot fire the grappling hook, wall climb, or make footstep and water sounds, and they never see the climb indicator. Monsters ignore them, and they do not carry runes.</p>",
+   "entries": [
+    {
+     "anchor": "joining",
+     "name": "Becoming a spectator",
+     "summary": "spectate, menu, auto_join, join_blue/join_red.",
+     "keywords": [
+      "spectate",
+      "join menu",
+      "limbo"
+     ]
+    },
+    {
+     "anchor": "cmd-spectate",
+     "name": "spectate",
+     "summary": "Become a spectator.",
+     "keywords": [
+      "spectate command"
+     ]
+    },
+    {
+     "anchor": "cmd-menu",
+     "name": "menu",
+     "summary": "Re-open the join menu while spectating.",
+     "keywords": [
+      "menu command"
+     ]
+    },
+    {
+     "anchor": "cmd-auto-join",
+     "name": "auto_join",
+     "summary": "Join the game from spectating.",
+     "keywords": [
+      "auto_join"
+     ]
+    },
+    {
+     "anchor": "cmd-join-team",
+     "name": "join_blue / join_red",
+     "summary": "Join a team in CTF, Cold Spot and KTS.",
+     "keywords": [
+      "join_blue",
+      "join_red"
+     ]
+    },
+    {
+     "anchor": "allow-spectators",
+     "name": "allow_spectators",
+     "summary": "Server cvar, default 0.",
+     "keywords": [
+      "allow_spectators"
+     ]
+    },
+    {
+     "anchor": "controls",
+     "name": "Spectator controls",
+     "summary": "Jump cycles modes, attack follows players, specmode, follownext.",
+     "keywords": [
+      "specmode",
+      "follownext",
+      "observer"
+     ]
+    },
+    {
+     "anchor": "limits",
+     "name": "Spectator limits",
+     "summary": "No hook, climbing or sounds; monsters ignore spectators.",
+     "keywords": [
+      "spectator hook"
+     ]
+    }
+   ]
+  }
+ ]
+}

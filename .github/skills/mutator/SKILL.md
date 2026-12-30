@@ -163,7 +163,9 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
      `$root = $PWD.Path; Import-Module .\powershell\Test-Localization.psm1 -Force -DisableNameChecking; foreach ($l in 'ru:russian','de:german','es:spanish') { $c, $n = $l -split ':'; Test-Localization "$root\redist" "$root\redist_$c" ice_v1_3 "$root\src" $n }`
      must print "<Language> localization matches English sources." for each.
    - Recheck that every renumbered list agrees: the enum or `const.h`,
-     `server_commands.txt`, `settings.scr`, `readme.txt`, the reference.
+     `server_commands.txt`, `settings.scr`, `readme.txt`, the reference,
+     the manual's index tables.
+   - Manual (from `workspace/`): `Import-Module .\powershell\Test-Manual.psm1 -Force; Build-Manual $PWD; Test-Manual $PWD ice_v1_3`.
 5. **Hand-off.** Report what changed, the old -> new numbers, the mode
    filter outcome, and in-game smoke tests to run (fire it with
    `sv_addinstantmutator <n>` or `sv_addmutator "<name>"` in FFA, a team
@@ -175,4 +177,5 @@ git submodule: code goes there, docs and `redist*/` stay in the parent repo.
 - [ ] Mode filters reviewed and recorded with a date.
 - [ ] `#CI_*` tokens in both titles files; Test-Localization passes.
 - [ ] `server_commands.txt` (English and every overlay copy), `settings.scr`, `readme.txt` updated and renumbered.
+- [ ] Game manual updated in the same change (`workspace/ai/manual.md`): the mutator's page (`mutators-a.json` / `mutators-b.json`) or instant page (`mut-instant-*`), its row on `mutator-list` / `instant-mutators`, the `mut-filters` matrix, every shifted "vX.Y index" (incl. `sp.json`), a bullet on the current `start-whats-new-vXY` page; `Build-Manual` rebuilt the HTML with 0 warnings.
 - [ ] `mutator_system.md` delta, own section, lists and ranges updated.

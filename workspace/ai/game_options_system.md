@@ -198,3 +198,4 @@ Server stores into `m_iGameOptionsVotes[player-1][item-1]`. Clients also mirror 
 4. 2-5 label/value pairs. Values cannot contain `; \n \r " \ $`.
 5. Save -- next intermission picks it up (revision bumps, clients re-receive).
 6. To verify in-game: type `gameoptions_status` (host / sv_cheats 1) to dump parser state.
+7. Document the shipped row in the game manual: the mode's table on `vote-game-options` (`workspace/manual/source/parts/voting.json`), then `Build-Manual` ([manual.md](manual.md)).

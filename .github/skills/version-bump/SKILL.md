@@ -5,7 +5,8 @@ description: >-
   one pass: move the finished readme features to changelog.txt, roll over the
   roadmap, rename the game folder (ice_vX_Y) everywhere (liblist/gameinfo,
   scripts, workflows, manifests, language resource files, MOTD and welcome
-  text, docs), validate, build and commit on a branch, then delete the old
+  text, docs), bump the game manual (version, folder names, changelog citations, rebuild),
+  validate, build and commit on a branch, then delete the old
   version's ice_vX_Y* folders from the Half-Life install. Parent repo only:
   the submodules need no change.
 ---
@@ -157,6 +158,38 @@ current release) in:
 - `workspace/ai/localization.md`, `workspace/ai/ctc_gamerules.md`
 - any other hit from the search in step 8 that describes the live layout
 
+### 6a. Game manual (`workspace/manual/`, see `workspace/ai/manual.md`)
+
+The manual ships as `redist/manual/cir_manual.html` and must describe the new
+release (`Test-Manual` checks the version line). In
+`workspace/manual/source/parts/*.json`:
+
+1. Rename `ice_v<OLD_>` -> `ice_v<NEW_>` everywhere, and `v<OLD>` -> `v<NEW>`
+   where it states the current release: "This manual covers version
+   <strong>v<NEW></strong>" (`start-welcome`), "v<OLD> index", liblist /
+   gameinfo snippets, version strings, "the v<OLD> code/server/maps". Keep
+   historical text: "Added in v<OLD>", "New in v<OLD>", "since v<OLD>", map
+   History bullets, section names such as "v1.1 and v1.2 additions", and the
+   `start-whats-new*` pages of older releases. Review every remaining hit by
+   eye; a blind replace damages history (see `manual.md` Pitfalls).
+2. Shift `changelog.txt:N` citations by the number of lines step 1 inserted
+   at the top of `changelog.txt` (every line below the insertion point moves by that count; v1.3 was +144),
+   and turn `readme.txt:N` citations of the old feature list into their new
+   `changelog.txt` lines.
+3. The finished release's `start-whats-new-v<OLD digits>` page (e.g.
+   `start-whats-new-v13`) was written feature by feature, like the readme
+   block. Check it against the final `v<OLD> Features:` block, then make
+   sure the `start-history` table has a `v<OLD>` row and entry. Point the
+   history intro at the new layout ("`readme.txt` holds the v<NEW> notes; the
+   v<OLD> notes moved to `changelog.txt`"). Don't create the `v<NEW>` page
+   yet: the first v<NEW> feature creates it (see `manual.md`).
+4. Update `workspace/manual/README.md` (title, version, folder names, page
+   and entry counts from the build output) and the "Status" list at the top
+   of `workspace/manual/DOCS_VS_CODE.md`.
+5. Build: `Import-Module .\powershell\Test-Manual.psm1; Build-Manual $PWD`
+   (from `workspace`; 0 warnings). The HTML is gitignored:
+   commit the parts only, and never edit the HTML by hand.
+
 ### 7. Validate and build (from `C:\hl-mods\workspace`)
 
 ```powershell
@@ -171,6 +204,9 @@ foreach ($lang in Get-LanguageOverlays) {
     Test-Manifest "$root\manifest_$($lang.Code)" "$root\redist_$($lang.Code)"
     Test-Localization "$root\redist" "$root\redist_$($lang.Code)" ice_v<NEW_> "$root\src" $lang.Name
 }
+Import-Module .\powershell\Test-Manual.psm1 -Force -DisableNameChecking
+Build-Manual $root
+Test-Manual $root ice_v<NEW_>
 Set-Location $root
 pwsh -File .\Build-Windows.ps1 -ConfigFile steam
 ```
@@ -206,6 +242,10 @@ Every remaining hit must be on this allowed list (history or third-party):
 - `workspace/plan/learnings.md`, older `workspace/ai/*` history notes that
   describe what happened in a past release
 - `workspace/bin/*_readme.txt` (tool versions, e.g. mdldec v1.2)
+- `workspace/manual/source/parts/*.json` historical text only (step 6a.1),
+  `workspace/manual/DOCS_VS_CODE.md` audit items (they cite the release they
+  were found in), `workspace/manual/source/BRIEF.md` first-edition notes, and
+  `workspace/redist/manual/cir_manual.html` (generated from the parts, gitignored)
 - `src/utils/*` (smdlexp, vis), grave-bot `metamod/`, `dlls/meta_api.h`,
   `ReadMe.txt` (third-party version numbers)
 
@@ -214,7 +254,7 @@ location, add it to the step 3 table in this file.
 
 ### 9. Commit
 
-1. In the parent: stage exactly the files from steps 1-4 and 6 (including the
+1. In the parent: stage exactly the files from steps 1-4, 6 and 6a (including the
    four `git mv` renames) and commit
    `Move v<OLD> to changelog, start v<NEW>; bump to v<NEW>`.
 2. Do not push. Tell the user the branch is ready for one PR. Also
@@ -275,6 +315,7 @@ the first `Copy-Distribution.ps1`) remain.
 - [ ] Four resource files renamed with `git mv`; four manifests updated.
 - [ ] No submodule changes; grave-bot search finds no folder name or `ICE_MOD_NAME`.
 - [ ] Docs in step 6 updated; residual search shows only allowed hits.
+- [ ] Manual (step 6a): parts say `v<NEW>` / `ice_v<NEW_>` for the current release with history kept, changelog citations shifted, README and DOCS_VS_CODE status updated, `Build-Manual` gives 0 warnings, `Test-Manual` passes.
 - [ ] `Test-Manifest`, `Test-Localization` and `Build-Windows.ps1 -ConfigFile steam` pass (or failures reported with output).
 - [ ] Parent committed on `bump-to-version-<NN>`, nothing pushed, unrelated working-tree files untouched.
 - [ ] Every `hlDir` install has no `ice_v<OLD_>` or `ice_v<OLD_>_*` folder left; `ice_v<NEW_>*` and other folders untouched.

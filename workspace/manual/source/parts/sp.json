@@ -1,0 +1,2521 @@
+{
+ "part": "sp",
+ "pages": [
+  {
+   "id": "single-player",
+   "title": "Single player overview",
+   "category": "Single Player",
+   "section": "Getting started",
+   "order": 100,
+   "summary": "The separate Cold Ice Remastered single-player game (ice_v1_3_sp): Half-Life's campaign with Cold Ice's weapons, moves, mutators and frozen monsters.",
+   "keywords": [
+    "single player",
+    "singleplayer",
+    "sp",
+    "campaign",
+    "ice_v1_3_sp",
+    "half-life campaign",
+    "story",
+    "offline",
+    "solo",
+    "black mesa",
+    "chapters",
+    "new game",
+    "cold ice single player",
+    "singleplayer_only",
+    "hazard course"
+   ],
+   "html": "<p>Cold Ice Remastered is a multiplayer mod first, but it also ships a second, separate game: <strong>Cold Ice Remastered v1.3 Single Player</strong>, in the folder <code>ice_v1_3_sp</code>. It lets you play Valve's whole Half-Life campaign, from the tram ride to the Nihilanth, with Cold Ice's weapons, kicks and slides, holstering, mutators and the mod's freezing, shattering monsters. It is the same open-source game code built for single player (<code>dlls/ice.dll</code>), and it borrows everything else (models, sounds, HUD, client library, settings) from the main <code>ice_v1_3</code> folder.</p>\n<h3 id=\"what-you-get\">What you get</h3>\n<ul>\n<li>A <strong>chapter menu</strong> (New Game) with the Hazard Course and all 19 Half-Life chapters, with pictures and an Easy / Medium / Hard choice. See <a href=\"#/p/sp-new-game-menu\">The New Game chapter menu</a> and <a href=\"#/p/sp-chapters\">Chapters</a>.</li>\n<li>Half-Life's weapons replaced by Cold Ice's versions, and every Cold Ice weapon reachable through mutators and cheats. See <a href=\"#/p/sp-weapons\">Weapons in single player</a>.</li>\n<li>The full timed and instant <a href=\"#/p/mutators\">mutator</a> system, with four monster cheats in the style of GoldenEye 007 (<em>cantaim</em>, <em>fastanimation</em>, <em>rocketenemies</em>, <em>weakenemies</em>) and a few mutators that exist only in single player. See <a href=\"#/p/sp-mutators\">Mutators in single player</a>.</li>\n<li>Monsters you can freeze solid and shatter, set on fire, stun with <em>hitstun</em>, and that leave you alone when you holster your weapon. See <a href=\"#/p/sp-monsters\">Monsters in Cold Ice</a> and <a href=\"#/p/sp-holster-peace\">Holstering and monsters</a>.</li>\n<li>Normal Half-Life saving and loading, with Cold Ice's extra player and monster state stored in the save. See <a href=\"#/p/sp-saving\">Saving and loading</a>.</li>\n</ul>\n<h3 id=\"quick-start\">Quick start</h3>\n<ol>\n<li>Install <code>ice_v1_3</code> <em>and</em> <code>ice_v1_3_sp</code> side by side in your Half-Life folder (the single-player game does not work without the main folder). See <a href=\"#/p/sp-installing\">Installing and starting</a>.</li>\n<li>Restart Steam and start <strong>Cold Ice Remastered v1.3 Single Player</strong> from your library.</li>\n<li>Choose <strong>New Game</strong>, click a chapter picture, tick Easy, Medium or Hard, and press <strong>Start new game</strong>.</li>\n<li>You start with your fists. Pick up the HEV suit as usual to get the HUD and weapon menu.</li>\n<li>Want chaos? Open the console and type <code>sv_addmutator chaos</code>.</li>\n</ol>\n<h3 id=\"whats-different\">How it differs from multiplayer</h3>\n<p>There are no game modes, teams, frags, bots, votes, runes or grappling hook; items never respawn and dying reloads your last save. Mutators are added from the console and stop at every level change. The full list is on <a href=\"#/p/sp-differences\">Differences from multiplayer</a>.</p>\n<h3 id=\"in-this-section\">Pages in this category</h3>\n<ul>\n<li><a href=\"#/p/sp-installing\">Installing and starting</a>, <a href=\"#/p/sp-new-game-menu\">The New Game chapter menu</a>, <a href=\"#/p/sp-chapters\">Chapters</a></li>\n<li><a href=\"#/p/sp-differences\">Differences from multiplayer</a>, <a href=\"#/p/sp-rules\">Single-player game rules</a>, <a href=\"#/p/sp-weapons\">Weapons in single player</a>, <a href=\"#/p/sp-mutators\">Mutators in single player</a>, <a href=\"#/p/sp-goldeneye-cheats\">GoldenEye monster cheats and hitstun</a>, <a href=\"#/p/sp-saving\">Saving and loading</a>, <a href=\"#/p/sp-settings\">Settings that work in single player</a></li>\n<li><a href=\"#/p/sp-monsters\">Monsters in Cold Ice</a>, <a href=\"#/p/sp-holster-peace\">Holstering and monsters</a>, <a href=\"#/p/sp-skill\">Skill levels and skill.cfg</a></li>\n<li><a href=\"#/p/sp-training-maps\">Training maps and the Hazard Course</a>, <a href=\"#/p/sp-modding\">Modding the single-player game</a></li>\n</ul>",
+   "entries": [
+    {
+     "anchor": "what-you-get",
+     "name": "Single player: features",
+     "summary": "What the single-player edition adds to Half-Life's campaign.",
+     "keywords": [
+      "features",
+      "campaign"
+     ]
+    },
+    {
+     "anchor": "quick-start",
+     "name": "Single player: quick start",
+     "summary": "Install, start a chapter and add mutators in five steps.",
+     "keywords": [
+      "how to play",
+      "start",
+      "begin"
+     ]
+    },
+    {
+     "anchor": "whats-different",
+     "name": "Single player vs multiplayer (summary)",
+     "summary": "Short summary of what single player leaves out.",
+     "keywords": [
+      "differences",
+      "multiplayer"
+     ]
+    },
+    {
+     "anchor": "in-this-section",
+     "name": "Single player: page list",
+     "summary": "All pages of the Single Player category.",
+     "keywords": [
+      "index",
+      "contents"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-installing",
+   "title": "Installing and starting single player",
+   "category": "Single Player",
+   "section": "Getting started",
+   "order": 110,
+   "summary": "How the ice_v1_3_sp folder is installed, what it contains, what its liblist.gam says, and how it borrows everything else from ice_v1_3.",
+   "keywords": [
+    "install",
+    "installation",
+    "ice_v1_3_sp",
+    "liblist.gam",
+    "fallback_dir",
+    "singleplayer_only",
+    "gamedll",
+    "ice.dll",
+    "ice.so",
+    "steam library",
+    "-game",
+    "launch",
+    "start single player",
+    "folder",
+    "chapter.cfg",
+    "gamemenu.res",
+    "westminster.ttf",
+    "thumbnail",
+    "save folder",
+    "linux",
+    "mac",
+    "language",
+    "edicts"
+   ],
+   "html": "<p>The single-player game is its own Half-Life mod folder, <code>ice_v1_3_sp</code>, that sits next to <code>ice_v1_3</code> in the folder where <code>hl.exe</code> lives (for Steam: <code>Steam\\steamapps\\common\\Half-Life</code>). It contains only what differs from multiplayer: its own game library, its own menu files and the chapter pictures. Everything else comes from <code>ice_v1_3</code>.</p>\n<div class=\"warn\">Install <code>ice_v1_3</code> as well. Without it the single-player folder has no client library, models, sounds, sprites or HUD and will not run.</div>\n<h3 id=\"folders\">The Cold Ice folders and single player</h3>\n<table class=\"cmds\"><thead><tr><th>Folder</th><th>Used by single player?</th><th>What it is</th></tr></thead><tbody>\n<tr><td><code>ice_v1_3_sp</code></td><td>Yes, it is the game</td><td>The single-player game: <code>liblist.gam</code>, <code>dlls/ice.dll</code> and <code>ice.so</code>, the menu and chapter-menu files.</td></tr>\n<tr><td><code>ice_v1_3</code></td><td>Yes, as its fallback</td><td>The main Cold Ice game. Single player loads the client library, <code>pak0.pak</code>, models, sounds, sprites, <code>titles.txt</code>, <code>skill.cfg</code>, key lists and settings from here.</td></tr>\n<tr><td><code>ice_v1_3_hd</code></td><td>Not confirmed</td><td>HD view and world models for the main game; Steam adds it on top of <code>ice_v1_3</code> when HD models are enabled.</td></tr>\n<tr><td><code>ice_v1_3_german</code>, <code>_russian</code>, <code>_spanish</code></td><td>No</td><td>Language overlays. The readme says localisation is supported in multiplayer only, so single player is in English.</td></tr>\n</tbody></table>\n<h3 id=\"contents\">What is inside ice_v1_3_sp</h3>\n<table class=\"cmds\"><thead><tr><th>File</th><th>What it does</th></tr></thead><tbody>\n<tr><td><code>liblist.gam</code></td><td>Declares the game to the engine (see below).</td></tr>\n<tr><td><code>dlls/ice.dll</code>, <code>dlls/ice.so</code></td><td>The server game library for Windows and Linux, built from the same SDK as multiplayer. There is no Grave Bot library here: the single-player game loads <code>ice.dll</code> directly.</td></tr>\n<tr><td><code>resource/GameMenu.res</code></td><td>The main menu (New Game, New Game (Classic Menu), Load Game, Save Game...). See <a href=\"#/p/sp-new-game-menu\">The New Game chapter menu</a>.</td></tr>\n<tr><td><code>resource/chapter.cfg</code></td><td>Names, pictures, button images and font of the chapter window. See <a href=\"#/p/sp-chapters/chapter-cfg\">chapter.cfg</a>.</td></tr>\n<tr><td><code>resource/thumbnail/0.png</code> ... <code>19.png</code></td><td>The 20 chapter pictures (0 = Hazard Course, 1-19 = chapters).</td></tr>\n<tr><td><code>resource/ui/*.png</code></td><td>Logo and button images: <code>BigBtn</code>, <code>MedBtn</code>, <code>NewGameLogo</code>, <code>OptionsLogo</code>, <code>QuitGameLogo</code>, <code>SmallBtn</code>, <code>StartBtn</code>.</td></tr>\n<tr><td><code>resource/fonts/westminster.ttf</code></td><td>The chapter window's font.</td></tr>\n<tr><td><code>readme.txt</code></td><td>The same readme as the main folder.</td></tr>\n<tr><td><code>game.ico</code>, <code>game.tga</code>, <code>steam.tga</code>, <code>steam_big.tga</code></td><td>Icons for Steam and the game list.</td></tr>\n</tbody></table>\n<h3 id=\"liblist\">liblist.gam</h3>\n<p>The single-player <code>liblist.gam</code> is almost the same as the main one. The lines that matter:</p>\n<table class=\"cmds\"><thead><tr><th>Key</th><th>Value</th><th>What it means</th></tr></thead><tbody>\n<tr id=\"liblist-game\"><td><code>game</code></td><td>\"Cold Ice Remastered v1.3 Single Player\"</td><td>The name shown in Steam and the game list.</td></tr>\n<tr id=\"liblist-gamedir\"><td><code>gamedir</code></td><td>\"ice_v1_3_sp\"</td><td>The folder name.</td></tr>\n<tr id=\"liblist-type\"><td><code>type</code></td><td>\"singleplayer_only\"</td><td>The engine hides multiplayer (server browser, Create Server). The main game is <code>multiplayer_only</code>.</td></tr>\n<tr id=\"liblist-gamedll\"><td><code>gamedll</code>, <code>gamedll_linux</code>, <code>gamedll_osx</code></td><td>\"dlls/ice.dll\", \"dlls/ice.so\", \"dlls/ice.dylib\"</td><td>The game library. The main game loads <code>dlls/grave_bot.dll</code> instead, which then loads <code>ice.dll</code>; single player has no bots. No <code>ice.dylib</code> is shipped.</td></tr>\n<tr id=\"liblist-fallback\"><td><code>fallback_dir</code></td><td>\"ice_v1_3\"</td><td>Any file not found in <code>ice_v1_3_sp</code> is looked up in <code>ice_v1_3</code> (and then in Half-Life's <code>valve</code> folder, where the campaign maps come from).</td></tr>\n<tr id=\"liblist-other\"><td><code>cldll</code>, <code>edicts</code>, <code>version</code>, <code>hlversion</code>, <code>icon</code></td><td>\"1\", \"2048\", \"v1.3\", \"1122\", \"steam\"</td><td>Uses a client library, allows up to 2048 entities, version strings, icon.</td></tr>\n<tr id=\"liblist-mpentity\"><td><code>mpentity</code></td><td>\"info_player_deathmatch\" and \"info_player_start\"</td><td>Listed twice, as in the main game. It only matters for multiplayer.</td></tr>\n</tbody></table>\n<p>There is no <code>startmap</code> or <code>trainmap</code> line: the chapter window has the maps written into its code (see <a href=\"#/p/sp-chapters\">Chapters</a>).</p>\n<h3 id=\"fallback\">What comes from ice_v1_3</h3>\n<p>Because of <code>fallback_dir</code>, single player uses the main folder's <code>cl_dlls/client.dll</code>, <code>pak0.pak</code>, models, sounds, sprites, <code>titles.txt</code> (the text of mutator messages), <code>skill.cfg</code>, <code>gfx/shell/kb_def.lst</code> (default keys) and so on. If you change one of those files in <code>ice_v1_3</code>, single player sees the change too. To change a file for single player only, put your copy in <code>ice_v1_3_sp</code>: files there win.</p>\n<div class=\"note\">The chapter pictures, button images and font are opened directly from <code>ice_v1_3_sp/resource/</code> by the chapter window, not through the fallback search, so they must stay in the single-player folder. <code>chapter.cfg</code> itself is read through the normal file search.</div>\n<h3 id=\"launching\">Starting the game</h3>\n<ul>\n<li><strong>Steam:</strong> after copying the folders, restart Steam. The game appears in your library as <em>Cold Ice Remastered v1.3 Single Player</em>.</li>\n<li><strong>Command line:</strong> start Half-Life with <code>-game ice_v1_3_sp</code>, for example <code>hl.exe -game ice_v1_3_sp</code>.</li>\n<li><strong>Straight into a map:</strong> add <code>+map c1a0</code> to the command line, or type <code>map c1a0</code> in the console once the game runs.</li>\n</ul>\n<h3 id=\"platforms\">Windows, Linux and others</h3>\n<p>Both <code>ice.dll</code> (Windows) and <code>ice.so</code> (Linux) are shipped. The picture chapter window is built only into the Windows client and needs Half-Life's OpenGL renderer; on Linux, or when it cannot start, use <strong>New Game (Classic Menu)</strong> or the <code>map</code> command. See <a href=\"#/p/sp-new-game-menu/when-it-fails\">When the chapter window does not open</a>.</p>\n<h3 id=\"saves-folder\">Saves and settings</h3>\n<p>Saves and your single-player <code>config.cfg</code> belong to the <code>ice_v1_3_sp</code> game, so they are kept apart from your multiplayer settings. The engine keeps saves in the game's <code>SAVE</code> folder. See <a href=\"#/p/sp-saving\">Saving and loading</a>.</p>",
+   "entries": [
+    {
+     "anchor": "folders",
+     "name": "Cold Ice folders used by single player",
+     "summary": "Which of the six Cold Ice folders single player uses.",
+     "keywords": [
+      "ice_v1_3",
+      "ice_v1_3_hd",
+      "language folders"
+     ]
+    },
+    {
+     "anchor": "contents",
+     "name": "Contents of ice_v1_3_sp",
+     "summary": "Every file shipped in the single-player folder.",
+     "keywords": [
+      "files",
+      "dlls",
+      "resource"
+     ]
+    },
+    {
+     "anchor": "liblist",
+     "name": "Single player liblist.gam",
+     "summary": "The keys of the single-player liblist.gam.",
+     "keywords": [
+      "liblist.gam",
+      "keys"
+     ]
+    },
+    {
+     "anchor": "liblist-type",
+     "name": "liblist type \"singleplayer_only\"",
+     "summary": "Hides multiplayer menus for this game.",
+     "keywords": [
+      "type",
+      "singleplayer_only"
+     ]
+    },
+    {
+     "anchor": "liblist-gamedll",
+     "name": "liblist gamedll \"dlls/ice.dll\"",
+     "summary": "Single player loads ice.dll directly, without Grave Bot.",
+     "keywords": [
+      "gamedll",
+      "ice.dll",
+      "grave bot"
+     ]
+    },
+    {
+     "anchor": "liblist-fallback",
+     "name": "liblist fallback_dir \"ice_v1_3\"",
+     "summary": "Missing files are taken from the main Cold Ice folder.",
+     "keywords": [
+      "fallback_dir",
+      "fallback"
+     ]
+    },
+    {
+     "anchor": "liblist-mpentity",
+     "name": "liblist mpentity (listed twice)",
+     "summary": "The duplicated mpentity line.",
+     "keywords": [
+      "mpentity"
+     ]
+    },
+    {
+     "anchor": "fallback",
+     "name": "Files single player borrows from ice_v1_3",
+     "summary": "Client, pak, models, sounds and configs come from the main folder.",
+     "keywords": [
+      "client.dll",
+      "pak0.pak",
+      "override"
+     ]
+    },
+    {
+     "anchor": "launching",
+     "name": "Starting the single-player game",
+     "summary": "Steam library entry, -game ice_v1_3_sp and +map.",
+     "keywords": [
+      "-game",
+      "launch options",
+      "command line",
+      "+map"
+     ]
+    },
+    {
+     "anchor": "platforms",
+     "name": "Single player on Windows and Linux",
+     "summary": "ice.dll and ice.so; the chapter window is Windows/OpenGL only.",
+     "keywords": [
+      "linux",
+      "windows",
+      "opengl",
+      "ice.so"
+     ]
+    },
+    {
+     "anchor": "saves-folder",
+     "name": "Single player saves and config",
+     "summary": "Saves and config.cfg are kept per game folder.",
+     "keywords": [
+      "save folder",
+      "config.cfg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-new-game-menu",
+   "title": "The New Game chapter menu",
+   "category": "Single Player",
+   "section": "Getting started",
+   "order": 120,
+   "summary": "The single-player main menu and its picture chapter window: choosing a chapter and a difficulty, the classic menu, and what to do when the window does not open.",
+   "keywords": [
+    "new game",
+    "chapter select",
+    "chapter menu",
+    "imgui_chapter",
+    "gamemenu.res",
+    "main menu",
+    "difficulty",
+    "easy",
+    "medium",
+    "hard",
+    "skill",
+    "start new game",
+    "classic menu",
+    "opennewgamedialog",
+    "load game",
+    "save game",
+    "imgui",
+    "chapter window",
+    "more",
+    "cancel"
+   ],
+   "html": "<p>The single-player game has its own main menu (<code>resource/GameMenu.res</code>). Its <strong>New Game</strong> item opens Cold Ice's own chapter window, drawn with the Dear ImGui library on top of the game, instead of Half-Life's standard New Game dialog.</p>\n<h3 id=\"main-menu\">Main menu items</h3>\n<table class=\"cmds\"><thead><tr><th>Item</th><th>Command</th><th>Shown</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"menu-resume\"><td>Resume Game</td><td><code>ResumeGame</code></td><td>In game</td><td>Back to the game.</td></tr>\n<tr id=\"menu-leave\"><td>Leave Game</td><td><code>Disconnect</code></td><td>In game</td><td>Ends the current game (the multiplayer-only \"Disconnect\" and \"Player List\" items are hidden).</td></tr>\n<tr id=\"menu-new-game\"><td>New Game</td><td><code>engine imgui_chapter</code></td><td>Always</td><td>Opens the chapter window (below).</td></tr>\n<tr id=\"menu-classic\"><td>New Game (Classic Menu)</td><td><code>OpenNewGameDialog</code></td><td>Always</td><td>Half-Life's own New Game dialog, handled by the engine.</td></tr>\n<tr id=\"menu-load\"><td>Load Game</td><td><code>OpenLoadGameDialog</code></td><td>Always</td><td>Load a save.</td></tr>\n<tr id=\"menu-save\"><td>Save Game</td><td><code>OpenSaveGameDialog</code></td><td>In game</td><td>Save the game.</td></tr>\n<tr id=\"menu-options\"><td>Options</td><td><code>OpenOptionsDialog</code></td><td>Always</td><td>Engine options (keys, video, audio).</td></tr>\n<tr id=\"menu-quit\"><td>Quit</td><td><code>Quit</code></td><td>Always</td><td>Quit the game.</td></tr>\n</tbody></table>\n<p>The \"Change Game\" item is in the file but hidden in every situation. The multiplayer items (Find Servers, Create Server) are not there at all.</p>\n<h3 id=\"chapter-window\">Using the chapter window</h3>\n<ol>\n<li>Choose <strong>New Game</strong>. If a game is running it is <strong>disconnected first</strong>, so save before you do this.</li>\n<li>The window shows three entries per page: a title (TRAINING or CHAPTER 1-19), the chapter name and its picture. There are seven pages: use <strong>More &gt;</strong> and <strong>&lt; More</strong> to turn them. Turning a page clears your selection.</li>\n<li>Click a picture to select it; the selected picture gets a blue frame.</li>\n<li>Tick a difficulty (below).</li>\n<li>Press <strong>Start new game</strong>. The game runs <code>map</code> with the chapter's first map, for example <code>map c1a0.bsp</code> for Anomalous Materials. If nothing was selected, the button just closes the window.</li>\n</ol>\n<p><strong>Cancel</strong> closes the window without starting anything. The window is a fixed 685 x 305 pixels, uses the <code>westminster.ttf</code> font at size 18 and is only drawn while no map is loaded.</p>\n<h3 id=\"difficulty\">Difficulty</h3>\n<table class=\"cmds\"><thead><tr><th>Box</th><th>Runs</th><th>Meaning</th></tr></thead><tbody>\n<tr id=\"difficulty-easy\"><td>Easy</td><td><code>skill 1</code></td><td>Weakest monsters; aim-assist crosshair on.</td></tr>\n<tr id=\"difficulty-medium\"><td>Medium</td><td><code>skill 2</code></td><td>Half-Life's normal difficulty.</td></tr>\n<tr id=\"difficulty-hard\"><td>Hard</td><td><code>skill 3</code></td><td>Toughest monsters, smallest health kits and batteries.</td></tr>\n</tbody></table>\n<p>The box sets the <code>skill</code> setting the moment you tick it, and the window pre-ticks the box that matches your current <code>skill</code>. A fourth \"Extended\" (<code>skill 4</code>) box exists in the code but is switched off. What each level changes is on <a href=\"#/p/sp-skill\">Skill levels and skill.cfg</a>.</p>\n<h3 id=\"buttons\">Buttons and their images</h3>\n<p>The button texts and images come from <code>resource/chapter.cfg</code>: <strong>Start new game</strong> (<code>ui/BigBtn.png</code>), <strong>Cancel</strong> (<code>ui/SmallBtn.png</code>), <strong>More &gt;</strong> and <strong>&lt; More</strong> (<code>ui/MedBtn.png</code>), the logo <code>ui/NewGameLogo.png</code> at the top left and a close button at the top right that uses <code>ui/NewGameExit.png</code>.</p>\n<div class=\"note\">v1.3 does not ship <code>ui/NewGameExit.png</code>, so the close button in the top right corner has no picture. Use <strong>Cancel</strong> instead.</div>\n<h3 id=\"classic-menu\">New Game (Classic Menu)</h3>\n<p>This item opens Half-Life's standard New Game dialog. It is useful when the chapter window cannot be shown. You can also start any chapter from the console; see <a href=\"#/p/sp-chapters/console-start\">Starting a chapter from the console</a>.</p>\n<h3 id=\"when-it-fails\">When the chapter window does not open</h3>\n<ul>\n<li>It exists only in the <strong>Windows</strong> client. On Linux the <code>imgui_chapter</code> command is not created.</li>\n<li>It hooks into Half-Life's <strong>OpenGL</strong> renderer (<code>hw.dll</code>). If that fails (another renderer, another engine) the developer console says \"Failed to embed ImGUI\" and nothing is drawn.</li>\n<li>It only starts when the game folder name contains <code>_sp</code>, so it never appears in the multiplayer game.</li>\n<li>When more than one player slot is in use, <code>imgui_chapter</code> prints \"Must be in single player mode!\" and does nothing.</li>\n</ul>\n<p>In all these cases use <strong>New Game (Classic Menu)</strong> or the <code>map</code> command.</p>\n<h3 id=\"imgui-chapter\">The imgui_chapter command</h3>\n<p><code>imgui_chapter</code> is a client command. It runs <code>disconnect</code> and then toggles the chapter window open or closed. The menu item calls it as <code>engine imgui_chapter</code>.</p>",
+   "entries": [
+    {
+     "anchor": "main-menu",
+     "name": "Single player main menu (GameMenu.res)",
+     "summary": "Every item of the single-player main menu.",
+     "keywords": [
+      "gamemenu.res",
+      "menu"
+     ]
+    },
+    {
+     "anchor": "menu-new-game",
+     "name": "Menu: New Game",
+     "summary": "Opens Cold Ice's chapter window.",
+     "keywords": [
+      "new game"
+     ]
+    },
+    {
+     "anchor": "menu-classic",
+     "name": "Menu: New Game (Classic Menu)",
+     "summary": "Half-Life's own New Game dialog.",
+     "keywords": [
+      "classic",
+      "opennewgamedialog"
+     ]
+    },
+    {
+     "anchor": "menu-load",
+     "name": "Menu: Load Game",
+     "summary": "Opens the load dialog.",
+     "keywords": [
+      "load"
+     ]
+    },
+    {
+     "anchor": "menu-save",
+     "name": "Menu: Save Game",
+     "summary": "Opens the save dialog.",
+     "keywords": [
+      "save"
+     ]
+    },
+    {
+     "anchor": "menu-leave",
+     "name": "Menu: Leave Game",
+     "summary": "Ends the current single-player game.",
+     "keywords": [
+      "leave",
+      "disconnect"
+     ]
+    },
+    {
+     "anchor": "chapter-window",
+     "name": "Using the chapter window",
+     "summary": "Pick a chapter picture, a difficulty and press Start new game.",
+     "keywords": [
+      "chapter select",
+      "pages",
+      "more"
+     ]
+    },
+    {
+     "anchor": "difficulty",
+     "name": "Chapter window difficulty boxes",
+     "summary": "Easy, Medium and Hard set skill 1, 2 and 3.",
+     "keywords": [
+      "skill",
+      "easy",
+      "medium",
+      "hard"
+     ]
+    },
+    {
+     "anchor": "buttons",
+     "name": "Chapter window buttons",
+     "summary": "Start new game, Cancel, More and their images.",
+     "keywords": [
+      "start new game",
+      "cancel",
+      "bigbtn"
+     ]
+    },
+    {
+     "anchor": "classic-menu",
+     "name": "Classic New Game dialog",
+     "summary": "The fallback when the chapter window cannot be shown.",
+     "keywords": [
+      "classic menu"
+     ]
+    },
+    {
+     "anchor": "when-it-fails",
+     "name": "Chapter window does not open",
+     "summary": "Windows and OpenGL only; folder must contain _sp.",
+     "keywords": [
+      "not working",
+      "linux",
+      "opengl",
+      "hw.dll",
+      "troubleshooting"
+     ]
+    },
+    {
+     "anchor": "imgui-chapter",
+     "name": "imgui_chapter command",
+     "summary": "Client command that disconnects and toggles the chapter window.",
+     "keywords": [
+      "imgui_chapter",
+      "command"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-chapters",
+   "title": "Chapters",
+   "category": "Single Player",
+   "section": "Getting started",
+   "order": 130,
+   "summary": "The Hazard Course and the 19 Half-Life chapters in the chapter window: their first maps, pictures, chapter.cfg and how to start one from the console.",
+   "keywords": [
+    "chapters",
+    "chapter list",
+    "chapter.cfg",
+    "thumbnail",
+    "c0a0",
+    "c1a0",
+    "t0a0",
+    "map",
+    "black mesa inbound",
+    "anomalous materials",
+    "unforeseen consequences",
+    "office complex",
+    "surface tension",
+    "lambda core",
+    "xen",
+    "interloper",
+    "nihilanth",
+    "endgame",
+    "elevator",
+    "c1a2",
+    "elestartmm",
+    "start map",
+    "level names",
+    "campaign maps"
+   ],
+   "html": "<p>The chapter window lists 20 entries: the Hazard Course and Half-Life's 19 chapters. Their names and pictures come from <code>resource/chapter.cfg</code>; the map each one starts is written into the client code (<code>cl_dll/imgui_manager.cpp</code>). The maps themselves are Half-Life's own, found in the <code>valve</code> folder.</p>\n<h3 id=\"list\">Chapter list</h3>\n<table class=\"cmds\"><thead><tr><th>Title</th><th>Name</th><th>First map</th><th>chapter.cfg key</th><th>Picture</th><th>Page</th></tr></thead><tbody>\n<tr id=\"ch-training\"><td>Training</td><td>Hazard Course</td><td><code>t0a0</code></td><td><code>training</code></td><td><code>thumbnail/0.png</code></td><td>1</td></tr>\n<tr id=\"ch-chapter1\"><td>Chapter 1</td><td>Black Mesa Inbound</td><td><code>c0a0</code></td><td><code>chapter1</code></td><td><code>thumbnail/1.png</code></td><td>1</td></tr>\n<tr id=\"ch-chapter2\"><td>Chapter 2</td><td>Anomalous Materials</td><td><code>c1a0</code></td><td><code>chapter2</code></td><td><code>thumbnail/2.png</code></td><td>1</td></tr>\n<tr id=\"ch-chapter3\"><td>Chapter 3</td><td>Unforeseen Consequences</td><td><code>c1a0c</code></td><td><code>chapter3</code></td><td><code>thumbnail/3.png</code></td><td>2</td></tr>\n<tr id=\"ch-chapter4\"><td>Chapter 4</td><td>Office Complex</td><td><code>c1a2</code></td><td><code>chapter4</code></td><td><code>thumbnail/4.png</code></td><td>2</td></tr>\n<tr id=\"ch-chapter5\"><td>Chapter 5</td><td>We've Got Hostiles</td><td><code>c1a3</code></td><td><code>chapter5</code></td><td><code>thumbnail/5.png</code></td><td>2</td></tr>\n<tr id=\"ch-chapter6\"><td>Chapter 6</td><td>Blast Pit</td><td><code>c1a4</code></td><td><code>chapter6</code></td><td><code>thumbnail/6.png</code></td><td>3</td></tr>\n<tr id=\"ch-chapter7\"><td>Chapter 7</td><td>Power Up</td><td><code>c2a1</code></td><td><code>chapter7</code></td><td><code>thumbnail/7.png</code></td><td>3</td></tr>\n<tr id=\"ch-chapter8\"><td>Chapter 8</td><td>On A Rail</td><td><code>c2a2</code></td><td><code>chapter8</code></td><td><code>thumbnail/8.png</code></td><td>3</td></tr>\n<tr id=\"ch-chapter9\"><td>Chapter 9</td><td>Apprehension</td><td><code>c2a3</code></td><td><code>chapter9</code></td><td><code>thumbnail/9.png</code></td><td>4</td></tr>\n<tr id=\"ch-chapter10\"><td>Chapter 10</td><td>Residue Processing</td><td><code>c2a4</code></td><td><code>chapter10</code></td><td><code>thumbnail/10.png</code></td><td>4</td></tr>\n<tr id=\"ch-chapter11\"><td>Chapter 11</td><td>Questionable Ethics</td><td><code>c2a4d</code></td><td><code>chapter11</code></td><td><code>thumbnail/11.png</code></td><td>4</td></tr>\n<tr id=\"ch-chapter12\"><td>Chapter 12</td><td>Surface Tension</td><td><code>c2a5</code></td><td><code>chapter12</code></td><td><code>thumbnail/12.png</code></td><td>5</td></tr>\n<tr id=\"ch-chapter13\"><td>Chapter 13</td><td>Forget About Freeman!</td><td><code>c3a1</code></td><td><code>chapter13</code></td><td><code>thumbnail/13.png</code></td><td>5</td></tr>\n<tr id=\"ch-chapter14\"><td>Chapter 14</td><td>Lambda Core</td><td><code>c3a2e</code></td><td><code>chapter14</code></td><td><code>thumbnail/14.png</code></td><td>5</td></tr>\n<tr id=\"ch-chapter15\"><td>Chapter 15</td><td>Xen</td><td><code>c4a1</code></td><td><code>chapter15</code></td><td><code>thumbnail/15.png</code></td><td>6</td></tr>\n<tr id=\"ch-chapter16\"><td>Chapter 16</td><td>Gonarch's Lair</td><td><code>c4a2</code></td><td><code>chapter16</code></td><td><code>thumbnail/16.png</code></td><td>6</td></tr>\n<tr id=\"ch-chapter17\"><td>Chapter 17</td><td>Interloper</td><td><code>c4a1a</code></td><td><code>chapter17</code></td><td><code>thumbnail/17.png</code></td><td>6</td></tr>\n<tr id=\"ch-chapter18\"><td>Chapter 18</td><td>Nihilanth</td><td><code>c4a3</code></td><td><code>chapter18</code></td><td><code>thumbnail/18.png</code></td><td>7</td></tr>\n<tr id=\"ch-chapter19\"><td>Chapter 19</td><td>Endgame</td><td><code>c5a1</code></td><td><code>chapter19</code></td><td><code>thumbnail/19.png</code></td><td>7</td></tr>\n</tbody></table>\n<p>The code also contains a \"CHAPTER 20\" entry, but it is commented out.</p>\n<h3 id=\"console-start\">Starting a chapter from the console</h3>\n<p>Every chapter is just a map, so you can start one from the console (open it with the <kbd>~</kbd> key). Set the difficulty first:</p>\n<pre>skill 3\nmap c2a5</pre>\n<p>This starts Surface Tension on Hard. Starting a map this way gives you a fresh player with only your fists (see <a href=\"#/p/sp-weapons/starting-loadout\">Starting loadout</a>), just like the chapter window. If mutators were running, clear them first (see <a href=\"#/p/sp-mutators/spawn-origin\">Mutators and spawn points</a>).</p>\n<h3 id=\"office-complex-fix\">Office Complex elevator fix</h3>\n<p>Office Complex (<code>c1a2</code>) begins inside an elevator that is normally started by the previous level. When a player spawns fresh on <code>c1a2</code> (from the chapter window or <code>map c1a2</code>), Cold Ice triggers every entity named <code>elestartmm</code> so the elevator runs and you are not stuck. A level change into <code>c1a2</code> is not affected.</p>\n<h3 id=\"chapter-cfg\">chapter.cfg</h3>\n<p><code>resource/chapter.cfg</code> configures the chapter window. It is a list of keys, each followed by one or two quoted values; lines starting with <code>//</code> are comments.</p>\n<table class=\"cmds\"><thead><tr><th>Key</th><th>Values (v1.3)</th><th>Used for</th></tr></thead><tbody>\n<tr id=\"cfg-logo\"><td><code>logo</code></td><td>\"ui/NewGameLogo.png\"</td><td>Picture at the top left.</td></tr>\n<tr id=\"cfg-exitbtn\"><td><code>exitbtn</code></td><td>\"ui/NewGameExit.png\"</td><td>Close button picture (the file is not shipped).</td></tr>\n<tr id=\"cfg-startbtn\"><td><code>startbtn</code></td><td>\"ui/BigBtn.png\" \"Start new game\"</td><td>Start button picture and text.</td></tr>\n<tr id=\"cfg-cancelbtn\"><td><code>cancelbtn</code></td><td>\"ui/SmallBtn.png\" \"Cancel\"</td><td>Cancel button picture and text.</td></tr>\n<tr id=\"cfg-nextbtn\"><td><code>nextbtn</code>, <code>backbtn</code></td><td>\"ui/MedBtn.png\" \"More &gt;\" / \"&lt; More\"</td><td>Page buttons.</td></tr>\n<tr id=\"cfg-font\"><td><code>fontname</code>, <code>fontsize</code></td><td>\"westminster.ttf\", \"18\"</td><td>Font file in <code>resource/fonts/</code> and its size.</td></tr>\n<tr id=\"cfg-chapters\"><td><code>training</code>, <code>chapter1</code> ... <code>chapter19</code></td><td>\"thumbnail/N.png\" \"Name\"</td><td>Picture and name of each entry.</td></tr>\n<tr id=\"cfg-unused\"><td><code>options</code>, <code>options_apply</code>, <code>options_ok</code>, <code>options_usedefault</code></td><td>pictures and texts</td><td>Present in the file but not read by v1.3's code.</td></tr>\n</tbody></table>\n<p>All picture paths are relative to <code>ice_v1_3_sp/resource/</code>. Each chapter picture is shown at 200 x 110 pixels. You can rename chapters or swap pictures by editing the file, but you cannot change which map an entry starts, add entries or change the number of pages without changing the code (see <a href=\"#/p/sp-modding/chapter-code\">Modding: the chapter window code</a>).</p>\n<h3 id=\"thumbnails\">Chapter pictures</h3>\n<p><code>resource/thumbnail/0.png</code> is the Hazard Course, <code>1.png</code> to <code>19.png</code> are the chapters. They are PNG files loaded with the stb_image library, so any normal PNG works.</p>",
+   "entries": [
+    {
+     "anchor": "list",
+     "name": "Chapter list",
+     "summary": "All 20 chapter entries with their first maps.",
+     "keywords": [
+      "chapters",
+      "maps"
+     ]
+    },
+    {
+     "anchor": "ch-training",
+     "name": "Chapter: Hazard Course",
+     "summary": "Training starts on map t0a0.",
+     "keywords": [
+      "hazard course",
+      "t0a0",
+      "training"
+     ]
+    },
+    {
+     "anchor": "ch-chapter1",
+     "name": "Chapter: Black Mesa Inbound",
+     "summary": "Chapter 1 starts on map c0a0.",
+     "keywords": [
+      "black mesa inbound",
+      "c0a0",
+      "chapter1"
+     ]
+    },
+    {
+     "anchor": "ch-chapter2",
+     "name": "Chapter: Anomalous Materials",
+     "summary": "Chapter 2 starts on map c1a0.",
+     "keywords": [
+      "anomalous materials",
+      "c1a0",
+      "chapter2"
+     ]
+    },
+    {
+     "anchor": "ch-chapter3",
+     "name": "Chapter: Unforeseen Consequences",
+     "summary": "Chapter 3 starts on map c1a0c.",
+     "keywords": [
+      "unforeseen consequences",
+      "c1a0c",
+      "chapter3"
+     ]
+    },
+    {
+     "anchor": "ch-chapter4",
+     "name": "Chapter: Office Complex",
+     "summary": "Chapter 4 starts on map c1a2.",
+     "keywords": [
+      "office complex",
+      "c1a2",
+      "chapter4"
+     ]
+    },
+    {
+     "anchor": "ch-chapter5",
+     "name": "Chapter: We've Got Hostiles",
+     "summary": "Chapter 5 starts on map c1a3.",
+     "keywords": [
+      "we've got hostiles",
+      "c1a3",
+      "chapter5"
+     ]
+    },
+    {
+     "anchor": "ch-chapter6",
+     "name": "Chapter: Blast Pit",
+     "summary": "Chapter 6 starts on map c1a4.",
+     "keywords": [
+      "blast pit",
+      "c1a4",
+      "chapter6"
+     ]
+    },
+    {
+     "anchor": "ch-chapter7",
+     "name": "Chapter: Power Up",
+     "summary": "Chapter 7 starts on map c2a1.",
+     "keywords": [
+      "power up",
+      "c2a1",
+      "chapter7"
+     ]
+    },
+    {
+     "anchor": "ch-chapter8",
+     "name": "Chapter: On A Rail",
+     "summary": "Chapter 8 starts on map c2a2.",
+     "keywords": [
+      "on a rail",
+      "c2a2",
+      "chapter8"
+     ]
+    },
+    {
+     "anchor": "ch-chapter9",
+     "name": "Chapter: Apprehension",
+     "summary": "Chapter 9 starts on map c2a3.",
+     "keywords": [
+      "apprehension",
+      "c2a3",
+      "chapter9"
+     ]
+    },
+    {
+     "anchor": "ch-chapter10",
+     "name": "Chapter: Residue Processing",
+     "summary": "Chapter 10 starts on map c2a4.",
+     "keywords": [
+      "residue processing",
+      "c2a4",
+      "chapter10"
+     ]
+    },
+    {
+     "anchor": "ch-chapter11",
+     "name": "Chapter: Questionable Ethics",
+     "summary": "Chapter 11 starts on map c2a4d.",
+     "keywords": [
+      "questionable ethics",
+      "c2a4d",
+      "chapter11"
+     ]
+    },
+    {
+     "anchor": "ch-chapter12",
+     "name": "Chapter: Surface Tension",
+     "summary": "Chapter 12 starts on map c2a5.",
+     "keywords": [
+      "surface tension",
+      "c2a5",
+      "chapter12"
+     ]
+    },
+    {
+     "anchor": "ch-chapter13",
+     "name": "Chapter: Forget About Freeman!",
+     "summary": "Chapter 13 starts on map c3a1.",
+     "keywords": [
+      "forget about freeman!",
+      "c3a1",
+      "chapter13"
+     ]
+    },
+    {
+     "anchor": "ch-chapter14",
+     "name": "Chapter: Lambda Core",
+     "summary": "Chapter 14 starts on map c3a2e.",
+     "keywords": [
+      "lambda core",
+      "c3a2e",
+      "chapter14"
+     ]
+    },
+    {
+     "anchor": "ch-chapter15",
+     "name": "Chapter: Xen",
+     "summary": "Chapter 15 starts on map c4a1.",
+     "keywords": [
+      "xen",
+      "c4a1",
+      "chapter15"
+     ]
+    },
+    {
+     "anchor": "ch-chapter16",
+     "name": "Chapter: Gonarch's Lair",
+     "summary": "Chapter 16 starts on map c4a2.",
+     "keywords": [
+      "gonarch's lair",
+      "c4a2",
+      "chapter16"
+     ]
+    },
+    {
+     "anchor": "ch-chapter17",
+     "name": "Chapter: Interloper",
+     "summary": "Chapter 17 starts on map c4a1a.",
+     "keywords": [
+      "interloper",
+      "c4a1a",
+      "chapter17"
+     ]
+    },
+    {
+     "anchor": "ch-chapter18",
+     "name": "Chapter: Nihilanth",
+     "summary": "Chapter 18 starts on map c4a3.",
+     "keywords": [
+      "nihilanth",
+      "c4a3",
+      "chapter18"
+     ]
+    },
+    {
+     "anchor": "ch-chapter19",
+     "name": "Chapter: Endgame",
+     "summary": "Chapter 19 starts on map c5a1.",
+     "keywords": [
+      "endgame",
+      "c5a1",
+      "chapter19"
+     ]
+    },
+    {
+     "anchor": "console-start",
+     "name": "Starting a chapter from the console",
+     "summary": "Use skill and map to start any chapter.",
+     "keywords": [
+      "map command",
+      "console",
+      "skill"
+     ]
+    },
+    {
+     "anchor": "office-complex-fix",
+     "name": "Office Complex elevator fix (c1a2)",
+     "summary": "Cold Ice triggers elestartmm when you spawn fresh on c1a2.",
+     "keywords": [
+      "c1a2",
+      "elevator",
+      "stuck",
+      "elestartmm"
+     ]
+    },
+    {
+     "anchor": "chapter-cfg",
+     "name": "chapter.cfg",
+     "summary": "Format and keys of the chapter window configuration file.",
+     "keywords": [
+      "chapter.cfg",
+      "config"
+     ]
+    },
+    {
+     "anchor": "cfg-exitbtn",
+     "name": "chapter.cfg exitbtn",
+     "summary": "Close button picture; NewGameExit.png is missing in v1.3.",
+     "keywords": [
+      "exitbtn",
+      "newgameexit"
+     ]
+    },
+    {
+     "anchor": "cfg-font",
+     "name": "chapter.cfg fontname and fontsize",
+     "summary": "Chapter window font file and size.",
+     "keywords": [
+      "font",
+      "westminster"
+     ]
+    },
+    {
+     "anchor": "cfg-unused",
+     "name": "chapter.cfg unused keys",
+     "summary": "options keys that the code does not read.",
+     "keywords": [
+      "options",
+      "unused"
+     ]
+    },
+    {
+     "anchor": "thumbnails",
+     "name": "Chapter pictures (thumbnails)",
+     "summary": "resource/thumbnail/0.png to 19.png.",
+     "keywords": [
+      "thumbnail",
+      "png",
+      "pictures"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-differences",
+   "title": "Differences from multiplayer",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 150,
+   "summary": "Side-by-side list of what single player does differently from Cold Ice multiplayer: rules, modes, bots, respawns, mutators, hook, runes and more.",
+   "keywords": [
+    "differences",
+    "multiplayer vs single player",
+    "compare",
+    "sp vs mp",
+    "no bots",
+    "no runes",
+    "no grappling hook",
+    "no votes",
+    "respawn",
+    "reload save",
+    "game modes",
+    "deathmatch 0",
+    "what is missing",
+    "limitations"
+   ],
+   "html": "<p>Single player runs the same code as multiplayer, but with Half-Life's single-player rules (<code>CHalfLifeRules</code>) instead of a deathmatch game mode. This table lists every difference a player will notice.</p>\n<table class=\"cmds\"><thead><tr><th>Topic</th><th>Single player</th><th>Multiplayer</th></tr></thead><tbody>\n<tr id=\"diff-rules\"><td>Game rules</td><td>Single-player rules (<code>CHalfLifeRules</code>), chosen whenever <code>deathmatch</code> is 0.</td><td>One of 19 game modes picked by <code>mp_gamemode</code>, or team play.</td></tr>\n<tr id=\"diff-modes\"><td>Game modes</td><td>None. <code>mp_gamemode</code> and <code>mp_teamplay</code> have no effect.</td><td>See <a href=\"#/p/game-modes\">Game modes</a>.</td></tr>\n<tr id=\"diff-bots\"><td>Bots</td><td>None: the game loads <code>ice.dll</code> without Grave Bot.</td><td>Grave Bot. See <a href=\"#/p/bots-overview\">Bots</a>.</td></tr>\n<tr id=\"diff-voting\"><td>Votes</td><td>No vote menus; typing \"botoptions\" answers that bot options can only be voted on during a match.</td><td>See <a href=\"#/p/voting\">Voting</a>.</td></tr>\n<tr id=\"diff-score\"><td>Score, awards, objectives</td><td>No frags, scoreboard awards or objective lines (the objective HUD is sent empty).</td><td>GoldenEye-style scoreboard and awards.</td></tr>\n<tr id=\"diff-spawn\"><td>Starting weapons</td><td>Fists only (plus a random weapon with <code>mp_randomweapon 1</code>).</td><td>Fists, a melee weapon (random in Free for All, the crowbar in other modes) and <code>mp_spawnweaponlist</code>.</td></tr>\n<tr id=\"diff-death\"><td>Death</td><td>Reloads your last save (or restarts the map).</td><td>Respawn after a few seconds.</td></tr>\n<tr id=\"diff-respawn\"><td>Item respawn</td><td>Weapons, ammo and items never come back; health chargers never recharge.</td><td>Everything respawns.</td></tr>\n<tr id=\"diff-drop\"><td>Dropping weapons</td><td>Refused, also for mutators that drop weapons.</td><td>Allowed in most modes.</td></tr>\n<tr id=\"diff-runes\"><td>Runes</td><td>Never spawn.</td><td>See <a href=\"#/p/runes\">Runes</a>.</td></tr>\n<tr id=\"diff-hook\"><td>Grappling hook</td><td>Disabled: <code>+hook</code> prints \"Grappling hook is disabled.\"</td><td>See <a href=\"#/p/grappling-hook\">Grappling hook</a>.</td></tr>\n<tr id=\"diff-forcegrab\"><td>Force grab</td><td>Cannot pull weapons and items lying in the world from afar.</td><td>Can pull world weapons and items.</td></tr>\n<tr id=\"diff-monsters\"><td>Monsters</td><td>Always allowed; Half-Life's campaign monsters.</td><td>Only with <code>mp_allowmonsters</code>, mostly in Horde.</td></tr>\n<tr id=\"diff-skill\"><td>Difficulty</td><td><code>skill</code> 1-3 changes monster health and damage.</td><td>Same values, but few monsters.</td></tr>\n<tr id=\"diff-mutators\"><td>Mutators</td><td>Added from the console; end at every level change. <em>maxpack</em> is blocked; <em>slowmo</em>, <em>speedup</em>, <em>topsyturvy</em>, <em>explosiveai</em> and the GoldenEye monster cheats work.</td><td>Voted or set by the host; filtered per mode.</td></tr>\n<tr id=\"diff-allguns\"><td>Instant \"allguns\"</td><td>Available.</td><td>Refused (too many entities).</td></tr>\n<tr id=\"diff-weapons\"><td>Weapon details</td><td>Half-Life's single-player tuning for some weapons (wider shotgun spread, no Python or sniper zoom...).</td><td>Multiplayer tuning.</td></tr>\n<tr id=\"diff-blood\"><td>Blood</td><td>Blood drips only (no blood streams).</td><td>Drips and streams.</td></tr>\n<tr id=\"diff-language\"><td>Language</td><td>English only.</td><td>German, Russian and Spanish overlays.</td></tr>\n<tr id=\"diff-cheats\"><td>Cheats</td><td><code>sv_cheats 1</code> enables <code>impulse 101</code> and <code>give</code>.</td><td>Same, but usually off on servers.</td></tr>\n</tbody></table>\n<p>The details are on <a href=\"#/p/sp-rules\">Single-player game rules</a>, <a href=\"#/p/sp-weapons\">Weapons in single player</a> and <a href=\"#/p/sp-mutators\">Mutators in single player</a>. Everything else works the same as in multiplayer: <a href=\"#/p/acrobatics\">kicks, slides, flips and wall climbing</a>, <a href=\"#/p/iron-sights\">iron sights</a>, force grab of nearby objects, throwing weapons, holstering, taunts and the client visual options (<a href=\"#/p/client-cvars\">client settings</a>).</p>",
+   "entries": [
+    {
+     "anchor": "diff-rules",
+     "name": "SP vs MP: Game rules",
+     "summary": "Single-player rules (CHalfLifeRules), chosen whenever deathmatch is 0.",
+     "keywords": [
+      "game rules"
+     ]
+    },
+    {
+     "anchor": "diff-modes",
+     "name": "SP vs MP: Game modes",
+     "summary": "None. mp_gamemode and mp_teamplay have no effect.",
+     "keywords": [
+      "game modes"
+     ]
+    },
+    {
+     "anchor": "diff-bots",
+     "name": "SP vs MP: Bots",
+     "summary": "None: the game loads ice.dll without Grave Bot.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "diff-voting",
+     "name": "SP vs MP: Votes",
+     "summary": "No vote menus; typing \"botoptions\" answers that bot options can only be voted on during a match.",
+     "keywords": [
+      "votes"
+     ]
+    },
+    {
+     "anchor": "diff-score",
+     "name": "SP vs MP: Score, awards, objectives",
+     "summary": "No frags, scoreboard awards or objective lines (the objective HUD is sent empty).",
+     "keywords": [
+      "score, awards, objectives"
+     ]
+    },
+    {
+     "anchor": "diff-spawn",
+     "name": "SP vs MP: Starting weapons",
+     "summary": "Fists only (plus a random weapon with mp_randomweapon 1).",
+     "keywords": [
+      "starting weapons"
+     ]
+    },
+    {
+     "anchor": "diff-death",
+     "name": "SP vs MP: Death",
+     "summary": "Reloads your last save (or restarts the map).",
+     "keywords": [
+      "death"
+     ]
+    },
+    {
+     "anchor": "diff-respawn",
+     "name": "SP vs MP: Item respawn",
+     "summary": "Weapons, ammo and items never come back; health chargers never recharge.",
+     "keywords": [
+      "item respawn"
+     ]
+    },
+    {
+     "anchor": "diff-drop",
+     "name": "SP vs MP: Dropping weapons",
+     "summary": "Refused, also for mutators that drop weapons.",
+     "keywords": [
+      "dropping weapons"
+     ]
+    },
+    {
+     "anchor": "diff-runes",
+     "name": "SP vs MP: Runes",
+     "summary": "Never spawn.",
+     "keywords": [
+      "runes"
+     ]
+    },
+    {
+     "anchor": "diff-hook",
+     "name": "SP vs MP: Grappling hook",
+     "summary": "Disabled: +hook prints \"Grappling hook is disabled.\"",
+     "keywords": [
+      "grappling hook"
+     ]
+    },
+    {
+     "anchor": "diff-forcegrab",
+     "name": "SP vs MP: Force grab",
+     "summary": "Cannot pull weapons and items lying in the world from afar.",
+     "keywords": [
+      "force grab"
+     ]
+    },
+    {
+     "anchor": "diff-monsters",
+     "name": "SP vs MP: Monsters",
+     "summary": "Always allowed; Half-Life's campaign monsters.",
+     "keywords": [
+      "monsters"
+     ]
+    },
+    {
+     "anchor": "diff-skill",
+     "name": "SP vs MP: Difficulty",
+     "summary": "skill 1-3 changes monster health and damage.",
+     "keywords": [
+      "difficulty"
+     ]
+    },
+    {
+     "anchor": "diff-mutators",
+     "name": "SP vs MP: Mutators",
+     "summary": "Added from the console; end at every level change. maxpack is blocked; slowmo, speedup, topsyturvy, explosiveai and the GoldenEye monster cheats work.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "diff-allguns",
+     "name": "SP vs MP: Instant \"allguns\"",
+     "summary": "Available.",
+     "keywords": [
+      "instant \"allguns\""
+     ]
+    },
+    {
+     "anchor": "diff-weapons",
+     "name": "SP vs MP: Weapon details",
+     "summary": "Half-Life's single-player tuning for some weapons (wider shotgun spread, no Python or sniper zoom...).",
+     "keywords": [
+      "weapon details"
+     ]
+    },
+    {
+     "anchor": "diff-blood",
+     "name": "SP vs MP: Blood",
+     "summary": "Blood drips only (no blood streams).",
+     "keywords": [
+      "blood"
+     ]
+    },
+    {
+     "anchor": "diff-language",
+     "name": "SP vs MP: Language",
+     "summary": "English only.",
+     "keywords": [
+      "language"
+     ]
+    },
+    {
+     "anchor": "diff-cheats",
+     "name": "SP vs MP: Cheats",
+     "summary": "sv_cheats 1 enables impulse 101 and give.",
+     "keywords": [
+      "cheats"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-rules",
+   "title": "Single-player game rules",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 160,
+   "summary": "What Cold Ice's CHalfLifeRules (dlls/singleplay_gamerules.cpp) does: spawning, death, respawns, dropping, runes, the hook, monsters and the mutator filter.",
+   "keywords": [
+    "chalfliferules",
+    "singleplay_gamerules",
+    "rules",
+    "game rules",
+    "single player rules",
+    "installgamerules",
+    "playerspawn",
+    "mutatorallowed",
+    "respawn",
+    "reload",
+    "fall damage",
+    "autoaim",
+    "health charger",
+    "notthebees",
+    "volatile",
+    "deathmatch 0",
+    "weaponmultipler",
+    "fastweapons",
+    "slowweapons",
+    "game.cfg"
+   ],
+   "html": "<p>When the server variable <code>deathmatch</code> is 0, which is always the case in the single-player game, <code>InstallGameRules</code> (<code>dlls/gamerules.cpp</code>) creates Cold Ice's version of Valve's single-player rules, <code>CHalfLifeRules</code>. It keeps Half-Life's single-player behaviour and adds Cold Ice's mutators, fists and a few fixes. This table lists what the rules decide.</p>\n<table class=\"cmds\"><thead><tr><th>Rule</th><th>In single player</th></tr></thead><tbody>\n<tr id=\"rule-class\"><td>Rules class</td><td><code>CHalfLifeRules</code> (<code>dlls/singleplay_gamerules.cpp</code>), installed by <code>InstallGameRules</code> when <code>deathmatch</code> is 0. A new copy is created on every map load, after <code>exec game.cfg</code>.</td></tr>\n<tr id=\"rule-think\"><td>Every frame</td><td>Runs the mutator system (<code>MutatorsThink</code>): adds, times out and applies mutators, chaos and instant mutators.</td></tr>\n<tr id=\"rule-spawn\"><td>Player spawn</td><td>Gives <code>weapon_fists</code>, runs the Office Complex elevator fix on <code>c1a2</code>, then applies the running mutators to the player (<code>SpawnMutators</code>), which also gives a random weapon when <code>mp_randomweapon</code> is on.</td></tr>\n<tr id=\"rule-death\"><td>Death and respawn</td><td>You may respawn at once; respawning in single player runs <code>reload</code>, which loads your last save. A dead player drops nothing.</td></tr>\n<tr id=\"rule-fall\"><td>Fall damage</td><td>Half-Life's realistic fall damage: speed above the safe fall speed times the damage factor.</td></tr>\n<tr id=\"rule-autoaim\"><td>Aim-assist crosshair</td><td>Only on Easy (<code>skill 1</code>).</td></tr>\n<tr id=\"rule-respawn\"><td>Weapons, ammo, items</td><td>Never respawn. Health chargers never recharge.</td></tr>\n<tr id=\"rule-items\"><td>Picking things up</td><td>You may carry any weapon or item (no mode restrictions). The game does not switch you away from a weapon that cannot be holstered.</td></tr>\n<tr id=\"rule-drop\"><td>Dropping</td><td>Not allowed: the <em>butterfingers</em> and <em>hotfingers</em> instant mutators are refused, and melee weapons are never knocked out of hands.</td></tr>\n<tr id=\"rule-holster\"><td>Weapon switching</td><td>Follows <code>mp_holsterweapons</code> (default 1), the same as multiplayer.</td></tr>\n<tr id=\"rule-runes\"><td>Runes</td><td>Never spawn; instant mutators that hand out runes report \"nothing allowed\".</td></tr>\n<tr id=\"rule-hook\"><td>Grappling hook</td><td>Not allowed.</td></tr>\n<tr id=\"rule-monsters\"><td>Monsters</td><td>Always allowed; <code>mp_allowmonsters</code> is ignored.</td></tr>\n<tr id=\"rule-flashlight\"><td>Flashlight</td><td>Always allowed.</td></tr>\n<tr id=\"rule-teams\"><td>Teams and relationships</td><td>Every player is \"not a teammate\"; there is no team play.</td></tr>\n<tr id=\"rule-weaponspeed\"><td>Weapon speed mutators</td><td><em>fastweapons</em> and <em>sildenafil</em> cut weapon delays to x0.33; <em>slowweapons</em> makes them six times longer.</td></tr>\n<tr id=\"rule-mutatorfilter\"><td>Mutator filter</td><td><code>CHalfLifeRules::MutatorAllowed</code> refuses only <em>maxpack</em>. Everything else, including the single-player-only mutators, is allowed. See <a href=\"#/p/sp-mutators/filter\">the filter table</a>.</td></tr>\n<tr id=\"rule-monsterkilled\"><td>When a monster dies</td><td>With <em>notthebees</em> six hornets burst out of the body (aimed at the player who killed it); with <em>volatile</em> the body explodes like a vest (<code>sk_plr_vest</code>, 200 damage) and gibs.</td></tr>\n<tr id=\"rule-hud\"><td>HUD</td><td>The objective lines are sent empty; there is no game mode banner.</td></tr>\n</tbody></table>\n<h3 id=\"game-cfg\">game.cfg runs on every map</h3>\n<p>Before the rules are created, the game runs <code>exec game.cfg</code>. No <code>game.cfg</code> is shipped, so you can create one in <code>ice_v1_3_sp</code> to apply settings at every map start, level change and save load. A ready-made example for mutators is on <a href=\"#/p/sp-mutators/keep-mutators\">Keeping mutators across levels</a>.</p>",
+   "entries": [
+    {
+     "anchor": "rule-class",
+     "name": "SP rule: Rules class",
+     "summary": "CHalfLifeRules (dlls/singleplay_gamerules.cpp), installed by InstallGameRules when deathmatch is 0. A new copy is created on every map load, after exec game.cfg",
+     "keywords": [
+      "rules class"
+     ]
+    },
+    {
+     "anchor": "rule-think",
+     "name": "SP rule: Every frame",
+     "summary": "Runs the mutator system (MutatorsThink): adds, times out and applies mutators, chaos and instant mutators.",
+     "keywords": [
+      "every frame"
+     ]
+    },
+    {
+     "anchor": "rule-spawn",
+     "name": "SP rule: Player spawn",
+     "summary": "Gives weapon_fists, runs the Office Complex elevator fix on c1a2, then applies the running mutators to the player (SpawnMutators), which also gives a random wea",
+     "keywords": [
+      "player spawn"
+     ]
+    },
+    {
+     "anchor": "rule-death",
+     "name": "SP rule: Death and respawn",
+     "summary": "You may respawn at once; respawning in single player runs reload, which loads your last save. A dead player drops nothing.",
+     "keywords": [
+      "death and respawn"
+     ]
+    },
+    {
+     "anchor": "rule-fall",
+     "name": "SP rule: Fall damage",
+     "summary": "Half-Life's realistic fall damage: speed above the safe fall speed times the damage factor.",
+     "keywords": [
+      "fall damage"
+     ]
+    },
+    {
+     "anchor": "rule-autoaim",
+     "name": "SP rule: Aim-assist crosshair",
+     "summary": "Only on Easy (skill 1).",
+     "keywords": [
+      "aim-assist crosshair"
+     ]
+    },
+    {
+     "anchor": "rule-respawn",
+     "name": "SP rule: Weapons, ammo, items",
+     "summary": "Never respawn. Health chargers never recharge.",
+     "keywords": [
+      "weapons, ammo, items"
+     ]
+    },
+    {
+     "anchor": "rule-items",
+     "name": "SP rule: Picking things up",
+     "summary": "You may carry any weapon or item (no mode restrictions). The game does not switch you away from a weapon that cannot be holstered.",
+     "keywords": [
+      "picking things up"
+     ]
+    },
+    {
+     "anchor": "rule-drop",
+     "name": "SP rule: Dropping",
+     "summary": "Not allowed: the butterfingers and hotfingers instant mutators are refused, and melee weapons are never knocked out of hands.",
+     "keywords": [
+      "dropping"
+     ]
+    },
+    {
+     "anchor": "rule-holster",
+     "name": "SP rule: Weapon switching",
+     "summary": "Follows mp_holsterweapons (default 1), the same as multiplayer.",
+     "keywords": [
+      "weapon switching"
+     ]
+    },
+    {
+     "anchor": "rule-runes",
+     "name": "SP rule: Runes",
+     "summary": "Never spawn; instant mutators that hand out runes report \"nothing allowed\".",
+     "keywords": [
+      "runes"
+     ]
+    },
+    {
+     "anchor": "rule-hook",
+     "name": "SP rule: Grappling hook",
+     "summary": "Not allowed.",
+     "keywords": [
+      "grappling hook"
+     ]
+    },
+    {
+     "anchor": "rule-monsters",
+     "name": "SP rule: Monsters",
+     "summary": "Always allowed; mp_allowmonsters is ignored.",
+     "keywords": [
+      "monsters"
+     ]
+    },
+    {
+     "anchor": "rule-flashlight",
+     "name": "SP rule: Flashlight",
+     "summary": "Always allowed.",
+     "keywords": [
+      "flashlight"
+     ]
+    },
+    {
+     "anchor": "rule-teams",
+     "name": "SP rule: Teams and relationships",
+     "summary": "Every player is \"not a teammate\"; there is no team play.",
+     "keywords": [
+      "teams and relationships"
+     ]
+    },
+    {
+     "anchor": "rule-weaponspeed",
+     "name": "SP rule: Weapon speed mutators",
+     "summary": "fastweapons and sildenafil cut weapon delays to x0.33; slowweapons makes them six times longer.",
+     "keywords": [
+      "weapon speed mutators"
+     ]
+    },
+    {
+     "anchor": "rule-mutatorfilter",
+     "name": "SP rule: Mutator filter",
+     "summary": "CHalfLifeRules::MutatorAllowed refuses only maxpack. Everything else, including the single-player-only mutators, is allowed. See the filter table.",
+     "keywords": [
+      "mutator filter"
+     ]
+    },
+    {
+     "anchor": "rule-monsterkilled",
+     "name": "SP rule: When a monster dies",
+     "summary": "With notthebees six hornets burst out of the body (aimed at the player who killed it); with volatile the body explodes like a vest (sk_plr_vest, 200 damage) and",
+     "keywords": [
+      "when a monster dies"
+     ]
+    },
+    {
+     "anchor": "rule-hud",
+     "name": "SP rule: HUD",
+     "summary": "The objective lines are sent empty; there is no game mode banner.",
+     "keywords": [
+      "hud"
+     ]
+    },
+    {
+     "anchor": "game-cfg",
+     "name": "game.cfg in single player",
+     "summary": "Executed before every map load; not shipped, create your own.",
+     "keywords": [
+      "game.cfg",
+      "autoexec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-weapons",
+   "title": "Weapons in single player",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 170,
+   "summary": "Your starting fists, which Cold Ice weapon each Half-Life weapon becomes, how to get the Cold Ice-only weapons, single-player weapon tuning and the cheat commands.",
+   "keywords": [
+    "weapons",
+    "single player weapons",
+    "starting weapons",
+    "fists",
+    "loadout",
+    "hev suit",
+    "allguns",
+    "impulse 101",
+    "give",
+    "sv_cheats",
+    "cheats",
+    "mp_randomweapon",
+    "random weapon",
+    "sniper zoom",
+    "shotgun spread",
+    "python",
+    "weapon_9mmhandgun",
+    "weapon_9mmar",
+    "impulse 76",
+    "no cheaters",
+    "all weapons"
+   ],
+   "html": "<p>Half-Life's maps place Half-Life's weapons. In Cold Ice those classnames are Cold Ice's own versions of the weapons, so every gun you find in the campaign handles like it does in Cold Ice multiplayer, with a handful of single-player tweaks. The Cold Ice-only weapons are never placed in the campaign maps, but you can still get them.</p>\n<h3 id=\"starting-loadout\">Starting loadout</h3>\n<p>Every fresh spawn (a new game, a chapter, or the <code>map</code> command) gives you <a href=\"#/p/weapon-fists\">the fists</a>, so you can punch and kick from the tram ride on. After a level change or when you load a save, your saved inventory is restored instead. As in Half-Life, the weapon menu, health and armour displays only appear once you wear the HEV suit.</p>\n<p>With <code>mp_randomweapon 1</code> you also get a random weapon at every fresh spawn.</p>\n<h3 id=\"campaign-weapons\">What Half-Life's weapons become</h3>\n<table class=\"cmds\"><thead><tr><th>Classname in the map</th><th>Cold Ice weapon</th></tr></thead><tbody>\n<tr><td><code>weapon_crowbar</code></td><td><a href=\"#/p/weapon-crowbar\">Crowbar</a></td></tr>\n<tr><td><code>weapon_9mmhandgun</code></td><td><a href=\"#/p/weapon-glock\">9mm handgun (Glock)</a></td></tr>\n<tr><td><code>weapon_357</code></td><td><a href=\"#/p/weapon-python\">.357 Python</a></td></tr>\n<tr><td><code>weapon_9mmAR</code></td><td><a href=\"#/p/weapon-mp5\">MP5</a></td></tr>\n<tr><td><code>weapon_shotgun</code></td><td><a href=\"#/p/weapon-shotgun\">Shotgun</a></td></tr>\n<tr><td><code>weapon_crossbow</code></td><td><a href=\"#/p/weapon-crossbow\">Crossbow</a></td></tr>\n<tr><td><code>weapon_rpg</code></td><td><a href=\"#/p/weapon-rpg\">RPG</a></td></tr>\n<tr><td><code>weapon_gauss</code></td><td><a href=\"#/p/weapon-gauss\">Gauss gun</a></td></tr>\n<tr><td><code>weapon_egon</code></td><td><a href=\"#/p/weapon-egon\">Egon (gluon gun)</a></td></tr>\n<tr><td><code>weapon_hornetgun</code></td><td><a href=\"#/p/weapon-hornetgun\">Hivehand</a></td></tr>\n<tr><td><code>weapon_handgrenade</code></td><td><a href=\"#/p/weapon-handgrenade\">Hand grenade</a></td></tr>\n<tr><td><code>weapon_satchel</code></td><td><a href=\"#/p/weapon-satchel\">Satchel charge</a></td></tr>\n<tr><td><code>weapon_tripmine</code></td><td><a href=\"#/p/weapon-tripmine\">Tripmine</a></td></tr>\n<tr><td><code>weapon_snark</code></td><td><a href=\"#/p/weapon-snark\">Snarks</a></td></tr>\n</tbody></table>\n<p>Because Half-Life's maps use the classnames <code>weapon_9mmhandgun</code>, <code>weapon_9mmAR</code> and <code>weapon_357</code>, those are the names behind the Glock, MP5 and Python in your HUD weapon list.</p>\n<h3 id=\"cold-ice-weapons\">Getting the Cold Ice-only weapons</h3>\n<ul>\n<li><strong>Instant mutator allguns</strong>: <code>sv_addinstantmutator 5</code> gives you every weapon except the fists you already have, the nuke, the vice and the finger gun. It exists only in single player. See <a href=\"#/p/sp-mutators/instants\">Instant mutators in single player</a>.</li>\n<li><strong>Random weapons</strong>: <code>mp_randomweapon 1</code> (at every fresh spawn), the instant mutators <em>randomweapon</em> (index 34) and <em>roulette</em> (index 37), and the timed mutator <em>randomweapon</em>.</li>\n<li><strong>Mutators that hand out weapons</strong>, for example <em>rocketcrowbar</em>, <em>busters</em> (egon) and <em>barrels</em> (gravity gun). See the <a href=\"#/p/mutator-list\">mutator list</a>.</li>\n<li><strong>Cheats</strong> (below).</li>\n</ul>\n<p>Dual weapons and <code>impulse 205</code> (swap between single and dual) work as in multiplayer. See <a href=\"#/p/weapon-list-all\">All weapons</a>.</p>\n<h3 id=\"sp-tuning\">Single-player weapon tuning</h3>\n<p>Some weapons check whether the game is multiplayer. Most of these checks are Half-Life's own; the cannon, dual RPG, sniper rifle and gauss EMP ones are Cold Ice's.</p>\n<table class=\"cmds\"><thead><tr><th>Weapon</th><th>In single player</th></tr></thead><tbody>\n<tr id=\"spw-shotgun\"><td><a href=\"#/p/weapon-shotgun\">Shotgun</a></td><td>Both fire modes use a 10 degree cone in single player instead of the deathmatch cones.</td></tr>\n<tr id=\"spw-mp5\"><td><a href=\"#/p/weapon-mp5\">MP5</a></td><td>Tighter spread in single player: 3 degree cone instead of 6.</td></tr>\n<tr id=\"spw-python\"><td><a href=\"#/p/weapon-python\">.357 Python</a></td><td>No laser sight model and no zoom in single player (multiplayer only, as in Half-Life).</td></tr>\n<tr id=\"spw-sniper\"><td><a href=\"#/p/weapon-sniperrifle\">Sniper rifle</a></td><td>Secondary fire (the zoom) does nothing in single player. Use <a href=\"#/p/iron-sights\">iron sights</a> instead.</td></tr>\n<tr id=\"spw-crossbow\"><td><a href=\"#/p/weapon-crossbow\">Crossbow</a></td><td>Always fires a flying bolt; the instant zoomed shot is multiplayer only.</td></tr>\n<tr id=\"spw-rpg\"><td><a href=\"#/p/weapon-rpg\">RPG</a>, <a href=\"#/p/weapon-dual-rpg\">dual RPG</a></td><td>A new launcher holds half the rockets it gives in multiplayer, and an RPG ammo pickup gives half as many.</td></tr>\n<tr id=\"spw-cannon\"><td><a href=\"#/p/weapon-cannon\">Cannon</a></td><td>A new cannon comes with half the multiplayer ammo.</td></tr>\n<tr id=\"spw-hornetgun\"><td><a href=\"#/p/weapon-hornetgun\">Hivehand</a></td><td>Not filled to the maximum when picked up (it is in multiplayer).</td></tr>\n<tr id=\"spw-satchel\"><td><a href=\"#/p/weapon-satchel\">Satchel charge</a></td><td>You may pick up more satchels while some are already thrown (refused in multiplayer).</td></tr>\n<tr id=\"spw-tripmine\"><td><a href=\"#/p/weapon-tripmine\">Tripmine</a></td><td>A tripmine lying in the world has a larger pickup box.</td></tr>\n<tr id=\"spw-gauss\"><td><a href=\"#/p/weapon-gauss\">Gauss gun</a></td><td>The EMP blast charged with the reload key burns one cell every 0.3 seconds instead of every 0.1 seconds.</td></tr>\n<tr id=\"spw-melee\"><td>Melee weapons</td><td>Hitting walls plays the material's hit sound at its own volume, as in Half-Life (multiplayer always uses full volume).</td></tr>\n</tbody></table>\n<h3 id=\"damage\">Damage values</h3>\n<p>The player weapons' damage comes from <code>skill.cfg</code> and is the same on all three difficulty levels (only monster and item values change with <code>skill</code>). See <a href=\"#/p/sp-skill/player-weapons\">Player weapon values</a>.</p>\n<h3 id=\"cheats\">Cheat commands</h3>\n<p>Cheats need <code>sv_cheats 1</code>. In single player you control the server, so just type it in the console.</p>\n<table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"cheat-impulse-101\"><td><code>impulse 101</code></td><td>Gives the HEV suit, a battery, every weapon (Half-Life's and Cold Ice's, including the dual weapons, nuke, vice and finger gun) and some ammo.</td></tr>\n<tr id=\"cheat-give\"><td><code>give &lt;classname&gt;</code></td><td>Gives one item or weapon, for example <code>give weapon_freezegun</code>.</td></tr>\n<tr id=\"cheat-impulse-76\"><td><code>impulse 76</code></td><td>Spawns a human grunt in front of you.</td></tr>\n<tr id=\"cheat-god\"><td><code>god</code>, <code>noclip</code>, <code>notarget</code></td><td>The engine's usual cheats.</td></tr>\n</tbody></table>\n<div class=\"warn\">Without <code>sv_cheats 1</code>, a cheat impulse such as <code>impulse 101</code> (or any impulse number Cold Ice does not know) does not just fail: you explode like a suicide vest and the screen says \"No cheaters when sv_cheats is OFF!\". God mode protects you.</div>",
+   "entries": [
+    {
+     "anchor": "starting-loadout",
+     "name": "Starting loadout in single player",
+     "summary": "Fresh spawns get the fists; saves restore your inventory.",
+     "keywords": [
+      "fists",
+      "loadout",
+      "spawn",
+      "hev suit"
+     ]
+    },
+    {
+     "anchor": "campaign-weapons",
+     "name": "Half-Life weapons in Cold Ice",
+     "summary": "Which Cold Ice weapon each Half-Life classname becomes.",
+     "keywords": [
+      "classnames",
+      "weapon_9mmhandgun",
+      "weapon_357"
+     ]
+    },
+    {
+     "anchor": "cold-ice-weapons",
+     "name": "Getting Cold Ice-only weapons in single player",
+     "summary": "allguns, random weapons, mutators and cheats.",
+     "keywords": [
+      "allguns",
+      "randomweapon",
+      "mp_randomweapon"
+     ]
+    },
+    {
+     "anchor": "sp-tuning",
+     "name": "Single-player weapon tuning",
+     "summary": "Weapons that behave differently when the game is not multiplayer.",
+     "keywords": [
+      "tuning",
+      "spread",
+      "zoom"
+     ]
+    },
+    {
+     "anchor": "spw-shotgun",
+     "name": "SP weapon: Shotgun",
+     "summary": "Both fire modes use a 10 degree cone in single player instead of the deathmatch cones.",
+     "keywords": [
+      "shotgun"
+     ]
+    },
+    {
+     "anchor": "spw-mp5",
+     "name": "SP weapon: MP5",
+     "summary": "Tighter spread in single player: 3 degree cone instead of 6.",
+     "keywords": [
+      "mp5"
+     ]
+    },
+    {
+     "anchor": "spw-python",
+     "name": "SP weapon: .357 Python",
+     "summary": "No laser sight model and no zoom in single player (multiplayer only, as in Half-Life).",
+     "keywords": [
+      ".357 python"
+     ]
+    },
+    {
+     "anchor": "spw-sniper",
+     "name": "SP weapon: Sniper rifle",
+     "summary": "Secondary fire (the zoom) does nothing in single player. Use <a href=\"#/p/iron-sights\">iron sights</a> instead.",
+     "keywords": [
+      "sniper rifle"
+     ]
+    },
+    {
+     "anchor": "spw-crossbow",
+     "name": "SP weapon: Crossbow",
+     "summary": "Always fires a flying bolt; the instant zoomed shot is multiplayer only.",
+     "keywords": [
+      "crossbow"
+     ]
+    },
+    {
+     "anchor": "spw-rpg",
+     "name": "SP weapon: RPG, dual RPG",
+     "summary": "A new launcher holds half the rockets it gives in multiplayer, and an RPG ammo pickup gives half as many.",
+     "keywords": [
+      "rpg, dual rpg"
+     ]
+    },
+    {
+     "anchor": "spw-cannon",
+     "name": "SP weapon: Cannon",
+     "summary": "A new cannon comes with half the multiplayer ammo.",
+     "keywords": [
+      "cannon"
+     ]
+    },
+    {
+     "anchor": "spw-hornetgun",
+     "name": "SP weapon: Hivehand",
+     "summary": "Not filled to the maximum when picked up (it is in multiplayer).",
+     "keywords": [
+      "hivehand"
+     ]
+    },
+    {
+     "anchor": "spw-satchel",
+     "name": "SP weapon: Satchel charge",
+     "summary": "You may pick up more satchels while some are already thrown (refused in multiplayer).",
+     "keywords": [
+      "satchel charge"
+     ]
+    },
+    {
+     "anchor": "spw-tripmine",
+     "name": "SP weapon: Tripmine",
+     "summary": "A tripmine lying in the world has a larger pickup box.",
+     "keywords": [
+      "tripmine"
+     ]
+    },
+    {
+     "anchor": "spw-gauss",
+     "name": "SP weapon: Gauss gun",
+     "summary": "The EMP blast charged with the reload key burns one cell every 0.3 seconds instead of every 0.1 seconds.",
+     "keywords": [
+      "gauss gun"
+     ]
+    },
+    {
+     "anchor": "spw-melee",
+     "name": "SP weapon: Melee weapons",
+     "summary": "Hitting walls plays the material's hit sound at its own volume, as in Half-Life (multiplayer always uses full volume).",
+     "keywords": [
+      "melee weapons"
+     ]
+    },
+    {
+     "anchor": "damage",
+     "name": "Single player weapon damage",
+     "summary": "Player damage values are the same on every skill level.",
+     "keywords": [
+      "damage",
+      "skill.cfg"
+     ]
+    },
+    {
+     "anchor": "cheats",
+     "name": "Single player cheats",
+     "summary": "sv_cheats 1, impulse 101, give and impulse 76.",
+     "keywords": [
+      "cheats",
+      "sv_cheats"
+     ]
+    },
+    {
+     "anchor": "cheat-impulse-101",
+     "name": "impulse 101 (all weapons)",
+     "summary": "Gives suit, battery and every weapon.",
+     "keywords": [
+      "impulse 101",
+      "all weapons"
+     ]
+    },
+    {
+     "anchor": "cheat-give",
+     "name": "give command",
+     "summary": "Gives one entity by classname (needs sv_cheats).",
+     "keywords": [
+      "give"
+     ]
+    },
+    {
+     "anchor": "cheat-impulse-76",
+     "name": "impulse 76 (spawn a grunt)",
+     "summary": "Spawns a monster_human_grunt in front of you.",
+     "keywords": [
+      "impulse 76",
+      "grunt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-mutators",
+   "title": "Mutators in single player",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 180,
+   "summary": "How to add timed and instant mutators in single player, which are blocked or single-player only, how they behave at level changes and saves, and how to keep them on.",
+   "keywords": [
+    "mutators",
+    "single player mutators",
+    "sv_addmutator",
+    "sv_mutatorlist",
+    "sv_addinstantmutator",
+    "sv_instantmutators",
+    "chaos",
+    "unchaos",
+    "clear",
+    "maxpack",
+    "slowmo",
+    "speedup",
+    "topsyturvy",
+    "explosiveai",
+    "allguns",
+    "remove func",
+    "game.cfg",
+    "level change",
+    "sv_mutatortime",
+    "sv_mutatorcount",
+    "sv_chaosfilter",
+    "noclip",
+    "sys_timescale",
+    "permanent mutator",
+    "startspot",
+    "map origin",
+    "spawn in void"
+   ],
+   "html": "<p>The whole <a href=\"#/p/mutators\">mutator system</a> works in single player: timed mutators, chaos mode and instant mutators. There are no vote menus, so you add them yourself from the console. You are the server, so no password or <code>sv_cheats</code> is needed.</p>\n<h3 id=\"adding\">Adding mutators</h3>\n<table class=\"cmds\"><thead><tr><th>Command</th><th>Default</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"cmd-addmutator\"><td><code>sv_addmutator \"name [seconds]\"</code></td><td></td><td>Adds one timed mutator by name (or by its v1.3 index). Without a time it lasts <code>sv_mutatortime</code> seconds; <code>0</code> means until the next level change.</td></tr>\n<tr id=\"cmd-mutatorlist\"><td><code>sv_mutatorlist \"a;b;c\"</code></td><td>\"\"</td><td>Queues several mutators, separated by <code>;</code>. One is added per second.</td></tr>\n<tr id=\"cmd-mutatortime\"><td><code>sv_mutatortime</code></td><td>30</td><td>Default length of a mutator in seconds, clamped to 10-120. Also the chaos and instant interval.</td></tr>\n<tr id=\"cmd-mutatorcount\"><td><code>sv_mutatorcount</code></td><td>3</td><td>How many mutators chaos keeps running (0-7).</td></tr>\n<tr id=\"cmd-chaosfilter\"><td><code>sv_chaosfilter</code></td><td>\"itemsexplode;\"</td><td>Mutators chaos never picks.</td></tr>\n<tr id=\"cmd-addinstant\"><td><code>sv_addinstantmutator &lt;index&gt;</code></td><td></td><td>Applies one instant mutator now (within a second).</td></tr>\n<tr id=\"cmd-instantmutators\"><td><code>sv_instantmutators</code></td><td>0</td><td>1 = a random instant mutator every <code>sv_mutatortime</code> seconds.</td></tr>\n</tbody></table>\n<p>Examples:</p>\n<pre>sv_addmutator \"weakenemies\"\nsv_addmutator \"cantaim 120\"\nsv_addmutator \"rocketenemies 0\"\nsv_mutatorlist \"fastanimation 0;hitstun 0;goldeneye 0\"\nsv_addinstantmutator 5</pre>\n<p>Special names for <code>sv_addmutator</code>: <code>chaos</code> starts chaos mode (a random mutator every <code>sv_mutatortime</code> seconds until <code>sv_mutatorcount</code> are running), <code>unchaos</code> stops it and <code>clear</code> ends every running mutator. The name <code>three</code> adds three random mutators at once.</p>\n<h3 id=\"filter\">Which mutators are allowed</h3>\n<table class=\"cmds\"><thead><tr><th>Group</th><th>Mutators</th><th>Notes</th></tr></thead><tbody>\n<tr id=\"filt-blocked\"><td>Blocked in single player</td><td><a data-search=\"maxpack\">maxpack</a></td><td>Refused with \"Mutator \"maxpack\" has been filtered in this mode.\"</td></tr>\n<tr id=\"filt-sponly\"><td>Single player only</td><td><a data-search=\"slowmo\">slowmo</a>, <a data-search=\"speedup\">speedup</a>, <a data-search=\"topsyturvy\">topsyturvy</a>, <a data-search=\"explosiveai\">explosiveai</a></td><td>Every multiplayer mode refuses these.</td></tr>\n<tr id=\"filt-sphorde\"><td>Single player and Horde</td><td><a data-search=\"cantaim\">cantaim</a>, <a data-search=\"fastanimation\">fastanimation</a>, <a data-search=\"rocketenemies\">rocketenemies</a>, <a data-search=\"weakenemies\">weakenemies</a></td><td>The GoldenEye monster cheats; see <a href=\"#/p/sp-goldeneye-cheats\">their page</a>.</td></tr>\n<tr id=\"filt-all\"><td>Everything else</td><td>All other timed mutators</td><td>Allowed. Some only make sense against other players and do little here, for example <em>fragswap</em>, <em>pacifist</em>, <em>revive</em>, <em>victor</em> and <em>headshot</em>.</td></tr>\n</tbody></table>\n<p>The single-player-only four: <em>slowmo</em> and <em>speedup</em> set the engine's <code>sys_timescale</code> to 0.49 and 1.49, <em>topsyturvy</em> turns the world upside down, and <em>explosiveai</em> makes a monster blow up when it cannot find a path or its plan fails. What every mutator does is on the <a href=\"#/p/mutator-list\">mutator list</a>.</p>\n<h3 id=\"instants\">Instant mutators in single player</h3>\n<p>All 45 <a href=\"#/p/instant-mutators\">instant mutators</a> can be applied, but those meant for many players react differently when you are alone. Index numbers are for v1.3.</p>\n<table class=\"cmds\"><thead><tr><th>Index</th><th>Instant mutator</th><th>In single player</th></tr></thead><tbody>\n<tr id=\"inst-allguns\"><td>5</td><td>allguns</td><td>Works, and only here: every weapon except fists, nuke, vice and finger gun.</td></tr>\n<tr id=\"inst-cookies\"><td>4</td><td>accept all cookies</td><td>The cookie wall appears, but \"reject\" only closes it: you are the host, so you are not disconnected.</td></tr>\n<tr id=\"inst-butterfingers\"><td>7, 14</td><td>butterfingers, hotfingers</td><td>\"Nothing allowed here!\" (weapons cannot be dropped).</td></tr>\n<tr id=\"inst-pass\"><td>25, 36, 39</td><td>passitleft, robinhood, runeshuffle</td><td>\"Nobody to pass to / rob\" (they need other players).</td></tr>\n<tr id=\"inst-runes\"><td>33, 38</td><td>randomrune, runeburst</td><td>Nothing is given (no runes in single player).</td></tr>\n<tr id=\"inst-freezer\"><td>12</td><td>freezer</td><td>\"Freezer: nothing allowed here!\" (with one player one side is always empty).</td></tr>\n<tr id=\"inst-insurrection\"><td>16</td><td>insurrection</td><td>Needs <code>info_player_deathmatch</code> spawn points. Half-Life's campaign maps do not normally have them, so it usually reports \"nothing allowed\"; on Cold Ice's own maps it sends at least 3 grunts (up to 12 alive).</td></tr>\n<tr id=\"inst-removefunc\"><td>35</td><td>remove func_*</td><td>Works, and can make a level impossible: it removes every door, lift, train, ladder, button, wall or other brush entity of one random kind until the next map.</td></tr>\n<tr id=\"inst-kaboom\"><td>17</td><td>kaboom</td><td>Breaks and explodes every breakable; with <code>sv_breakabletime</code> they come back after 20 seconds.</td></tr>\n<tr id=\"inst-others\"><td>others</td><td>health, armor, ammo, items, volleys, parties, pets, human assassin, tripmine, unarm</td><td>Work as in multiplayer, on you alone.</td></tr>\n</tbody></table>\n<div class=\"warn\">With <code>sv_instantmutators 1</code> the random pick can be <em>remove func_*</em>, which may delete the door, lift or train you need to finish the level. Save often, or apply instant mutators one by one.</div>\n<h3 id=\"level-change\">Mutators end at every level change</h3>\n<p>Running mutators, the chaos timer and the instant-mutator timer live in the game rules, which are rebuilt on every map load. So a level change, loading a save or dying (which loads a save) ends them all, on the server and on your screen. Even a mutator added with time <code>0</code> (\"permanent\") lasts only until the next map. The settings <code>sv_instantmutators</code>, <code>sv_mutatortime</code> and <code>sv_mutatorcount</code> are normal settings and stay as you set them.</p>\n<h3 id=\"keep-mutators\">Keeping mutators across levels</h3>\n<p>The game runs <code>game.cfg</code> before every map load, including level changes and save loads, and none is shipped. Create <code>ice_v1_3_sp/game.cfg</code> with the mutators you want:</p>\n<pre>// ice_v1_3_sp/game.cfg - runs on every map load\nsv_mutatorlist \"cantaim 0;weakenemies 0;hitstun 0\"</pre>\n<p>The mutators come back about five seconds after each load. For a never-ending chaos campaign use <code>sv_addmutator chaos</code> as the only line. Put the file in <code>ice_v1_3_sp</code>, not <code>ice_v1_3</code>, or your multiplayer games will run it too.</p>\n<h3 id=\"leftovers\">Settings a mutator can leave behind</h3>\n<p>A few mutators work by changing a server setting and change it back when they end: <em>slowmo</em> and <em>speedup</em> (<code>sys_timescale</code>), <em>superjump</em> (<code>sv_jumpheight</code> 299), <em>infiniteammo</em> (<code>sv_infiniteammo</code> 2), <em>randomweapon</em> (<code>mp_randomweapon</code> 2), <em>slowbullets</em> (<code>sv_slowbullets</code> 2) and <em>lightsout</em> (sky colour, flashlight). If a level change or a load happens while one of them runs, the setting stays changed in the next level until another mutator starts or ends. Fix it by hand, for example:</p>\n<pre>sys_timescale 1\nsv_jumpheight 45\nsv_infiniteammo 0\nmp_randomweapon 0</pre>\n<p>Gravity (<em>astronaut</em>) and step size (<em>bigfoot</em>) are reset by every map load.</p>\n<h3 id=\"spawn-origin\">Mutators and spawn points</h3>\n<p>While any mutator runs, the server stores the running mutators' numbers in the engine's start-spot field, the same field Half-Life uses to name the spot where a single player spawns. Any spawn-spot lookup made during that time looks for an entity with that name, finds none and puts the player at the map origin, which can be inside a wall or in the void. In single player this affects:</p>\n<ul>\n<li>a fresh spawn on a new map started while that field still holds mutator numbers (for example typing <code>map</code> or choosing a chapter right after playing with mutators);</li>\n<li>the end of the <a data-search=\"noclip\">noclip</a> mutator, which moves you to a spawn point so you do not stay inside a wall: with other mutators still running you land at the origin; with none left you land at the map's <code>info_player_start</code>, which may be at the far start of the level.</li>\n</ul>\n<p>To be safe, type <code>sv_addmutator clear</code>, wait two seconds, and only then start a new map; and save before using <em>noclip</em> in the campaign. Normal level changes and save loads restore your saved position and are not affected.</p>",
+   "entries": [
+    {
+     "anchor": "adding",
+     "name": "Adding mutators in single player",
+     "summary": "Console commands for timed and instant mutators.",
+     "keywords": [
+      "console",
+      "add"
+     ]
+    },
+    {
+     "anchor": "cmd-addmutator",
+     "name": "sv_addmutator in single player",
+     "summary": "Adds a timed mutator by name, optional seconds, 0 = until level change.",
+     "keywords": [
+      "sv_addmutator"
+     ]
+    },
+    {
+     "anchor": "cmd-mutatorlist",
+     "name": "sv_mutatorlist in single player",
+     "summary": "Queue several mutators separated by semicolons.",
+     "keywords": [
+      "sv_mutatorlist"
+     ]
+    },
+    {
+     "anchor": "cmd-mutatortime",
+     "name": "sv_mutatortime (single player)",
+     "summary": "Mutator length and chaos interval, 10-120 seconds.",
+     "keywords": [
+      "sv_mutatortime"
+     ]
+    },
+    {
+     "anchor": "cmd-mutatorcount",
+     "name": "sv_mutatorcount (single player)",
+     "summary": "Number of chaos mutators, 0-7.",
+     "keywords": [
+      "sv_mutatorcount",
+      "chaos"
+     ]
+    },
+    {
+     "anchor": "cmd-chaosfilter",
+     "name": "sv_chaosfilter (single player)",
+     "summary": "Mutators that chaos never picks.",
+     "keywords": [
+      "sv_chaosfilter"
+     ]
+    },
+    {
+     "anchor": "cmd-addinstant",
+     "name": "sv_addinstantmutator in single player",
+     "summary": "Applies one instant mutator by v1.3 index.",
+     "keywords": [
+      "sv_addinstantmutator"
+     ]
+    },
+    {
+     "anchor": "cmd-instantmutators",
+     "name": "sv_instantmutators in single player",
+     "summary": "Random instant mutators on a timer.",
+     "keywords": [
+      "sv_instantmutators"
+     ]
+    },
+    {
+     "anchor": "filter",
+     "name": "Single player mutator filter",
+     "summary": "maxpack blocked; slowmo, speedup, topsyturvy, explosiveai single-player only.",
+     "keywords": [
+      "filter",
+      "mutatorallowed",
+      "blocked"
+     ]
+    },
+    {
+     "anchor": "filt-blocked",
+     "name": "SP mutator filter: Blocked in single player",
+     "summary": "maxpack. Refused with \"Mutator \"maxpack\" has been filtered in this mode.\"",
+     "keywords": [
+      "blocked in single player"
+     ]
+    },
+    {
+     "anchor": "filt-sponly",
+     "name": "SP mutator filter: Single player only",
+     "summary": "slowmo, speedup, topsyturvy, explosiveai. Every multiplayer mode refuses these.",
+     "keywords": [
+      "single player only"
+     ]
+    },
+    {
+     "anchor": "filt-sphorde",
+     "name": "SP mutator filter: Single player and Horde",
+     "summary": "cantaim, fastanimation, rocketenemies, weakenemies. The GoldenEye monster cheats; see their page.",
+     "keywords": [
+      "single player and horde"
+     ]
+    },
+    {
+     "anchor": "filt-all",
+     "name": "SP mutator filter: Everything else",
+     "summary": "All other timed mutators. Allowed. Some only make sense against other players and do little here, for example fragswap, pacifist, revive, victor and headshot.",
+     "keywords": [
+      "everything else"
+     ]
+    },
+    {
+     "anchor": "instants",
+     "name": "Instant mutators in single player",
+     "summary": "How each instant mutator behaves with one player.",
+     "keywords": [
+      "instant mutators"
+     ]
+    },
+    {
+     "anchor": "inst-allguns",
+     "name": "SP instant: allguns",
+     "summary": "Works, and only here: every weapon except fists, nuke, vice and finger gun.",
+     "keywords": [
+      "allguns"
+     ]
+    },
+    {
+     "anchor": "inst-cookies",
+     "name": "SP instant: accept all cookies",
+     "summary": "The cookie wall appears, but \"reject\" only closes it: you are the host, so you are not disconnected.",
+     "keywords": [
+      "accept all cookies"
+     ]
+    },
+    {
+     "anchor": "inst-butterfingers",
+     "name": "SP instant: butterfingers, hotfingers",
+     "summary": "\"Nothing allowed here!\" (weapons cannot be dropped).",
+     "keywords": [
+      "butterfingers"
+     ]
+    },
+    {
+     "anchor": "inst-pass",
+     "name": "SP instant: passitleft, robinhood, runeshuffle",
+     "summary": "\"Nobody to pass to / rob\" (they need other players).",
+     "keywords": [
+      "passitleft"
+     ]
+    },
+    {
+     "anchor": "inst-runes",
+     "name": "SP instant: randomrune, runeburst",
+     "summary": "Nothing is given (no runes in single player).",
+     "keywords": [
+      "randomrune"
+     ]
+    },
+    {
+     "anchor": "inst-freezer",
+     "name": "SP instant: freezer",
+     "summary": "\"Freezer: nothing allowed here!\" (with one player one side is always empty).",
+     "keywords": [
+      "freezer"
+     ]
+    },
+    {
+     "anchor": "inst-insurrection",
+     "name": "SP instant: insurrection",
+     "summary": "Needs info_player_deathmatch spawn points. Half-Life's campaign maps do not normally have them, so it usually reports \"nothing allowed\"; on Cold Ice's own maps ",
+     "keywords": [
+      "insurrection"
+     ]
+    },
+    {
+     "anchor": "inst-removefunc",
+     "name": "SP instant: remove func_*",
+     "summary": "Works, and can make a level impossible: it removes every door, lift, train, ladder, button, wall or other brush entity of one random kind until the next map.",
+     "keywords": [
+      "remove func_*"
+     ]
+    },
+    {
+     "anchor": "inst-kaboom",
+     "name": "SP instant: kaboom",
+     "summary": "Breaks and explodes every breakable; with sv_breakabletime they come back after 20 seconds.",
+     "keywords": [
+      "kaboom"
+     ]
+    },
+    {
+     "anchor": "inst-others",
+     "name": "SP instant: health, armor, ammo, items, volleys, parties, pets, human as",
+     "summary": "Work as in multiplayer, on you alone.",
+     "keywords": [
+      "health"
+     ]
+    },
+    {
+     "anchor": "level-change",
+     "name": "Mutators and level changes",
+     "summary": "All mutators end at every level change, load and death.",
+     "keywords": [
+      "level change",
+      "changelevel",
+      "lost"
+     ]
+    },
+    {
+     "anchor": "keep-mutators",
+     "name": "Keeping mutators across levels (game.cfg)",
+     "summary": "Put sv_mutatorlist in ice_v1_3_sp/game.cfg.",
+     "keywords": [
+      "game.cfg",
+      "persistent",
+      "always on"
+     ]
+    },
+    {
+     "anchor": "leftovers",
+     "name": "Settings left behind by mutators",
+     "summary": "sys_timescale, sv_jumpheight and others can stay changed after a level change.",
+     "keywords": [
+      "sys_timescale",
+      "sv_jumpheight",
+      "stuck slow motion"
+     ]
+    },
+    {
+     "anchor": "spawn-origin",
+     "name": "Mutators and spawn points (map origin bug)",
+     "summary": "Running mutators can make a fresh spawn or the end of noclip land at the map origin.",
+     "keywords": [
+      "noclip",
+      "startspot",
+      "origin",
+      "void",
+      "teleport"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-goldeneye-cheats",
+   "title": "GoldenEye monster cheats and hitstun",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 190,
+   "summary": "The four GoldenEye 007-style monster mutators (cantaim, fastanimation, rocketenemies, weakenemies) and hitstun: exactly what they do, with numbers from the code.",
+   "keywords": [
+    "goldeneye",
+    "goldeneye 007",
+    "cantaim",
+    "fastanimation",
+    "rocketenemies",
+    "weakenemies",
+    "hitstun",
+    "monster cheats",
+    "enemy rockets",
+    "one hit kill",
+    "double speed",
+    "enemies cannot aim",
+    "stun",
+    "flinch",
+    "n64",
+    "cheat codes"
+   ],
+   "html": "<p>Cold Ice v1.3 adds four mutators modelled on GoldenEye 007's cheat menu. They change monsters, so they are allowed only in single player and in <a href=\"#/p/mode-horde\">Horde</a>. The <em>hitstun</em> mutator, also from GoldenEye, works everywhere and hits players and monsters alike. Add them like any mutator, for example <code>sv_addmutator \"rocketenemies 0\"</code>.</p>\n<h3 id=\"enemies\">Which monsters count as enemies</h3>\n<p>The four cheats only affect hostile monsters. Not affected: players, scientists and other bystanders (<code>CLASS_HUMAN_PASSIVE</code>), security guards and other allies (<code>CLASS_PLAYER_ALLY</code>), insects, player bio-weapons, and anything a player owns (thrown snarks and chumtoads, pets, a player's hornets).</p>\n<h3 id=\"cantaim\">cantaim: enemies cannot aim</h3>\n<ul>\n<li>Bullets, rockets, beams, spit, hornets, grenades and energy balls are thrown off to one side by 0.20-0.50 (about 11 to 27 degrees), plus a little up or down. Point blank shots can still connect.</li>\n<li>Claws, bites and leaps (headcrabs, panthereyes) go much wider: 0.80-1.60 (about 39 to 58 degrees), so they only hurt you if you hug the monster.</li>\n<li>Alien controller energy balls home on a point 96-160 units away from you instead of on you.</li>\n</ul>\n<p>Monsters whose aim it changes include human grunts (bullets and grenades), alien grunts (hornets), alien slaves, bullsquids, gargantuas, Gonarch, human assassins, headcrabs, controllers, and every monster that fires bullets or uses a contact melee attack.</p>\n<h3 id=\"fastanimation\">fastanimation: monsters at double speed</h3>\n<p>Every monster's animation rate is doubled (x2), and since animation drives walking, turning and attack events, monsters move and attack twice as fast. Scripted sequences keep their normal speed and frozen monsters stay frozen. When the mutator ends, the speed goes back to normal on the next think.</p>\n<h3 id=\"rocketenemies\">rocketenemies: every enemy fires rockets</h3>\n<ul>\n<li>A monster that shoots bullets fires one RPG rocket instead of its burst. While it waits for its next rocket its bullets do nothing.</li>\n<li>Every other hostile monster, armed or not, also fires rockets at a player it can see with a clear line, if the player is at least 160 units away (so it does not blow itself up).</li>\n<li>Each monster waits 2.5 to 4.5 seconds between rockets.</li>\n<li>Enemy rockets do half the player's RPG damage: <code>sk_plr_rpg</code> is 120, so 60.</li>\n<li>Combined with <em>cantaim</em> the rockets fly off course too.</li>\n</ul>\n<h3 id=\"weakenemies\">weakenemies: one hit kills</h3>\n<p>Any hit that takes health from a hostile monster kills it: the damage is raised to the monster's remaining health. It also works on turrets, sentries, the Apache and Gonarch, and bullets that would normally bounce off the gargantua take it down.</p>\n<h3 id=\"hitstun\">hitstun: every hit freezes its victim</h3>\n<ul>\n<li>Any hit freezes the victim, player or monster, for 0.3 seconds: no moving and no attacking. A stunned monster's animation keeps playing.</li>\n<li>After a stun ends the victim cannot be stunned again for 0.4 seconds.</li>\n<li>Damage over time (burning, poison, radiation, drowning, acid, slow freezing) and self-damage such as rocket jumps do not stun.</li>\n</ul>\n<h3 id=\"combos\">Good combinations</h3>\n<pre>sv_mutatorlist \"cantaim 0;weakenemies 0\"\nsv_mutatorlist \"fastanimation 0;rocketenemies 0\"\nsv_mutatorlist \"hitstun 0;goldeneye 0\"</pre>\n<p>The first makes the campaign a breeze, the second is a nightmare, the third feels like 1997.</p>",
+   "entries": [
+    {
+     "anchor": "enemies",
+     "name": "Which monsters the GoldenEye cheats affect",
+     "summary": "Hostile monsters only, not allies, bystanders or player-owned monsters.",
+     "keywords": [
+      "enemy",
+      "ally",
+      "scientist",
+      "barney"
+     ]
+    },
+    {
+     "anchor": "cantaim",
+     "name": "cantaim mutator",
+     "summary": "Monster shots go 11-27 degrees wide, melee and leaps 39-58 degrees.",
+     "keywords": [
+      "cantaim",
+      "aim"
+     ]
+    },
+    {
+     "anchor": "fastanimation",
+     "name": "fastanimation mutator",
+     "summary": "Monsters animate, move and attack at double speed.",
+     "keywords": [
+      "fastanimation",
+      "speed"
+     ]
+    },
+    {
+     "anchor": "rocketenemies",
+     "name": "rocketenemies mutator",
+     "summary": "Enemies fire RPG rockets every 2.5-4.5 s at half damage.",
+     "keywords": [
+      "rocketenemies",
+      "rockets"
+     ]
+    },
+    {
+     "anchor": "weakenemies",
+     "name": "weakenemies mutator",
+     "summary": "Any damaging hit kills a hostile monster.",
+     "keywords": [
+      "weakenemies",
+      "one hit"
+     ]
+    },
+    {
+     "anchor": "hitstun",
+     "name": "hitstun mutator",
+     "summary": "Every hit stuns players and monsters for 0.3 s.",
+     "keywords": [
+      "hitstun",
+      "stun"
+     ]
+    },
+    {
+     "anchor": "combos",
+     "name": "GoldenEye cheat combinations",
+     "summary": "Example mutator lists for easy and hard runs.",
+     "keywords": [
+      "combo",
+      "examples"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-saving",
+   "title": "Saving and loading",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 200,
+   "summary": "Half-Life saving and loading in Cold Ice: what extra player and monster state is stored, what is not (mutators), death, level changes and the breakable respawn quirk.",
+   "keywords": [
+    "save",
+    "load",
+    "saving",
+    "loading",
+    "quicksave",
+    "quickload",
+    "save quick",
+    "load quick",
+    "f6",
+    "f7",
+    "savegame",
+    "restore",
+    "m_playersavedata",
+    "holster saved",
+    "mutators not saved",
+    "level transition",
+    "changelevel",
+    "death",
+    "reload",
+    "sv_breakabletime",
+    "breakable respawn"
+   ],
+   "html": "<p>Single player uses Half-Life's normal save system: <strong>Save Game</strong> and <strong>Load Game</strong> in the menu, the <code>save</code> and <code>load</code> console commands, and quick save. Cold Ice adds some of its own state to the save.</p>\n<h3 id=\"quick-keys\">Quick save and quick load</h3>\n<p>Cold Ice's default keys are <kbd>F6</kbd> for <code>save quick</code> and <kbd>F7</kbd> for <code>load quick</code>. Change them under Options, Keyboard.</p>\n<h3 id=\"saved\">What is saved</h3>\n<table class=\"cmds\"><thead><tr><th>What</th><th>Details</th></tr></thead><tbody>\n<tr id=\"saved-inventory\"><td>Weapons and ammo</td><td>Every weapon you carry, the active and last weapon, all ammo. Cold Ice stores a second weapon bit field (<code>m_iWeapons2</code>) for weapon numbers above 31, so the HUD knows about all 55 weapon ids after a load.</td></tr>\n<tr id=\"saved-holster\"><td>Holster</td><td>Whether your weapon is holstered, which weapon, and how long monsters still see you as a threat after you hurt one.</td></tr>\n<tr id=\"saved-player\"><td>Player basics</td><td>Health, armour, long jump module, flashlight battery, suit messages and the rest of Half-Life's player data. A frozen player stays frozen (the freeze state belongs to every monster and player).</td></tr>\n<tr id=\"saved-monsters\"><td>Monsters</td><td>Half-Life's monster data plus Cold Ice's: how long a monster still burns, its freeze (time left, ice shell, the animation speed and look to restore on thaw), its rocket cooldown for <em>rocketenemies</em> and whether its animation is sped up by <em>fastanimation</em>.</td></tr>\n</tbody></table>\n<h3 id=\"not-saved\">What is not saved</h3>\n<ul>\n<li><strong>Mutators.</strong> Timed mutators, chaos mode and the instant-mutator timer end when you load. See <a href=\"#/p/sp-mutators/level-change\">Mutators end at every level change</a>. A monster that was sped up by <em>fastanimation</em> slows back down after the load.</li>\n<li><strong>Hitstun</strong> (it lasts only 0.3 seconds anyway).</li>\n<li><strong>Client view state:</strong> loading switches iron sights off and the camera back to first person, and clears mutator screen effects.</li>\n</ul>\n<h3 id=\"death\">Dying</h3>\n<p>When you die, pressing a key to respawn runs <code>reload</code>: the last save is loaded, or the map restarts if there is none.</p>\n<h3 id=\"transitions\">Level changes</h3>\n<p>Moving to the next level works like a save and a load: your inventory and the state above travel with you, mutators do not.</p>\n<h3 id=\"breakables\">Breakables come back (sv_breakabletime)</h3>\n<p>Cold Ice's <code>sv_breakabletime</code> (default <strong>20</strong>) is not limited to multiplayer. A broken <code>func_breakable</code>, such as a crate, a window or a vent cover, reappears after 20 seconds with a GoldenEye respawn sound, fires its targets again when broken again, and spawns its item again if it has one. For classic Half-Life behaviour, where broken things stay broken, type:</p>\n<pre>sv_breakabletime 0</pre>\n<div class=\"note\">If you save while a broken object is waiting to come back, it may not come back after loading.</div>",
+   "entries": [
+    {
+     "anchor": "quick-keys",
+     "name": "Quick save and quick load keys",
+     "summary": "F6 save quick, F7 load quick.",
+     "keywords": [
+      "f6",
+      "f7",
+      "quicksave",
+      "quickload"
+     ]
+    },
+    {
+     "anchor": "saved",
+     "name": "What a single player save contains",
+     "summary": "Cold Ice player and monster data stored in saves.",
+     "keywords": [
+      "save data",
+      "saved"
+     ]
+    },
+    {
+     "anchor": "saved-inventory",
+     "name": "Saved weapons and m_iWeapons2",
+     "summary": "Inventory, ammo and the second weapon bit field.",
+     "keywords": [
+      "inventory",
+      "m_iweapons2"
+     ]
+    },
+    {
+     "anchor": "saved-holster",
+     "name": "Holster state in saves",
+     "summary": "m_bHolstered, m_iHolsteredId and the provoke timer are saved.",
+     "keywords": [
+      "holster",
+      "m_bholstered"
+     ]
+    },
+    {
+     "anchor": "saved-monsters",
+     "name": "Monster state in saves",
+     "summary": "Burning, freeze, rocket cooldown, fast animation.",
+     "keywords": [
+      "freeze saved",
+      "burn saved"
+     ]
+    },
+    {
+     "anchor": "not-saved",
+     "name": "What is not saved",
+     "summary": "Mutators, hitstun, iron sights and camera mode.",
+     "keywords": [
+      "mutators",
+      "iron sights",
+      "thirdperson"
+     ]
+    },
+    {
+     "anchor": "death",
+     "name": "Dying in single player",
+     "summary": "Respawning reloads the last save.",
+     "keywords": [
+      "death",
+      "reload",
+      "respawn"
+     ]
+    },
+    {
+     "anchor": "transitions",
+     "name": "Level changes and saved state",
+     "summary": "Inventory travels with you; mutators do not.",
+     "keywords": [
+      "changelevel",
+      "transition"
+     ]
+    },
+    {
+     "anchor": "breakables",
+     "name": "sv_breakabletime in single player",
+     "summary": "Broken func_breakables return after 20 s unless set to 0.",
+     "keywords": [
+      "sv_breakabletime",
+      "func_breakable",
+      "crates",
+      "vents"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-settings",
+   "title": "Settings that work in single player",
+   "category": "Single Player",
+   "section": "Rules and gameplay",
+   "order": 210,
+   "summary": "The Cold Ice server settings that also change single player (with defaults), and the multiplayer settings that have no effect there.",
+   "keywords": [
+    "settings",
+    "cvars",
+    "server settings",
+    "single player cvars",
+    "sv_infiniteammo",
+    "sv_acrobatics",
+    "mp_iceblood",
+    "mp_moreblood",
+    "mp_floatingweapons",
+    "mp_nukemode",
+    "sv_disallowlist",
+    "sv_weather",
+    "sv_slowbullets",
+    "mp_grabsky",
+    "sv_jumpheight",
+    "mp_randomweapon",
+    "sv_breakabletime",
+    "console",
+    "config",
+    "no effect"
+   ],
+   "html": "<p>In single player your game is also the server, so you can change any server setting in the console. Many Cold Ice settings are read by weapons, players and the world rather than by the multiplayer rules, so they work in single player too. Defaults are those registered in <code>dlls/game.cpp</code>.</p>\n<h3 id=\"working\">Settings that work</h3>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"set-skill\"><td><code>skill</code></td><td>1</td><td>1-3</td><td>Difficulty. See <a href=\"#/p/sp-skill\">Skill levels</a>.</td></tr>\n<tr id=\"set-sv-acrobatics\"><td><code>sv_acrobatics</code></td><td>1</td><td>0/1</td><td>Wall climbing, slides, flips and rolls. See <a href=\"#/p/acrobatics\">Acrobatics</a>.</td></tr>\n<tr id=\"set-sv-breakabletime\"><td><code>sv_breakabletime</code></td><td>20</td><td>seconds, 0 = off</td><td>Broken breakables come back after this time. Set 0 for normal Half-Life.</td></tr>\n<tr id=\"set-sv-infiniteammo\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0/1/2</td><td>1 = infinite clip, 2 = infinite reserve ammo.</td></tr>\n<tr id=\"set-mp-randomweapon\"><td><code>mp_randomweapon</code></td><td>0</td><td>0/1</td><td>1 = a random weapon at every fresh spawn.</td></tr>\n<tr id=\"set-sv-jumpheight\"><td><code>sv_jumpheight</code></td><td>45</td><td>units</td><td>Jump height.</td></tr>\n<tr id=\"set-mp-holsterweapons\"><td><code>mp_holsterweapons</code></td><td>1</td><td>0/1</td><td>Weapon switching with holster animations (not the <code>impulse 219</code> holster).</td></tr>\n<tr id=\"set-mp-floatingweapons\"><td><code>mp_floatingweapons</code></td><td>1</td><td>0/1</td><td>Weapons lying in the world float and spin, Quake style.</td></tr>\n<tr id=\"set-mp-iceblood\"><td><code>mp_iceblood</code></td><td>1</td><td>0/1</td><td>Blue blood for players and human assassins.</td></tr>\n<tr id=\"set-mp-moreblood\"><td><code>mp_moreblood</code></td><td>2</td><td>1 and up</td><td>Multiplies blood drips.</td></tr>\n<tr id=\"set-mp-icesprites\"><td><code>mp_icesprites</code></td><td>1</td><td>0/1</td><td>Ice-coloured or normal effect sprites.</td></tr>\n<tr id=\"set-mp-nukemode\"><td><code>mp_nukemode</code></td><td>2</td><td>0/1/2</td><td>What the nuke does: 2 kills everything, 1 radius damage, 0 bubbles.</td></tr>\n<tr id=\"set-mp-grabsky\"><td><code>mp_grabsky</code></td><td>1</td><td>0/1</td><td>Whether Ashpod portals can be placed on the sky.</td></tr>\n<tr id=\"set-mp-interactiveitems\"><td><code>mp_interactiveitems</code></td><td>grenade;monster_satchel;...</td><td>list</td><td>Things you can kick and pick up.</td></tr>\n<tr id=\"set-mp-allowvoiceovers\"><td><code>mp_allowvoiceovers</code></td><td>1</td><td>0/1</td><td>Weapon voice-over lines.</td></tr>\n<tr id=\"set-sv-slowbullets\"><td><code>sv_slowbullets</code></td><td>0</td><td>0/1</td><td>Bullets become slow visible projectiles.</td></tr>\n<tr id=\"set-sv-weather\"><td><code>sv_weather</code></td><td>1</td><td>0/1</td><td>Weather effects.</td></tr>\n<tr id=\"set-sv-disallowlist\"><td><code>sv_disallowlist</code></td><td>\"\"</td><td>list</td><td>Entities whose classname appears in this text are not spawned. Careful in the campaign: removing monsters or triggers can break scripted scenes.</td></tr>\n<tr id=\"set-sv-addmutator\"><td><code>sv_addmutator</code></td><td>\"\"</td><td>name [seconds]</td><td>Add a timed mutator. See <a href=\"#/p/sp-mutators\">Mutators in single player</a>.</td></tr>\n<tr id=\"set-sv-mutatorlist\"><td><code>sv_mutatorlist</code></td><td>\"\"</td><td>a;b;c</td><td>Queue mutators.</td></tr>\n<tr id=\"set-sv-mutatortime\"><td><code>sv_mutatortime</code></td><td>30</td><td>10-120</td><td>Mutator length and chaos interval.</td></tr>\n<tr id=\"set-sv-mutatorcount\"><td><code>sv_mutatorcount</code></td><td>3</td><td>0-7</td><td>Mutators kept running by chaos.</td></tr>\n<tr id=\"set-sv-chaosfilter\"><td><code>sv_chaosfilter</code></td><td>itemsexplode;</td><td>list</td><td>Mutators chaos never picks.</td></tr>\n<tr id=\"set-sv-instantmutators\"><td><code>sv_instantmutators</code></td><td>0</td><td>0/1</td><td>Random instant mutators on a timer.</td></tr>\n<tr id=\"set-sv-addinstantmutator\"><td><code>sv_addinstantmutator</code></td><td>\"\"</td><td>0-44</td><td>Apply one instant mutator.</td></tr>\n</tbody></table>\n<p>All client settings (the <code>cl_</code> visual and HUD options) work as in multiplayer; see <a href=\"#/p/client-cvars\">client settings</a>. Every server setting is listed on <a href=\"#/p/cvar-list\">the full cvar list</a>.</p>\n<h3 id=\"no-effect\">Settings with no effect in single player</h3>\n<p>These are read only by the multiplayer rules or by Grave Bot: <code>mp_gamemode</code>, <code>mp_teamplay</code>, <code>mp_allowrunes</code>, <code>mp_allowmonsters</code>, <code>mp_spawnweaponlist</code>, <code>mp_startwithall</code>, <code>mp_spawnweapons</code>, <code>mp_spawnitems</code>, <code>mp_meleedrop</code>, <code>mp_grapplinghook</code>, <code>mp_voting</code>, <code>mp_voteidleclose</code>, <code>mp_dualsonly</code>, and all bot settings (<code>bot_*</code>, <code>sv_bot*</code>, <code>sv_defaultbots</code>).</p>\n<h3 id=\"where\">Where to put them</h3>\n<p>Type them in the console, or put them in <code>ice_v1_3_sp/game.cfg</code> to have them applied at every map load (see <a href=\"#/p/sp-rules/game-cfg\">game.cfg</a>). Your single-player <code>config.cfg</code> also keeps archived settings.</p>",
+   "entries": [
+    {
+     "anchor": "working",
+     "name": "Server settings that work in single player",
+     "summary": "Table of cvars that change single player.",
+     "keywords": [
+      "cvars"
+     ]
+    },
+    {
+     "anchor": "set-skill",
+     "name": "skill (single player)",
+     "summary": "Difficulty. See Skill levels.",
+     "keywords": [
+      "skill"
+     ]
+    },
+    {
+     "anchor": "set-sv-acrobatics",
+     "name": "sv_acrobatics (single player)",
+     "summary": "Wall climbing, slides, flips and rolls. See Acrobatics.",
+     "keywords": [
+      "sv_acrobatics"
+     ]
+    },
+    {
+     "anchor": "set-sv-breakabletime",
+     "name": "sv_breakabletime (single player)",
+     "summary": "Broken breakables come back after this time. Set 0 for normal Half-Life.",
+     "keywords": [
+      "sv_breakabletime"
+     ]
+    },
+    {
+     "anchor": "set-sv-infiniteammo",
+     "name": "sv_infiniteammo (single player)",
+     "summary": "1 = infinite clip, 2 = infinite reserve ammo.",
+     "keywords": [
+      "sv_infiniteammo"
+     ]
+    },
+    {
+     "anchor": "set-mp-randomweapon",
+     "name": "mp_randomweapon (single player)",
+     "summary": "1 = a random weapon at every fresh spawn.",
+     "keywords": [
+      "mp_randomweapon"
+     ]
+    },
+    {
+     "anchor": "set-sv-jumpheight",
+     "name": "sv_jumpheight (single player)",
+     "summary": "Jump height.",
+     "keywords": [
+      "sv_jumpheight"
+     ]
+    },
+    {
+     "anchor": "set-mp-holsterweapons",
+     "name": "mp_holsterweapons (single player)",
+     "summary": "Weapon switching with holster animations (not the impulse 219 holster).",
+     "keywords": [
+      "mp_holsterweapons"
+     ]
+    },
+    {
+     "anchor": "set-mp-floatingweapons",
+     "name": "mp_floatingweapons (single player)",
+     "summary": "Weapons lying in the world float and spin, Quake style.",
+     "keywords": [
+      "mp_floatingweapons"
+     ]
+    },
+    {
+     "anchor": "set-mp-iceblood",
+     "name": "mp_iceblood (single player)",
+     "summary": "Blue blood for players and human assassins.",
+     "keywords": [
+      "mp_iceblood"
+     ]
+    },
+    {
+     "anchor": "set-mp-moreblood",
+     "name": "mp_moreblood (single player)",
+     "summary": "Multiplies blood drips.",
+     "keywords": [
+      "mp_moreblood"
+     ]
+    },
+    {
+     "anchor": "set-mp-icesprites",
+     "name": "mp_icesprites (single player)",
+     "summary": "Ice-coloured or normal effect sprites.",
+     "keywords": [
+      "mp_icesprites"
+     ]
+    },
+    {
+     "anchor": "set-mp-nukemode",
+     "name": "mp_nukemode (single player)",
+     "summary": "What the nuke does: 2 kills everything, 1 radius damage, 0 bubbles.",
+     "keywords": [
+      "mp_nukemode"
+     ]
+    },
+    {
+     "anchor": "set-mp-grabsky",
+     "name": "mp_grabsky (single player)",
+     "summary": "Whether Ashpod portals can be placed on the sky.",
+     "keywords": [
+      "mp_grabsky"
+     ]
+    },
+    {
+     "anchor": "set-mp-interactiveitems",
+     "name": "mp_interactiveitems (single player)",
+     "summary": "Things you can kick and pick up.",
+     "keywords": [
+      "mp_interactiveitems"
+     ]
+    },
+    {
+     "anchor": "set-mp-allowvoiceovers",
+     "name": "mp_allowvoiceovers (single player)",
+     "summary": "Weapon voice-over lines.",
+     "keywords": [
+      "mp_allowvoiceovers"
+     ]
+    },
+    {
+     "anchor": "set-sv-slowbullets",
+     "name": "sv_slowbullets (single player)",
+     "summary": "Bullets become slow visible projectiles.",
+     "keywords": [
+      "sv_slowbullets"
+     ]
+    },
+    {
+     "anchor": "set-sv-weather",
+     "name": "sv_weather (single player)",
+     "summary": "Weather effects.",
+     "keywords": [
+      "sv_weather"
+     ]
+    },
+    {
+     "anchor": "set-sv-disallowlist",
+     "name": "sv_disallowlist (single player)",
+     "summary": "Entities whose classname appears in this text are not spawned. Careful in the campaign: removing monsters or triggers can break scripted scenes.",
+     "keywords": [
+      "sv_disallowlist"
+     ]
+    },
+    {
+     "anchor": "set-sv-addmutator",
+     "name": "sv_addmutator (single player)",
+     "summary": "Add a timed mutator. See Mutators in single player.",
+     "keywords": [
+      "sv_addmutator"
+     ]
+    },
+    {
+     "anchor": "set-sv-mutatorlist",
+     "name": "sv_mutatorlist (single player)",
+     "summary": "Queue mutators.",
+     "keywords": [
+      "sv_mutatorlist"
+     ]
+    },
+    {
+     "anchor": "set-sv-mutatortime",
+     "name": "sv_mutatortime (single player)",
+     "summary": "Mutator length and chaos interval.",
+     "keywords": [
+      "sv_mutatortime"
+     ]
+    },
+    {
+     "anchor": "set-sv-mutatorcount",
+     "name": "sv_mutatorcount (single player)",
+     "summary": "Mutators kept running by chaos.",
+     "keywords": [
+      "sv_mutatorcount"
+     ]
+    },
+    {
+     "anchor": "set-sv-chaosfilter",
+     "name": "sv_chaosfilter (single player)",
+     "summary": "Mutators chaos never picks.",
+     "keywords": [
+      "sv_chaosfilter"
+     ]
+    },
+    {
+     "anchor": "set-sv-instantmutators",
+     "name": "sv_instantmutators (single player)",
+     "summary": "Random instant mutators on a timer.",
+     "keywords": [
+      "sv_instantmutators"
+     ]
+    },
+    {
+     "anchor": "set-sv-addinstantmutator",
+     "name": "sv_addinstantmutator (single player)",
+     "summary": "Apply one instant mutator.",
+     "keywords": [
+      "sv_addinstantmutator"
+     ]
+    },
+    {
+     "anchor": "no-effect",
+     "name": "Settings with no effect in single player",
+     "summary": "mp_gamemode, mp_teamplay, mp_allowrunes and other multiplayer-only cvars.",
+     "keywords": [
+      "mp_gamemode",
+      "mp_teamplay",
+      "mp_allowrunes",
+      "mp_allowmonsters",
+      "mp_spawnweaponlist",
+      "mp_startwithall"
+     ]
+    },
+    {
+     "anchor": "where",
+     "name": "Where to put single player settings",
+     "summary": "Console, game.cfg or config.cfg.",
+     "keywords": [
+      "game.cfg",
+      "config.cfg"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-monsters",
+   "title": "Monsters in Cold Ice",
+   "category": "Single Player",
+   "section": "Monsters and difficulty",
+   "order": 220,
+   "summary": "Half-Life's monsters as Cold Ice changes them: freezing and shattering, burning, hitstun, holster peace, mutator effects, fog sight, blood, portals and the new monster classes.",
+   "keywords": [
+    "monsters",
+    "npc",
+    "enemies",
+    "aliens",
+    "grunts",
+    "freeze",
+    "frozen",
+    "ice shell",
+    "shatter",
+    "burn",
+    "fire",
+    "flamethrower",
+    "freeze gun",
+    "snow bomb",
+    "freeze grenade",
+    "explosiveai",
+    "volatile",
+    "notthebees",
+    "panthereye",
+    "monster_panther",
+    "monster_diablo",
+    "human assassin",
+    "mp_iceblood",
+    "env_fog",
+    "portal",
+    "blood",
+    "horde"
+   ],
+   "html": "<p>Single player has every Half-Life monster, with Half-Life's own health and damage values (see <a href=\"#/p/sp-skill\">Skill levels</a>). Cold Ice keeps their AI but adds the mod's freezing, burning and stunning, makes them respect a holstered player, and lets mutators bend their behaviour. Most of the extra AI work in the code (chasing straight off ledges, taking a quarter of the damage, attacking from steep angles) is switched on only in <a href=\"#/p/mode-horde\">Horde</a> and does not change the campaign.</p>\n<h3 id=\"freezing\">Freezing</h3>\n<p>Freeze damage, from the <a href=\"#/p/weapon-freezegun\">freeze gun</a>'s plasma, freeze grenades and snow bombs, encases a monster in ice. Monsters and players share the same rules:</p>\n<table class=\"facts\">\n<tr><th>Each freezing hit adds</th><td>1.5 seconds</td></tr>\n<tr><th>Longest freeze</th><td>6 seconds</td></tr>\n<tr><th>Shatter</th><td>a hit that pushes the freeze past 4.5 seconds (about 4 quick hits)</td></tr>\n<tr><th>Ice shell</th><td>blue glow shell (0, 115, 230), thinning as the ice melts</td></tr>\n</table>\n<p>A frozen monster stops on the frame it was on: no thinking, no moving, no attacks, and even touch attacks such as headcrab leaps and ichthyosaur bites do nothing. Fliers and swimmers hang in place; others fall straight down. When the ice melts the monster carries on where it stopped.</p>\n<p>Some monsters cannot be frozen: monsters in a scripted sequence, and monsters with their own think code, such as turrets, the Apache and the Nihilanth.</p>\n<h3 id=\"shatter\">Shattering</h3>\n<p>A shattered monster bursts into 12 glass-like ice shards instead of leaving a body. It happens with the freezing hit that goes past 4.5 seconds, or with a melee finisher on a frozen target, such as a kick, slide, shoryuken (hurricane kick), punch or wrench swing. See <a href=\"#/p/acrobatics\">Acrobatics</a>.</p>\n<h3 id=\"burning\">Burning</h3>\n<p>The <a href=\"#/p/weapon-flamethrower\">flamethrower</a>, napalm and other fire set monsters alight. A burning monster takes damage, hurts whatever stands next to it and burns for up to 10 seconds; deep water puts it out.</p>\n<h3 id=\"holster\">Holstering</h3>\n<p>Put your weapon away with <code>impulse 219</code> and hostile monsters stop fighting you, until you hurt one. See <a href=\"#/p/sp-holster-peace\">Holstering and monsters</a>.</p>\n<h3 id=\"mutator-effects\">Mutators that change monsters</h3>\n<table class=\"cmds\"><thead><tr><th>Mutator</th><th>Effect on monsters</th></tr></thead><tbody>\n<tr id=\"mut-goldeneye\"><td><em>cantaim</em>, <em>fastanimation</em>, <em>rocketenemies</em>, <em>weakenemies</em></td><td>See <a href=\"#/p/sp-goldeneye-cheats\">GoldenEye monster cheats</a>.</td></tr>\n<tr id=\"mut-hitstun\"><td><em>hitstun</em></td><td>Every hit holds a monster for 0.3 seconds.</td></tr>\n<tr id=\"mut-explosiveai\"><td><em>explosiveai</em> (single player only)</td><td>A monster that cannot find a path or whose plan fails explodes like a suicide vest.</td></tr>\n<tr id=\"mut-volatile\"><td><em>volatile</em></td><td>Dead monsters explode (200 damage) and gib.</td></tr>\n<tr id=\"mut-notthebees\"><td><em>notthebees</em></td><td>Six hornets burst out of every dead monster.</td></tr>\n<tr id=\"mut-spawners\"><td><em>rats</em>, <em>turrets</em>, <em>barrels</em>, <em>chumxplode</em></td><td>Add creatures and objects to the level; see the <a href=\"#/p/mutator-list\">mutator list</a>.</td></tr>\n<tr id=\"mut-instants\"><td>Instant <em>human assassin</em>, <em>pet snark</em>, <em>pet chumtoad</em>, <em>insurrection</em></td><td>Spawn monsters; see <a href=\"#/p/sp-mutators/instants\">Instant mutators in single player</a>.</td></tr>\n</tbody></table>\n<h3 id=\"fog\">Fog limits their sight</h3>\n<p>When an <a data-search=\"env_fog\">env_fog</a> is active, monsters see only as far as the fog's end distance plus 300 units, and give up on enemies beyond the end distance minus 100. Without fog they use Half-Life's usual 2048 and 1024 units.</p>\n<h3 id=\"blood\">Blood</h3>\n<p>With <code>mp_iceblood 1</code> (the default) players and human assassins bleed blue. In single player Cold Ice draws only blood drips, not the extra blood streams of multiplayer; <code>mp_moreblood</code> multiplies the drips.</p>\n<h3 id=\"portals\">Portals</h3>\n<p>Monsters can travel through <a href=\"#/p/weapon-ashpod\">Ashpod</a> portals, like players and thrown weapons.</p>\n<h3 id=\"models\">Models</h3>\n<p>Monsters use Half-Life's models, except the human assassin, which uses Cold Ice's <code>models/w_hassassin.mdl</code>.</p>\n<h3 id=\"new-monsters\">Monster classes Cold Ice adds</h3>\n<table class=\"cmds\"><thead><tr><th>Classname</th><th>What it is</th></tr></thead><tbody>\n<tr id=\"mon-panther\"><td><code>monster_panther</code>, <code>monster_diablo</code></td><td>The panthereye, a stalking, leaping predator (<code>models/panthereye.mdl</code>, 150 health, 90 damage slash). Mappers can place it; note that the FGD calls it <code>monster_panthereye</code>, a name the game does not know.</td></tr>\n<tr id=\"mon-chumtoad\"><td><code>monster_chumtoad</code></td><td>A thrown chumtoad (2 health, 10 damage bite).</td></tr>\n<tr id=\"mon-rat\"><td><code>monster_rat</code></td><td>Rats from the <em>rats</em> mutator.</td></tr>\n<tr id=\"mon-other\"><td><code>monster_barrel</code>, <code>monster_ctctoad</code>, <code>monster_proxmine</code>, <code>monster_tombstone</code>, <code>monster_goldenplayer</code> and others</td><td>Thrown objects and multiplayer helpers that use the monster code.</td></tr>\n</tbody></table>",
+   "entries": [
+    {
+     "anchor": "freezing",
+     "name": "Freezing monsters",
+     "summary": "Freeze hits add 1.5 s, up to 6 s; monsters stop on their current frame.",
+     "keywords": [
+      "freeze",
+      "ice",
+      "frozen"
+     ]
+    },
+    {
+     "anchor": "shatter",
+     "name": "Shattering frozen monsters",
+     "summary": "Overfreezing or a melee finisher breaks them into ice shards.",
+     "keywords": [
+      "shatter",
+      "kick",
+      "ice shards"
+     ]
+    },
+    {
+     "anchor": "burning",
+     "name": "Burning monsters",
+     "summary": "Fire burns up to 10 s; water puts it out.",
+     "keywords": [
+      "burn",
+      "fire"
+     ]
+    },
+    {
+     "anchor": "holster",
+     "name": "Monsters and the holster",
+     "summary": "Holstered players are left alone.",
+     "keywords": [
+      "holster",
+      "impulse 219"
+     ]
+    },
+    {
+     "anchor": "mutator-effects",
+     "name": "Mutators that change monsters",
+     "summary": "GoldenEye cheats, hitstun, explosiveai, volatile, notthebees.",
+     "keywords": [
+      "mutators"
+     ]
+    },
+    {
+     "anchor": "mut-explosiveai",
+     "name": "explosiveai mutator",
+     "summary": "Monsters explode when they cannot path; single player only.",
+     "keywords": [
+      "explosiveai"
+     ]
+    },
+    {
+     "anchor": "mut-volatile",
+     "name": "volatile mutator (monsters)",
+     "summary": "Dead monsters explode and gib.",
+     "keywords": [
+      "volatile"
+     ]
+    },
+    {
+     "anchor": "mut-notthebees",
+     "name": "notthebees mutator (monsters)",
+     "summary": "Six hornets burst from dead monsters.",
+     "keywords": [
+      "notthebees",
+      "hornets"
+     ]
+    },
+    {
+     "anchor": "fog",
+     "name": "Monster sight and env_fog",
+     "summary": "Fog end distance limits how far monsters see.",
+     "keywords": [
+      "fog",
+      "env_fog",
+      "sight"
+     ]
+    },
+    {
+     "anchor": "blood",
+     "name": "Monster blood in single player",
+     "summary": "Blue blood with mp_iceblood; drips only.",
+     "keywords": [
+      "blood",
+      "mp_iceblood",
+      "mp_moreblood"
+     ]
+    },
+    {
+     "anchor": "portals",
+     "name": "Monsters and Ashpod portals",
+     "summary": "Monsters go through portals.",
+     "keywords": [
+      "portal",
+      "ashpod"
+     ]
+    },
+    {
+     "anchor": "models",
+     "name": "Monster models",
+     "summary": "Half-Life models; the human assassin uses w_hassassin.mdl.",
+     "keywords": [
+      "models",
+      "hassassin"
+     ]
+    },
+    {
+     "anchor": "new-monsters",
+     "name": "Monster classes added by Cold Ice",
+     "summary": "Panthereye, chumtoad, rat and helpers.",
+     "keywords": [
+      "classnames",
+      "new monsters"
+     ]
+    },
+    {
+     "anchor": "mon-panther",
+     "name": "Panthereye (monster_panther)",
+     "summary": "Stalking predator; the FGD name monster_panthereye does not spawn.",
+     "keywords": [
+      "panthereye",
+      "monster_panther",
+      "monster_diablo",
+      "monster_panthereye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-holster-peace",
+   "title": "Holstering and monsters",
+   "category": "Single Player",
+   "section": "Monsters and difficulty",
+   "order": 230,
+   "summary": "Put your weapon away with impulse 219 and hostile monsters stop attacking you; hurting any monster makes you a target again for five seconds.",
+   "keywords": [
+    "holster",
+    "impulse 219",
+    "mouse3",
+    "peace",
+    "gentle",
+    "monsters ignore",
+    "unarmed",
+    "pacifist run",
+    "barnacle",
+    "provoke",
+    "stealth",
+    "holster weapon",
+    "put weapon away",
+    "m_bholstered"
+   ],
+   "html": "<p>New in v1.2: press <code>impulse 219</code> (<kbd>MOUSE3</kbd>, the middle mouse button, by default) to holster your weapon and walk around with nothing in your hands. While you are holstered, hostile monsters treat you as no threat. It works in single player and multiplayer, including Horde.</p>\n<h3 id=\"how\">How to holster</h3>\n<ul>\n<li><code>impulse 219</code> puts the weapon in your hands away. Press it again, or select any weapon, to draw.</li>\n<li>Kicks, punches, the off-hand grenade and wall climbing still work while holstered.</li>\n<li>You cannot holster in the middle of a climb, slide, kick, punch, force grab or taunt, while using a mounted gun, or with a weapon that cannot be holstered.</li>\n</ul>\n<h3 id=\"rules\">When monsters leave you alone</h3>\n<p>A monster ignores you when all of these are true:</p>\n<ul>\n<li>you are alive and holstered, with no weapon in your hands (holding the fists does not count);</li>\n<li>you have not hurt any monster in the last 5 seconds;</li>\n<li>the monster is not one a player brought into play (thrown snarks and chumtoads, pets and a player's hornets still fight).</li>\n</ul>\n<p>Monsters that were already fighting you drop you as their enemy at the next safe point in their plan, and do not pick you up again from memory. Hornets already flying at you stop chasing.</p>\n<h3 id=\"provoke\">Hurting a monster</h3>\n<p>Damaging any monster makes you a target for <strong>all</strong> monsters for 5 seconds (<code>HOLSTER_PROVOKE_TIME</code>), even while holstered. A kick from the holster starts the timer too.</p>\n<h3 id=\"barnacle\">Barnacles</h3>\n<p>Holstering while a barnacle has you makes it let go, whether you are being lifted or dangling at its mouth.</p>\n<h3 id=\"limits\">What still hurts</h3>\n<p>Holstering only changes how monsters choose their enemies. Explosions, falls, hurt triggers and scripted events can still hurt you. Allies such as security guards are not affected.</p>\n<div class=\"tip\">Holster to walk past a room of houndeyes or alien grunts, then draw and fire first. Remember that your first hit makes everything hostile for five seconds.</div>",
+   "entries": [
+    {
+     "anchor": "how",
+     "name": "How to holster (impulse 219)",
+     "summary": "impulse 219 / MOUSE3 holsters and draws.",
+     "keywords": [
+      "impulse 219",
+      "mouse3"
+     ]
+    },
+    {
+     "anchor": "rules",
+     "name": "When monsters ignore a holstered player",
+     "summary": "Holstered, empty hands, no damage dealt for 5 seconds.",
+     "keywords": [
+      "gentle",
+      "ignore"
+     ]
+    },
+    {
+     "anchor": "provoke",
+     "name": "Provoking monsters while holstered",
+     "summary": "Hurting any monster makes all monsters hostile for 5 s.",
+     "keywords": [
+      "provoke",
+      "holster_provoke_time"
+     ]
+    },
+    {
+     "anchor": "barnacle",
+     "name": "Escaping a barnacle by holstering",
+     "summary": "A barnacle releases a holstered player.",
+     "keywords": [
+      "barnacle"
+     ]
+    },
+    {
+     "anchor": "limits",
+     "name": "What holstering does not stop",
+     "summary": "Explosions, hazards and scripted events still hurt.",
+     "keywords": [
+      "limits"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-skill",
+   "title": "Skill levels and skill.cfg",
+   "category": "Single Player",
+   "section": "Monsters and difficulty",
+   "order": 240,
+   "summary": "What Easy, Medium and Hard change: monster health and damage, health kits, batteries and chargers from skill.cfg, plus Cold Ice's player weapon values.",
+   "keywords": [
+    "skill",
+    "skill.cfg",
+    "difficulty",
+    "easy",
+    "medium",
+    "hard",
+    "skill 1",
+    "skill 2",
+    "skill 3",
+    "monster health",
+    "monster damage",
+    "sk_",
+    "gskilldata",
+    "refreshskilldata",
+    "health kit",
+    "battery",
+    "charger",
+    "hit groups",
+    "headshot multiplier",
+    "sk_plr_"
+   ],
+   "html": "<p>The <code>skill</code> setting (1 = Easy, 2 = Medium, 3 = Hard) picks one of three columns of <code>skill.cfg</code>. Single player reads the main folder's <code>skill.cfg</code> through the fallback; the game runs <code>exec skill.cfg</code> when the game library starts. Values below 1 count as 1 and above 3 as 3.</p>\n<h3 id=\"changing\">Changing the difficulty</h3>\n<ul>\n<li>Tick Easy, Medium or Hard in the chapter window, or type <code>skill 2</code> in the console.</li>\n<li>The new level is read when the next map loads (a new game, a level change or a save load). Cold Ice also re-reads it whenever a mutator starts or ends.</li>\n<li>Easy also turns on Half-Life's aim-assist crosshair.</li>\n</ul>\n<h3 id=\"what-changes\">What Cold Ice changed</h3>\n<p>The monster values are Half-Life's own. The player weapon values are Cold Ice's, much higher than Half-Life's (for example 12 instead of 8 for a 9mm bullet and 25 instead of 10 for the crowbar), and they are the same on all three levels. The HEV charger gives 30 on every level.</p>\n<h3 id=\"monsters\">Monster values</h3>\n<table class=\"cmds\"><thead><tr><th>Monster</th><th>Value</th><th>Cvars</th><th>Easy</th><th>Medium</th><th>Hard</th></tr></thead><tbody>\n<tr><td>Alien grunt</td><td>Health</td><td><code>sk_agrunt_health1-3</code></td><td>60</td><td>90</td><td>120</td></tr>\n<tr><td></td><td>Punch</td><td><code>sk_agrunt_dmg_punch1-3</code></td><td>10</td><td>20</td><td>20</td></tr>\n<tr><td>Apache</td><td>Health</td><td><code>sk_apache_health1-3</code></td><td>150</td><td>250</td><td>400</td></tr>\n<tr><td>Security guard</td><td>Health</td><td><code>sk_barney_health1-3</code></td><td>35</td><td>35</td><td>35</td></tr>\n<tr><td>Bullsquid</td><td>Health</td><td><code>sk_bullsquid_health1-3</code></td><td>40</td><td>40</td><td>120</td></tr>\n<tr><td></td><td>Bite</td><td><code>sk_bullsquid_dmg_bite1-3</code></td><td>15</td><td>25</td><td>25</td></tr>\n<tr><td></td><td>Tail whip</td><td><code>sk_bullsquid_dmg_whip1-3</code></td><td>25</td><td>35</td><td>35</td></tr>\n<tr><td></td><td>Spit</td><td><code>sk_bullsquid_dmg_spit1-3</code></td><td>10</td><td>10</td><td>15</td></tr>\n<tr><td>Gonarch (Big Momma)</td><td>Health factor</td><td><code>sk_bigmomma_health_factor1-3</code></td><td>1.0</td><td>1.5</td><td>2</td></tr>\n<tr><td></td><td>Slash</td><td><code>sk_bigmomma_dmg_slash1-3</code></td><td>50</td><td>60</td><td>70</td></tr>\n<tr><td></td><td>Blast</td><td><code>sk_bigmomma_dmg_blast1-3</code></td><td>100</td><td>120</td><td>160</td></tr>\n<tr><td></td><td>Blast radius</td><td><code>sk_bigmomma_radius_blast1-3</code></td><td>250</td><td>250</td><td>275</td></tr>\n<tr><td>Gargantua</td><td>Health</td><td><code>sk_gargantua_health1-3</code></td><td>800</td><td>800</td><td>1000</td></tr>\n<tr><td></td><td>Slash</td><td><code>sk_gargantua_dmg_slash1-3</code></td><td>10</td><td>30</td><td>30</td></tr>\n<tr><td></td><td>Flame</td><td><code>sk_gargantua_dmg_fire1-3</code></td><td>3</td><td>5</td><td>5</td></tr>\n<tr><td></td><td>Stomp</td><td><code>sk_gargantua_dmg_stomp1-3</code></td><td>50</td><td>100</td><td>100</td></tr>\n<tr><td>Human assassin</td><td>Health</td><td><code>sk_hassassin_health1-3</code></td><td>30</td><td>50</td><td>50</td></tr>\n<tr><td>Headcrab</td><td>Health</td><td><code>sk_headcrab_health1-3</code></td><td>10</td><td>10</td><td>20</td></tr>\n<tr><td></td><td>Bite</td><td><code>sk_headcrab_dmg_bite1-3</code></td><td>5</td><td>10</td><td>10</td></tr>\n<tr><td>Human grunt</td><td>Health</td><td><code>sk_hgrunt_health1-3</code></td><td>50</td><td>50</td><td>80</td></tr>\n<tr><td></td><td>Kick</td><td><code>sk_hgrunt_kick1-3</code></td><td>5</td><td>10</td><td>10</td></tr>\n<tr><td></td><td>Shotgun pellets</td><td><code>sk_hgrunt_pellets1-3</code></td><td>3</td><td>5</td><td>6</td></tr>\n<tr><td></td><td>Grenade speed</td><td><code>sk_hgrunt_gspeed1-3</code></td><td>400</td><td>600</td><td>800</td></tr>\n<tr><td>Houndeye</td><td>Health</td><td><code>sk_houndeye_health1-3</code></td><td>20</td><td>20</td><td>30</td></tr>\n<tr><td></td><td>Blast</td><td><code>sk_houndeye_dmg_blast1-3</code></td><td>10</td><td>15</td><td>15</td></tr>\n<tr><td>Alien slave</td><td>Health</td><td><code>sk_islave_health1-3</code></td><td>30</td><td>30</td><td>60</td></tr>\n<tr><td></td><td>Claw</td><td><code>sk_islave_dmg_claw1-3</code></td><td>8</td><td>10</td><td>10</td></tr>\n<tr><td></td><td>Claw rake</td><td><code>sk_islave_dmg_clawrake1-3</code></td><td>25</td><td>25</td><td>25</td></tr>\n<tr><td></td><td>Zap</td><td><code>sk_islave_dmg_zap1-3</code></td><td>10</td><td>10</td><td>15</td></tr>\n<tr><td>Ichthyosaur</td><td>Health</td><td><code>sk_ichthyosaur_health1-3</code></td><td>200</td><td>200</td><td>400</td></tr>\n<tr><td></td><td>Bite (shake)</td><td><code>sk_ichthyosaur_shake1-3</code></td><td>20</td><td>35</td><td>50</td></tr>\n<tr><td>Leech</td><td>Health</td><td><code>sk_leech_health1-3</code></td><td>2</td><td>2</td><td>2</td></tr>\n<tr><td></td><td>Bite</td><td><code>sk_leech_dmg_bite1-3</code></td><td>2</td><td>2</td><td>2</td></tr>\n<tr><td>Alien controller</td><td>Health</td><td><code>sk_controller_health1-3</code></td><td>60</td><td>60</td><td>100</td></tr>\n<tr><td></td><td>Zap</td><td><code>sk_controller_dmgzap1-3</code></td><td>15</td><td>25</td><td>35</td></tr>\n<tr><td></td><td>Ball speed</td><td><code>sk_controller_speedball1-3</code></td><td>650</td><td>800</td><td>1000</td></tr>\n<tr><td></td><td>Ball damage</td><td><code>sk_controller_dmgball1-3</code></td><td>3</td><td>4</td><td>5</td></tr>\n<tr><td>Nihilanth</td><td>Health</td><td><code>sk_nihilanth_health1-3</code></td><td>800</td><td>800</td><td>1000</td></tr>\n<tr><td></td><td>Zap</td><td><code>sk_nihilanth_zap1-3</code></td><td>30</td><td>30</td><td>50</td></tr>\n<tr><td>Scientist</td><td>Health</td><td><code>sk_scientist_health1-3</code></td><td>20</td><td>20</td><td>20</td></tr>\n<tr><td></td><td>Heal</td><td><code>sk_scientist_heal1-3</code></td><td>25</td><td>25</td><td>25</td></tr>\n<tr><td>Snark</td><td>Health</td><td><code>sk_snark_health1-3</code></td><td>2</td><td>2</td><td>2</td></tr>\n<tr><td></td><td>Bite</td><td><code>sk_snark_dmg_bite1-3</code></td><td>10</td><td>10</td><td>10</td></tr>\n<tr><td></td><td>Pop</td><td><code>sk_snark_dmg_pop1-3</code></td><td>5</td><td>5</td><td>5</td></tr>\n<tr><td>Zombie</td><td>Health</td><td><code>sk_zombie_health1-3</code></td><td>50</td><td>50</td><td>100</td></tr>\n<tr><td></td><td>One-claw slash</td><td><code>sk_zombie_dmg_one_slash1-3</code></td><td>10</td><td>20</td><td>20</td></tr>\n<tr><td></td><td>Two-claw slash</td><td><code>sk_zombie_dmg_both_slash1-3</code></td><td>25</td><td>40</td><td>40</td></tr>\n<tr><td>Turrets</td><td>Turret health</td><td><code>sk_turret_health1-3</code></td><td>50</td><td>50</td><td>60</td></tr>\n<tr><td></td><td>Mini turret health</td><td><code>sk_miniturret_health1-3</code></td><td>40</td><td>40</td><td>50</td></tr>\n<tr><td></td><td>Sentry health</td><td><code>sk_sentry_health1-3</code></td><td>40</td><td>40</td><td>50</td></tr>\n<tr><td>Panthereye (Cold Ice)</td><td>Health</td><td><code>sk_panther_health1-3</code></td><td>150</td><td>150</td><td>150</td></tr>\n<tr><td></td><td>Slash</td><td><code>sk_panther_slash1-3</code></td><td>90</td><td>90</td><td>90</td></tr>\n<tr><td>Chumtoad (Cold Ice)</td><td>Health</td><td><code>sk_chumtoad_health1-3</code></td><td>2</td><td>2</td><td>2</td></tr>\n<tr><td></td><td>Bite</td><td><code>sk_chumtoad_dmg_bite1-3</code></td><td>10</td><td>10</td><td>10</td></tr>\n<tr><td></td><td>Pop</td><td><code>sk_chumtoad_dmg_pop1-3</code></td><td>5</td><td>5</td><td>5</td></tr>\n<tr><td>Monster bullets</td><td>12mm</td><td><code>sk_12mm_bullet1-3</code></td><td>8</td><td>10</td><td>10</td></tr>\n<tr><td></td><td>9mm AR (grunt MP5)</td><td><code>sk_9mmAR_bullet1-3</code></td><td>3</td><td>4</td><td>5</td></tr>\n<tr><td></td><td>9mm</td><td><code>sk_9mm_bullet1-3</code></td><td>5</td><td>5</td><td>8</td></tr>\n</tbody></table>\n<p>Gonarch's health is <code>sk_bigmomma_health_factor</code> times the health set in the map. The human grunt's grenade speed is how hard it throws its grenades.</p>\n<h3 id=\"items\">Health, armour and chargers</h3>\n<table class=\"cmds\"><thead><tr><th>Item</th><th>Cvar</th><th>Easy</th><th>Medium</th><th>Hard</th></tr></thead><tbody>\n<tr><td>HEV charger</td><td><code>sk_suitcharger</code></td><td>30</td><td>30</td><td>30</td></tr>\n<tr><td>Battery</td><td><code>sk_battery</code></td><td>15</td><td>15</td><td>10</td></tr>\n<tr><td>Health charger</td><td><code>sk_healthcharger</code></td><td>50</td><td>40</td><td>25</td></tr>\n<tr><td>Health kit</td><td><code>sk_healthkit</code></td><td>15</td><td>15</td><td>10</td></tr>\n</tbody></table>\n<h3 id=\"hitgroups\">Hit group multipliers</h3>\n<p>Head hits do 3 times the damage on monsters (<code>sk_monster_head</code>) and on players (<code>sk_player_head</code>); chest, stomach, arms and legs do 1 times, on every level.</p>\n<h3 id=\"player-weapons\">Player weapon values</h3>\n<p>The same on Easy, Medium and Hard. The weapon pages explain how each value is used; see <a href=\"#/p/weapon-list-all\">All weapons</a>.</p>\n<table class=\"cmds\"><thead><tr><th>Attack</th><th>Cvar</th><th>Damage</th></tr></thead><tbody>\n<tr><td>Crowbar</td><td><code>sk_plr_crowbar</code></td><td>25</td></tr>\n<tr><td>Fists</td><td><code>sk_plr_fists</code></td><td>20</td></tr>\n<tr><td>Kick</td><td><code>sk_plr_kick</code></td><td>20</td></tr>\n<tr><td>Shoryuken</td><td><code>sk_plr_shoryuken</code></td><td>100</td></tr>\n<tr><td>Knife</td><td><code>sk_plr_knife</code></td><td>35</td></tr>\n<tr><td>Thrown knife</td><td><code>sk_plr_flyingknife</code></td><td>100</td></tr>\n<tr><td>Thrown crowbar</td><td><code>sk_plr_flyingcrowbar</code></td><td>80</td></tr>\n<tr><td>Wrench</td><td><code>sk_plr_wrench</code></td><td>40</td></tr>\n<tr><td>Thrown wrench</td><td><code>sk_plr_flyingwrench</code></td><td>120</td></tr>\n<tr><td>Chainsaw</td><td><code>sk_plr_chainsaw</code></td><td>150</td></tr>\n<tr><td>9mm bullet</td><td><code>sk_plr_9mm_bullet</code></td><td>12</td></tr>\n<tr><td>.357 bullet</td><td><code>sk_plr_357_bullet</code></td><td>40</td></tr>\n<tr><td>Sniper rifle bullet</td><td><code>sk_plr_sniper_rifle_bullet</code></td><td>100</td></tr>\n<tr><td>MP5 bullet</td><td><code>sk_plr_9mmAR_bullet</code></td><td>12</td></tr>\n<tr><td>MP5 grenade</td><td><code>sk_plr_9mmAR_grenade</code></td><td>100</td></tr>\n<tr><td>Buckshot</td><td><code>sk_plr_buckshot</code></td><td>20</td></tr>\n<tr><td>Explosive buckshot</td><td><code>sk_plr_expbuckshot</code></td><td>30</td></tr>\n<tr><td>Crossbow bolt (players)</td><td><code>sk_plr_xbow_bolt_client</code></td><td>30</td></tr>\n<tr><td>Crossbow bolt (monsters)</td><td><code>sk_plr_xbow_bolt_monster</code></td><td>50</td></tr>\n<tr><td>RPG rocket</td><td><code>sk_plr_rpg</code></td><td>120</td></tr>\n<tr><td>Gauss</td><td><code>sk_plr_gauss</code></td><td>20</td></tr>\n<tr><td>Egon narrow / wide</td><td><code>sk_plr_egon_narrow</code>, <code>sk_plr_egon_wide</code></td><td>10 / 20</td></tr>\n<tr><td>Hand grenade</td><td><code>sk_plr_hand_grenade</code></td><td>100</td></tr>\n<tr><td>Satchel</td><td><code>sk_plr_satchel</code></td><td>120</td></tr>\n<tr><td>Tripmine</td><td><code>sk_plr_tripmine</code></td><td>150</td></tr>\n<tr><td>Vest</td><td><code>sk_plr_vest</code></td><td>200</td></tr>\n<tr><td>Cluster grenade</td><td><code>sk_plr_cgrenade</code></td><td>100</td></tr>\n<tr><td>Railgun</td><td><code>sk_plr_railgun</code></td><td>100</td></tr>\n<tr><td>Flak</td><td><code>sk_plr_flak</code></td><td>50</td></tr>\n<tr><td>Flak bomb</td><td><code>sk_plr_flakbomb</code></td><td>100</td></tr>\n<tr><td>Snowball</td><td><code>sk_plr_snowball</code></td><td>20</td></tr>\n<tr><td>Nuke</td><td><code>sk_plr_nuke</code></td><td>250</td></tr>\n<tr><td>Plasma</td><td><code>sk_plr_plasma</code></td><td>25</td></tr>\n<tr><td>Gravity gun</td><td><code>sk_plr_gravitygun</code></td><td>20</td></tr>\n<tr><td>Flamethrower</td><td><code>sk_plr_flamethrower</code></td><td>30</td></tr>\n<tr><td>Knife snipe</td><td><code>sk_plr_knifesnipe</code></td><td>120</td></tr>\n<tr><td>Hivehand hornet</td><td><code>sk_hornet_dmg</code></td><td>10</td></tr>\n</tbody></table>\n<p><code>sk_plr_hook</code> and <code>sk_plr_hookspeed</code> (the grappling hook) are in the file too but unused in single player, where the hook is off.</p>\n<div class=\"note\">The file starts with \"DON'T MESS WITH THIS.\" You can, but changes affect multiplayer too, because both games read the same <code>ice_v1_3/skill.cfg</code>. To change single player only, copy the file into <code>ice_v1_3_sp</code> and edit the copy.</div>",
+   "entries": [
+    {
+     "anchor": "changing",
+     "name": "Changing the skill level",
+     "summary": "skill 1-3; read at the next map load.",
+     "keywords": [
+      "skill",
+      "console"
+     ]
+    },
+    {
+     "anchor": "what-changes",
+     "name": "What Cold Ice changed in skill.cfg",
+     "summary": "Monster values are Half-Life's; player weapons are stronger and equal on all levels.",
+     "keywords": [
+      "changes",
+      "valve"
+     ]
+    },
+    {
+     "anchor": "monsters",
+     "name": "Monster health and damage by skill",
+     "summary": "Table of every monster value for Easy, Medium and Hard.",
+     "keywords": [
+      "monster health",
+      "monster damage"
+     ]
+    },
+    {
+     "anchor": "items",
+     "name": "Health kits, batteries and chargers by skill",
+     "summary": "sk_healthkit, sk_battery, sk_healthcharger, sk_suitcharger.",
+     "keywords": [
+      "healthkit",
+      "battery",
+      "charger"
+     ]
+    },
+    {
+     "anchor": "hitgroups",
+     "name": "Hit group damage multipliers",
+     "summary": "Head x3, other body parts x1.",
+     "keywords": [
+      "headshot",
+      "sk_monster_head",
+      "sk_player_head"
+     ]
+    },
+    {
+     "anchor": "player-weapons",
+     "name": "Player weapon damage values",
+     "summary": "All sk_plr_ values from skill.cfg.",
+     "keywords": [
+      "sk_plr",
+      "weapon damage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-training-maps",
+   "title": "Training maps and the Hazard Course",
+   "category": "Single Player",
+   "section": "Maps and modding",
+   "order": 250,
+   "summary": "What the maps training and training2 in the main folder are (Cold Ice deathmatch maps, not a tutorial), and how the Hazard Course (t0a0) is reached in single player.",
+   "keywords": [
+    "training",
+    "training2",
+    "hazard course",
+    "t0a0",
+    "trainmap",
+    "tutorial",
+    "surreal",
+    "b1rd",
+    "deathmatch map",
+    "gameinfo.txt",
+    "startmap",
+    "c0a0",
+    "practice",
+    "training map"
+   ],
+   "html": "<p>Despite their names, the maps <code>training</code> and <code>training2</code> in <code>ice_v1_3/maps</code> are not a tutorial. They are Cold Ice deathmatch arenas. Half-Life's real training level, the Hazard Course, is <code>t0a0</code> from the <code>valve</code> folder.</p>\n<h3 id=\"training\">training</h3>\n<table class=\"facts\">\n<tr><th>Map file</th><td><code>maps/training.bsp</code></td></tr>\n<tr><th>Description</th><td>\"where it all began, by Surreal\"</td></tr>\n<tr><th>Title</th><td>Training</td></tr>\n<tr><th>Map cycle size</th><td>small</td></tr>\n<tr><th>Spawn points</th><td>24 <code>info_player_deathmatch</code>, 1 <code>info_player_start</code></td></tr>\n<tr><th>Inside</th><td>Half-Life weapons and ammo (MP5, shotgun, crossbow, .357, RPG, gauss, egon, hivehand, satchels, tripmines, snarks, grenades), a long jump module, health and HEV chargers, ladders and 26 breakables</td></tr>\n</table>\n<h3 id=\"training2\">training2</h3>\n<table class=\"facts\">\n<tr><th>Map file</th><td><code>maps/training2.bsp</code></td></tr>\n<tr><th>Description</th><td>\"original by Surreal, updates by b1rd\"</td></tr>\n<tr><th>Title</th><td>Training 2</td></tr>\n<tr><th>Map cycle size</th><td>medium</td></tr>\n<tr><th>Spawn points</th><td>26 <code>info_player_deathmatch</code>, 1 <code>info_player_start</code></td></tr>\n<tr><th>Inside</th><td>Half-Life weapons and ammo, health kits, batteries, water, a push trigger and a hurt trigger</td></tr>\n</table>\n<p>Both are in the multiplayer map cycle; see <a href=\"#/p/maps-list\">All maps</a>.</p>\n<h3 id=\"in-single-player\">Playing them in single player</h3>\n<p>Both maps have an <code>info_player_start</code>, so the single-player game can load them through the fallback folder:</p>\n<pre>map training</pre>\n<p>There are no monsters, so they make a quiet shooting range for trying weapons and mutators. Because they also have deathmatch spawn points, the instant mutator <em>insurrection</em> (<code>sv_addinstantmutator 16</code>) works on them and sends a squad of human grunts after you, which it cannot do in the campaign.</p>\n<h3 id=\"hazard-course\">The Hazard Course</h3>\n<p>The chapter window's TRAINING entry (\"Hazard Course\") runs <code>map t0a0.bsp</code>, Half-Life's own training level. You can also type <code>map t0a0</code>. You get your fists there like on any other fresh start.</p>\n<h3 id=\"trainmap\">trainmap and startmap</h3>\n<p>The main folder's <code>gameinfo.txt</code> (read by engines such as Xash3D) names <code>startmap \"c0a0\"</code> and <code>trainmap \"t0a0\"</code>, Half-Life's usual first map and training map. The single-player folder's <code>liblist.gam</code> has neither key; Cold Ice's chapter window has these maps written into its code instead.</p>",
+   "entries": [
+    {
+     "anchor": "training",
+     "name": "Map: training",
+     "summary": "Cold Ice deathmatch map by Surreal, small.",
+     "keywords": [
+      "training",
+      "surreal"
+     ]
+    },
+    {
+     "anchor": "training2",
+     "name": "Map: training2",
+     "summary": "Updated version by b1rd, medium.",
+     "keywords": [
+      "training2",
+      "b1rd"
+     ]
+    },
+    {
+     "anchor": "in-single-player",
+     "name": "Playing training maps in single player",
+     "summary": "map training; insurrection works there.",
+     "keywords": [
+      "map training",
+      "insurrection",
+      "shooting range"
+     ]
+    },
+    {
+     "anchor": "hazard-course",
+     "name": "Hazard Course (t0a0)",
+     "summary": "Half-Life's training level, the chapter window's TRAINING entry.",
+     "keywords": [
+      "hazard course",
+      "t0a0"
+     ]
+    },
+    {
+     "anchor": "trainmap",
+     "name": "trainmap and startmap",
+     "summary": "gameinfo.txt keys; not in the single-player liblist.gam.",
+     "keywords": [
+      "trainmap",
+      "startmap",
+      "gameinfo.txt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sp-modding",
+   "title": "Modding the single-player game",
+   "category": "Single Player",
+   "section": "Maps and modding",
+   "order": 260,
+   "summary": "For modders: where single player lives in the SDK (CHalfLifeRules, MutatorAllowed, save tables, the ImGui chapter window), and the rules for keeping single player working.",
+   "keywords": [
+    "modding",
+    "sdk",
+    "source",
+    "chalfliferules",
+    "singleplay_gamerules.cpp",
+    "mutatorallowed",
+    "imgui_manager.cpp",
+    "cimguimanager",
+    "chapter window code",
+    "m_playersavedata",
+    "m_savedata",
+    "export",
+    "ismultiplayer",
+    "bismultiplayer",
+    "deathmatch",
+    "startspot",
+    "add chapter",
+    "save restore",
+    "instant mutator gate",
+    "grappling_hook"
+   ],
+   "html": "<p>The single-player game is the same SDK as multiplayer (<code>dlls/</code> built as <code>ice.dll</code>/<code>ice.so</code>; the client from <code>cl_dll/</code> is shared through the fallback folder). This page points to the code that matters only in single player.</p>\n<h3 id=\"rules-code\">CHalfLifeRules</h3>\n<p><code>dlls/singleplay_gamerules.cpp</code>, declared in <code>dlls/gamerules.h</code>. Compared with Valve's SDK 2.3 it adds:</p>\n<ul>\n<li><code>Think</code> calls <code>MutatorsThink</code>; <code>PlayerThink</code> calls <code>UpdateMutatorMessage</code>.</li>\n<li><code>PlayerSpawn</code> gives <code>weapon_fists</code>, fixes the <code>c1a2</code> elevator (fires <code>elestartmm</code>) and calls <code>SpawnMutators</code>.</li>\n<li><code>InitHUD</code> sends an empty <code>gmsgObjective</code>.</li>\n<li><code>MonsterKilled</code> implements <em>notthebees</em> and <em>volatile</em>.</li>\n<li>Cold Ice virtuals: <code>IsRoundBased</code>, <code>AllowMeleeDrop</code>, <code>WeaponMultipler</code>, <code>AllowRuneSpawn</code> (FALSE), <code>IsAllowedSingleWeapon</code> (TRUE), <code>IsAllowedToDropWeapon</code> (FALSE), <code>IsAllowedToHolsterWeapon</code> (<code>mp_holsterweapons</code>), <code>AllowGrapplingHook</code> (FALSE), <code>IsArmoredMan</code> (FALSE), <code>MutatorAllowed</code>, <code>UpdateGameMode</code> (empty).</li>\n</ul>\n<h3 id=\"mutator-filter\">MutatorAllowed</h3>\n<p>Single player's filter refuses only <em>maxpack</em>:</p>\n<pre>BOOL CHalfLifeRules::MutatorAllowed(const char *mutator)\n{\n\tif (strstr(mutator, g_szMutators[MUTATOR_MAXPACK - 1]) || atoi(mutator) == MUTATOR_MAXPACK)\n\t\treturn FALSE;\n\treturn TRUE;\n}</pre>\n<p>The developer rules (<code>.github/copilot-instructions.md</code>) require that every new mutator, timed or instant, comes with a review of every filter, <code>CHalfLifeRules::MutatorAllowed</code> included. Monster-only mutators are refused in <code>CHalfLifeMultiplay::MutatorAllowed</code> except in Horde, so single player gets them by default. Instant mutators have no filter: gate them inside the instant, as <em>allguns</em> does with <code>IsMultiplayer()</code> in <code>CGameRules::AddInstantMutator</code>.</p>\n<h3 id=\"sp-checks\">Telling single player apart</h3>\n<ul>\n<li>Server: <code>g_pGameRules-&gt;IsMultiplayer()</code> (FALSE in single player), <code>IsDeathmatch()</code>, or <code>gpGlobals-&gt;deathmatch</code>.</li>\n<li>Shared weapon code: <code>bIsMultiplayer()</code> in the client build.</li>\n<li>Client only: <code>gEngfuncs.GetMaxClients() &gt; 1</code>, or the game folder name (the chapter window checks for <code>_sp</code>).</li>\n</ul>\n<h3 id=\"save-code\">Save and restore</h3>\n<p>Player fields saved by Cold Ice are listed in <code>CBasePlayer::m_playerSaveData</code> (<code>dlls/player.cpp</code>): <code>m_bHolstered</code>, <code>m_iHolsteredId</code>, <code>m_flHolsterProvokeTime</code> and <code>m_iWeapons2</code> on top of Valve's. <code>CBaseMonster::m_SaveData</code> (<code>dlls/monsters.cpp</code>) adds <code>m_fBurnTime</code>, the freeze fields, <code>m_flNextEnemyRocket</code>, <code>m_fFastAnimation</code> and <code>m_flFastAnimFramerate</code>. Anything else a new feature stores on an entity is lost on save, load and level change unless you add a <code>DEFINE_FIELD</code>. A function used as a think, touch or use callback should be marked <code>EXPORT</code> so the engine can write its name into the save.</p>\n<p>Game rules are not saved: they are rebuilt by <code>InstallGameRules</code> on every map load, which is why mutators end at level changes.</p>\n<h3 id=\"startspot\">The startspot mirror</h3>\n<p><code>MutatorsThink</code> writes the running mutator ids into <code>gpGlobals-&gt;startspot</code> (for example <code>\"15;100;\"</code>, <code>dlls/gamerules.cpp</code>) so the client and Grave Bot can read them. In single player <code>EntSelectSpawnPoint</code> (<code>dlls/player.cpp</code>) treats a non-empty <code>startspot</code> as the targetname of the spawn point, finds none and returns the world entity, so a spawn while mutators run (or the end of the <em>noclip</em> mutator, which calls it) puts the player at the map origin. A fix would keep the mirror out of <code>startspot</code> in single player, or make <code>EntSelectSpawnPoint</code> fall back to <code>info_player_start</code>.</p>\n<h3 id=\"chapter-code\">The chapter window code</h3>\n<p><code>cl_dll/imgui_manager.cpp</code>, class <code>CImguiManager</code> (<code>cl_dll/hud.h</code>), Windows only (<code>#ifdef _WIN32</code>). <code>Init</code> is called from <code>CHud::Init</code>; it returns at once unless the game folder contains <code>_sp</code>, registers <code>imgui_chapter</code>, loads the font and pictures named in <code>chapter.cfg</code> and patches Half-Life's <code>hw.dll</code> drawing call to draw ImGui (<code>ClientImGui_HWHook</code>).</p>\n<ul>\n<li><code>LoadChapterConfig(key)</code> returns the token after a key, <code>LoadChapterName(key)</code> the one after that.</li>\n<li><code>DrawFirstPage</code> ... <code>DrawSeventhPage</code> draw three entries each; the map for each entry is a hard-coded <code>\"map xxx.bsp\"</code> string.</li>\n<li><code>DrawChapter</code> draws the window, the page buttons (<code>page</code> 0-6), the skill boxes and Start/Cancel.</li>\n</ul>\n<p>To add a chapter you need a new <code>thumbnailN</code> texture and <code>PRECACHE_IMAGE</code> line, an entry in a page function (or a new page and a higher <code>page &lt; 6</code> limit) and a line in <code>chapter.cfg</code>. ImGui and stb live in <code>external/imgui</code> and <code>external/stb</code> (git submodules).</p>\n<h3 id=\"build-hook\">The grappling hook define</h3>\n<p>The off-hand hook code is compiled only with <code>GRAPPLING_HOOK</code>. The Linux makefiles define it; the Visual Studio project passes the MSBuild property <code>$(GrapplingHook)</code>, which the repository itself does not set. Single player turns the hook off in <code>CHalfLifeRules::AllowGrapplingHook</code> either way.</p>",
+   "entries": [
+    {
+     "anchor": "rules-code",
+     "name": "CHalfLifeRules source",
+     "summary": "What singleplay_gamerules.cpp adds to Valve's SDK 2.3.",
+     "keywords": [
+      "singleplay_gamerules.cpp",
+      "source"
+     ]
+    },
+    {
+     "anchor": "mutator-filter",
+     "name": "CHalfLifeRules::MutatorAllowed",
+     "summary": "Single player blocks only maxpack; review rules for new mutators.",
+     "keywords": [
+      "mutatorallowed",
+      "filter"
+     ]
+    },
+    {
+     "anchor": "sp-checks",
+     "name": "Detecting single player in code",
+     "summary": "IsMultiplayer, bIsMultiplayer, deathmatch, GetMaxClients.",
+     "keywords": [
+      "ismultiplayer",
+      "bismultiplayer"
+     ]
+    },
+    {
+     "anchor": "save-code",
+     "name": "Save tables (m_playerSaveData, m_SaveData)",
+     "summary": "Cold Ice fields saved for players and monsters; EXPORT callbacks.",
+     "keywords": [
+      "m_playersavedata",
+      "define_field",
+      "export"
+     ]
+    },
+    {
+     "anchor": "startspot",
+     "name": "gpGlobals->startspot mutator mirror",
+     "summary": "Mutator ids in startspot make single-player spawn lookups land at the map origin.",
+     "keywords": [
+      "startspot",
+      "entselectspawnpoint"
+     ]
+    },
+    {
+     "anchor": "chapter-code",
+     "name": "Chapter window code (imgui_manager.cpp)",
+     "summary": "CImguiManager, page functions and how to add a chapter.",
+     "keywords": [
+      "imgui_manager.cpp",
+      "cimguimanager",
+      "add chapter"
+     ]
+    },
+    {
+     "anchor": "build-hook",
+     "name": "GRAPPLING_HOOK build define",
+     "summary": "Defined in the Linux makefiles; $(GrapplingHook) in the VS project.",
+     "keywords": [
+      "grappling_hook",
+      "build"
+     ]
+    }
+   ]
+  }
+ ]
+}

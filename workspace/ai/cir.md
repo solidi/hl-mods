@@ -7,6 +7,7 @@ This is the top-level entry point for any work in this repository. Every other c
 - **Engine**: GoldSrc (Half-Life 1 SDK), MSVC 2019 on Windows, gcc on Linux.
 - **Build**: `workspace/Build-Windows.ps1 -ConfigFile steam` (also `-ConfigFile <other>`). Linux via `workspace/build-linux.sh` and the `workspace/docker/` images. Output DLLs land under `redist/dlls/` and `redist/cl_dlls/`.
 - **Run**: `workspace/Start-Windows.ps1 -ConfigFile steam -map <name>`.
+- **Manual**: `workspace/redist/manual/cir_manual.html`, generated and gitignored, built from `workspace/manual/` by every package build (see [manual.md](manual.md)); check locally with `Build-Manual` from `workspace/powershell/Test-Manual.psm1` (PowerShell 7, no Python).
 - **Source layout**:
   - `workspace/src/dlls/` — server DLL (`hl.dll`).
   - `workspace/src/cl_dll/` — client DLL (`client.dll`).
@@ -154,6 +155,7 @@ Most features cut across both halves via a registered user-message; if you are t
 ## Spoke Index
 
 ### Cross-cutting (server + client together)
+- [manual.md](manual.md) — the shipped game manual (`redist/manual/cir_manual.html`, built from `workspace/manual/source/parts/*.json`). **Any player-, host-, mapper- or modder-visible change updates the matching manual page in the same change, like `readme.txt`**; the doc maps each system to its part file. The HTML is gitignored; every package build makes it (`Build-Manual`).
 - [pm_shared_system.md](pm_shared_system.md) — shared movement/prediction runtime (`pm_shared.c`), including spectator/audio safeguards.
 - [voting_system.md](voting_system.md) — gameplay / mutator / map vote sequence; conventions every vote panel must follow.
 - [game_options_system.md](game_options_system.md) — fourth vote phase; server-defined dynamic cvar items from `gameoptions.txt`.

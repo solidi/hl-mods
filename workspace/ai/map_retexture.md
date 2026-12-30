@@ -33,6 +33,7 @@ steps. Details are in §2; `<m>` is the map name.
 | 11 | Overview | `add-ons/<m>/redist/overviews/<m>.bmp` + `.txt` | shows in the in-game overview/radar |
 | 12 | Description (optional) | `add-ons/<m>/maps/<m>/<m>.txt` | maintainer's call |
 | 13 | Build registration | `Build-Maps.ps1`, `manifest`, add-on workflow arrays | release packaging finds every file |
+| 13a | Game manual | a `map-<m>` page and a `maps-list` row in `workspace/manual/source/parts/maps.json` (spawns, modes, entities, History bullet), then `Build-Manual` ([manual.md](manual.md)) | `Test-Manual` passes |
 | 14 | In-game review | log entry in §9 / §10 | maintainer approves |
 
 ## 1. Style target (from the maintainer)

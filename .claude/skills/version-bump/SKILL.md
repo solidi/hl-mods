@@ -5,7 +5,8 @@ description: >-
   one pass: move the finished readme features to changelog.txt, roll over the
   roadmap, rename the game folder (ice_vX_Y) everywhere (liblist/gameinfo,
   scripts, workflows, manifests, language resource files, MOTD and welcome
-  text, docs), validate, build and commit on a branch, then delete the old
+  text, docs), bump the game manual (version, folder names, changelog
+  citations, rebuild), validate, build and commit on a branch, then delete the old
   version's ice_vX_Y* folders from the Half-Life install. Parent repo only:
   the submodules need no change.
 ---

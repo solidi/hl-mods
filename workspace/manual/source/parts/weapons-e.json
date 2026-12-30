@@ -1,0 +1,1212 @@
+{
+ "part": "weapons-e",
+ "pages": [
+  {
+   "id": "weapon-snowball",
+   "title": "Snowball",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 600,
+   "summary": "The signature throwable: 20-damage (250 in Snowball Fight) homing snowballs, quick or charged throws, and RELOAD makes new ones.",
+   "keywords": [
+    "snowball",
+    "snowballs",
+    "weapon_snowball",
+    "flying_snowball",
+    "snow ball",
+    "snowbal",
+    "throw",
+    "charged throw",
+    "make snowball",
+    "snowball fight",
+    "snowball mode",
+    "snowballs mutator",
+    "sk_plr_snowball",
+    "homing",
+    "slot 5",
+    "WEAPON_SNOWBALL",
+    "CSnowball",
+    "snowball launcher"
+   ],
+   "icon": "weapon_snowball",
+   "html": "<p>The snowball is Cold Ice's signature throwable: a slow, arcing, slightly homing ball of snow that you can always make more of. In normal play it is a light weapon (20 damage), but in <a href=\"#/p/mode-snowball\">Snowball Fight</a> every snowball is a one-hit kill. It sits first in HUD slot 5 and is the weapon you start with in Snowball Fight.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_snowball</code> (projectile <code>flying_snowball</code>)</td></tr><tr><th>Class / source</th><td><code>CSnowball</code>, <code>dlls/snowball.cpp</code>; projectile <code>CFlyingSnowball</code>, <code>dlls/flying_snowball.cpp</code></td></tr><tr><th>Display name</th><td>Snowball (menu string <code>#Ice_Snowball</code>, short scoreboard name \"Snowballs\")</td></tr><tr><th>Weapon id</th><td><code>WEAPON_SNOWBALL</code> = 30</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 0 (first in the bucket)</td></tr><tr><th>Ammo</th><td>\"Snowball\" &mdash; max carry 20 (<code>SNOWBALL_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>10 (<code>SNOWBALL_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per throw</th><td>1</td></tr><tr><th>Damage</th><td>20 per hit (<code>sk_plr_snowball</code>), <code>DMG_NEVERGIB</code>; 250 in Snowball Fight; 900 under goldenguns</td></tr><tr><th>Primary</th><td>quick throw at 1200 units/s, released 0.5 s after the click; next throw after 0.75 s</td></tr><tr><th>Secondary</th><td>charged throw: 500 + 750 &times; seconds held units/s, 875 minimum, 2000 maximum (reached after 2 s)</td></tr><tr><th>Reload</th><td>make one new snowball (1 s per ball) up to 20</td></tr><tr><th>Flight</th><td>gravity 0.1, gentle homing toward a player in front of you; charged balls expire after 8 s</td></tr><tr><th>Flags</th><td>select on empty, limit in world, exhaustible, no auto-switch when empty, single hand</td></tr><tr><th>Auto-switch weight</th><td>10</td></tr><tr><th>Dual version</th><td>none (<code>impulse 205</code> does nothing)</td></tr></table><h3 id=\"primary\">Primary fire: quick throw</h3><p>Click <kbd>ATTACK</kbd> and your hand winds up (the <code>pinpull</code> animation); half a second later the ball leaves your hand at 1200 units/s with a short white trail. You can throw again 0.75 s after the click, so the sustained rate is about 1.3 snowballs per second. The aim uses 5&deg; of auto-aim. If you have no snowballs, <kbd>ATTACK</kbd> starts making one (see Reload). Snowballs cannot be thrown while your head is under water.</p><h3 id=\"secondary\">Secondary fire: charged throw</h3><p>Press and hold <kbd>ATTACK2</kbd>: the wind-up plays and the throw happens when you let go. The speed is 500 units/s plus 750 for every second you held the button, capped at 2000 units/s after two seconds; your own running speed is added. Because the weapon only throws once the wind-up has played for 0.5 s, a quick tap still comes out at about 875 units/s. Speeds of 1000 and more play the hard-throw animation. After a charged throw you wait 0.5 s. The snowball cannot be holstered while you are holding a charge.</p><h3 id=\"reload\">Reload: making snowballs</h3><p><kbd>RELOAD</kbd> scoops up fresh snow: the hand goes down (0.5 s) and comes back up (0.5 s) holding one new snowball, so holding the key gives you one ball per second until you carry 20. It does nothing while a throw is charged or when you are full. With zero snowballs the weapon starts reloading by itself when idle or when you press either attack, which is why the snowball never really runs out (the crosshair ammo warning only tells you to reload at 2 or fewer). The ProTip on first draw says \"Use RELOAD to make a new snowball\" (<code>CI_Tip_SNOWBALL_TIP</code>).</p><h3 id=\"homing\">Flight and homing</h3><p>A thrown <code>flying_snowball</code> has gravity 0.1 (it drops only a little), is point-sized and is removed when it touches anything. Every 0.02 s it may bend toward one target: the nearest living player (never the thrower) within 2400 units who is in front of the ball (within 60&deg; of its flight direction), within about 37&deg; of where you are looking, and in clear view. The bend is small (at most 8% per step), only sideways (never up or down), always turns the same way, and stops as soon as a wall blocks the view. It helps a ball that was nearly on target; it will not turn corners. Snowballs fired by the charged throw, the snowball launcher and the <a data-search=\"snowballs\"><code>snowballs</code></a> mutator expire after 8 seconds.</p><h3 id=\"damage\">Damage and impact</h3><p>A hit does 20 damage (<code>sk_plr_snowball</code>) that never gibs, credited to the thrower. Hitting a player plays <code>snowball_hitbod.wav</code>, anything else <code>snowball_miss.wav</code>; both show the <code>sprites/snowballhit.spr</code> puff and a snowball decal. You cannot hit yourself. Kills show the <code>d_flying_snowball</code> death icon. Under the <a data-search=\"chumxplode\"><code>chumxplode</code></a> mutator every snowball impact releases a killer chumtoad owned by the thrower.</p><h3 id=\"snowball-fight\">In Snowball Fight</h3><p><a href=\"#/p/mode-snowball\">Snowball Fight</a> (<code>mp_gamemode snowball</code>) is built around this weapon:</p><ul><li>Snowball damage is raised to <strong>250</strong> (<code>CHalfLifeMultiplay::RefreshSkillData</code>), so any hit kills.</li><li>You spawn with the fists, the <a href=\"#/p/weapon-vice\">Vice</a> and the snowball (unless the map has a <code>game_player_equip</code> or <a data-search=\"mp_startwithall\"><code>mp_startwithall</code></a> is on).</li><li>You may only hold the fists, snowball, Vice and <a href=\"#/p/weapon-glauncher\">grenade launcher</a>. Every other weapon or ammo entity on the map is replaced on spawn by a <code>weapon_snowball</code> (or, one time in nine, an ammo rune), and respawning weapons do the same.</li><li>The ammo rune becomes the \"snowball launcher\": it gives a grenade launcher that fires flying snowballs at 1500 units/s every 0.3 s (also under the snowballs mutator). Those snowballs also do the 250 damage.</li><li>Dead players drop nothing, and you cannot drop or throw (<code>impulse 216</code>) weapons.</li><li>The firestarter, vested and several other weapon-giving mutators are filtered out of this mode.</li></ul><div class=\"note\">Snowball Fight's description in <code>server_commands.txt</code> promises that you can \"trade in snowballs for offhand grenades\". The v1.3 code has no such trade: the off-hand grenade (<code>impulse 209</code>) only uses \"Hand Grenade\" ammo, which you cannot get in this mode.</div><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"snowballs\"><code>snowballs</code></a> (v1.3 index 113): every attack with any weapon has a 1-in-11 chance of also throwing a free snowball (1500 units/s, 5&deg; auto-aim, no ammo used, at most one every 0.75 s). It also turns the grenade launcher into the snowball launcher.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: snowball damage becomes 900 and the view model turns gold.</li><li><a data-search=\"chumxplode\"><code>chumxplode</code></a>: a chumtoad pops out of every snowball impact.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: skips the snowball (one throw per click).</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"sildenafil\"><code>sildenafil</code></a> / <a data-search=\"slowweapons\"><code>slowweapons</code></a>: multiply the delays between throws and reloads (0.33 or 3; 6 for slowweapons in single player).</li><li><a data-search=\"pushy\"><code>pushy</code></a>: each throw shoves you backwards.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. There is no dual snowball; <code>impulse 205</code> does nothing.</p><h3 id=\"ironsight\">Iron sights</h3><p><code>v_snowball.mdl</code> carries the three attachments that <a href=\"#/p/iron-sights\">iron sights</a> need, so <code>+ironsight</code> moves it to an aiming pose; while you hold it the idle and fidget animations pause. Accuracy and throw speed do not change.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-snowball\"><td><code>sk_plr_snowball1</code>/<code>2</code>/<code>3</code></td><td>20 (skill.cfg)</td><td>number</td><td>Damage per snowball hit; the suffix follows <code>skill</code> (1&ndash;3). Registered with 0, so <code>skill.cfg</code> must be present. Overridden by Snowball Fight (250) and goldenguns (900).</td></tr><tr id=\"cvar-cl-announcehumor\"><td><code>cl_announcehumor</code></td><td>1</td><td>0/1</td><td>Plays the \"Snowball\" deploy cameo.</td></tr><tr id=\"cvar-mp-floatingweapons\"><td><code>mp_floatingweapons</code></td><td>1</td><td>0/1</td><td>World weapons float and spin like in Quake.</td></tr><tr id=\"cvar-sv-infiniteammo\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0/1/2</td><td>Infinite ammo keeps the snowball count at 20.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_snowball.mdl</code> (HD version in <code>ice_v1_3_hd</code>): idle, fidget, pinpull, throw1&ndash;3, holster, holster_noball, draw_lowkey, draw. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>World model: <code>models/w_weapons.mdl</code>, body 29 (<code>WEAPON_SNOWBALL - 1</code>); the flying ball uses the same body. Third-person: <code>models/p_weapons.mdl</code>, \"crowbar\" player animations.</li><li>The silent <code>draw_lowkey</code> animation is used when the game puts the weapon back in your hand after a taunt or an off-hand move.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>snowball_selected.wav</code> &mdash; deploy cameo \"Snowball\" (event 5005 in <code>draw</code>; also <code>sound/hev/snowball_selected.wav</code>). Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li><li><code>snowball_throw.wav</code> (pitch 94&ndash;109) when a ball leaves your hand; <code>snowball_hitbod.wav</code> on a player; <code>snowball_miss.wav</code> on anything else; <code>default_draw.wav</code> on draw.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_snowball.txt</code> (pak0): the 640 picture comes from <code>640hudof09.spr</code> / <code>640hudof10.spr</code> (selected) at 0,45 (170&times;45); the ammo icon is the same grenade icon as the hand grenade's (<code>640hud7</code> 48,96). The 320 entries reuse the hand grenade's pictures.</p><h3 id=\"bots\">Bots</h3><p>In Grave Bot's source (a separate repository) the snowball has priority 9 (lower is preferred; the vest is 1, the crowbar 10), is used from 50 to 750 units with primary fire 90% of the time, never under water, and the bot aims with a projectile speed of 500. Bots pick up <code>weapon_snowball</code> as its ammo.</p><h3 id=\"prediction\">Client prediction (modding)</h3><p><code>CSnowball</code> is one of the client-predicted weapons in <code>cl_dll/hl/hl_weapons.cpp</code> (<code>g_Snowball</code>). The quick throw is scheduled with a server think (<code>CSnowball::Throw</code>) and the ammo from Reload is only added on the server (<code>GiveAmmo</code> under <code>#ifndef CLIENT_DLL</code>). There are no events; animations come from <code>SendWeaponAnim</code>.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Quick throws are made with <code>Create(\"flying_snowball\")</code> and never get the 8-second lifetime that <code>CFlyingSnowball::Shoot</code> sets (<code>dlls/snowball.cpp</code> <code>Throw</code> vs <code>dlls/flying_snowball.cpp:57</code>); they still vanish on first contact.</li><li>The homing picks any living player except the thrower, teammates included (<code>CFlyingSnowball::AcquireTrackTarget</code>).</li><li>A comment in <code>CFlyingSnowball::Spawn</code> says the owner is cleared later so you can hit yourself; <code>pev-&gt;owner</code> is never cleared, so you cannot.</li><li><code>CBasePlayerWeapon::ThrowSnowball(TRUE)</code> would take \"Hand Grenade\" ammo (<code>dlls/weapons.cpp:3145</code>); it is only ever called with <code>FALSE</code> (by the snowballs mutator).</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Keep <kbd>RELOAD</kbd> tapped between fights; twenty balls take twenty seconds to make.</li><li>At long range use a full two-second charge: 2000 units/s plus a little homing makes most throws land.</li><li>In Snowball Fight a snowball kills, so strafe, slide and flip (<a href=\"#/p/acrobatics\">acrobatics</a>) to dodge, and grab the ammo rune for the launcher.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Snowball: key numbers",
+     "summary": "Ammo 20, damage 20 (250 in Snowball Fight), throw speeds, id 30.",
+     "keywords": [
+      "stats",
+      "damage"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Snowball: primary fire (quick throw)",
+     "summary": "1200 units/s throw after a 0.5 s wind-up, every 0.75 s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Snowball: secondary fire (charged throw)",
+     "summary": "Hold to charge from 875 up to 2000 units/s in 2 s.",
+     "keywords": [
+      "charge"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Snowball: reload makes snowballs",
+     "summary": "RELOAD scoops one new snowball per second up to 20.",
+     "keywords": [
+      "reload",
+      "make snowball"
+     ]
+    },
+    {
+     "anchor": "homing",
+     "name": "Snowball: homing and flight",
+     "summary": "Gravity 0.1 and a gentle sideways bend toward a visible player in front.",
+     "keywords": [
+      "tracking",
+      "aim assist"
+     ]
+    },
+    {
+     "anchor": "damage",
+     "name": "Snowball: damage and impact",
+     "summary": "20 damage, no gibs, chumxplode spawns chumtoads on impact."
+    },
+    {
+     "anchor": "snowball-fight",
+     "name": "Snowball in Snowball Fight",
+     "summary": "One-hit-kill snowballs, start loadout, map weapons turned into snowballs, launcher rune.",
+     "keywords": [
+      "snowball fight",
+      "mp_gamemode snowball"
+     ]
+    },
+    {
+     "anchor": "mutators",
+     "name": "Snowball: mutators",
+     "summary": "snowballs mutator free throws, goldenguns, chumxplode, triplebang, fast/slow weapons.",
+     "keywords": [
+      "snowballs mutator"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Snowball: throwing it away (impulse 216)",
+     "summary": "Thrown weapons explode for 100 after 2 s; no dual."
+    },
+    {
+     "anchor": "ironsight",
+     "name": "Snowball: iron sights",
+     "summary": "v_snowball.mdl has iron-sight attachments."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Snowball: cvars",
+     "summary": "sk_plr_snowball and related settings.",
+     "keywords": [
+      "sk_plr_snowball"
+     ]
+    },
+    {
+     "anchor": "cvar-sk-plr-snowball",
+     "name": "sk_plr_snowball",
+     "summary": "Snowball damage per hit (20)."
+    },
+    {
+     "anchor": "models",
+     "name": "Snowball: models and skins",
+     "summary": "v_snowball.mdl with 30 skins, w_weapons.mdl body 29.",
+     "keywords": [
+      "v_snowball.mdl"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Snowball: sounds",
+     "summary": "snowball_selected, throw, hitbod and miss sounds.",
+     "keywords": [
+      "snowball_selected.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Snowball: HUD list",
+     "summary": "weapon_snowball.txt pictures and ammo icon."
+    },
+    {
+     "anchor": "bots",
+     "name": "Snowball: bots",
+     "summary": "Grave Bot priority 9, 50-750 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Snowball: client prediction",
+     "summary": "Predicted weapon; quick throw is a server think."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Snowball: bugs and oddities",
+     "summary": "Quick throws lack the 8 s lifetime; homing targets teammates."
+    },
+    {
+     "anchor": "tips",
+     "name": "Snowball: tips",
+     "summary": "How to use snowballs well."
+    }
+   ]
+  },
+  {
+   "id": "weapon-handgrenade",
+   "title": "Hand grenades (Cluster Grenades)",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 610,
+   "summary": "The 6-pack: cluster, timed and freeze grenades from one weapon, contact detonation, cookable 6 s fuse, plus the off-hand grenade (impulse 209).",
+   "keywords": [
+    "hand grenade",
+    "handgrenade",
+    "grenade",
+    "grenades",
+    "weapon_handgrenade",
+    "cluster grenade",
+    "cluster grenades",
+    "6-pack",
+    "freeze grenade",
+    "freezegrenade",
+    "timed grenade",
+    "offhand grenade",
+    "off-hand grenade",
+    "impulse 209",
+    "throw grenade",
+    "cook grenade",
+    "sk_plr_hand_grenade",
+    "sk_plr_cgrenade",
+    "holy hand grenade",
+    "WEAPON_HANDGRENADE",
+    "CHandGrenade",
+    "nade",
+    "bomblets"
+   ],
+   "icon": "weapon_handgrenade",
+   "html": "<p>Cold Ice's hand grenades are the \"6-Pack Cluster Grenades\": three grenades in one weapon. Primary fire throws a cluster grenade that bursts into six bomblets, secondary throws a plain timed grenade and reload throws a freeze grenade. All three explode at once when they touch a living player or monster, and the fuse starts when you pull the pin, so you can cook them. The same ammo also feeds the off-hand grenade (<code>impulse 209</code>, <kbd>Q</kbd>).</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_handgrenade</code> (projectiles <code>grenade</code> and <code>freezegrenade</code>)</td></tr><tr><th>Class / source</th><td><code>CHandGrenade</code>, <code>dlls/handgrenade.cpp</code>; projectiles <code>CGrenade</code> / <code>CFreezeGrenade</code>, <code>dlls/ggrenade.cpp</code></td></tr><tr><th>Display name</th><td>6-Pack Cluster Grenades (menu <code>#Ice_ClusterGrenades</code> \"Cluster Grenades\")</td></tr><tr><th>Weapon id</th><td><code>WEAPON_HANDGRENADE</code> = 33</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 1</td></tr><tr><th>Ammo</th><td>\"Hand Grenade\" &mdash; max carry 20 (<code>HANDGRENADE_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>10 (<code>HANDGRENADE_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per throw</th><td>1 (any of the three types, and the off-hand grenade)</td></tr><tr><th>Cluster grenade (primary)</th><td>100 (<code>sk_plr_cgrenade</code>), radius 250, then 6 bomblets of 100 (<code>sk_plr_hand_grenade</code>) each</td></tr><tr><th>Timed grenade (secondary)</th><td>100 (<code>sk_plr_hand_grenade</code>), radius 250</td></tr><tr><th>Freeze grenade (reload)</th><td>12 freeze damage, radius 128, freezes for at least 3 s</td></tr><tr><th>Fuse</th><td>6 s counted from the pin pull; contact with a living target detonates at once</td></tr><tr><th>Throw speed</th><td>500&ndash;700 units/s (random) plus your own velocity, 10&deg; auto-aim</td></tr><tr><th>Rate</th><td>pin pull at least 0.5 s, then 0.5 s after each throw</td></tr><tr><th>Damage type</th><td>blast + burn (targets catch fire for 1&ndash;3 s); freeze grenade: blast + freeze</td></tr><tr><th>Flags</th><td>limit in world, exhaustible</td></tr><tr><th>Auto-switch weight</th><td>10</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"cooking\">Pulling the pin and cooking</h3><p>Every throw starts with the pin pull: pressing <kbd>ATTACK</kbd>, <kbd>ATTACK2</kbd> or <kbd>RELOAD</kbd> plays <code>pinpull</code> (with a small view kick) and starts the fuse. The grenade leaves your hand when you release the button, but not before the pin-pull animation has run for 0.5 s. Whatever the type, it explodes 6 seconds after the pin was pulled: hold it for 4 s and only 2 s remain after the throw; hold it for 6 s or more and it goes off in your hand. You cannot switch weapons while a grenade is primed. The throw speed is random between 500 and 700 units/s plus your movement, aimed with 10&deg; auto-aim, and you can throw again 0.5 s after release.</p><h3 id=\"primary\">Primary fire: cluster grenade</h3><p>The cluster grenade explodes for 100 damage (<code>sk_plr_cgrenade</code>) in a 250-unit radius and throws out six more grenades in random directions (random speed, up to several hundred units/s). Each bomblet is an ordinary timed grenade with a 0.5&ndash;2.5 s fuse that explodes for 100 (<code>sk_plr_hand_grenade</code>), radius 250. The bomblets do not have the contact trigger, so they bounce and scatter. In total one cluster can deal seven explosions, which is why it is the \"6-Pack\".</p><h3 id=\"secondary\">Secondary fire: timed grenade</h3><p>A single grenade that explodes for 100 damage (<code>sk_plr_hand_grenade</code>), radius 250, at the end of its fuse or when it hits a living target. Use it when you do not want bomblets bouncing back at you.</p><h3 id=\"reload\">Reload: freeze grenade</h3><p><kbd>RELOAD</kbd> throws a freeze grenade (<code>freezegrenade</code>, <code>CFreezeGrenade</code>) with the same pin pull and fuse rules. When it bursts it does 12 damage of the freeze type within 128 units (each such hit stacks 1.5 s of freeze and can shatter an already well-frozen target), then tops every target it can see within 128 units up to at least 3 s of freeze, the thrower included. Frozen targets are encased in a blue ice shell and flash blue; see the <a href=\"#/p/weapon-freezegun\">freeze gun</a> for the shared freeze and shatter rules. The burst plays <code>weapons/explode3.wav</code> and <code>snowball_hitbod.wav</code> with a light-blue ring. The first-draw ProTip says \"Use RELOAD button to throw a freeze grenade\".</p><h3 id=\"contact\">Contact detonation and bouncing</h3><p>All three hand-thrown types carry <code>SF_GRENADE_DETONATE_CONTACT_LIVING</code>: the moment one touches a living player or monster (other than you) it explodes with its own payload. Otherwise grenades bounce, roll and slow down; a grenade moving faster than 100 units/s does 1 point of club damage to what it hits (once per second). In water they slow down quickly.</p><h3 id=\"explosion\">Explosions</h3><p>Grenade explosions use the standard radius damage: full damage at the centre falling off linearly to zero at 2.5 &times; the damage (250 units for 100), only to targets the blast can see, and not across a water surface. You can hurt yourself. Hand grenade blasts (cluster, bomblets, timed) are <code>DMG_BLAST | DMG_BURN</code>, so whoever they hit also burns for 1&ndash;3 s (<a href=\"#/p/weapon-flamethrower/burning\">burning</a>), and each explosion leaves a small <a href=\"#/p/weapon-flamethrower/explosion-pools\">napalm pool</a> (one pool, 0.8 damage per tick, radius 45) on a nearby floor or wall. With <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a> 1 (default) the fireball and its light are the blue \"ice\" versions. Kills show the <code>d_grenade</code> icon (<code>d_freezegrenade</code> for the freeze grenade).</p><h3 id=\"offhand\">Off-hand grenade (impulse 209)</h3><p><code>impulse 209</code> (bound to <kbd>Q</kbd> in <code>kb_def.lst</code>, \"Offhand Grenade\" in the key list, \"Throw Grenade\" in the command menu) throws a cluster grenade with your free hand, whatever weapon you hold, even when holstered. It needs and uses one \"Hand Grenade\" ammo, not the weapon itself: if you threw the weapon away but kept ammo, <kbd>Q</kbd> still works. The off-hand grenade:</p><ul><li>has a random 4&ndash;6 s fuse (no cooking) and no contact trigger;</li><li>flies at up to 500 units/s depending on how high you aim (Half-Life's classic grenade formula) plus your velocity;</li><li>explodes like the primary cluster grenade (100, radius 250, plus six 100-damage bomblets);</li><li>can be thrown once every 0.75 s (times the fast/slow weapons multiplier) and plays <code>grenade_throw.wav</code>;</li><li>shows the grenade in your view only when your hands are free: holstered, holding a single-handed weapon (snowball, snark, chumtoad, vest) or under the ricochet mutator.</li></ul><p>The weapon's first-draw ProTip reminds you: \"Use offhand grenades, press Q or bind \"impulse 209\"\".</p><pre>bind q \"impulse 209\"\nbind g \"use weapon_handgrenade\"</pre><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-prophunt\">Prop Hunt</a>: props are given only the fists and <code>weapon_handgrenade</code>. While disguised, ATTACK cycles prop models and RELOAD drops a decoy, so props throw grenades with <kbd>Q</kbd> (the ProTip \"You're a prop. ATTACK - models / RELOAD - decoy / Q - grenade\" appears when the weapon is drawn). The last prop standing gets one extra grenade every 5 s. The hunters' per-shot health cost (<code>mp_hunterselfcost</code>) never applies to the hand grenade.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: cluster grenades are level 38 (after the snowball). Your loose grenades are removed when you level up.</li><li><a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a> and <a href=\"#/p/mode-snowball\">Snowball Fight</a> do not allow the weapon (the grenades mutator still throws free ones).</li><li>Map weapons: when a slot-5 weapon on the map respawns, it may come back as any other slot-5 weapon (the \"loose\" group of <code>CBasePlayerItem::Respawn</code>). <code>weapon_handgrenade</code> is placed 175 times in the 41 stock maps.</li><li>Live grenades are on the default <a data-search=\"mp_interactiveitems\"><code>mp_interactiveitems</code></a> list (<code>grenade</code>): you can kick, punch or pick them up and throw them back.</li></ul><h3 id=\"mutators\">Mutators and instant mutators</h3><ul><li><a data-search=\"grenades\"><code>grenades</code></a> (v1.3 index 42): each attack with any weapon has a 1-in-11 chance of also throwing a free off-hand cluster grenade (no ammo used).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: hand grenade and cluster damage become 900 (radius 2250).</li><li><a data-search=\"chumxplode\"><code>chumxplode</code></a>: a killer chumtoad pops out of every grenade explosion.</li><li><a data-search=\"paintball\"><code>paintball</code></a>: explosion scorch marks become paint splats.</li><li><a data-search=\"itemsexplode\"><code>itemsexplode</code></a>: meant to make world items explode when shot, but its list names <code>weapon_grenade</code>, so hand grenade pickups are not affected.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: skips the hand grenade.</li><li><a data-search=\"hot potato\"><code>hot potato</code></a> (instant): drops a live timed grenade (100 damage, 2&ndash;4 s fuse) in front of every player.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. There is no dual version.</p><h3 id=\"ironsight\">Iron sights</h3><p><code>v_grenade.mdl</code> has the three attachments <a href=\"#/p/iron-sights\">iron sights</a> use, so <code>+ironsight</code> raises the grenade; idle animations pause while held.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-cgrenade\"><td><code>sk_plr_cgrenade1</code>/<code>2</code>/<code>3</code></td><td>100 (skill.cfg)</td><td>number</td><td>Damage of the cluster grenade's first blast (primary and off-hand). Radius is 2.5 &times; this.</td></tr><tr id=\"cvar-sk-plr-hand-grenade\"><td><code>sk_plr_hand_grenade1</code>/<code>2</code>/<code>3</code></td><td>100 (skill.cfg)</td><td>number</td><td>Damage of timed grenades and of each cluster bomblet; also the blast of detonated snarks and chumtoads.</td></tr><tr id=\"cvar-mp-icesprites\"><td><code>mp_icesprites</code></td><td>1</td><td>0/1</td><td>Blue ice explosion sprites and lights instead of fire.</td></tr><tr id=\"cvar-mp-interactiveitems\"><td><code>mp_interactiveitems</code></td><td>list</td><td>classnames</td><td>Includes <code>grenade</code> by default: live grenades can be kicked and carried.</td></tr><tr id=\"cvar-cl-announcehumor\"><td><code>cl_announcehumor</code></td><td>1</td><td>0/1</td><td>Turns the \"Holy hand grenade\" and deploy cameos on or off.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_grenade.mdl</code> (HD version in <code>ice_v1_3_hd</code>): idle, fidget, pinpull, throw1&ndash;3, holster, draw_lowkey, draw. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>World and projectile model <code>models/w_grenade.mdl</code> (HD version too); the weapon pickup also uses it. Third-person <code>p_weapons.mdl</code> with \"crowbar\" animations.</li><li>The FGD shows <code>weapon_handgrenade</code> as \"Handgrenade Ammo\" with <code>w_grenade.mdl</code>; <code>func_breakable</code> can spawn it (spawn object 17).</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>clustergrenades_selected.wav</code> &mdash; deploy cameo \"Cluster Grenades\" (also in <code>sound/hev/</code>).</li><li><code>holy_handgrenade.wav</code> &mdash; Monty Python's \"Holy Hand Grenade\" cameo on every pin pull (event 5005, so <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0 mutes it). There is no <code>hev/</code> copy, so with <code>cl_voiceoverpath hev</code> it is silent.</li><li><code>pinpull.wav</code>, <code>grenade_throw.wav</code>, <code>default_draw.wav</code>; bounces <code>weapons/grenade_hit1&ndash;3.wav</code>; explosion debris <code>weapons/debris1&ndash;3.wav</code>.</li><li>Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_handgrenade.txt</code>: picture from <code>640hud3.spr</code> / <code>640hud6.spr</code> at 0,0 (170&times;45); Cold Ice does not ship those two sheets, so this is Half-Life's own grenade picture from <code>valve</code>. Ammo icon <code>640hud7</code> 48,96, standard crosshair. The list is read by classname, so it is only found for <code>weapon_handgrenade</code>.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives the hand grenade priority 4, used from 250 to 750 units, always primary fire (cluster grenades), with a projectile speed of 500 for aiming. Independently of the weapon, bots throw off-hand grenades (<code>impulse 209</code>) at enemies 250&ndash;450 units away, and they kick or shoot live grenades near them.</p><h3 id=\"prediction\">Client prediction (modding)</h3><p><code>g_HandGren</code> is predicted in <code>cl_dll/hl/hl_weapons.cpp</code>; there are no events. The weapon is only linked with <code>LINK_ENTITY_TO_CLASS</code> when <code>CLUSTER_GRENADES</code> is defined (the Linux makefiles define it; the VS2019 project passes an MSBuild property <code>$(Weapons)</code> that the repository does not define). The off-hand throw is <code>CBasePlayerWeapon::ThrowGrenade</code> in <code>dlls/weapons.cpp</code>; cluster logic is <code>CGrenade::ShootTimedCluster</code> / <code>ClusterDetonate</code>.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The Controls key list (<code>gfx/shell/kb_act.lst</code>) binds \"Cluster Grenades\" to <code>use weapon_grenade</code>; the classname is <code>weapon_handgrenade</code>, so that binding does nothing. Bind <code>use weapon_handgrenade</code> yourself.</li><li>The itemsexplode list in <code>dlls/gamerules.cpp</code> (<code>entityList</code>) has the same <code>weapon_grenade</code> typo.</li><li>Throw speeds are always 500&ndash;700, so the soft \"throw1\" animation is never used.</li><li>The freeze grenade's 12 damage is fixed in code (<code>CFreezeGrenade::Spawn</code>); no skill cvar.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Cook a grenade for 3&ndash;4 s before throwing it into a room so nobody can run or kick it back.</li><li>The contact trigger turns a direct hit into an instant explosion: aim at the player, not the floor.</li><li>Freeze first, then finish with a kick or slide: melee on a frozen target shatters it.</li><li>Keep a few grenades even when you use other weapons: <kbd>Q</kbd> works from any weapon.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Hand grenades: key numbers",
+     "summary": "Ammo 20, three grenade types, 100/100/12 damage, 6 s fuse, id 33."
+    },
+    {
+     "anchor": "cooking",
+     "name": "Hand grenades: pin pull and cooking",
+     "summary": "The 6 s fuse starts at the pin pull; release to throw.",
+     "keywords": [
+      "cook",
+      "fuse"
+     ]
+    },
+    {
+     "anchor": "primary",
+     "name": "Hand grenades: primary fire (cluster grenade)",
+     "summary": "100 damage blast plus six 100-damage bomblets.",
+     "keywords": [
+      "cluster"
+     ]
+    },
+    {
+     "anchor": "secondary",
+     "name": "Hand grenades: secondary fire (timed grenade)",
+     "summary": "A single 100-damage grenade."
+    },
+    {
+     "anchor": "reload",
+     "name": "Hand grenades: reload (freeze grenade)",
+     "summary": "Freeze grenade: 12 damage, radius 128, at least 3 s freeze.",
+     "keywords": [
+      "freeze grenade",
+      "freezegrenade"
+     ]
+    },
+    {
+     "anchor": "contact",
+     "name": "Hand grenades: contact detonation",
+     "summary": "Grenades explode on touching a living player or monster."
+    },
+    {
+     "anchor": "explosion",
+     "name": "Hand grenades: explosion damage, burn and napalm",
+     "summary": "Radius 2.5 x damage, sets targets on fire, leaves a napalm pool."
+    },
+    {
+     "anchor": "offhand",
+     "name": "Off-hand grenade (impulse 209)",
+     "summary": "Q throws a cluster grenade from any weapon using Hand Grenade ammo.",
+     "keywords": [
+      "impulse 209",
+      "q",
+      "offhand"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Hand grenades in game modes",
+     "summary": "Prop Hunt props, Gun Game level 38, map respawn randomization, interactive items."
+    },
+    {
+     "anchor": "mutators",
+     "name": "Hand grenades: mutators",
+     "summary": "grenades mutator, goldenguns, chumxplode, hot potato, itemsexplode typo.",
+     "keywords": [
+      "grenades mutator",
+      "hot potato"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Hand grenades: throwing the weapon (impulse 216)",
+     "summary": "Explodes for 100 after 2 s; ammo is kept."
+    },
+    {
+     "anchor": "ironsight",
+     "name": "Hand grenades: iron sights",
+     "summary": "v_grenade.mdl has iron-sight attachments."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Hand grenades: cvars",
+     "summary": "sk_plr_cgrenade, sk_plr_hand_grenade and more."
+    },
+    {
+     "anchor": "cvar-sk-plr-cgrenade",
+     "name": "sk_plr_cgrenade",
+     "summary": "Cluster grenade first-blast damage (100)."
+    },
+    {
+     "anchor": "cvar-sk-plr-hand-grenade",
+     "name": "sk_plr_hand_grenade",
+     "summary": "Timed grenade and bomblet damage (100)."
+    },
+    {
+     "anchor": "models",
+     "name": "Hand grenades: models and skins",
+     "summary": "v_grenade.mdl, w_grenade.mdl."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Hand grenades: sounds",
+     "summary": "Holy hand grenade cameo, pin pull, throw, bounce.",
+     "keywords": [
+      "holy_handgrenade.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Hand grenades: HUD list",
+     "summary": "weapon_handgrenade.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Hand grenades: bots",
+     "summary": "Priority 4, 250-750 units; off-hand grenades at 250-450."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Hand grenades: client prediction and build",
+     "summary": "Predicted; linked only with CLUSTER_GRENADES."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Hand grenades: bugs and oddities",
+     "summary": "kb_act.lst and itemsexplode use weapon_grenade.",
+     "keywords": [
+      "weapon_grenade"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Hand grenades: tips",
+     "summary": "Cook, aim direct, freeze then shatter."
+    }
+   ]
+  },
+  {
+   "id": "weapon-satchel",
+   "title": "Satchel (Female Assassin Decoy Bombs)",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 620,
+   "summary": "Remote charges that turn into fighting female assassin decoys, a radio detonator, and proximity mines on RELOAD.",
+   "keywords": [
+    "satchel",
+    "satchels",
+    "weapon_satchel",
+    "monster_satchel",
+    "decoy",
+    "decoy bomb",
+    "female assassin",
+    "assassin",
+    "monster_human_assassin",
+    "radio",
+    "detonator",
+    "remote charge",
+    "satchel charge",
+    "proximity mine",
+    "proxmine",
+    "sk_plr_satchel",
+    "push that button",
+    "WEAPON_SATCHEL",
+    "CSatchel",
+    "c4",
+    "sachel"
+   ],
+   "icon": "weapon_satchel",
+   "html": "<p>The satchel is Cold Ice's \"Female Assassin Decoy Bomb\". You throw a remote charge; when it slows down it turns into a female assassin (by default a real, fighting <code>monster_human_assassin</code> on your side), and the radio detonator in your hand blows up every charge and decoy assassin you own. <kbd>RELOAD</kbd> sticks a proximity mine to a surface instead.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_satchel</code> (thrown charge <code>monster_satchel</code>, decoy <code>monster_human_assassin</code>, mine <code>monster_proxmine</code>)</td></tr><tr><th>Class / source</th><td><code>CSatchel</code> and <code>CSatchelCharge</code>, <code>dlls/satchel.cpp</code>; mine <code>CProxMine</code>, <code>dlls/tripmine.cpp</code></td></tr><tr><th>Display name</th><td>Female Assassin Decoy Bombs (menu <code>#Ice_Decoy</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_SATCHEL</code> = 34</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 2</td></tr><tr><th>Ammo</th><td>\"Satchel Charge\" &mdash; max carry 20 (<code>SATCHEL_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>2 (<code>SATCHEL_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per use</th><td>1 per charge thrown or mine placed</td></tr><tr><th>Charge damage</th><td>120 (<code>sk_plr_satchel</code>), radius 300, blast + burn</td></tr><tr><th>Decoy assassin blast</th><td>200 (<code>sk_plr_vest</code>), radius 500</td></tr><tr><th>Proximity mine</th><td>150 (<code>sk_plr_tripmine</code>), radius 375; arms in 2.5 s, triggers within 200 units</td></tr><tr><th>Throw speed</th><td>274 units/s plus your velocity, 5&deg; auto-aim</td></tr><tr><th>Detonator range</th><td>charges and decoys within 4096 units of you</td></tr><tr><th>Rate</th><td>after a throw: detonate after 1.0 s, throw again after 0.5 s; after detonating 0.5 s; mine 1 s</td></tr><tr><th>Flags</th><td>select on empty, limit in world, exhaustible</td></tr><tr><th>Auto-switch weight</th><td>&minus;10 (never auto-selected)</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"throw-charge\">Throwing a charge</h3><p><kbd>ATTACK</kbd> (when no charge is out) or <kbd>ATTACK2</kbd> (any time the radio is not busy) throws a charge: it leaves your feet at 274 units/s plus your running speed, spinning, with half gravity until it first lands. The view switches to the radio detonator (<code>v_satchel_radio.mdl</code>, third-person <code>p_satchel_radio.mdl</code>). Keep pressing <kbd>ATTACK2</kbd> to throw more charges; each one costs a satchel. Charges are tiny (8 units across) so players walk over them, they slide with friction 0.8 and float up in deep water.</p><h3 id=\"decoy\">The decoy: charges turn into assassins</h3><p>As soon as a thrown charge moves slower than 150 units/s it transforms with a puff of smoke and a soft <code>weapons/explode4.wav</code> pop into a female assassin model (<code>models/w_hassassin.mdl</code>, a random idle animation), and says \"push that button\" (<code>decoy_pushthatbutton.wav</code>, only if <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a> is 1).</p><ul><li>If monsters are allowed (<a data-search=\"mp_allowmonsters\"><code>mp_allowmonsters</code></a> 1, the default in multiplayer; always in single player) the charge is replaced by a real <code>monster_human_assassin</code> owned by you. She runs, shoots, throws grenades and kicks like Half-Life's female assassin, never takes you as her enemy, and treats monsters owned by other players as enemies.</li><li>With <code>mp_allowmonsters 0</code> the charge stays a static assassin-shaped bomb.</li></ul><p>Either way the radio still blows it up: a charge explodes for 120 (radius 300), while a live decoy assassin is gibbed and explodes like a vest, 200 damage in a 500-unit radius. Kills by a decoy assassin show the vest death icon. When you die, all your charges (if you still have the satchel weapon) and all your decoy assassins are removed.</p><h3 id=\"detonate\">Primary fire: radio detonator</h3><p>With charges out, <kbd>ATTACK</kbd> presses the button: every <code>monster_satchel</code> and every <code>monster_human_assassin</code> you own within 4096 units goes off at once. The radio then waits 0.5 s and, if you still have satchels, puts a new charge in your hand; with none left the weapon is put away. Charges beyond 4096 units stay on the map until you come closer or die. You keep the radio even with zero satchels left while charges are out.</p><h3 id=\"reload\">Reload: proximity mine</h3><p>With a charge in hand (not the radio), <kbd>RELOAD</kbd> places a proximity mine on the wall, floor or ceiling you aim at within 128 units (only on the world or brush entities, not on conveyors or moving props). It costs one satchel and you wait 1 s. The mine is a <code>monster_proxmine</code> using the satchel model with a blinking red glow; it arms after 2.5 s and explodes for 150 (<code>sk_plr_tripmine</code>) when an enemy it can see comes within 200 units. Full rules on the <a href=\"#/p/weapon-tripmine/proxmine\">tripmine page</a>, which places the same mine. The ProTip says \"Use RELOAD button to place proxmines\".</p><h3 id=\"explosion\">Explosions</h3><p>Charges explode with <code>DMG_BLAST | DMG_BURN</code>: falloff to zero at 300 units, targets also burn for 1&ndash;3 s, and the blast leaves two small <a href=\"#/p/weapon-flamethrower/explosion-pools\">napalm pools</a> (0.96 damage per tick, radius 54). The decoy assassin's vest blast leaves three. You are not immune to your own charges. Kills show <code>d_satchel</code>.</p><h3 id=\"pickup\">Picking up more satchels</h3><p>In multiplayer you cannot pick up another <code>weapon_satchel</code> while you have charges out (<code>CSatchel::AddDuplicate</code>); detonate first. Thrown charges are on the default <a data-search=\"mp_interactiveitems\"><code>mp_interactiveitems</code></a> list (<code>monster_satchel</code>), so anyone can kick, punch or carry them.</p><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: decoy bombs are level 39. When you level past it your charges and proximity mines are removed.</li><li>Single player (<a href=\"#/p/single-player\">ice_v1_3_sp</a>): charges always become assassins, and the \"no pickup while charges are out\" rule does not apply.</li><li>Map weapons: <code>weapon_satchel</code> is placed 144 times in the stock maps; respawning slot-5 weapons can come back as any other slot-5 weapon.</li><li>The <a href=\"#/p/weapon-gauss\">gauss gun</a>'s EMP (its reload) deletes charges and proximity mines in its radius.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: charge damage 900 and decoy blast 900.</li><li><a data-search=\"chumxplode\"><code>chumxplode</code></a>: every charge explosion releases a killer chumtoad.</li><li><a data-search=\"human assassin\"><code>human assassin</code></a> (instant): puts a female assassin, owned by that player, in front of everyone.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a>: skips the satchel.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. No dual version.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-satchel\"><td><code>sk_plr_satchel1</code>/<code>2</code>/<code>3</code></td><td>120 (skill.cfg)</td><td>number</td><td>Charge damage; radius 2.5 &times; this.</td></tr><tr id=\"cvar-sk-plr-vest\"><td><code>sk_plr_vest1</code>/<code>2</code>/<code>3</code></td><td>200 (skill.cfg)</td><td>number</td><td>Blast of a detonated decoy assassin.</td></tr><tr id=\"cvar-sk-plr-tripmine\"><td><code>sk_plr_tripmine1</code>/<code>2</code>/<code>3</code></td><td>150 (skill.cfg)</td><td>number</td><td>Proximity mine damage.</td></tr><tr id=\"cvar-mp-allowmonsters\"><td><code>mp_allowmonsters</code></td><td>1</td><td>0/1</td><td>With 1, landed charges become live <code>monster_human_assassin</code> decoys.</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><code>mp_allowvoiceovers</code></td><td>1</td><td>0/1</td><td>Plays \"push that button\" when a charge becomes a decoy.</td></tr><tr id=\"cvar-mp-floatingweapons\"><td><code>mp_floatingweapons</code></td><td>1</td><td>0/1</td><td>The world satchel plays its floating animation (sequence 1) instead of lying (0).</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View models <code>models/v_satchel.mdl</code> (idle1, fidget1, draw_lowkey, draw, drop) and <code>models/v_satchel_radio.mdl</code> (idle1, fidget1, draw, fire, holster); HD versions of both in <code>ice_v1_3_hd</code>. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>World/pickup and charge: <code>models/w_satchel.mdl</code> (HD too). Decoy look: <code>models/w_hassassin.mdl</code>. Third-person: <code>p_weapons.mdl</code> (\"trip\" animations) with the charge, <code>p_satchel_radio.mdl</code> (\"hive\" animations) with the radio.</li><li>In the FGD the weapon is \"Satchel Charge Ammo\"; <code>func_breakable</code> spawn object 19.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>decoy_selected.wav</code> &mdash; deploy cameo \"Female Assassin Decoy Bombs\" (also <code>sound/hev/decoy_selected.wav</code>). Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li><li><code>decoy_pushthatbutton.wav</code> &mdash; server-side line when a charge turns into a decoy (<a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a>).</li><li><code>weapons/explode4.wav</code> (decoy pop), <code>weapons/g_bounce1&ndash;3.wav</code> (charge bounces), <code>default_draw.wav</code>.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_satchel.txt</code>: <code>640hud3.spr</code> / <code>640hud6.spr</code> at 0,45, sheets Cold Ice does not ship, so the menu shows Half-Life's satchel picture from <code>valve</code>; ammo icon <code>640hud7</code> 72,96 (the vest uses the same icon).</p><h3 id=\"bots\">Bots</h3><p>In Grave Bot's source (a separate repository) the satchel has priority 4, is used from 250 to 750 units, primary fire half the time, and is aimed with a throw speed of 274. Bots also shoot or kick enemy charges and proximity mines.</p><h3 id=\"prediction\">Client prediction (modding)</h3><p><code>g_Satchel</code> is predicted (it swaps view models locally with <code>LoadVModel</code>); placing a proximity mine is server-only. The weapon is linked only when <code>DECOY</code> is defined. Satchel charges are deactivated by <code>DeactivateSatchels</code> on death.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The FGD offers <code>monster_satchelcharge</code> (\"Live Satchel Charge\"); no entity of that name exists in the code (the thrown charge is <code>monster_satchel</code>).</li><li>When monsters are allowed the charge is removed and replaced by the assassin, so the radio's 120-damage charge becomes a 200-damage vest blast.</li><li>Satchels are only cleaned up on death if you still carry the satchel weapon; charges of a player who threw the weapon away stay until detonated.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Toss a charge around a corner: the assassin distracts and fights, then press the button when an enemy closes in on her.</li><li>Throw several charges with <kbd>ATTACK2</kbd> before detonating for a chain reaction.</li><li>Use the proximity mine to guard a doorway while you hold the radio for something else.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Satchel: key numbers",
+     "summary": "Ammo 20, charge 120, decoy blast 200, id 34."
+    },
+    {
+     "anchor": "throw-charge",
+     "name": "Satchel: throwing a charge",
+     "summary": "274 units/s throw; ATTACK2 throws more."
+    },
+    {
+     "anchor": "decoy",
+     "name": "Satchel: decoy assassins",
+     "summary": "Slow charges become female assassins that fight for you.",
+     "keywords": [
+      "female assassin",
+      "decoy"
+     ]
+    },
+    {
+     "anchor": "detonate",
+     "name": "Satchel: radio detonator (primary fire)",
+     "summary": "Blows up all your charges and assassins within 4096 units.",
+     "keywords": [
+      "radio",
+      "detonate"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Satchel: reload (proximity mine)",
+     "summary": "Places a 150-damage proximity mine on a surface.",
+     "keywords": [
+      "proxmine"
+     ]
+    },
+    {
+     "anchor": "explosion",
+     "name": "Satchel: explosion",
+     "summary": "Radius 300, burn, two napalm pools."
+    },
+    {
+     "anchor": "pickup",
+     "name": "Satchel: pickup rules",
+     "summary": "No new satchels while charges are out; interactive item."
+    },
+    {
+     "anchor": "modes",
+     "name": "Satchel in game modes",
+     "summary": "Gun Game level 39, single player, gauss EMP."
+    },
+    {
+     "anchor": "mutators",
+     "name": "Satchel: mutators",
+     "summary": "goldenguns, chumxplode, human assassin instant mutator."
+    },
+    {
+     "anchor": "throw",
+     "name": "Satchel: throwing the weapon (impulse 216)",
+     "summary": "Explodes for 100 after 2 s."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Satchel: cvars",
+     "summary": "sk_plr_satchel, mp_allowmonsters, mp_allowvoiceovers."
+    },
+    {
+     "anchor": "cvar-sk-plr-satchel",
+     "name": "sk_plr_satchel",
+     "summary": "Satchel charge damage (120)."
+    },
+    {
+     "anchor": "cvar-mp-allowmonsters",
+     "name": "mp_allowmonsters (satchel decoys)",
+     "summary": "Lets charges turn into live assassins."
+    },
+    {
+     "anchor": "models",
+     "name": "Satchel: models and skins",
+     "summary": "v_satchel, v_satchel_radio, w_satchel, w_hassassin."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Satchel: sounds",
+     "summary": "decoy_selected, push that button."
+    },
+    {
+     "anchor": "hud",
+     "name": "Satchel: HUD list",
+     "summary": "weapon_satchel.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Satchel: bots",
+     "summary": "Priority 4, 250-750 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Satchel: client prediction",
+     "summary": "Predicted, DECOY define."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Satchel: bugs and oddities",
+     "summary": "FGD monster_satchelcharge does not exist.",
+     "keywords": [
+      "monster_satchelcharge"
+     ]
+    },
+    {
+     "anchor": "tips",
+     "name": "Satchel: tips",
+     "summary": "Decoy tactics."
+    }
+   ]
+  },
+  {
+   "id": "weapon-tripmine",
+   "title": "Tripmine (Invisible Beam Tripmine)",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 630,
+   "summary": "Laser tripmines with an invisible beam (150 damage), plus the proximity mine shared with the satchel and its nuclear, drug and party variants.",
+   "keywords": [
+    "tripmine",
+    "trip mine",
+    "tripmines",
+    "weapon_tripmine",
+    "monster_tripmine",
+    "laser mine",
+    "invisible beam",
+    "proximity mine",
+    "proxmine",
+    "monster_proxmine",
+    "prox mine",
+    "nuclear mine",
+    "drug mine",
+    "party mine",
+    "proxparty",
+    "nukeparty",
+    "drugparty",
+    "sk_plr_tripmine",
+    "instant on",
+    "WEAPON_TRIPMINE",
+    "CTripmine",
+    "CProxMine",
+    "tripmnie"
+   ],
+   "icon": "weapon_tripmine",
+   "html": "<p>The \"Invisible Beam Tripmine\" is Half-Life's laser tripmine with one nasty change: its beam is black, which in the engine's additive rendering means you cannot see it. Stick it to a wall, wait 2.5 s, and anyone crossing the line in front of it sets it off. <kbd>RELOAD</kbd> places a proximity mine instead. This page also documents the proximity mine (<code>monster_proxmine</code>) that the tripmine and the satchel share, and its nuclear, drug and \"party\" variants.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_tripmine</code> (placed mine <code>monster_tripmine</code>, proximity mine <code>monster_proxmine</code>)</td></tr><tr><th>Class / source</th><td><code>CTripmine</code>, <code>CTripmineGrenade</code> and <code>CProxMine</code>, <code>dlls/tripmine.cpp</code></td></tr><tr><th>Display name</th><td>Invisible Beam Tripmine (menu <code>#Ice_Tripmine</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_TRIPMINE</code> = 35</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 3</td></tr><tr><th>Ammo</th><td>\"Trip Mine\" &mdash; max carry 20 (<code>TRIPMINE_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>2 (<code>TRIPMINE_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per mine</th><td>1</td></tr><tr><th>Damage</th><td>150 (<code>sk_plr_tripmine</code>), radius 375, blast only (no burn)</td></tr><tr><th>Placement</th><td>on a surface within 128 units of your eyes; next mine after 0.3 s</td></tr><tr><th>Arming</th><td>2.5 s (1 s for a mapper-placed mine with the \"Instant On\" flag)</td></tr><tr><th>Beam</th><td>up to 2048 units, invisible (colour 0,0,0)</td></tr><tr><th>Proximity mine (reload)</th><td>150, radius 375; arms in 2.5 s; triggers on a visible enemy within 200 units; 1 s cooldown</td></tr><tr><th>Flags</th><td>limit in world, exhaustible</td></tr><tr><th>Auto-switch weight</th><td>&minus;10 (never auto-selected)</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: place a tripmine</h3><p>Aim at a wall, floor or ceiling within 128 units and press <kbd>ATTACK</kbd>: the mine is planted facing out of the surface, plays <code>weapons/mine_deploy.wav</code> and a charging hum, and your view model plays the \"place\" animation with a Half-Life grunt laugh. It cannot be planted on a conveyor. If you aim at nothing in range, no ammo is used. You can plant again after 0.3 s; the last mine retires the weapon.</p><h3 id=\"beam\">Arming and the invisible beam</h3><p>A planted mine attaches to the brush or entity behind it. After 2.5 s it turns solid, plays <code>mine_activate.wav</code> and projects its beam straight out up to 2048 units, to the first thing in the way. The beam is drawn with colour 0,0,0, so it is invisible (Valve's was cyan). From then on, anything that changes the beam's length (a player, a monster, a projectile, a moving door) blows it up after 0.1&ndash;0.3 s. You can trigger your own mines.</p><ul><li>If the thing it is stuck to moves or turns before it is armed, the mine falls off as a <code>weapon_tripmine</code> pickup that does not respawn; after arming, a moving host makes it explode.</li><li>While it is arming the mine is not solid, so bullets pass through it; a hit of less than 1 point removes it harmlessly, anything stronger (for example a nearby explosion) sets it off. Once armed, any damage detonates it and the player who caused it gets the kill credit.</li><li>The explosion is 150 damage (<code>sk_plr_tripmine</code>), falling off to zero at 375 units, <code>DMG_BLAST</code> only, so it does not set targets on fire. It still leaves two <a href=\"#/p/weapon-flamethrower/explosion-pools\">napalm pools</a> (1.2 damage per tick, radius 56). Kills show <code>d_tripmine</code>.</li></ul><h3 id=\"reload\">Reload: proximity mine</h3><p><kbd>RELOAD</kbd> places a proximity mine on the surface you aim at (128 units, world or brush entities only) for one tripmine. You can place one per second. The ProTip says \"Use RELOAD button to place proxmines\".</p><h2 id=\"proxmine\">The proximity mine (monster_proxmine)</h2><p>Both the tripmine and the <a href=\"#/p/weapon-satchel\">satchel</a> place it with <kbd>RELOAD</kbd>; the <a href=\"#/p/weapon-nuke\">nuke</a>, the <a href=\"#/p/weapon-vice\">Vice</a>, the <a href=\"#/p/weapon-glauncher\">grenade launcher</a> and three instant mutators create special versions. It uses the satchel model, lies flush with the surface and shows a small glowing indicator.</p><ul><li><strong>Arming</strong>: 2.5 s (<code>PROXMINE_ARM_TIME</code>) with the deploy and charge sounds, then <code>mine_activate.wav</code> and the indicator starts blinking every 0.5 s. While arming it is not solid; less than 1 point of damage removes it harmlessly, more sets it off.</li><li><strong>Detection</strong>: every 0.15 s it looks for a living player or monster within 200 units that it can see. It ignores its owner and, except for the nuclear version, the owner's teammates.</li><li><strong>Explosion</strong>: 150 damage (<code>sk_plr_tripmine</code>), radius 375, blast only, credited to the owner (or to a player who shot it). Kills show <code>d_proxmine</code>.</li><li><strong>Host</strong>: if the surface it sits on moves before arming it is removed; afterwards it explodes.</li><li>The gauss EMP removes proximity mines and tripmines in its radius.</li></ul><table class=\"cmds\"><thead><tr><th>Variant</th><th>Indicator</th><th>Detect radius</th><th>Effect</th><th>Made by</th></tr></thead><tbody><tr><td>Normal</td><td>red</td><td>200</td><td>150 blast, radius 375</td><td>tripmine or satchel RELOAD; <a data-search=\"proxparty\"><code>proxparty</code></a> instant mutator</td></tr><tr><td>Nuclear</td><td>blue</td><td>220</td><td>kills every player and monster on the map that is not a teammate of the owner (no range limit; god mode and spectators excepted), with a nuke flash. Teammates can set it off but are spared.</td><td><a href=\"#/p/weapon-nuke\">nuke</a> RELOAD (package); <a data-search=\"nukeparty\"><code>nukeparty</code></a></td></tr><tr><td>Drug</td><td>green</td><td>160</td><td>a 150-unit cloud for 1.5 s: 6 poison-and-confuse damage every 0.25 s to enemies it can see</td><td><a href=\"#/p/weapon-vice\">Vice</a> and <a href=\"#/p/weapon-glauncher\">grenade launcher</a> packages; <a data-search=\"drugparty\"><code>drugparty</code></a></td></tr><tr><td>Party</td><td>(any of the above)</td><td>same</td><td>dropped under every player by the party instant mutators; it also triggers on and hurts the player it was dropped on, keeps crediting that player, and disappears 10 s after arming if nobody set it off</td><td><a data-search=\"proxparty\"><code>proxparty</code></a>, <a data-search=\"nukeparty\"><code>nukeparty</code></a>, <a data-search=\"drugparty\"><code>drugparty</code></a></td></tr></tbody></table><p>Packages from the nuke, Vice and grenade launcher are thrown charges (<code>monster_satchel</code> with a package flag) that do not become decoys: on their first touch they stick to the surface as the matching proximity mine.</p><h3 id=\"modes\">Game modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: the tripmine is level 40; levelling past it removes your tripmines and proximity mines.</li><li>Map weapons: <code>weapon_tripmine</code> is placed 125 times in the stock maps, and one map (snowtransit) places two armed <code>monster_tripmine</code> entities. Respawning slot-5 weapons can come back as any other slot-5 weapon.</li><li><a href=\"#/p/instant-mutators\">tripmine</a> (instant mutator, v1.3 index 42): plants an armed tripmine on the floor in front of every player.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: tripmine and normal proximity mine damage 900 (radius 2250).</li><li><a data-search=\"chumxplode\"><code>chumxplode</code></a>: each tripmine explosion releases a killer chumtoad.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips it; Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"mapping\">Mapping: monster_tripmine</h3><p>Mappers can place an already planted mine. Point its angles away from the wall it touches (it must find a surface within 32 units behind it, or it is removed with a console warning):</p><pre>{\n\"classname\" \"monster_tripmine\"\n\"origin\" \"512 -128 64\"\n\"angles\" \"0 90 0\"\n\"spawnflags\" \"1\"\n}</pre><p>Spawnflag 1 \"Instant On\" arms it after 1 s instead of 2.5 s. A map-placed mine has no owner, so kills are credited to whoever shot it or to the world. <code>func_breakable</code> can spawn a <code>weapon_tripmine</code> (spawn object 18).</p><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. No dual version.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-tripmine\"><td><code>sk_plr_tripmine1</code>/<code>2</code>/<code>3</code></td><td>150 (skill.cfg)</td><td>number</td><td>Tripmine and normal proximity mine damage; radius 2.5 &times; this.</td></tr><tr id=\"cvar-mp-floatingweapons\"><td><code>mp_floatingweapons</code></td><td>1</td><td>0/1</td><td>World tripmines float (sequence 1) instead of lying on the ground.</td></tr><tr id=\"cvar-sv-infiniteammo\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0/1/2</td><td>Keeps the mine count full.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>One model for everything: <code>models/v_tripmine.mdl</code> (HD version in <code>ice_v1_3_hd</code>) is the view model, the world pickup and the planted mine (body 3, sequences \"world\" and \"ground\"). Sequences: idle1, spin, idle2, arm1, place, fidget, holster, draw_lowkey, draw, world, ground. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>Third person: <code>p_weapons.mdl</code>, \"trip\" animations. The proximity mine uses <code>models/w_satchel.mdl</code> and <code>sprites/glow01.spr</code>.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>tripmine_selected.wav</code> &mdash; deploy cameo \"Invisible Beam Tripmine\" (also <code>sound/hev/</code>).</li><li><code>hgrunt/c2a3_hg_laugh.wav</code> &mdash; the Half-Life grunt's laugh when you plant a mine (event 5005 in \"place\", so it is a cameo muted by <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> 0 and missing from the hev pack).</li><li><code>weapons/mine_deploy.wav</code>, <code>weapons/mine_charge.wav</code> (Half-Life) and Cold Ice's <code>mine_activate.wav</code> (played at pitch 75 by the tripmine). Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p>Cold Ice ships no <code>weapon_tripmine.txt</code>; the engine uses Half-Life's from <code>valve/sprites</code> (12 lines, including HL25's 1280 and 2560 entries). Its 640 picture points into <code>640hud3.spr</code> / <code>640hud6.spr</code> at 0,90, which Cold Ice does not ship, so the weapon menu shows Half-Life's own tripmine picture from <code>valve</code>. The ammo icon (<code>640hud7</code> 120,96) is read from Cold Ice's own <code>640hud7.spr</code>. There is no crosshair line.</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's weapon table (a separate repository) has no entry for the tripmine, so bots never select it. They do shoot enemy tripmines and proximity mines they see.</p><h3 id=\"prediction\">Client prediction and events (modding)</h3><p><code>g_Tripmine</code> is predicted. Placing fires <code>events/tripfire.sc</code> (Half-Life's event file from <code>valve</code>), handled by <code>EV_TripmineFire</code> in <code>cl_dll/ev_hldm.cpp</code>: it traces 128 units and plays the \"place\" animation with a view punch when the trace hits. Proximity mines are placed by <code>DeployProxMine</code> / <code>DeployProxMineAt</code> (server only), which pass the surface normal in <code>pev-&gt;movedir</code> before spawning. The weapon is linked only when <code>TRIPMINE</code> is defined.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The beam colour 0,0,0 (<code>CTripmineGrenade::MakeBeam</code>) is the whole \"invisible beam\" feature; it is not a cvar.</li><li>The FGD shows <code>weapon_tripmine</code> and <code>monster_tripmine</code> with sequences 8 and 7, but the code uses \"ground\" (10) or the float animation and \"world\" (9). This only changes the editor preview.</li><li>A nuclear proximity mine has no range: once triggered it kills every non-teammate on the map.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Plant mines across doorways at chest height; nobody sees the beam.</li><li>Do not plant on doors, lifts or trains: when they move the mine falls off or explodes.</li><li>A grenade or a shot at a suspicious wall-mounted mine clears it, and the kill credit for anyone it catches goes to you.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Tripmine: key numbers",
+     "summary": "Ammo 20, 150 damage, 2.5 s arming, invisible beam, id 35."
+    },
+    {
+     "anchor": "primary",
+     "name": "Tripmine: primary fire (place)",
+     "summary": "Plant on a surface within 128 units."
+    },
+    {
+     "anchor": "beam",
+     "name": "Tripmine: arming and invisible beam",
+     "summary": "Arms in 2.5 s, 2048-unit black beam, falls off moving hosts.",
+     "keywords": [
+      "beam",
+      "invisible"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Tripmine: reload (proximity mine)",
+     "summary": "RELOAD places a proximity mine."
+    },
+    {
+     "anchor": "proxmine",
+     "name": "Proximity mine (monster_proxmine)",
+     "summary": "2.5 s arming, 200-unit detection, 150 damage; nuclear, drug and party variants.",
+     "keywords": [
+      "proxmine",
+      "proximity mine",
+      "monster_proxmine",
+      "nuclear",
+      "drug"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Tripmine: game modes and mutators",
+     "summary": "Gun Game level 40, tripmine instant mutator, goldenguns.",
+     "keywords": [
+      "tripmine instant mutator"
+     ]
+    },
+    {
+     "anchor": "mapping",
+     "name": "Mapping: monster_tripmine",
+     "summary": "Placing armed tripmines, Instant On spawnflag.",
+     "keywords": [
+      "monster_tripmine",
+      "instant on"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Tripmine: throwing the weapon (impulse 216)",
+     "summary": "Explodes for 100 after 2 s."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Tripmine: cvars",
+     "summary": "sk_plr_tripmine and others."
+    },
+    {
+     "anchor": "cvar-sk-plr-tripmine",
+     "name": "sk_plr_tripmine",
+     "summary": "Tripmine and proximity mine damage (150)."
+    },
+    {
+     "anchor": "models",
+     "name": "Tripmine: models",
+     "summary": "v_tripmine.mdl is view, world and planted model."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Tripmine: sounds",
+     "summary": "tripmine_selected, grunt laugh, mine sounds.",
+     "keywords": [
+      "mine_activate.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Tripmine: HUD list",
+     "summary": "Uses Half-Life's weapon_tripmine.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Tripmine: bots",
+     "summary": "Bots never use it."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Tripmine: client prediction and events",
+     "summary": "tripfire.sc, DeployProxMine."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Tripmine: bugs and oddities",
+     "summary": "Beam colour, FGD sequences, nuclear mine range."
+    },
+    {
+     "anchor": "tips",
+     "name": "Tripmine: tips",
+     "summary": "Doorways, avoid moving hosts."
+    }
+   ]
+  },
+  {
+   "id": "weapon-snark",
+   "title": "Snarks (Squeak Grenades)",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 640,
+   "summary": "Hunting alien snarks: release one or all at once, and detonate every live snark with RELOAD for 100-damage blasts.",
+   "keywords": [
+    "snark",
+    "snarks",
+    "weapon_snark",
+    "monster_snark",
+    "squeak",
+    "squeak grenade",
+    "squeak grenades",
+    "squeek",
+    "release all",
+    "detonate snarks",
+    "sk_snark_dmg_bite",
+    "sk_snark_dmg_pop",
+    "sk_snark_health",
+    "pet snark",
+    "snarkbar",
+    "WEAPON_SNARK",
+    "CSqueak",
+    "bugs"
+   ],
+   "icon": "weapon_snark",
+   "html": "<p>Snarks (\"Squeak Grenades\") are Half-Life's little alien bugs: drop one and it hunts the nearest enemy, biting and growing more explosive with every bite until it pops after 15 seconds. Cold Ice adds two buttons: <kbd>ATTACK2</kbd> releases your whole stock at once, and <kbd>RELOAD</kbd> detonates every snark you have out with a grenade-sized blast. The <a href=\"#/p/weapon-chumtoad\">chumtoad</a> is the same weapon with different looks and its own ammo.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_snark</code> (creature <code>monster_snark</code>)</td></tr><tr><th>Class / source</th><td><code>CSqueak</code> and <code>CSqueakGrenade</code>, <code>dlls/squeakgrenade.cpp</code></td></tr><tr><th>Display name</th><td>Squeak Grenade (menu <code>#Ice_Snark</code> \"Squeak Grenades\")</td></tr><tr><th>Weapon id</th><td><code>WEAPON_SNARK</code> = 36</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 4</td></tr><tr><th>Ammo</th><td>\"Snarks\" &mdash; max carry 20 (<code>SNARK_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>10 (<code>SNARK_DEFAULT_GIVE</code>)</td></tr><tr><th>Ammo per use</th><td>1 (primary), all of them (secondary)</td></tr><tr><th>Snark health</th><td>2 (<code>sk_snark_health</code>)</td></tr><tr><th>Bite</th><td>10 slash damage (<code>sk_snark_dmg_bite</code>), at most every 0.5 s</td></tr><tr><th>Pop</th><td>5 (<code>sk_snark_dmg_pop</code>) plus 5 per bite, radius 2.5 &times; that, after 15 s or when killed</td></tr><tr><th>Detonation (reload)</th><td>100 (<code>sk_plr_hand_grenade</code>), radius 250, for every live snark you own</td></tr><tr><th>Throw</th><td>placed 24&ndash;60 units in front of you and launched at 300 units/s plus your velocity</td></tr><tr><th>Rate</th><td>next throw 0.3 s; reload 0.35 s</td></tr><tr><th>Flags</th><td>limit in world, exhaustible, single hand</td></tr><tr><th>Auto-switch weight</th><td>10</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: release a snark</h3><p><kbd>ATTACK</kbd> drops one snark in front of you if there is room (the space 24&ndash;60 units ahead must be mostly clear) and launches it at 300 units/s in the direction you look, blended toward level ground when you aim down. It costs one snark, plays a hunting squeak and the throw animation, and you can release another after 0.3 s.</p><h3 id=\"secondary\">Secondary fire: release them all</h3><p><kbd>ATTACK2</kbd> releases every snark you carry at once, in a line across your view 20 units apart, all launched forward at 300 units/s. Your snark ammo drops to zero and, about half a second later, the weapon is put away and removed, so unless you press <kbd>RELOAD</kbd> at once you have no detonator for that pack. The view model plays its \"release\" animation, which carries the chumtoad's release cameo. The ProTip says \"Use secondary attack to throw all snarks\".</p><h3 id=\"reload\">Reload: detonate your snarks</h3><p><kbd>RELOAD</kbd> beeps (<code>buttons/blip1.wav</code>) and makes every live snark you threw explode immediately with a grenade-sized blast: 100 damage (<code>sk_plr_hand_grenade</code>, not the snark cvars) in a 250-unit radius, with a fireball (an underwater burst in water) and an orange (or, with <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a>, light-blue) ring. You must be holding the snark weapon, which you only keep while you carry at least one snark. It can be used every 0.35 s and also catches snarks given to you by the <a data-search=\"pet snark\"><code>pet snark</code></a> instant mutator and the <a data-search=\"snarkbar\"><code>snarkbar</code></a> mutator, because the game remembers the thrower in <code>pev-&gt;euser1</code>.</p><h3 id=\"behaviour\">How a snark hunts</h3><ul><li>Every 2 s (and after every bounce) it looks up to 512 units for the best visible enemy and leaps toward its eyes at about 300 units/s. When it is stuck it jumps in a random direction.</li><li>Touching a damageable target bites it for 10 slash damage (at most twice a second) and adds 5 to its final pop. Its squeaks rise in pitch as it gets older; it squeals just before the end.</li><li>After 15 s (<code>SQUEEK_DETONATE_DELAY</code>) it pops with radius damage equal to 5 plus 5 per bite (radius 2.5 &times; that), credited to you, splashing blood (blue with <a data-search=\"mp_iceblood\"><code>mp_iceblood</code></a>). It also pops when killed: it has only 2 health and can be shot.</li><li>It ignores you until its first bounce; after that, like in Half-Life, it can bite its own thrower.</li><li>It floats in water. Kills show the <code>d_snark</code> icon.</li><li>In multiplayer the bounce squeaks are limited to one per half second for all snarks together.</li></ul><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>: <code>weapon_snark</code> does not spawn, does not respawn and is never chosen by weapon randomization.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: snarks are level 41; your snarks are removed when you level up.</li><li>Map weapons: <code>weapon_snark</code> is placed 45 times in the stock maps; respawning slot-5 weapons can return as any other slot-5 weapon.</li><li>Live snarks are on the default <a data-search=\"mp_interactiveitems\"><code>mp_interactiveitems</code></a> list (<code>monster_snark</code>): they can be kicked, punched or picked up.</li><li>The <a href=\"#/p/weapon-gauss\">gauss</a> EMP deletes snarks in its radius.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"snarkbar\"><code>snarkbar</code></a> (v1.3 index 112): a thrown crowbar spawns five snarks owned by the thrower where it hits.</li><li><a data-search=\"pet snark\"><code>pet snark</code></a> (instant, v1.3 index 27): tosses one snark in front of every player, owned by that player.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a> does <em>not</em> change snark damage (it does change the chumtoad's).</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the snark. With <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> the release-all attack refills, so you can flood a room.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. No dual version.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-snark-health\"><td><code>sk_snark_health1</code>/<code>2</code>/<code>3</code></td><td>2 (skill.cfg)</td><td>number</td><td>Snark health.</td></tr><tr id=\"cvar-sk-snark-dmg-bite\"><td><code>sk_snark_dmg_bite1</code>/<code>2</code>/<code>3</code></td><td>10 (skill.cfg)</td><td>number</td><td>Damage per bite.</td></tr><tr id=\"cvar-sk-snark-dmg-pop\"><td><code>sk_snark_dmg_pop1</code>/<code>2</code>/<code>3</code></td><td>5 (skill.cfg)</td><td>number</td><td>Base pop damage, also added per bite.</td></tr><tr id=\"cvar-sk-plr-hand-grenade\"><td><code>sk_plr_hand_grenade1</code>/<code>2</code>/<code>3</code></td><td>100 (skill.cfg)</td><td>number</td><td>Damage of snarks detonated with RELOAD.</td></tr><tr id=\"cvar-mp-iceblood\"><td><code>mp_iceblood</code></td><td>1</td><td>0/1</td><td>Blue blood when snarks pop.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_squeak.mdl</code> (HD in <code>ice_v1_3_hd</code>): idle1, fidgetfit, fidgetnip, down, draw_lowkey, draw, throw, release. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>Creature: <code>models/w_squeak.mdl</code> (HD too). The pickup uses <code>models/w_weapons.mdl</code> body 35 (the FGD previews it with <code>w_squeak.mdl</code>). Third person: <code>p_weapons.mdl</code>, \"squeak\" animations.</li><li><code>func_breakable</code> spawn object 20 gives a <code>weapon_snark</code>.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>squeak_selected.wav</code> &mdash; deploy cameo \"Squeak Grenades\" (also <code>sound/hev/</code>).</li><li><code>chumtoad_release.wav</code> &mdash; cameo in the release-all animation (shared with the chumtoad; not in the hev pack).</li><li>Half-Life's <code>squeek/sqk_hunt1&ndash;3.wav</code>, <code>sqk_deploy1.wav</code> (bite), <code>sqk_die1.wav</code>, <code>sqk_blast1.wav</code>, <code>common/bodysplat.wav</code>; <code>buttons/blip1.wav</code> for the detonator. Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_snark.txt</code>: <code>640hud3.spr</code> / <code>640hud6.spr</code> at 0,135, sheets Cold Ice does not ship, so the menu shows Half-Life's snark picture from <code>valve</code>; ammo icon <code>640hud7</code> 96,96 (Cold Ice's sheet).</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives snarks priority 5, used from 50 to 500 units, primary 90% / secondary 10%. Bots that are attacked by snarks or chumtoads do not answer with their own, and they shoot or kick snarks near them.</p><h3 id=\"prediction\">Client prediction and events (modding)</h3><p><code>g_Snark</code> is predicted. Primary fires <code>events/snarkfire.sc</code> (Half-Life's file from <code>valve</code>) and secondary <code>events/snarkrelease.sc</code> (Cold Ice's), handled by <code>EV_SnarkFire</code> / <code>EV_SnarkRelease</code> in <code>cl_dll/ev_hldm.cpp</code>, which repeat the placement trace and play the throw or release animation with a view punch. Reload detonation is server-only and marks snarks with <code>SF_SNARK_EXPLICIT_DETONATE</code>. Linked only when <code>SNARK</code> is defined.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>Goldenguns raises chumtoad bite and pop to 900 but leaves the snark values alone (<code>CHalfLifeMultiplay::RefreshSkillData</code>).</li><li>The snark release animation plays the chumtoad's release line.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Throw snarks one by one and keep at least one in stock: then <kbd>RELOAD</kbd> turns every snark that reaches an enemy into a 100-damage blast. After a release-all you lose the weapon, and with it the detonator.</li><li>Snarks are weak: a single bullet kills one, so shoot them before they bite.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Snarks: key numbers",
+     "summary": "Ammo 20, bite 10, pop 5+5 per bite, detonation 100, id 36."
+    },
+    {
+     "anchor": "primary",
+     "name": "Snarks: primary fire",
+     "summary": "Releases one snark at 300 units/s."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Snarks: secondary fire (release all)",
+     "summary": "Releases every carried snark at once.",
+     "keywords": [
+      "release all"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Snarks: reload (detonate)",
+     "summary": "Detonates all your live snarks for 100 damage each.",
+     "keywords": [
+      "detonate"
+     ]
+    },
+    {
+     "anchor": "behaviour",
+     "name": "Snarks: hunting behaviour",
+     "summary": "Hunts within 512 units, 15 s life, bites grow the pop."
+    },
+    {
+     "anchor": "modes",
+     "name": "Snarks in game modes",
+     "summary": "Not in Capture the Chumtoad, Gun Game level 41, interactive items."
+    },
+    {
+     "anchor": "mutators",
+     "name": "Snarks: mutators",
+     "summary": "snarkbar, pet snark, goldenguns does not apply."
+    },
+    {
+     "anchor": "throw",
+     "name": "Snarks: throwing the weapon (impulse 216)",
+     "summary": "Explodes for 100 after 2 s."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Snarks: cvars",
+     "summary": "sk_snark_health, sk_snark_dmg_bite, sk_snark_dmg_pop."
+    },
+    {
+     "anchor": "cvar-sk-snark-dmg-bite",
+     "name": "sk_snark_dmg_bite",
+     "summary": "Snark bite damage (10)."
+    },
+    {
+     "anchor": "cvar-sk-snark-dmg-pop",
+     "name": "sk_snark_dmg_pop",
+     "summary": "Snark pop damage (5)."
+    },
+    {
+     "anchor": "cvar-sk-snark-health",
+     "name": "sk_snark_health",
+     "summary": "Snark health (2)."
+    },
+    {
+     "anchor": "models",
+     "name": "Snarks: models",
+     "summary": "v_squeak.mdl, w_squeak.mdl."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Snarks: sounds",
+     "summary": "squeak_selected and Half-Life squeek sounds."
+    },
+    {
+     "anchor": "hud",
+     "name": "Snarks: HUD list",
+     "summary": "weapon_snark.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Snarks: bots",
+     "summary": "Priority 5, 50-500 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Snarks: client prediction and events",
+     "summary": "snarkfire.sc and snarkrelease.sc."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Snarks: bugs and oddities",
+     "summary": "Goldenguns ignores snarks."
+    },
+    {
+     "anchor": "tips",
+     "name": "Snarks: tips",
+     "summary": "Release all then detonate."
+    }
+   ]
+  },
+  {
+   "id": "weapon-chumtoad",
+   "title": "Chumtoad",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 650,
+   "summary": "Snark-like hunting chumtoads you can detonate with RELOAD, the trophy of Capture the Chumtoad, and the chumxplode mutator's surprise.",
+   "keywords": [
+    "chumtoad",
+    "chumtoads",
+    "chum toad",
+    "toad",
+    "weapon_chumtoad",
+    "monster_chumtoad",
+    "monster_ctctoad",
+    "capture the chumtoad",
+    "ctc",
+    "chumxplode",
+    "pet chumtoad",
+    "sk_chumtoad_dmg_bite",
+    "sk_chumtoad_dmg_pop",
+    "sk_chumtoad_health",
+    "mp_ctctoadcount",
+    "chumtoad grenades",
+    "WEAPON_CHUMTOAD",
+    "CChumtoad",
+    "chumtaod"
+   ],
+   "icon": "weapon_chumtoad",
+   "html": "<p>The chumtoad, the toad from Half-Life's cut content, is Cold Ice's second hunting creature. As a weapon it works exactly like the <a href=\"#/p/weapon-snark\">snarks</a> (release one or all, detonate them with <kbd>RELOAD</kbd>) with its own ammo, models and croaks. It is also the star of <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, where a single harmless chumtoad is the trophy everybody chases, and of the <a data-search=\"chumxplode\"><code>chumxplode</code></a> mutator.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_chumtoad</code> (creature <code>monster_chumtoad</code>; Capture the Chumtoad trophy <code>monster_ctctoad</code>)</td></tr><tr><th>Class / source</th><td><code>CChumtoad</code>, <code>CChumtoadGrenade</code>, <code>CCaptureChumtoad</code>, <code>dlls/chumtoad.cpp</code></td></tr><tr><th>Display name</th><td>Chumtoad (menu <code>#Ice_Chumtoad</code> \"Chumtoad Grenades\")</td></tr><tr><th>Weapon id</th><td><code>WEAPON_CHUMTOAD</code> = 37</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 5</td></tr><tr><th>Ammo</th><td>\"Chumtoads\" &mdash; max carry 20 (it reuses <code>SNARK_MAX_CARRY</code>); 1 in Capture the Chumtoad</td></tr><tr><th>Default give</th><td>10 (<code>SNARK_DEFAULT_GIVE</code>); 1 in Capture the Chumtoad</td></tr><tr><th>Ammo per use</th><td>1 (primary), all (secondary)</td></tr><tr><th>Chumtoad health</th><td>2 (<code>sk_chumtoad_health</code>)</td></tr><tr><th>Bite</th><td>10 (<code>sk_chumtoad_dmg_bite</code>), at most every 0.5 s</td></tr><tr><th>Pop</th><td>5 (<code>sk_chumtoad_dmg_pop</code>) plus 5 per bite, radius 2.5 &times; that, after 15 s or when killed</td></tr><tr><th>Detonation (reload)</th><td>100 (<code>sk_plr_hand_grenade</code>), radius 250, for every live chumtoad you own</td></tr><tr><th>Throw</th><td>300 units/s straight ahead (level) plus your velocity</td></tr><tr><th>Rate</th><td>next throw 0.3 s; reload 0.35 s</td></tr><tr><th>Flags</th><td>limit in world, exhaustible, single hand</td></tr><tr><th>Auto-switch weight</th><td>10 (<code>SNARK_WEIGHT</code>)</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: release a chumtoad</h3><p>Like the snark: if there is room 24&ndash;60 units in front of you, <kbd>ATTACK</kbd> drops one chumtoad and sends it off at 300 units/s. Unlike the snark it is always launched level (your vertical aim is ignored). One chumtoad per throw, next throw after 0.3 s.</p><h3 id=\"secondary\">Secondary fire: release all</h3><p><kbd>ATTACK2</kbd> releases every chumtoad you carry in a row across your view, 20 units apart, with the \"release\" cameo. Ammo goes to zero and half a second later the weapon is put away and removed.</p><h3 id=\"reload\">Reload: detonate</h3><p>While you hold the weapon, <kbd>RELOAD</kbd> beeps and explodes every live <code>monster_chumtoad</code> you own (including pets from the <a data-search=\"pet chumtoad\"><code>pet chumtoad</code></a> instant mutator): 100 damage each (<code>sk_plr_hand_grenade</code>), radius 250, with a fireball and ring. The ProTip says \"Use RELOAD button to detonate your thrown chumtoads\".</p><h3 id=\"behaviour\">How a chumtoad hunts</h3><p>A <code>monster_chumtoad</code> behaves like a snark: it looks for the best visible enemy within 512 units every 2 s, leaps at it at about 300 units/s, bites for 10 (adding 5 to its pop each time), croaks with rising pitch and pops after 15 s or when shot (2 health). Blood is blue with <a data-search=\"mp_iceblood\"><code>mp_iceblood</code></a>. Kills show <code>d_chumtoad</code>. It is on the default <a data-search=\"mp_interactiveitems\"><code>mp_interactiveitems</code></a> list and the <a href=\"#/p/weapon-gauss\">gauss</a> EMP removes it.</p><h2 id=\"ctc\">In Capture the Chumtoad</h2><p>In <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a> (<code>mp_gamemode ctc</code>) the toads on the map are <code>monster_ctctoad</code>: green-glowing chumtoads with a green trail that never explode, cannot be hurt and show on the radar. Up to <a data-search=\"mp_ctctoadcount\"><code>mp_ctctoadcount</code></a> (1&ndash;5, never more than players minus one) are in play. A loose toad chases the nearest visible player who does not already hold one, at half the normal hop strength.</p><ul><li><strong>Capturing</strong>: touching a loose toad captures it (with at least two players in the game). You get <code>weapon_chumtoad</code> with 1 chumtoad, it is selected, you glow green, get the \"holder\" team colour, a green trail, the chumtoad status icon and (unless <a data-search=\"cl_thirdcamera\"><code>cl_thirdcamera</code></a> is 0) a third-person view.</li><li><strong>Holding</strong>: you score a point for every <a data-search=\"mp_ctcsecondsforpoint\"><code>mp_ctcsecondsforpoint</code></a> (default 10) seconds you hold it while moving faster than 50 units/s (\"Keep running to score points\"). Stand still and the toad may slip out of your hands (\"The chumtoad slipped away!\"). You cannot holster or switch away from the chumtoad, cannot pick up other weapons or ammo, cannot use the grappling hook, and only holders can be hurt by other players. Idle, it croaks every few seconds.</li><li><strong>Dropping</strong>: <kbd>ATTACK</kbd> or <kbd>ATTACK2</kbd> throws the toad back into play as a loose <code>monster_ctctoad</code> instead of a hunting chumtoad. Dying also drops it in front of you; a dead holder drops no weapons.</li><li>The chumtoad is never refilled by <a data-search=\"sv_infiniteammo\"><code>sv_infiniteammo</code></a> in this mode, and its crosshair shows no low-ammo warning.</li><li><code>weapon_chumtoad</code> and <code>weapon_snark</code> never spawn, respawn or come out of weapon randomization in this mode, and the chumxplode mutator and the pet chumtoad instant mutator are blocked.</li></ul><p>Bots in Grave Bot's source (a separate repository) chase loose toads, stop firing while they hold one with more than 25 health, and throw it at an enemy when they are low.</p><h3 id=\"chumxplode\">The chumxplode mutator</h3><p>Under <a data-search=\"chumxplode\"><code>chumxplode</code></a> (v1.3 index 16) every grenade-type explosion (hand grenades, satchels, tripmines, rockets and anything else that uses Cold Ice's grenade explosion), every exploding barrel and every snowball impact releases a <code>monster_chumtoad</code> flying off in a random direction, owned by whoever caused the explosion. Capture the Chumtoad and Loot filter this mutator out.</p><h3 id=\"modes\">Other modes and mutators</h3><ul><li><a href=\"#/p/mode-gungame\">Gun Game</a>: chumtoads are level 42; your chumtoads are removed when you level up.</li><li><a data-search=\"pet chumtoad\"><code>pet chumtoad</code></a> (instant, v1.3 index 26): tosses a chumtoad owned by each player in front of them (not in modes that block chumxplode).</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: chumtoad bite and pop damage become 900.</li><li>Chumtoads never appear as map entities in the stock maps; you get them from respawning slot-5 weapons (which may come back as any slot-5 weapon), from <a data-search=\"func_breakable\"><code>func_breakable</code></a> (spawn object 24) or from loadouts.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the chumtoad. Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. Throwing is disabled in Capture the Chumtoad. No dual version.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-chumtoad-health\"><td><code>sk_chumtoad_health1</code>/<code>2</code>/<code>3</code></td><td>2 (skill.cfg)</td><td>number</td><td>Chumtoad health.</td></tr><tr id=\"cvar-sk-chumtoad-dmg-bite\"><td><code>sk_chumtoad_dmg_bite1</code>/<code>2</code>/<code>3</code></td><td>10 (skill.cfg)</td><td>number</td><td>Bite damage.</td></tr><tr id=\"cvar-sk-chumtoad-dmg-pop\"><td><code>sk_chumtoad_dmg_pop1</code>/<code>2</code>/<code>3</code></td><td>5 (skill.cfg)</td><td>number</td><td>Base pop damage, also added per bite.</td></tr><tr id=\"cvar-mp-ctctoadcount\"><td><code>mp_ctctoadcount</code></td><td>1</td><td>1&ndash;5</td><td>Number of trophy toads in Capture the Chumtoad (capped at players minus one).</td></tr><tr id=\"cvar-mp-ctcsecondsforpoint\"><td><code>mp_ctcsecondsforpoint</code></td><td>10</td><td>seconds</td><td>Seconds of running with the chumtoad per point (10 if 0 or less).</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_chumtoad.mdl</code> (HD in <code>ice_v1_3_hd</code>): idle1, fidgetLick, fidgetCroak, down, up, Throw, release, draw_lowkey, draw. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>Creature and trophy: <code>models/w_chumtoad.mdl</code> (no HD version). Pickup: <code>models/w_weapons.mdl</code> body 36. Third person: <code>p_weapons.mdl</code>, \"squeak\" animations.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>chumtoad_selected.wav</code> &mdash; deploy cameo \"Chumtoad Grenades\" (also <code>sound/hev/</code>); <code>chumtoad_release.wav</code> &mdash; release-all cameo.</li><li><code>chumtoad_hunt1&ndash;3.wav</code> (croaks; <code>hunt2</code> is also the bite), <code>chumtoad_blast1.wav</code> (pop), Half-Life's <code>squeek/sqk_die1.wav</code>, <code>common/bodysplat.wav</code>, <code>buttons/blip1.wav</code>.</li><li>pak0 also has <code>chumtoad_bite.wav</code>, which no code or model uses. Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_chumtoad.txt</code>: picture from <code>640hudof07.spr</code> / <code>640hudof08.spr</code> at 0,180; the ammo icon and the 320 entries are the snark's.</p><h3 id=\"bots\">Bots</h3><p>Outside Capture the Chumtoad, Grave Bot's table gives the chumtoad priority 3, 50&ndash;500 units, primary 90% of the time.</p><h3 id=\"prediction\">Client prediction and events (modding)</h3><p><code>g_Chumtoad</code> is predicted. Primary and secondary fire <code>events/chumtoadfire.sc</code> and <code>events/chumtoadrelease.sc</code> (<code>EV_ChumtoadFire</code> / <code>EV_ChumtoadRelease</code>). In CtC the weapon calls <code>g_pGameRules-&gt;DropCharm()</code> instead of spawning a hunting toad, and pickup goes through <code>CaptureCharm()</code>. Linked only when <code>CHUMTOAD</code> is defined.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>On the client, <code>CChumtoad::GetItemInfo</code> never sets <code>iMaxAmmo1</code> (it is inside <code>#ifndef CLIENT_DLL</code>), so the predicted copy reads an uninitialised value; the HUD uses the server's weapon list, so players do not notice.</li><li>The chumtoad borrows the snark's defines (<code>SNARK_MAX_CARRY</code>, <code>SNARK_DEFAULT_GIVE</code>, <code>SNARK_WEIGHT</code>) but has its own ammo type.</li><li>Its primary throw ignores your vertical aim, unlike the snark.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>In Capture the Chumtoad, keep moving: only the holder can be hurt, and everyone is after you.</li><li>As with snarks, keep one chumtoad in stock so you still hold the detonator.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Chumtoad: key numbers",
+     "summary": "Ammo 20 (1 in CtC), bite 10, pop 5, detonation 100, id 37."
+    },
+    {
+     "anchor": "primary",
+     "name": "Chumtoad: primary fire",
+     "summary": "Releases one chumtoad at 300 units/s, level."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Chumtoad: secondary fire (release all)",
+     "summary": "Releases every chumtoad."
+    },
+    {
+     "anchor": "reload",
+     "name": "Chumtoad: reload (detonate)",
+     "summary": "Explodes your live chumtoads for 100 each.",
+     "keywords": [
+      "detonate"
+     ]
+    },
+    {
+     "anchor": "behaviour",
+     "name": "Chumtoad: hunting behaviour",
+     "summary": "Like a snark: 512-unit hunt, 15 s life."
+    },
+    {
+     "anchor": "ctc",
+     "name": "Chumtoad in Capture the Chumtoad",
+     "summary": "monster_ctctoad trophy, capturing, holding, dropping.",
+     "keywords": [
+      "capture the chumtoad",
+      "monster_ctctoad",
+      "holder"
+     ]
+    },
+    {
+     "anchor": "chumxplode",
+     "name": "chumxplode mutator",
+     "summary": "Explosions and snowball hits release killer chumtoads.",
+     "keywords": [
+      "chumxplode"
+     ]
+    },
+    {
+     "anchor": "modes",
+     "name": "Chumtoad: other modes and mutators",
+     "summary": "Gun Game level 42, pet chumtoad, goldenguns."
+    },
+    {
+     "anchor": "throw",
+     "name": "Chumtoad: throwing the weapon (impulse 216)",
+     "summary": "Explodes for 100 after 2 s."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Chumtoad: cvars",
+     "summary": "sk_chumtoad_*, mp_ctctoadcount."
+    },
+    {
+     "anchor": "cvar-sk-chumtoad-dmg-bite",
+     "name": "sk_chumtoad_dmg_bite",
+     "summary": "Chumtoad bite damage (10)."
+    },
+    {
+     "anchor": "cvar-mp-ctctoadcount",
+     "name": "mp_ctctoadcount",
+     "summary": "Number of CtC trophy toads (1-5)."
+    },
+    {
+     "anchor": "models",
+     "name": "Chumtoad: models",
+     "summary": "v_chumtoad.mdl, w_chumtoad.mdl."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Chumtoad: sounds",
+     "summary": "chumtoad_selected, croaks, unused chumtoad_bite.wav."
+    },
+    {
+     "anchor": "hud",
+     "name": "Chumtoad: HUD list",
+     "summary": "weapon_chumtoad.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Chumtoad: bots",
+     "summary": "Priority 3; CtC behaviour."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Chumtoad: client prediction and events",
+     "summary": "chumtoadfire.sc, chumtoadrelease.sc, DropCharm."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Chumtoad: bugs and oddities",
+     "summary": "Uninitialised client max ammo, snark defines."
+    },
+    {
+     "anchor": "tips",
+     "name": "Chumtoad: tips",
+     "summary": "CtC and detonator tips."
+    }
+   ]
+  },
+  {
+   "id": "weapon-vest",
+   "title": "Dynamite vest (Leeroy Jenkins Vest)",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 660,
+   "summary": "Suicide vest on a radio: 200 damage in 500 units after a 2 s countdown, proximity mode on RELOAD, cancel with ATTACK2, dead man's switch.",
+   "keywords": [
+    "vest",
+    "dynamite vest",
+    "suicide vest",
+    "weapon_vest",
+    "leeroy jenkins",
+    "leeroy",
+    "radio",
+    "proximity mode",
+    "dead man's switch",
+    "explode",
+    "suicide",
+    "sk_plr_vest",
+    "vested",
+    "volatile",
+    "vest device",
+    "WEAPON_VEST",
+    "CVest",
+    "bomb vest",
+    "kamikaze"
+   ],
+   "icon": "weapon_vest",
+   "html": "<p>The \"Leeroy Jenkins Dynamite Vest\" is a suicide vest worked by a radio detonator. Press the button and, two seconds and one battle cry later, you explode for 200 damage in a 500-unit radius. <kbd>RELOAD</kbd> arms a proximity mode that goes off by itself when an enemy gets close, <kbd>ATTACK2</kbd> calls the whole thing off, and anyone who kills you while you hold the vest gets the explosion anyway. Vest suicides do not cost you a frag.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_vest</code> (the blast is a <code>CGrenade</code> named <code>vest</code>)</td></tr><tr><th>Class / source</th><td><code>CVest</code>, <code>dlls/vest.cpp</code>; blast <code>CGrenade::Vest</code>, <code>dlls/ggrenade.cpp</code></td></tr><tr><th>Display name</th><td>Leeroy Jenkins Dynamite Vest (menu <code>#Ice_Vest</code> \"Vest Device\", scoreboard \"Dynamite Vest\")</td></tr><tr><th>Weapon id</th><td><code>WEAPON_VEST</code> = 38</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 6</td></tr><tr><th>Ammo</th><td>\"Dynamite\" &mdash; max carry 1; never used up (you die instead)</td></tr><tr><th>Default give</th><td>2 (<code>SATCHEL_DEFAULT_GIVE</code>), capped to 1</td></tr><tr><th>Damage</th><td>200 (<code>sk_plr_vest</code>), radius 500, blast + burn</td></tr><tr><th>Fuse</th><td>2 s after the button (1 s + 1 s); 1 s when proximity mode triggers; times the fast/slow weapons multiplier</td></tr><tr><th>Proximity mode</th><td>scans every 0.1 s within 256 units; detonates when a visible enemy is within 100 units</td></tr><tr><th>Cancel</th><td>ATTACK2 at any time before the blast</td></tr><tr><th>Flags</th><td>single hand (no exhaustible flag)</td></tr><tr><th>Auto-switch weight</th><td>40 &mdash; the highest of all weapons</td></tr><tr><th>Dual version</th><td>none</td></tr></table><h3 id=\"primary\">Primary fire: blow yourself up</h3><p><kbd>ATTACK</kbd> on the radio starts the countdown:</p><ol><li>You shout Leeroy Jenkins' battle cry (<code>vest_attack.wav</code>, if <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a> is 1), the danger status icon appears and (unless <a data-search=\"cl_thirdcamera\"><code>cl_thirdcamera</code></a> is 0) your view switches to third person; the radio plays its \"fire\" animation.</li><li>After 1 s sparks fly from you and you play the jump animation.</li><li>After another 1 s the vest explodes: 200 damage (<code>sk_plr_vest</code>) falling off to zero at 500 units, <code>DMG_BLAST | DMG_BURN</code> (survivors catch fire), a tall beam ring, three <a href=\"#/p/weapon-flamethrower/explosion-pools\">napalm pools</a> (1.5 damage per tick, radius 56), and you die gibbed &mdash; unless you are in god mode, in which case only the blast happens.</li></ol><p>The timings are multiplied by the weapon multiplier: 0.33 under <a data-search=\"fastweapons\"><code>fastweapons</code></a> and <a data-search=\"sildenafil\"><code>sildenafil</code></a>, 3 under <a data-search=\"slowweapons\"><code>slowweapons</code></a> (6 in single player). Switching weapons during the countdown cancels it. Kills show the <code>d_vest</code> icon.</p><h3 id=\"secondary\">Secondary fire: call it off</h3><p><kbd>ATTACK2</kbd> stops a countdown or proximity mode, says \"I'm alive\" (<code>vest_alive.wav</code>), holsters the radio and after 1 s switches to your next best weapon. The vest stays in your inventory.</p><h3 id=\"reload\">Reload: proximity mode</h3><p><kbd>RELOAD</kbd> (when not counting down) beeps, shows the danger icon (third person again) and puts a small glowing light on you, green and blinking every 0.5 s. Every 0.1 s the vest looks for targets:</p><ul><li>living players and monsters within 256 units (the smaller of 2.5 &times; the vest damage and 256) in clear line of sight from your eyes;</li><li>not in god mode, not invisible (no-draw or alpha-rendered, for example the <a data-search=\"invisible\"><code>invisible</code></a> mutator or the cloak rune), and players that you could actually damage (teammates are ignored where friendly fire is off);</li></ul><p>When a target is in range the light turns red and blinks faster the closer it is (from every 0.4 s down to every 0.1 s). When one comes within 100 units (half the vest damage) the countdown starts at double speed: 0.5 s to the sparks, 0.5 s more to the blast. <kbd>ATTACK</kbd> still starts a normal countdown, and <kbd>ATTACK2</kbd> leaves proximity mode. The ProTip says \"RELOAD enables proximity mode; ATTACK2 cancels\".</p><h3 id=\"deadman\">Dead man's switch</h3><p>If you are killed by anything else while the vest is your active weapon (or at any death under the <a data-search=\"volatile\"><code>volatile</code></a> mutator), your body explodes with the full vest blast (200, radius 500), credited to you, and you are gibbed. A vest killing its own wearer does not explode a second time.</p><h3 id=\"frags\">Frags</h3><p>A suicide by your own vest does not subtract a frag (ordinary suicides cost one). Everyone else the blast kills counts as your kill.</p><h3 id=\"emp\">Gauss EMP</h3><p>The <a href=\"#/p/weapon-gauss\">gauss gun</a>'s EMP blast (its reload) disarms a vest that is counting down or in proximity mode for players inside its radius (96&ndash;512 units): the countdown stops and the radio can be used again after 0.25 s.</p><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-chilldemic\">Chilldemic</a>: skeletons spawn with the fists, the vest and the chainsaw and can only carry melee weapons and the vest.</li><li><a href=\"#/p/mode-jvs\">Jesus vs Santa</a>: Jesus (the armoured man) cannot pick up the vest.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: the vest is level 43, the last ranged level before the melee finale.</li><li><a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-gungame\">Gun Game</a> and <a href=\"#/p/mode-snowball\">Snowball Fight</a> filter out the <a data-search=\"vested\"><code>vested</code></a> mutator.</li><li>Vests never appear as map entities in the stock maps; you get them from respawning slot-5 weapons, <a data-search=\"func_breakable\"><code>func_breakable</code></a> (spawn object 22), mutators and loadouts.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"vested\"><code>vested</code></a> (v1.3 index 127): everyone gets a vest and it is selected.</li><li><a data-search=\"volatile\"><code>volatile</code></a>: every player who dies explodes with the vest blast.</li><li><a data-search=\"exploder\"><code>exploder</code></a>: players randomly go off with a 140-damage vest-style blast; <a data-search=\"nelliaschoice\"><code>nelliaschoice</code></a> does the same when you press the \"danger key\".</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: vest damage 900 (radius 2250); the proximity range stays at 256 but the trigger distance grows to 450, so proximity mode fires on anyone it sees.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> skips the vest. Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away and dual</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator. A thrown vest therefore explodes for 100, not 200. No dual version.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-vest\"><td><code>sk_plr_vest1</code>/<code>2</code>/<code>3</code></td><td>200 (skill.cfg)</td><td>number</td><td>Vest blast damage (radius 2.5 &times;). Also the dead man's switch, volatile deaths and decoy assassins; half of it for thrown weapons.</td></tr><tr id=\"cvar-mp-allowvoiceovers\"><td><code>mp_allowvoiceovers</code></td><td>1</td><td>0/1</td><td>The Leeroy Jenkins battle cry.</td></tr><tr id=\"cvar-cl-thirdcamera\"><td><code>cl_thirdcamera</code></td><td>1</td><td>0/1</td><td>Set 0 to stay in first person when the danger icon appears.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_vest_radio.mdl</code> (HD in <code>ice_v1_3_hd</code>): idle1, fidget1, draw_lowkey, draw, fire, holster. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>Pickup: <code>models/w_weapons.mdl</code> body 37. Third person: <code>p_weapons.mdl</code> with \"hive\" animations. The proximity light is <code>sprites/glow01.spr</code> on your attachment 2.</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>vest_selected.wav</code> &mdash; deploy cameo \"Leeroy Jenkins Vest Device\" (also <code>sound/hev/</code>).</li><li><code>vest_equip.wav</code> on every full draw; <code>vest_attack.wav</code> (Ben Schulz's \"Leeroy Jenkins\", server-side, <a data-search=\"mp_allowvoiceovers\"><code>mp_allowvoiceovers</code></a>) on the button; <code>vest_alive.wav</code> on cancel; <code>buttons/blip1.wav</code> for proximity mode.</li><li>Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_vest.txt</code> has only six lines: picture from <code>640hudof09.spr</code> / <code>640hudof10.spr</code> at 0,0, the satchel's ammo icon, and no crosshair line.</p><h3 id=\"bots\">Bots</h3><p>In Grave Bot's source (a separate repository) the vest has priority 1, the best of all weapons, and is used against enemies within 400 units, always with primary fire.</p><h3 id=\"prediction\">Client prediction (modding)</h3><p><code>g_Vest</code> is predicted, but the countdown thinks, the proximity scan and the blast are server-only. Unlike the other weapons, <code>weapon_vest</code> is linked unconditionally (no <code>VEST</code> guard around <code>LINK_ENTITY_TO_CLASS</code>). <code>CVest::DisarmForEMP</code> is called from <code>dlls/gauss.cpp</code>.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li>The vest gives <code>SATCHEL_DEFAULT_GIVE</code> (2) although it can only hold 1.</li><li>Its auto-switch weight of 40 means a picked-up vest is drawn at once when auto-switch is on (see <a data-search=\"cl_aws\"><code>cl_aws</code></a>).</li><li>The vest's proximity trigger distance depends on its damage value at the moment the vest spawned, so a vest picked up during goldenguns keeps the 450-unit trigger.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Proximity mode plus a dash into a crowded room is the classic Leeroy.</li><li>Two seconds is long: start the countdown before you round the corner.</li><li>If someone holding a vest charges you, kill them from range: the dead man's switch still covers 500 units.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Vest: key numbers",
+     "summary": "200 damage, radius 500, 2 s fuse, proximity 256/100, id 38."
+    },
+    {
+     "anchor": "primary",
+     "name": "Vest: primary fire (detonate)",
+     "summary": "Battle cry, sparks, then a 200-damage blast that kills you."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Vest: secondary fire (cancel)",
+     "summary": "Calls off the countdown or proximity mode."
+    },
+    {
+     "anchor": "reload",
+     "name": "Vest: reload (proximity mode)",
+     "summary": "Detonates automatically when an enemy comes within 100 units.",
+     "keywords": [
+      "proximity"
+     ]
+    },
+    {
+     "anchor": "deadman",
+     "name": "Vest: dead man's switch",
+     "summary": "Killed while holding the vest, you explode anyway."
+    },
+    {
+     "anchor": "frags",
+     "name": "Vest: frags",
+     "summary": "Vest suicides cost no frag."
+    },
+    {
+     "anchor": "emp",
+     "name": "Vest: gauss EMP disarm",
+     "summary": "The gauss EMP stops an armed vest."
+    },
+    {
+     "anchor": "modes",
+     "name": "Vest in game modes",
+     "summary": "Chilldemic skeletons, Jesus vs Santa, Gun Game level 43."
+    },
+    {
+     "anchor": "mutators",
+     "name": "Vest: mutators",
+     "summary": "vested, volatile, exploder, goldenguns.",
+     "keywords": [
+      "vested",
+      "volatile"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Vest: throwing the weapon (impulse 216)",
+     "summary": "A thrown vest explodes for 100."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Vest: cvars",
+     "summary": "sk_plr_vest, mp_allowvoiceovers, cl_thirdcamera."
+    },
+    {
+     "anchor": "cvar-sk-plr-vest",
+     "name": "sk_plr_vest",
+     "summary": "Vest blast damage (200)."
+    },
+    {
+     "anchor": "models",
+     "name": "Vest: models",
+     "summary": "v_vest_radio.mdl, w_weapons.mdl body 37."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Vest: sounds",
+     "summary": "Leeroy Jenkins battle cry, vest_equip, vest_alive.",
+     "keywords": [
+      "vest_attack.wav",
+      "leeroy jenkins"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Vest: HUD list",
+     "summary": "weapon_vest.txt, no crosshair."
+    },
+    {
+     "anchor": "bots",
+     "name": "Vest: bots",
+     "summary": "Priority 1, within 400 units."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Vest: client prediction",
+     "summary": "Server-side countdown; linked unconditionally."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Vest: bugs and oddities",
+     "summary": "Default give 2 for max 1; weight 40."
+    },
+    {
+     "anchor": "tips",
+     "name": "Vest: tips",
+     "summary": "Leeroy tactics."
+    }
+   ]
+  },
+  {
+   "id": "weapon-flamethrower",
+   "title": "Flamethrower",
+   "category": "Weapons",
+   "section": "Slot 5: throwables & equipment",
+   "order": 670,
+   "summary": "Flame stream, fireballs and napalm pools; how burning works, the napalm pools every explosion leaves, and the particle flames.",
+   "keywords": [
+    "flamethrower",
+    "flame thrower",
+    "weapon_flamethrower",
+    "napoleon",
+    "flame",
+    "fire",
+    "burn",
+    "burning",
+    "napalm",
+    "napalm_pool",
+    "fireball",
+    "flameball",
+    "flamestream",
+    "flame stream",
+    "firestarter",
+    "uranium",
+    "fuel",
+    "aurora",
+    "particles",
+    "cl_particlesystem",
+    "FlameSystem",
+    "fburst",
+    "sk_plr_flamethrower",
+    "explosion flames",
+    "WEAPON_FLAMETHROWER",
+    "CFlameThrower",
+    "flamethrowr"
+   ],
+   "icon": "weapon_flamethrower",
+   "html": "<p>\"Napoleon's Flamethrower\" (originally written for the mod FlatLine Arena) sprays a short-range stream of fire, lobs fireballs and lays napalm pools. Its real strength is fire itself: whatever it touches keeps burning. This page also explains Cold Ice's burning rules, the napalm pools that every explosion leaves behind, and the client-side particle flames (<code>cl_dll/FlameSystem.cpp</code>, <code>aurora/</code>). Pick up a second one for the <a href=\"#/p/weapon-dual-flamethrower\">dual flamethrowers</a>.</p><table class=\"facts\" id=\"facts\"><tr><th>Classname</th><td><code>weapon_flamethrower</code> (projectiles <code>flamestream</code>, <code>flameball</code>; pools <code>napalm_pool</code>)</td></tr><tr><th>Class / source</th><td><code>CFlameThrower</code>, <code>dlls/flamethrower.cpp</code>; <code>CFlame</code> <code>dlls/flame.cpp</code>; <code>CFlameBall</code> <code>dlls/flameball.cpp</code>; <code>CNapalmPool</code> <code>dlls/napalm_pool.cpp</code></td></tr><tr><th>Display name</th><td>Napoleon's Flamethrower (menu <code>#Ice_FlameThrower</code>)</td></tr><tr><th>Weapon id</th><td><code>WEAPON_FLAMETHROWER</code> = 39</td></tr><tr><th>HUD slot / position</th><td>slot 5 (<code>iSlot</code> 4), position 7 (last)</td></tr><tr><th>Ammo</th><td>\"uranium\" (shared with the gauss, egon and railguns) &mdash; max carry 250 (<code>FUEL_MAX_CARRY</code>), no clip</td></tr><tr><th>Default give</th><td>100 (<code>FLAMETHROWER_DEFAULT_GIVE</code>)</td></tr><tr><th>Stream (primary)</th><td>20 flames per second, 1 fuel per 2 flames (10 fuel/s); each flame hits for up to 3 (<code>sk_plr_flamethrower</code>/10) within 20 units; range about 250 units</td></tr><tr><th>Fireball (secondary)</th><td>30 (<code>sk_plr_flamethrower</code>), radius 150; 1 fuel; every 0.25 s; 900 units/s, falls with gravity</td></tr><tr><th>Napalm (reload)</th><td>up to 3 pools, 3 fuel each, 1 damage every 0.3 s within 48 units for 5 s; 1.5 s cooldown</td></tr><tr><th>Burning</th><td>2 damage every 0.1 s while burning, stops at 5 health; up to 10 s</td></tr><tr><th>Under water</th><td>does not fire</td></tr><tr><th>Flags</th><td>none</td></tr><tr><th>Auto-switch weight</th><td>37</td></tr><tr><th>Dual version</th><td><a href=\"#/p/weapon-dual-flamethrower\"><code>weapon_dual_flamethrower</code></a> (<code>impulse 205</code>)</td></tr></table><h3 id=\"primary\">Primary fire: flame stream</h3><p>Hold <kbd>ATTACK</kbd>. The flamethrower ignites with <code>flameburst.wav</code>, loops <code>flamerun.wav</code> and every 0.05 s launches an invisible <code>flamestream</code> entity at about 1000 units/s (each axis randomised to 90&ndash;100%) from just below your view. Each flame lives 0.25 s (so the stream reaches roughly 250 units) and:</p><ul><li>every 0.1 s damages everything it can see within 20 units: 3 damage at the centre, falling with distance, at least 1, <code>DMG_BURN</code>; every non-owner it hits burns 0.2 s longer;</li><li>when it touches something it deals that damage once more around itself, adds 1 s of burning to what it touched, and disappears.</li></ul><p>One fuel is used every other flame, 10 per second: 100 fuel last 10 s, a full 250 last 25 s. The stream stops (with <code>flamethrowerend.wav</code>) when you let go, run dry or go under water. The visible fire is drawn by the client particle system (see below). Bots and monsters hear a danger sound in front of you.</p><h3 id=\"secondary\">Secondary fire: fireball</h3><p><kbd>ATTACK2</kbd> throws a fireball (<code>flameball</code>) four times a second for 1 fuel each, at 900 units/s (randomised to 80&ndash;100%) with full gravity, so aim a little high at range. It explodes on the first thing it touches: 30 damage (<code>sk_plr_flamethrower</code>) falling off to zero at 150 units, <code>DMG_BURN</code> (sets targets burning for 1&ndash;3 s), plus another 1&ndash;3 s of burning for everything within 64 units, a fire sprite (ice sprite with <a data-search=\"mp_icesprites\"><code>mp_icesprites</code></a>), a scorch mark and <code>flame_hitwall.wav</code>. In flight it trails the <code>FlameSteam1.aur</code> particles. The ProTip says \"Use secondary attack to throw fireballs\".</p><h3 id=\"reload\">Reload: napalm pools</h3><p><kbd>RELOAD</kbd> sprays napalm on the surface you aim at, up to 320 units away. It needs at least 3 fuel and a solid, unmoving surface (the world or a brush entity, not a conveyor); otherwise you hear the empty click. One pool lands where you aim and the others in a ring 36 units around it: up to three pools, each costing 3 fuel (fewer if you are low). A short burst of flame plays and the weapon is busy for 1.5 s.</p><p>Each <code>napalm_pool</code> lasts 5 s, flickers with fire sprites, and every 0.3 s does 1 burn damage to every living player and monster within 48 units that it can see (you included), adding 0.2 s of burning each time. Water puts it out. Kills show <code>d_napalm_pool</code>.</p><h2 id=\"burning\">Burning</h2><p>Fire in Cold Ice is a status: every entity keeps a burn timer (<code>m_fBurnTime</code>) and remembers who set it alight. The timer is increased by the flame stream (0.2 s per tick, 1 s on touch), fireballs and other <code>DMG_BURN</code> blasts (1&ndash;3 s, including hand grenades, satchels, vests and thrown weapons), napalm pools (0.2 s per tick) and, under the <a data-search=\"firestarter\"><code>firestarter</code></a> mutator, any hit at all (1&ndash;3 s).</p><ul><li><strong>Players</strong>: while the timer is above zero you take 2 damage every 0.1 s (20 per second), credited to the player who lit you, but the burn stops hurting once you are at 5 health or less, so fire alone never kills a player. The timer drops 0.1 s per tick and is capped at 10 s.</li><li><strong>Water</strong>: waist-deep water (water level 2 or more) puts you out at once.</li><li><strong>God mode</strong> and undamageable players do not burn. A player that cannot be hurt by the attacker (for example a teammate) has the fire refused.</li><li><strong>Monsters</strong> burn for up to 10 s too; their fire hurts them and things touching them, scaled by their size.</li><li>Burning players and monsters are covered in particle flames with a <code>fire_loop.wav</code> crackle; gibs of a burning victim trail flames (<code>gib_flame_trail.aur</code>).</li><li>In <a href=\"#/p/mode-chilldemic\">Chilldemic</a> skeletons always show (pink) flames but take no burn damage.</li></ul><h2 id=\"explosion-pools\">Napalm pools from explosions</h2><p>Since v1.1 (\"Explosions leave damaging flames\") every explosion that goes through Cold Ice's grenade explosion code (<code>CGrenade::Explode</code>: hand grenades, cluster bomblets, satchels, tripmines, proximity mines, vests, thrown weapons, RPG rockets, launcher grenades and more) leaves napalm pools on nearby floors and walls, owned by whoever caused the explosion:</p><ul><li>only if the blast radius (2.5 &times; damage) is at least 96 units and the explosion is not under water;</li><li>number of pools = radius &divide; 140, between 1 and 4; damage per tick = damage &times; 0.008, between 0.8 and 1.5; pool radius = blast radius &times; 0.18, between 36 and 56; same 5 s life and 0.3 s tick as the flamethrower's;</li><li>pools keep 52 units apart; no new pools are added where 10 already burn nearby, or when 72 exist on the whole map.</li></ul><table class=\"cmds\"><thead><tr><th>Explosion</th><th>Damage</th><th>Pools</th><th>Damage per tick</th><th>Pool radius</th></tr></thead><tbody><tr><td>Hand grenade, bomblet, thrown weapon</td><td>100</td><td>1</td><td>0.8</td><td>45</td></tr><tr><td>Satchel charge</td><td>120</td><td>2</td><td>0.96</td><td>54</td></tr><tr><td>Tripmine, proximity mine</td><td>150</td><td>2</td><td>1.2</td><td>56</td></tr><tr><td>Vest, decoy assassin, dead man's switch</td><td>200</td><td>3</td><td>1.5</td><td>56</td></tr></tbody></table><p>The flamethrower's own fireballs do not use this code and leave no pools.</p><h3 id=\"particles\">Particle flames (client)</h3><p>The flames you see are client particle systems defined in the <code>aurora/*.aur</code> files of the game folder:</p><ul><li>While a player fires the stream or a napalm burst, the server sets that player's <code>playerclass</code> to 1 and the client runs the per-player emitters <code>aurora/fburst1&ndash;3.aur</code> and <code>left_fburst1&ndash;3.aur</code>, created for every player slot when the HUD starts.</li><li>Fireballs carry <code>FlameSteam1.aur</code>, sent with the <code>Particle</code> user message.</li><li>Burning entities: the server sends <code>FlameMsg</code> (entity, state 1 burning / 2 skeleton / 0 out); <code>CFlameSystem</code> (<code>cl_dll/FlameSystem.cpp</code>) sprays <code>Burn1&ndash;3.aur</code> and <code>BurnSmoke.aur</code> at random vertices of the model every 0.05 s (Chilldemic skeletons use <code>Burn4&ndash;6.aur</code>), and loops <code>fire_loop.wav</code>.</li><li>The \"ice\" look: when your weapon skin is inverse, ice or edition, or your sleeves are not orange (<a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a>, <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a>), the client loads the blue <code>ice_</code> versions of these files instead.</li><li>Other <code>.aur</code> files in the folder: <code>FlameSteam6</code>, <code>gib_flame_trail</code>, <code>tracer_fire</code>, <code>SmokeExp</code>, <code>smoke</code>, each with an <code>ice_</code> twin where relevant.</li><li><a data-search=\"cl_particlesystem\"><code>cl_particlesystem</code></a> 0 turns these particle effects off (the flame damage is unchanged).</li></ul><h3 id=\"dual\">Dual flamethrowers</h3><p>Touching another <code>weapon_flamethrower</code> while you carry one gives you the <a href=\"#/p/weapon-dual-flamethrower\">dual flamethrowers</a> and selects them. With both, <code>impulse 205</code> switches between the single and the dual. The duals use the same fuel.</p><h3 id=\"modes\">Game modes</h3><ul><li><a href=\"#/p/mode-prophunt\">Prop Hunt</a>: every hunter spawns with a flamethrower and a full 250 fuel.</li><li><a href=\"#/p/mode-gungame\">Gun Game</a>: the flamethrower is level 34 (followed by the duals at 35); your fireballs and napalm pools are removed when you level up.</li><li>Flamethrowers never appear as map entities in the stock maps; you get them from respawning slot-5 weapons, <a data-search=\"func_breakable\"><code>func_breakable</code></a> (spawn object 50), the firestarter mutator, Prop Hunt or loadouts. Ammo: <a data-search=\"ammo_gaussclip\"><code>ammo_gaussclip</code></a> (20 uranium) and other uranium sources.</li><li>The <a href=\"#/p/weapon-gauss\">gauss</a> EMP deletes fireballs and napalm pools in its radius.</li></ul><h3 id=\"mutators\">Mutators</h3><ul><li><a data-search=\"firestarter\"><code>firestarter</code></a> (v1.3 index 34): everyone gets a flamethrower, and every hit you take sets you on fire for 1&ndash;3 s. Filtered out of Instagib, Gun Game and Snowball Fight.</li><li><a data-search=\"goldenguns\"><code>goldenguns</code></a>: flamethrower damage 900, so each stream flame hits for up to 90 and a fireball does 900 in a 4500-unit radius.</li><li><a data-search=\"triplebang\"><code>triplebang</code></a> treats the flamethrower as a burst weapon.</li><li><a data-search=\"fastweapons\"><code>fastweapons</code></a> / <a data-search=\"slowweapons\"><code>slowweapons</code></a> change the fireball and reload delays.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator every attack with a weapon that uses ammo hurts you instead, by the weapon's own <code>pev-&gt;dmg</code> value (see the damage row above) and with a 0.5 s lockout.</li></ul><h3 id=\"throw\">Throwing it away</h3><p>Like every weapon except the fists, finger gun and Vice, you can throw it away as a live explosive with <a data-search=\"impulse 216\"><code>impulse 216</code></a>: the model flies off at 400&ndash;600 units/s and blows up two seconds later for half the vest damage (<code>sk_plr_vest</code>/2 = 100, radius 250), credited to you. The weapon leaves your inventory but the ammo you carried stays. Throwing is refused in modes that forbid dropping weapons and under the <a data-search=\"ricochet\"><code>ricochet</code></a> mutator.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"cvar-sk-plr-flamethrower\"><td><code>sk_plr_flamethrower1</code>/<code>2</code>/<code>3</code></td><td>30 (skill.cfg)</td><td>number</td><td>Fireball damage (radius 5 &times; this); stream flames do a tenth of it.</td></tr><tr id=\"cvar-cl-particlesystem\"><td><code>cl_particlesystem</code></td><td>1</td><td>0/1</td><td>Client particle effects: stream, fireball trails, burning flames.</td></tr><tr id=\"cvar-mp-icesprites\"><td><code>mp_icesprites</code></td><td>1</td><td>0/1</td><td>Blue ice sprites and lights for fireball explosions and napalm pools.</td></tr><tr id=\"cvar-sv-infiniteammo\"><td><code>sv_infiniteammo</code></td><td>0</td><td>0/1/2</td><td>Keeps fuel at 250.</td></tr></tbody></table><h3 id=\"models\">Models and skins</h3><ul><li>View model <code>models/v_flamethrower.mdl</code> (no HD version): idle1, fidget1, altfireon, altfirecycle, altfireoff, fire1&ndash;4, draw_lowkey, draw, holster. The view model has 30 skin families: the six weapon skins chosen with <a data-search=\"cl_weaponmodel\"><code>cl_weaponmodel</code></a> (0 normal, 1 inverse, 2 ice, 3 edition, 4 silver, 5 gold) times the five sleeve colours of <a data-search=\"cl_sleevemodel\"><code>cl_sleevemodel</code></a> (0 orange, 1 blue, 2 red, 3 yellow, 4 green). The <a data-search=\"goldenguns\"><code>goldenguns</code></a> mutator forces the gold skin, and the <a data-search=\"halflife\"><code>halflife</code></a> mutator forces the normal skin and orange sleeves.</li><li>Pickup: <code>models/w_weapons.mdl</code> body 38. Third person: <code>p_weapons.mdl</code>, \"egon\" animations. Sprites: <code>flamesteam.spr</code>, <code>null.spr</code> (invisible flame entities).</li></ul><h3 id=\"sounds\">Sounds</h3><ul><li><code>flamethrower_selected.wav</code> &mdash; deploy cameo \"Napoleon's Flamethrower\" (also <code>sound/hev/</code>).</li><li><code>flameburst.wav</code> (ignite), <code>flamerun.wav</code> (stream loop, restarted every 6.5 s), <code>flamethrowerend.wav</code> (stop), <code>flamethrower.wav</code> (fireball), <code>flame_hitwall.wav</code> (fireball impact and napalm), <code>fire_loop.wav</code> (burning bodies).</li><li>pak0 also contains <code>flamethrower_reload.wav</code>, which nothing uses. Voice-over cameos are model events (5005) in the view model, played on your own client; <a data-search=\"cl_announcehumor\"><code>cl_announcehumor</code></a> <code>0</code> silences them and <a data-search=\"cl_voiceoverpath\"><code>cl_voiceoverpath</code></a> plays them from a sub-folder of <code>sound/</code> instead (pak0 ships <code>sound/hev/</code>, the GoldSrc Saturday \"HEV\" deploy pack, which only has the <code>*_selected.wav</code> lines). At most one cameo plays per second.</li></ul><h3 id=\"hud\">HUD list and picture</h3><p><code>sprites/weapon_flamethrower.txt</code>: picture from <code>640hudof11.spr</code> / <code>640hudof12.spr</code> at 0,135, uranium ammo icon (<code>640hud7</code> 0,96), its own crosshair (24,48).</p><h3 id=\"bots\">Bots</h3><p>Grave Bot's source (a separate repository) gives the flamethrower priority 5, used from 32 to 1024 units, holding primary fire 70% of the time and secondary otherwise, never under water. Bots steer around napalm pools within 160 units and retreat at full speed from pools closer than 96.</p><h3 id=\"prediction\">Client prediction and events (modding)</h3><p><code>g_FlameThrower</code> is predicted. Events: <code>events/flamestream.sc</code> (<code>EV_FireFlameStream</code>: ignite or loop sound and the fire3 animation), <code>events/flamethrower.sc</code> (<code>EV_FireFlameThrower</code>: fireball sound, fire4 animation, view punch) and <code>events/flamethrowerend.sc</code> (<code>EV_EndFlameThrower</code>: stops the loop, \"off\" animation, end sound). The napalm reload is server-authoritative: the client only advances the weapon timers. Linked only when <code>FLAMETHROWER</code> is defined.</p><h3 id=\"oddities\">Bugs and oddities</h3><ul><li><code>FLAMETHROWER_MAX_CLIP</code> (100) is defined in <code>dlls/weapons.h</code> but unused; the weapon has no clip.</li><li>The comment numbering in <code>CBreakable::pSpawnObjects</code> (<code>dlls/func_break.cpp</code>) repeats \"35\", so <code>weapon_flamethrower</code> is really spawn object 50, not the 49 its comment says.</li><li>Picking up a second flamethrower does not print the \"dual\" hint that other dual-capable weapons show.</li></ul><h3 id=\"tips\">Tips</h3><ul><li>Short bursts at point-blank range, then let the burn finish the job while you back off.</li><li>Lay napalm in doorways you are retreating through; it burns for 5 s and keeps setting chasers on fire.</li><li>Jump in water when you are burning.</li></ul>",
+   "entries": [
+    {
+     "anchor": "facts",
+     "name": "Flamethrower: key numbers",
+     "summary": "Uranium 250, stream 3/flame, fireball 30, napalm pools, id 39."
+    },
+    {
+     "anchor": "primary",
+     "name": "Flamethrower: primary fire (flame stream)",
+     "summary": "20 flames/s, 10 fuel/s, about 250 units range."
+    },
+    {
+     "anchor": "secondary",
+     "name": "Flamethrower: secondary fire (fireball)",
+     "summary": "30 damage, radius 150, 4 per second.",
+     "keywords": [
+      "fireball"
+     ]
+    },
+    {
+     "anchor": "reload",
+     "name": "Flamethrower: reload (napalm pools)",
+     "summary": "Up to three 5 s napalm pools, 3 fuel each.",
+     "keywords": [
+      "napalm"
+     ]
+    },
+    {
+     "anchor": "burning",
+     "name": "Burning (fire status)",
+     "summary": "2 damage every 0.1 s, never below 5 health, water extinguishes.",
+     "keywords": [
+      "burn",
+      "on fire",
+      "m_fBurnTime"
+     ]
+    },
+    {
+     "anchor": "explosion-pools",
+     "name": "Napalm pools from explosions",
+     "summary": "Every grenade-type explosion leaves 1-4 napalm pools.",
+     "keywords": [
+      "explosions leave flames",
+      "napalm_pool"
+     ]
+    },
+    {
+     "anchor": "particles",
+     "name": "Flamethrower: particle flames (aurora, FlameSystem)",
+     "summary": "fburst, FlameSteam1, Burn1-6 aurora files; ice variants; cl_particlesystem.",
+     "keywords": [
+      "aurora",
+      "FlameSystem",
+      "fburst",
+      ".aur"
+     ]
+    },
+    {
+     "anchor": "dual",
+     "name": "Flamethrower: dual version (impulse 205)",
+     "summary": "A second flamethrower gives the duals."
+    },
+    {
+     "anchor": "modes",
+     "name": "Flamethrower in game modes",
+     "summary": "Prop Hunt hunters, Gun Game level 34."
+    },
+    {
+     "anchor": "mutators",
+     "name": "Flamethrower: mutators",
+     "summary": "firestarter, goldenguns, triplebang.",
+     "keywords": [
+      "firestarter"
+     ]
+    },
+    {
+     "anchor": "throw",
+     "name": "Flamethrower: throwing it (impulse 216)",
+     "summary": "Explodes for 100 after 2 s."
+    },
+    {
+     "anchor": "cvars",
+     "name": "Flamethrower: cvars",
+     "summary": "sk_plr_flamethrower, cl_particlesystem, mp_icesprites."
+    },
+    {
+     "anchor": "cvar-sk-plr-flamethrower",
+     "name": "sk_plr_flamethrower",
+     "summary": "Fireball damage (30); stream does a tenth."
+    },
+    {
+     "anchor": "cvar-cl-particlesystem",
+     "name": "cl_particlesystem",
+     "summary": "Turns particle flames on or off."
+    },
+    {
+     "anchor": "models",
+     "name": "Flamethrower: models",
+     "summary": "v_flamethrower.mdl (no HD), w_weapons.mdl body 38."
+    },
+    {
+     "anchor": "sounds",
+     "name": "Flamethrower: sounds",
+     "summary": "flameburst, flamerun, fireball, fire_loop.",
+     "keywords": [
+      "flamerun.wav"
+     ]
+    },
+    {
+     "anchor": "hud",
+     "name": "Flamethrower: HUD list",
+     "summary": "weapon_flamethrower.txt."
+    },
+    {
+     "anchor": "bots",
+     "name": "Flamethrower: bots",
+     "summary": "Priority 5, 32-1024 units; bots avoid napalm."
+    },
+    {
+     "anchor": "prediction",
+     "name": "Flamethrower: client prediction and events",
+     "summary": "flamestream.sc, flamethrower.sc, flamethrowerend.sc."
+    },
+    {
+     "anchor": "oddities",
+     "name": "Flamethrower: bugs and oddities",
+     "summary": "Unused max clip define, spawn object numbering."
+    },
+    {
+     "anchor": "tips",
+     "name": "Flamethrower: tips",
+     "summary": "Bursts, napalm doorways, water."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,2383 @@
+{
+ "part": "bots",
+ "pages": [
+  {
+   "id": "bots-overview",
+   "title": "Bots overview",
+   "category": "Bots",
+   "section": "Getting started",
+   "order": 100,
+   "summary": "Computer opponents in Cold Ice Remastered: what Grave Bot bots can do, how to add them and where to type bot commands.",
+   "keywords": [
+    "bots",
+    "bot",
+    "grave bot",
+    "gravebot",
+    "computer players",
+    "ai",
+    "npc players",
+    "add bots",
+    "sv_defaultbots",
+    "addbot",
+    "kickall",
+    "botskill",
+    "fake clients",
+    "offline practice",
+    "lan",
+    "listen server",
+    "dedicated server"
+   ],
+   "html": "<p>Cold Ice Remastered comes with computer-controlled opponents. They are made by <strong>Grave Bot</strong>, an open-source Half-Life bot that the mod loads in front of its own game library, and they have been taught every Cold Ice game mode, the grappling hook, kicks and flips, runes and even voting. Bots only exist in multiplayer (listen or dedicated servers); the single-player game <code>ice_v1_3_sp</code> has none.</p><h3 id=\"quick-start\">Quick start</h3><p>The easiest way: <strong>Create Server</strong> in the main menu, then set <em>Default Bots</em> in the <em>Bots</em> group of the game options. The same group has <em>Bot Close Combat</em>, <em>Bot Hook Usage</em> and <em>Bots Vote in Menus</em>. Bots start joining about 30 seconds after the map has loaded (5 seconds after another player connects), then one every five seconds.</p><p>From the console of a listen server (you are the host):</p><pre>sv_defaultbots 6        // keep six bots on the server\nbotskill 2              // new bots are a bit better than the default 3\nsv_botaccuracy 1.5      // ...but aim a little sloppier\nsv_defaultbots -1       // manual mode: now you decide\naddbot 1 Snowflake      // add a skill-1 bot called Snowflake\nkickall                 // remove every bot</pre><div class=\"warn\"><strong><code>sv_defaultbots</code> starts at 0</strong> (Grave Bot's default), and while it is 0 <code>addbot</code> is refused with <em>Cannot add bot: sv_defaultbots is set to 0 (disabled)</em>. To get bots, either set a number (<code>sv_defaultbots 6</code>, or <em>Default Bots</em> in Create Server) and let Grave Bot fill the server, or switch to manual mode with <code>sv_defaultbots -1</code> and then use <code>addbot</code>.</div><div class=\"tip\">On a <strong>dedicated server</strong> the bot commands are not server commands. Wrap them in the <code>gravebot</code> cvar, for example <code>gravebot \"addbot 3\"</code>. The cvars (<code>sv_defaultbots</code>, <code>sv_botaccuracy</code> ...) are set normally. See <a href=\"#/p/bot-adding/dedicated\">Adding and removing bots</a>.</div><h3 id=\"what-bots-do\">What the bots can do</h3><ul><li>Play all 19 game modes, with special role logic for CTF, Capture the Chumtoad, Cold Spot, Cold Skulls, Last Man Standing, Busters, Kick the Snowball, Horde, Loot, Arena, Prop Hunt and Shidden (<a href=\"#/p/bot-game-modes\">how bots play each mode</a>).</li><li>Use almost every weapon, including the duals, with per-weapon distances and fire modes (<a href=\"#/p/bot-weapons\">bot weapon table</a>).</li><li>Kick, punch, slide, flip, hurricane-kick, throw off-hand grenades, force-grab, throw weapons and fire the grappling hook (<a href=\"#/p/bot-melee-hook\">close combat and the hook</a>).</li><li>Pick up and compare runes, drop a rune for a better one, pick up weapons, ammo, health and armour (<a href=\"#/p/bot-items-runes\">items and runes</a>).</li><li>Shoot enemy tripmines, snarks, chumtoads and Prop Hunt decoys, pick up or kick away live grenades, avoid burning napalm.</li><li>Vote in every vote menu like a human, a few seconds after it opens (<a href=\"#/p/bot-voting\">bots and voting</a>).</li></ul><h3 id=\"what-they-dont\">What they do not do</h3><p>Bots never use iron sights, taunts, feign death, holstering, wall climbing or the front flip, never place tripmines (the tripmine is not in their weapon table), never chat (only debug messages) and never start a vote themselves. Some movement mutators (autorun, backwards, fly, vvvvvv) do not affect them (<a href=\"#/p/bot-mutators\">bots and mutators</a>).</p><h3 id=\"where-commands-go\">Where to type bot commands</h3><table class=\"cmds\"><thead><tr><th>Where</th><th>How</th><th>Notes</th></tr></thead><tbody><tr><td>Listen server, host's console</td><td><code>addbot 2</code></td><td>Only the host (the player who started the server) can use them. Other players' bot commands go to the game and are rejected as unknown.</td></tr><tr><td>Dedicated server console or rcon</td><td><code>gravebot \"addbot 2\"</code></td><td>Grave Bot reads the <code>gravebot</code> cvar once per second, runs it and empties it.</td></tr><tr><td><code>grave_bot.cfg</code> / <code>maps/&lt;map&gt;_bot.cfg</code></td><td><code>addbot 2</code></td><td>One command per line; works on both server types. <a href=\"#/p/bot-config-files\">Config files</a>.</td></tr><tr><td>Any server console, rcon, <code>server.cfg</code></td><td><code>sv_defaultbots 6</code></td><td>The bot cvars are normal cvars.</td></tr></tbody></table><h3 id=\"pages\">Bot pages in this manual</h3><ul><li><a href=\"#/p/bot-grave-bot\">Grave Bot in Cold Ice</a> - how the bot library wraps <code>ice.dll</code>, its files, notes for modders.</li><li><a href=\"#/p/bot-adding\">Adding and removing bots</a> - <code>sv_defaultbots</code>, <code>addbot</code>, <code>kickall</code>, dedicated servers.</li><li><a href=\"#/p/bot-config-files\">grave_bot.cfg and map bot configs</a>.</li><li><a href=\"#/p/bot-commands\">Bot command and cvar reference</a> - every command in one table.</li><li><a href=\"#/p/bot-skill\">Skill levels and botskill</a>, <a href=\"#/p/bot-aim-reaction\">Aim and reaction time</a>, <a href=\"#/p/bot-switches\">Speed, pause and other switches</a>, <a href=\"#/p/bot-weapons\">Weapons and botweapon</a>, <a href=\"#/p/bot-names-models\">Names, models and colours</a>, <a href=\"#/p/bot-debug\">Debugging and leftover commands</a>.</li><li><a href=\"#/p/bot-movement\">How bots move</a>, <a href=\"#/p/bot-combat\">How bots fight</a>, <a href=\"#/p/bot-melee-hook\">Close combat, acrobatics and the hook</a>, <a href=\"#/p/bot-items-runes\">Items and runes</a>, <a href=\"#/p/bot-game-modes\">Bots in each game mode</a>, <a href=\"#/p/bot-mutators\">Bots and mutators</a>, <a href=\"#/p/bot-voting\">Bots and voting</a>.</li><li><a href=\"#/p/bot-waypoints\">Bot waypoints (.gbw files)</a> and <a href=\"#/p/bot-waypoint-editing\">Editing waypoints</a> - for mappers.</li><li><a href=\"#/p/bot-known-problems\">Known bot problems</a>.</li></ul>",
+   "entries": [
+    {
+     "anchor": "quick-start",
+     "name": "Bots: quick start",
+     "summary": "Create Server bot options and the first console commands.",
+     "keywords": [
+      "default bots",
+      "create server"
+     ]
+    },
+    {
+     "anchor": "what-bots-do",
+     "name": "What bots can do",
+     "summary": "Game modes, weapons, acrobatics, hook, runes and votes."
+    },
+    {
+     "anchor": "what-they-dont",
+     "name": "What bots do not do",
+     "summary": "Iron sights, taunts, tripmines, wall climbing and chat are never used."
+    },
+    {
+     "anchor": "where-commands-go",
+     "name": "Where to type bot commands",
+     "summary": "Host console, gravebot cvar on dedicated servers, config files.",
+     "keywords": [
+      "rcon"
+     ]
+    },
+    {
+     "anchor": "pages",
+     "name": "List of bot pages",
+     "summary": "Links to every page about bots."
+    }
+   ]
+  },
+  {
+   "id": "bot-grave-bot",
+   "title": "Grave Bot in Cold Ice",
+   "category": "Bots",
+   "section": "Getting started",
+   "order": 110,
+   "summary": "How grave_bot.dll sits between the engine and ice.dll, which files it uses, and what modders must keep in sync.",
+   "keywords": [
+    "grave bot",
+    "grave_bot.dll",
+    "gravebot.so",
+    "ice.dll",
+    "ice.so",
+    "liblist.gam",
+    "gamedll",
+    "hpb bot",
+    "botman",
+    "metamod",
+    "fake client",
+    "ICE_MOD_NAME",
+    "ice_v1_3",
+    "game_shared/bot",
+    "counter-strike bot",
+    "bot.txt",
+    "grave_bot_readme.txt",
+    "modding bots",
+    "solidi/grave_bot",
+    "version",
+    "g_szModDir",
+    "mod folder",
+    "renamed folder"
+   ],
+   "html": "<p>Grave Bot is a Half-Life bot written by Ghoul on botman's HPB bot template, later modernised by RoboCop (<code>credits.txt</code> credits APGRoboCop) and adapted heavily for Cold Ice. Its source is <strong>not</strong> in the Cold Ice SDK: it lives in a separate public repository (<code>solidi/grave_bot</code>). Everything on the bot pages that describes bot behaviour comes from Grave Bot's source (a separate repository), read at its latest commit; that repository has no v1.2 tag, so small details may differ from the <code>grave_bot.dll</code> shipped with v1.3.</p><h3 id=\"load-chain\">How grave_bot.dll wraps ice.dll</h3><p><code>liblist.gam</code> and <code>gameinfo.txt</code> do not name the game library itself: they load <code>gamedll \"dlls/grave_bot.dll\"</code> (<code>gamedll_linux \"dlls/gravebot.so\"</code>). When the engine starts the game, Grave Bot:</p><ol><li>Takes the engine function table and reads the game folder name the engine reports (<code>ice_v1_3</code> in this release). If that folder has <code>dlls/ice.dll</code> (<code>ice.so</code> on Linux), it loads it. If the file is only inside the Steam cache it is first extracted next to it.</li><li>Hands its own copy of the engine functions to <code>ice.dll</code>, so it sees what the game does (messages, sounds, entity creation) and can feed the bots.</li><li>Exports the normal game interface to the engine and forwards every call to <code>ice.dll</code>. It adds work to a few of them: game start (registers its cvars, reads <code>grave_bot_names.txt</code>), <code>worldspawn</code> (loads the map's waypoints), client connect / disconnect, client commands (bot commands typed by the listen-server host) and every server frame (bot thinking, the bot quota, the config file, the <code>gravebot</code> cvar).</li></ol><p>A bot is an engine \"fake client\": Grave Bot creates it, calls the game's <code>player</code> entity function, sets its model and colours, and connects it with the address <code>127.0.0.1</code>. From then on <code>ice.dll</code> treats it as a player with the <code>FL_FAKECLIENT</code> flag; each frame Grave Bot decides its buttons, view angles and movement and runs them through the engine like a real player's input.</p><p>Five seconds after the host spawns (or after the dedicated server starts) Grave Bot prints its welcome line: <code>Grave Bot by Ghoul - Based on HPB Bot template 4 by botman and Pierre-Marie Baty</code>.</p><h3 id=\"folder-name\">The folder name comes from the engine</h3><p>Changed in v1.3: Grave Bot no longer has the folder name compiled in (v1.2 had <code>ice_v1_2</code> in <code>ICE_MOD_NAME</code>, <code>dlls/dll.h</code>). At start-up it stores the folder the engine reports in <code>g_szModDir</code> (<code>dlls/h_export.cpp</code>), recognises Cold Ice by its server library <code>dlls/ice.dll</code> in that folder (any folder except <code>crabbed</code> and <code>si</code>), and builds every file path (config, names, waypoints) from it. A renamed or newly versioned folder therefore works without rebuilding Grave Bot. If the folder has no <code>dlls/ice.dll</code>, the engine reports <code>Grave Bot - MOD dll not found (or unsupported MOD)!</code>. The Steam language folders (<code>ice_v1_3_german</code> and friends) and <code>ice_v1_3_hd</code> are overlays of <code>ice_v1_3</code> and contain no bot files.</p><h3 id=\"version\">Version and builds</h3><table class=\"facts\"><tr><th>Version string</th><td><code>0.4b4-APG</code> (<code>GRAVEBOT_VERSION</code>, non-Metamod build)</td></tr><tr><th>Windows</th><td><code>dlls/grave_bot.dll</code>, Visual Studio solution <code>dlls/grave_bot.sln</code>, configuration Release</td></tr><tr><th>Linux</th><td><code>dlls/gravebot.so</code>, <code>dlls/makefile</code> (32-bit, SSE2)</td></tr><tr><th>Metamod</th><td>The source can also build a Metamod plugin (<code>Release Metamod</code>); Cold Ice does not use it.</td></tr><tr><th>Game modes it knows</th><td>Half-Life Deathmatch code paths, Cold Ice (any folder with <code>dlls/ice.dll</code>), plus leftovers for Crabbed and Science &amp; Industry</td></tr></table><h3 id=\"files\">Files Grave Bot uses</h3><table class=\"cmds\"><thead><tr><th>File (in ice_v1_3)</th><th>Shipped</th><th>What it is</th></tr></thead><tbody><tr><td><code>dlls/grave_bot.dll</code>, <code>dlls/gravebot.so</code></td><td>yes</td><td>The bot library loaded by the engine.</td></tr><tr><td><code>grave_bot.cfg</code></td><td>yes</td><td>Commands run once after the server starts. <a href=\"#/p/bot-config-files\">Config files</a>.</td></tr><tr><td><code>maps/&lt;map&gt;_bot.cfg</code></td><td>no</td><td>Optional per-map replacement for <code>grave_bot.cfg</code>.</td></tr><tr><td><code>grave_bot_names.txt</code></td><td>yes (60 names)</td><td><a href=\"#/p/bot-names-models\">Bot names</a>.</td></tr><tr><td><code>maps/&lt;map&gt;.gbw</code></td><td>yes (all 41 maps)</td><td>Waypoints. <a href=\"#/p/bot-waypoints\">Bot waypoints</a>.</td></tr><tr><td><code>maps/&lt;map&gt;.gb1</code> ... <code>.gb4</code></td><td>no</td><td>Route tables Grave Bot calculates and saves the first time a map is played; rebuilt when the <code>.gbw</code> is newer.</td></tr><tr><td><code>maps/&lt;map&gt;.wpt</code></td><td>no</td><td>HPB bot waypoint file, tried when no <code>.gbw</code> exists.</td></tr><tr><td><code>grave_bot_commands.txt</code></td><td>yes</td><td>Grave Bot's own command list (b0.3, 2005). Partly outdated, see <a href=\"#/p/bot-commands\">the reference</a>.</td></tr><tr><td><code>grave_bot_readme.txt</code></td><td>yes</td><td>Grave Bot's old readme (credits, disclaimer).</td></tr><tr><td><code>grave_bot_chat.txt</code></td><td>no</td><td>Grave Bot has code to read chat lines from it, but nothing calls that code: bots do not chat.</td></tr><tr><td><code>bot.txt</code> (Half-Life folder)</td><td>no</td><td>Debug log written by <code>debug_engine 1</code> and <code>search</code>.</td></tr></tbody></table><h3 id=\"deathmatch-only\">Multiplayer only</h3><p>All bot code runs only when <code>deathmatch</code> is on. The single-player game <code>ice_v1_3_sp</code> loads its own <code>dlls/ice.dll</code> directly (no Grave Bot at all), so there are no bots there (<a href=\"#/p/single-player\">Single player</a>).</p><h3 id=\"game-side\">What ice.dll does for bots</h3><ul><li>Bots never receive HUD messages, banners, screen fades or sounds meant for players' screens.</li><li>A bot that ends up spectating always joins the game again (bots \"always play, never spectate\").</li><li>During intermission every bot is frozen; its score is reset when it disconnects.</li><li>A bot's use radius is 192 units instead of 40 and it can grab live grenades and satchels with <code>+use</code>.</li><li>The scoreboard writes <em>bot</em> in the ping column for a player with ping 0 who is not you.</li><li>Bots vote in vote menus when <code>sv_botsvote</code> is 1 (<a href=\"#/p/bot-voting\">Bots and voting</a>).</li><li>The movement mutators autorun, backwards, fly, vvvvvv and sleepy skip bots (<a href=\"#/p/bot-mutators\">Bots and mutators</a>).</li></ul><h3 id=\"signals\">Keeping the bots in sync (modders)</h3><p>Grave Bot has no access to Cold Ice's C++ classes. It reads what the game exposes, so changing any of these in the SDK means changing Grave Bot too (the SDK's <code>.github/copilot-instructions.md</code> notes that client, server and bot ship together and numeric mutator ids only have to agree within one release):</p><table class=\"cmds\"><thead><tr><th>What</th><th>Used for</th></tr></thead><tbody><tr><td>Weapon ids (<code>dlls/weapons.h</code>) = Grave Bot's <code>VALVE_WEAPON_*</code> in <code>bot_weapons.h</code></td><td>Weapon table; ids above 31 are tracked in a second bit field.</td></tr><tr><td><code>MUTATOR_*</code> ids, mirrored as <code>N;</code> in <code>gpGlobals-&gt;startspot</code> (<code>dlls/gamerules.cpp</code>)</td><td>Checking lightsout, dontshoot, topsyturvy.</td></tr><tr><td><code>mp_gamemode</code> (name or number), <code>mp_teamplay</code>, <code>mp_teamlist</code>, <code>mp_royaleteam</code></td><td>Which mode logic and team rules to use.</td></tr><tr><td><code>mp_grapplinghook</code>, <code>mp_weaponstay</code>, <code>mp_footsteps</code>, <code>sv_maxspeed</code>, <code>sv_gravity</code></td><td>Hook use, item pickup, hearing, speed, jump maths.</td></tr><tr><td><code>pev-&gt;fuser3</code>, <code>pev-&gt;fuser4</code></td><td>Per-mode team and role markers (Busters, Prop Hunt, Shidden, Loot, CtC, Cold Spot, Arena, Horde).</td></tr><tr><td><code>pev-&gt;iuser4</code></td><td>Freeze ticks left on a frozen player (<code>dlls/combat.cpp</code>).</td></tr><tr><td><code>FL_FROZEN</code>, <code>FL_GODMODE</code></td><td>Frozen bots do not fire or hook; nobody fires at or from godmode players.</td></tr><tr><td>Player model names <code>santa</code>, <code>skeleton</code></td><td>Fallback team detection in CTF, KTS, Cold Spot and Chilldemic.</td></tr><tr><td>Classnames <code>coldspot</code>, <code>safespot</code>, <code>skull</code>, <code>kts_snowball</code>, <code>kts_goal</code>, <code>loot_crate</code>, <code>loot_entity</code>, <code>loot_goal</code>, <code>flag</code>, <code>base</code>, <code>monster_ctctoad</code>, <code>napalm_pool</code>, <code>rune_*</code>, <code>weaponbox</code></td><td>Objectives, hazards and pickups.</td></tr><tr><td>Impulses 205-218, 100, client commands <code>drop</code>, <code>drop_rune</code></td><td>Actions the bots perform.</td></tr></tbody></table><h3 id=\"cs-bot\">The unused game_shared/bot code</h3><p>The SDK also contains <code>game_shared/bot/</code> (<code>bot.cpp</code>, <code>bot_manager.cpp</code>, <code>nav_area.cpp</code> ...). It is Valve's Counter-Strike bot framework, identical to the copy in Valve's Half-Life SDK. It is in neither project file nor the Linux Makefile, so it is never compiled and has nothing to do with Cold Ice's bots.</p><h3 id=\"without\">Running without Grave Bot</h3><p>Pointing <code>gamedll</code> in <code>liblist.gam</code> at <code>dlls/ice.dll</code> runs the game without bots. Then <code>sv_defaultbots</code>, <code>sv_botaccuracy</code>, <code>sv_botsmelee</code> and <code>sv_bots_hook</code> do not exist; the bot-options vote skips rows for unregistered cvars. <code>sv_botsvote</code> belongs to the game and stays.</p>",
+   "entries": [
+    {
+     "anchor": "load-chain",
+     "name": "How grave_bot.dll loads ice.dll",
+     "summary": "The bot library forwards every game call to ice.dll and adds bot work.",
+     "keywords": [
+      "gamedll"
+     ]
+    },
+    {
+     "anchor": "folder-name",
+     "name": "Grave Bot game folder",
+     "summary": "Since v1.3 the folder name comes from the engine; a renamed folder works.",
+     "keywords": [
+      "ICE_MOD_NAME",
+      "MOD dll not found"
+     ]
+    },
+    {
+     "anchor": "version",
+     "name": "Grave Bot version and builds",
+     "summary": "0.4b4-APG, Windows and Linux builds, Metamod not used."
+    },
+    {
+     "anchor": "files",
+     "name": "Files Grave Bot uses",
+     "summary": "dll, cfg, names, waypoints, route caches, debug log.",
+     "keywords": [
+      "gb1",
+      "wpt",
+      "grave_bot_chat.txt"
+     ]
+    },
+    {
+     "anchor": "deathmatch-only",
+     "name": "Bots are multiplayer only",
+     "summary": "No bots in ice_v1_3_sp or with deathmatch 0."
+    },
+    {
+     "anchor": "game-side",
+     "name": "What ice.dll does for bots",
+     "summary": "Auto-join, intermission freeze, use radius, scoreboard label.",
+     "keywords": [
+      "FL_FAKECLIENT"
+     ]
+    },
+    {
+     "anchor": "signals",
+     "name": "Keeping Grave Bot in sync (modding)",
+     "summary": "Weapon ids, mutator ids, cvars and entity fields the bot reads.",
+     "keywords": [
+      "startspot",
+      "fuser4",
+      "iuser4"
+     ]
+    },
+    {
+     "anchor": "cs-bot",
+     "name": "Unused game_shared/bot code",
+     "summary": "Valve's Counter-Strike bot framework, never compiled.",
+     "keywords": [
+      "cs bot",
+      "nav_area"
+     ]
+    },
+    {
+     "anchor": "without",
+     "name": "Running without Grave Bot",
+     "summary": "Load ice.dll directly: no bots and no bot cvars."
+    }
+   ]
+  },
+  {
+   "id": "bot-adding",
+   "title": "Adding and removing bots",
+   "category": "Bots",
+   "section": "Getting started",
+   "order": 120,
+   "summary": "sv_defaultbots quota and manual mode, addbot arguments, kickall, and how to send bot commands on listen and dedicated servers.",
+   "keywords": [
+    "addbot",
+    "kickall",
+    "kick",
+    "sv_defaultbots",
+    "bot quota",
+    "number of bots",
+    "manual mode",
+    "gravebot",
+    "gravebot cvar",
+    "rcon",
+    "dedicated server",
+    "listen server",
+    "add bot",
+    "remove bots",
+    "default bots",
+    "bot count",
+    "create server",
+    "cannot add bot",
+    "maxplayers"
+   ],
+   "html": "<p>Bots join and leave in two ways: automatically, keeping the number set by <code>sv_defaultbots</code>, or by hand with <code>addbot</code> and <code>kickall</code>. The automatic quota is in charge unless you switch it to manual mode with <code>sv_defaultbots -1</code>.</p><h3 id=\"sv-defaultbots\">sv_defaultbots: the bot quota</h3><table class=\"facts\"><tr><th>Cvar</th><td><code>sv_defaultbots</code> (registered by Grave Bot)</td></tr><tr><th>Default</th><td><code>0</code></td></tr><tr><th>Create Server</th><td><em>Default Bots</em>, 0 to 31</td></tr><tr><th>Vote</th><td><em>Bot Count</em> in the bot-options vote: 0, 3, 6, 12</td></tr></table><table class=\"cmds\"><thead><tr><th>Value</th><th>What happens</th></tr></thead><tbody><tr id=\"value-positive\"><td><code>N &gt; 0</code></td><td>Grave Bot keeps exactly N bots: every 5 seconds it adds one bot if there are fewer, or kicks one if there are more. <code>addbot</code> is refused once N bots are in (<em>Cannot add bot: sv_defaultbots limit of N reached - or switch to -1</em>). A kicked bot is replaced by a new one.</td></tr><tr id=\"value-zero\"><td><code>0</code></td><td>No bots. Existing bots are kicked (one per 5-second check) and <code>addbot</code> is refused (<em>Cannot add bot: sv_defaultbots is set to 0 (disabled)</em>).</td></tr><tr id=\"value-manual\"><td><code>-1</code> (any negative value)</td><td>Manual mode: Grave Bot never adds or kicks bots by itself. Use <code>addbot</code> and <code>kickall</code> freely.</td></tr></tbody></table><p>The quota counts bots only; human players do not push bots out. The real limit is <code>maxplayers</code>: when the server is full a bot simply cannot be created (no message in the release build). Changing the cvar takes effect at the next check, so lowering it removes the extra bots one by one.</p><h3 id=\"timing\">When bots arrive</h3><ul><li>After a map starts, the first quota check is 30 seconds later, or 5 seconds after a human (other than the listen host) connects.</li><li>Then one bot joins (or leaves) every 5 seconds until the quota is met.</li><li>On a map change the engine drops all bots; Grave Bot re-creates the same bots (same names, models, colours and skill) on the new map, one every 2 seconds, starting 5 seconds into the map on a dedicated server (on a listen server 1 second after the host spawns, 20 seconds at most). The quota then adds or kicks bots as needed. If the new map has a <code>maps/&lt;map&gt;_bot.cfg</code>, the old bots are not re-created.</li><li>A new bot spawns after a short start-up; when it dies it presses fire 1-5 seconds later to respawn.</li></ul><h3 id=\"addbot\">addbot</h3><pre>addbot [skill] [name] [model] [topcolor] [bottomcolor]</pre><table class=\"cmds\"><thead><tr><th>Argument</th><th>Values</th><th>If left out or invalid</th></tr></thead><tbody><tr><td>skill</td><td>1 (best) to 5 (worst)</td><td>the current <a href=\"#/p/bot-skill\"><code>botskill</code></a> (2, or 3 after <code>grave_bot.cfg</code> ran)</td></tr><tr><td>name</td><td>any text; spaces and quotes are removed, 31 characters at most</td><td>a random unused name from <code>grave_bot_names.txt</code></td></tr><tr><td>model</td><td>a player model folder name, e.g. <code>santa</code></td><td>a random Cold Ice model (<a href=\"#/p/bot-names-models\">list</a>)</td></tr><tr><td>topcolor</td><td>0-255</td><td>random if both colours are left out and <code>bot_random_color</code> is on</td></tr><tr><td>bottomcolor</td><td>0-255</td><td>as topcolor</td></tr></tbody></table><p>Write <code>NULL</code> to skip an argument and still give a later one.</p><pre>addbot                         // default skill, random name and model\naddbot 1                       // a skill-1 bot\naddbot 5 Snowman snowman       // easy bot named Snowman with the snowman model\naddbot NULL NULL santa 0 160   // default skill and name, Santa model, colours 0/160</pre><p><code>addbot</code> only works when <code>sv_defaultbots</code> is -1, or positive and not yet reached.</p><h3 id=\"kickall\">kickall and kick</h3><p><code>kickall</code> kicks every bot (every fake client) with the engine's <code>kick \"name\"</code>. To remove one bot use the engine command directly: <code>kick \"Plug\"</code>. If <code>sv_defaultbots</code> is positive, the quota brings new bots back within seconds; set it to 0 to clear the server for good, or to -1 to keep the current bots and stop the quota.</p><h3 id=\"listen\">On a listen server</h3><p>Grave Bot catches the bot commands the host types in the console (the engine forwards unknown console commands to the server, and Grave Bot accepts them only from the host's own client). Other players typing <code>addbot</code> get <em>Unknown command</em>. The host cannot use rcon or the <code>gravebot</code> cvar for bot commands on a listen server (the cvar is only polled on dedicated servers), but cvars like <code>sv_defaultbots</code> work from anywhere.</p><h3 id=\"dedicated\">On a dedicated server</h3><p>Grave Bot registers no server console commands, so typing <code>addbot</code> into a dedicated server console only prints <em>Unknown command</em>. Instead set the <code>gravebot</code> cvar to the command line. Once per second Grave Bot reads it, runs it and sets it back to empty:</p><pre>gravebot \"addbot 2 Grinch\"\ngravebot \"botskill 4\"\ngravebot \"kickall\"\nrcon gravebot \"bot_aim_difficulty 1.5\"</pre><h4 id=\"gravebot-cvar\">Limits of the gravebot cvar</h4><ul><li>One command per second: setting it twice within a second loses the first one.</li><li>The line is cut at 79 characters and split at single spaces into the command and at most four arguments, so the fifth <code>addbot</code> argument (bottom colour) cannot be given this way.</li><li>Commands that work on the player who typed them (<code>waypoint</code>, <code>pathwaypoint</code>, <code>botcam</code>, <code>vector</code>) are for the listen-server host; do not send them through the cvar.</li></ul><h3 id=\"create-server\">Create Server options</h3><p>The <em>Bots</em> group of the Create Server game options (<code>settings.scr</code>) sets four cvars: <em>Default Bots</em> (<code>sv_defaultbots</code>, 0-31; manual mode -1 is not offered there), <em>Bot Close Combat</em> (<code>sv_botsmelee</code>), <em>Bot Hook Usage</em> (<code>sv_bots_hook</code>) and <em>Bots Vote in Menus</em> (<code>sv_botsvote</code>).</p><h3 id=\"recipes\">Recipes</h3><p><strong>Always eight bots of mixed skill (dedicated):</strong> the quota uses <code>botskill</code> for every bot it adds, so for a mix use manual mode in <code>grave_bot.cfg</code>:</p><pre>sv_defaultbots -1\npause 2\naddbot 1\naddbot 2\naddbot 2\naddbot 3\naddbot 3\naddbot 4\naddbot 4\naddbot 5</pre><p><code>grave_bot.cfg</code> runs only on the first map, but the bots it adds are re-created after every map change. Bots you kick before a map change stay away.</p><p><strong>A quick practice duel:</strong> <code>sv_defaultbots -1</code>, <code>addbot 1</code>, then <a href=\"#/p/mode-arena\">Arena</a> or plain FFA.</p>",
+   "entries": [
+    {
+     "anchor": "sv-defaultbots",
+     "name": "sv_defaultbots",
+     "summary": "Keep N bots, no bots (0) or manual mode (-1).",
+     "keywords": [
+      "bot quota",
+      "default bots"
+     ]
+    },
+    {
+     "anchor": "value-positive",
+     "name": "sv_defaultbots above 0",
+     "summary": "Grave Bot adds or kicks one bot every 5 seconds to keep N bots."
+    },
+    {
+     "anchor": "value-zero",
+     "name": "sv_defaultbots 0",
+     "summary": "All bots are removed and addbot is refused."
+    },
+    {
+     "anchor": "value-manual",
+     "name": "sv_defaultbots -1 (manual mode)",
+     "summary": "Grave Bot never adds or kicks bots by itself.",
+     "keywords": [
+      "manual"
+     ]
+    },
+    {
+     "anchor": "timing",
+     "name": "When bots join",
+     "summary": "30 seconds after map start or 5 seconds after a player connects, then one every 5 seconds."
+    },
+    {
+     "anchor": "addbot",
+     "name": "addbot",
+     "summary": "Add a bot: skill, name, model, top and bottom colour.",
+     "keywords": [
+      "NULL"
+     ]
+    },
+    {
+     "anchor": "kickall",
+     "name": "kickall and kick",
+     "summary": "Kick all bots, or one bot with the engine kick command."
+    },
+    {
+     "anchor": "listen",
+     "name": "Bot commands on a listen server",
+     "summary": "Only the host's console works."
+    },
+    {
+     "anchor": "dedicated",
+     "name": "Bot commands on a dedicated server",
+     "summary": "Use the gravebot cvar: gravebot \"addbot 2\".",
+     "keywords": [
+      "gravebot",
+      "rcon"
+     ]
+    },
+    {
+     "anchor": "gravebot-cvar",
+     "name": "gravebot cvar limits",
+     "summary": "One command per second, 79 characters, four arguments."
+    },
+    {
+     "anchor": "create-server",
+     "name": "Create Server bot options",
+     "summary": "Default Bots, Bot Close Combat, Bot Hook Usage, Bots Vote in Menus."
+    },
+    {
+     "anchor": "recipes",
+     "name": "Bot setup recipes",
+     "summary": "Mixed-skill bots with manual mode, a practice duel."
+    }
+   ]
+  },
+  {
+   "id": "bot-config-files",
+   "title": "grave_bot.cfg and map bot configs",
+   "category": "Bots",
+   "section": "Getting started",
+   "order": 130,
+   "summary": "grave_bot.cfg and maps/<map>_bot.cfg: when Grave Bot runs them, line rules, pause, and per-mode bot settings.",
+   "keywords": [
+    "grave_bot.cfg",
+    "_bot.cfg",
+    "map bot config",
+    "pause",
+    "bot config",
+    "botskill 3",
+    "server.cfg",
+    "exec",
+    "mode cfg",
+    "ctf.cfg",
+    "startup bots",
+    "bot settings"
+   ],
+   "html": "<p>Grave Bot runs a small script of its own after the server starts: <code>grave_bot.cfg</code> in the game folder, or instead <code>maps/&lt;map&gt;_bot.cfg</code> when that file exists for the current map. It is the right place for bot settings that should survive map changes, because the bot commands (<code>botskill</code>, <code>bot_speed</code> ...) are not cvars and are not saved anywhere.</p><h3 id=\"grave-bot-cfg\">grave_bot.cfg</h3><p>The shipped file waits three seconds and sets the default skill to 3:</p><pre># wait for 3 seconds\npause 3\n\n# change default bot skill level\nbotskill 3</pre><ul><li>It is read <strong>only once</strong>, on the first map after the server (or game) starts. Settings made by bot commands stay until the server quits, so this is enough for them.</li><li>Reading starts 5 seconds after the map started on a dedicated server, and 20 seconds after on a listen server, cut short to 1 second after the host has spawned.</li><li>Grave Bot runs one line per server frame (and waits when it meets <code>pause</code>).</li></ul><h3 id=\"map-bot-cfg\">maps/&lt;map&gt;_bot.cfg</h3><p>If <code>ice_v1_3/maps/&lt;mapname&gt;_bot.cfg</code> exists it is run instead of <code>grave_bot.cfg</code> - on the first map and again on every map change to that map. The shipped game has none. When such a file is found on a map change, bots from the previous map are not carried over, so the file is expected to add its own bots (or <code>sv_defaultbots</code> refills the server).</p><pre># maps/snow_camp_bot.cfg - a big map wants more bots\nsv_defaultbots -1\npause 2\naddbot 2\naddbot 2\naddbot 3\naddbot 3\naddbot 4\nbot_reaction_time 1.5</pre><h3 id=\"syntax\">Line rules</h3><ul><li>A line starting with <code>#</code> is a comment, empty lines are skipped. Tabs count as spaces; lines are cut at 255 characters.</li><li>A line whose first word is a Grave Bot command (<a href=\"#/p/bot-commands\">list</a>) is run by Grave Bot, with up to five arguments.</li><li>Any other line is handed to the server console, cut at 78 characters (Grave Bot prints <em>executing server command: ...</em>), so cvars such as <code>sv_defaultbots 6</code>, <code>mp_timelimit 15</code> or <code>exec mybots.cfg</code> work too.</li></ul><h3 id=\"pause\">pause</h3><p><code>pause &lt;seconds&gt;</code> makes Grave Bot wait that many whole seconds before the next line. It only makes sense inside these config files (or through the <code>gravebot</code> cvar); typed in the console, <code>pause</code> is the engine's own pause command.</p><h3 id=\"mode-cfg\">Per-mode settings</h3><p>The game itself runs <code>exec &lt;mode&gt;.cfg</code> when a map starts in a mode other than FFA (for example <code>ctf.cfg</code>, <code>horde.cfg</code>; <code>dlls/world.cpp</code>). None are shipped. Such a file can hold bot cvars:</p><pre>// horde.cfg\nsv_defaultbots 4\nsv_botaccuracy 0.5</pre><p>Cvars keep their value across maps, so give the other modes a matching file (or set the values in <code>server.cfg</code>) if they should return to normal.</p>",
+   "entries": [
+    {
+     "anchor": "grave-bot-cfg",
+     "name": "grave_bot.cfg",
+     "summary": "Runs once on the first map; the shipped file sets botskill 3."
+    },
+    {
+     "anchor": "map-bot-cfg",
+     "name": "maps/<map>_bot.cfg",
+     "summary": "Per-map bot script run instead of grave_bot.cfg.",
+     "keywords": [
+      "per map"
+     ]
+    },
+    {
+     "anchor": "syntax",
+     "name": "Bot config line rules",
+     "summary": "Comments with #, Grave Bot commands, everything else goes to the server console."
+    },
+    {
+     "anchor": "pause",
+     "name": "pause (bot config)",
+     "summary": "Wait N seconds before the next config line."
+    },
+    {
+     "anchor": "mode-cfg",
+     "name": "Per-mode bot settings",
+     "summary": "The game execs <mode>.cfg; put bot cvars there."
+    }
+   ]
+  },
+  {
+   "id": "bot-commands",
+   "title": "Bot command and cvar reference",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 200,
+   "summary": "Every Grave Bot command and bot cvar with default, values and a link to the details.",
+   "keywords": [
+    "bot commands",
+    "bot cvars",
+    "addbot",
+    "kickall",
+    "botskill",
+    "botweapon",
+    "botpause",
+    "botdontshoot",
+    "botfinditem",
+    "botmaxspeed",
+    "bot_speed",
+    "bot_reaction_time",
+    "bot_aim_difficulty",
+    "observer",
+    "botinfo",
+    "botcam",
+    "waypoint",
+    "sv_defaultbots",
+    "sv_botaccuracy",
+    "sv_botsmelee",
+    "sv_bots_hook",
+    "sv_botsvote",
+    "gravebot",
+    "grave_bot_commands.txt",
+    "server_commands.txt",
+    "bot reference"
+   ],
+   "html": "<p>Every bot command and cvar in one place. Grave Bot's commands are <strong>not</strong> engine commands: the listen-server host types them in the console, a dedicated server passes them through the <code>gravebot</code> cvar, and both can put them in <code>grave_bot.cfg</code> (<a href=\"#/p/bot-adding/listen\">how</a>). Values set by commands are not saved; they last until the server quits. Typed without a value, most switches print their current state.</p><h3 id=\"cvars\">Cvars</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"sv-defaultbots\"><td><code>sv_defaultbots</code></td><td>0</td><td>N &gt; 0, 0, -1</td><td>Bot quota: keep N bots, no bots, or manual mode. Grave Bot. <a href=\"#/p/bot-adding/sv-defaultbots\">Details</a>.</td></tr><tr id=\"sv-botaccuracy\"><td><code>sv_botaccuracy</code></td><td>1</td><td>0-2</td><td>Aim accuracy: 0 deadly, 1 default, 2 sloppy; same value as <code>bot_aim_difficulty</code>. Grave Bot, votable. <a href=\"#/p/bot-aim-reaction/sv-botaccuracy\">Details</a>.</td></tr><tr id=\"sv-botsmelee\"><td><code>sv_botsmelee</code></td><td>1</td><td>0, 1</td><td>Bots use kicks, punches, flips, slides, off-hand grenades, force grab and weapon throws. Grave Bot, votable. <a href=\"#/p/bot-melee-hook/sv-botsmelee\">Details</a>.</td></tr><tr id=\"sv-bots-hook\"><td><code>sv_bots_hook</code></td><td>1</td><td>0, 1</td><td>Bots fire the grappling hook (also needs <code>mp_grapplinghook</code>). Grave Bot, votable. <a href=\"#/p/bot-melee-hook/sv-bots-hook\">Details</a>.</td></tr><tr id=\"sv-botsvote\"><td><code>sv_botsvote</code></td><td>1</td><td>0, 1</td><td>Bots vote in every vote menu. Registered by the game (<code>dlls/game.cpp</code>). <a href=\"#/p/bot-voting/sv-botsvote\">Details</a>.</td></tr><tr id=\"gravebot\"><td><code>gravebot</code></td><td>(empty)</td><td>a command line</td><td>Dedicated servers: Grave Bot runs the text as a bot command once per second, then empties it. <a href=\"#/p/bot-adding/dedicated\">Details</a>.</td></tr></tbody></table><h3 id=\"commands\">Grave Bot commands</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"addbot\"><td><code>addbot</code></td><td>-</td><td>[skill] [name] [model] [top] [bottom]</td><td>Add a bot. Refused when <code>sv_defaultbots</code> is 0 or its limit is reached. <a href=\"#/p/bot-adding/addbot\">Details</a>.</td></tr><tr id=\"autowaypoint\"><td><code>autowaypoint</code></td><td>off</td><td>on, off</td><td>Drop a waypoint automatically every 200 units you walk. <a href=\"#/p/bot-waypoint-editing/autowaypoint\">Details</a>.</td></tr><tr id=\"bot-aim-difficulty\"><td><code>bot_aim_difficulty</code></td><td>1.0</td><td>0.0-2.0</td><td>Aim error scale: 0 perfect, 1 default, 2 sloppy. Also sets <code>sv_botaccuracy</code>. <a href=\"#/p/bot-aim-reaction/bot-aim-difficulty\">Details</a>.</td></tr><tr id=\"bot-chat-debug\"><td><code>bot_chat_debug</code></td><td>0</td><td>0, 1</td><td>Bots say in chat what they are doing (items found, sounds heard, KTS goals). <a href=\"#/p/bot-debug/bot-chat-debug\">Details</a>.</td></tr><tr id=\"bot-random-color\"><td><code>bot_random_color</code></td><td>1</td><td>0, 1</td><td>New bots get random top and bottom colours. <a href=\"#/p/bot-names-models/colours\">Details</a>.</td></tr><tr id=\"bot-reaction-time\"><td><code>bot_reaction_time</code></td><td>2.0</td><td>&gt;= 0 (0 = off)</td><td>Multiplier for every skill's reaction delay. <a href=\"#/p/bot-aim-reaction/reaction\">Details</a>.</td></tr><tr id=\"bot-reaction-time-max\"><td><code>bot_reaction_time_max</code></td><td>per skill</td><td>&lt;skill 1-5&gt; &lt;seconds&gt;</td><td>Upper end of one skill level's reaction delay. <a href=\"#/p/bot-aim-reaction/reaction-min-max\">Details</a>.</td></tr><tr id=\"bot-reaction-time-min\"><td><code>bot_reaction_time_min</code></td><td>per skill</td><td>&lt;skill 1-5&gt; &lt;seconds&gt;</td><td>Lower end of one skill level's reaction delay. <a href=\"#/p/bot-aim-reaction/reaction-min-max\">Details</a>.</td></tr><tr id=\"bot-si-defend\"><td><code>bot_si_defend</code></td><td>-1</td><td>&lt;team 1-2&gt; &lt;percent&gt;</td><td>Science &amp; Industry leftover, no effect in Cold Ice. <a href=\"#/p/bot-debug/si-leftovers\">Details</a>.</td></tr><tr id=\"bot-speed\"><td><code>bot_speed</code></td><td>1.0</td><td>&lt;skill 1-5&gt; &lt;multiplier&gt;</td><td>Movement speed multiplier for one skill level. <a href=\"#/p/bot-switches/bot-speed\">Details</a>.</td></tr><tr id=\"botcam\"><td><code>botcam</code></td><td>-</td><td>[bot name]</td><td>Listen host: look through a bot's eyes; without a name, back to yourself. <a href=\"#/p/bot-debug/botcam\">Details</a>.</td></tr><tr id=\"botdontshoot\"><td><code>botdontshoot</code></td><td>0</td><td>0, 1</td><td>1: bots look for no enemies at all. <a href=\"#/p/bot-switches/botdontshoot\">Details</a>.</td></tr><tr id=\"botfinditem\"><td><code>botfinditem</code></td><td>1</td><td>0, 1</td><td>0: bots stop looking for items. <a href=\"#/p/bot-switches/botfinditem\">Details</a>.</td></tr><tr id=\"botinfo\"><td><code>botinfo</code></td><td>-</td><td>&lt;bot name&gt;</td><td>Print a bot's model, skill, health, waypoints, item goal and weapons. <a href=\"#/p/bot-debug/botinfo\">Details</a>.</td></tr><tr id=\"botmaxspeed\"><td><code>botmaxspeed</code></td><td>0</td><td>units (0 = off)</td><td>Cap on every bot's run and strafe speed. <a href=\"#/p/bot-switches/botmaxspeed\">Details</a>.</td></tr><tr id=\"botpause\"><td><code>botpause</code></td><td>0</td><td>0, 1</td><td>1: bots stand still (they still turn and shoot). <a href=\"#/p/bot-switches/botpause\">Details</a>.</td></tr><tr id=\"botrole\"><td><code>botrole</code></td><td>-</td><td>[bot name]</td><td>Science &amp; Industry role list; no use in Cold Ice. <a href=\"#/p/bot-debug/si-leftovers\">Details</a>.</td></tr><tr id=\"botskill\"><td><code>botskill</code></td><td>2 (3 via grave_bot.cfg)</td><td>1-5</td><td>Skill of bots added from now on (1 best). Without a value: prints it. <a href=\"#/p/bot-skill/botskill\">Details</a>.</td></tr><tr id=\"botweapon\"><td><code>botweapon</code></td><td>-</td><td>&lt;weapon&gt; &lt;field&gt; &lt;value&gt;</td><td>Change how bots use a weapon. <a href=\"#/p/bot-weapons/botweapon\">Details</a>.</td></tr><tr id=\"debug-engine\"><td><code>debug_engine</code></td><td>0</td><td>0, 1</td><td>Log engine calls to <code>bot.txt</code> in the Half-Life folder. <a href=\"#/p/bot-debug/debug-engine\">Details</a>.</td></tr><tr id=\"dump-research\"><td><code>dump_research</code></td><td>-</td><td>-</td><td>Science &amp; Industry leftover; do not use. <a href=\"#/p/bot-debug/si-leftovers\">Details</a>.</td></tr><tr id=\"getteam\"><td><code>getteam</code></td><td>-</td><td>&lt;player name&gt;</td><td>Print the team number Grave Bot sees for a player. <a href=\"#/p/bot-debug/getteam\">Details</a>.</td></tr><tr id=\"kickall\"><td><code>kickall</code></td><td>-</td><td>-</td><td>Kick every bot. <a href=\"#/p/bot-adding/kickall\">Details</a>.</td></tr><tr id=\"observer\"><td><code>observer</code></td><td>0</td><td>0, 1</td><td>1: bots ignore human players (they still fight bots and monsters). <a href=\"#/p/bot-switches/observer\">Details</a>.</td></tr><tr id=\"onteam\"><td><code>onteam</code></td><td>-</td><td>&lt;team number&gt;</td><td>Print how many players Grave Bot counts on a team. <a href=\"#/p/bot-debug/getteam\">Details</a>.</td></tr><tr id=\"pathwaypoint\"><td><code>pathwaypoint</code></td><td>off</td><td>on, off, create1, create2, remove1, remove2</td><td>Show and edit waypoint paths. <a href=\"#/p/bot-waypoint-editing/pathwaypoint\">Details</a>.</td></tr><tr id=\"pause\"><td><code>pause</code></td><td>-</td><td>&lt;seconds&gt;</td><td>In bot config files: wait before the next line. <a href=\"#/p/bot-config-files/pause\">Details</a>.</td></tr><tr id=\"search\"><td><code>search</code></td><td>-</td><td>[radius, default 50]</td><td>Listen host: list entities around you (also into <code>bot.txt</code>). <a href=\"#/p/bot-debug/search\">Details</a>.</td></tr><tr id=\"vector\"><td><code>vector</code></td><td>-</td><td>set1, set2, clear1, clear2, distance, distance2D</td><td>Listen host: measure distances between two spots. <a href=\"#/p/bot-debug/vector\">Details</a>.</td></tr><tr id=\"waypoint\"><td><code>waypoint</code></td><td>off</td><td>on, off, add, delete, save, load, info, update, menu, distance, setflag, clearflag</td><td>Listen host: edit waypoints. <a href=\"#/p/bot-waypoint-editing/waypoint\">Details</a>.</td></tr></tbody></table><p>Grave Bot also handles <code>menuselect</code> while its own waypoint menu is open (<a href=\"#/p/bot-waypoint-editing/menu\">waypoint menu</a>).</p><h3 id=\"game-commands\">Bot commands of the game itself</h3><table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody><tr id=\"botoptions\"><td><code>botoptions</code> (say)</td><td>-</td><td>-</td><td>Type in chat to request the bot-options vote. <a href=\"#/p/bot-voting/bot-options-vote\">Details</a>.</td></tr><tr id=\"votebotopt\"><td><code>votebotopt</code></td><td>-</td><td>&lt;item&gt; &lt;option&gt;</td><td>Cast a bot-options vote from the console (what the vote panel sends).</td></tr><tr id=\"botoptions-resend\"><td><code>botoptions_resend</code></td><td>-</td><td>-</td><td>Ask the server again for the bot-options list.</td></tr><tr id=\"botoptions-status\"><td><code>botoptions_status</code></td><td>-</td><td>-</td><td>Listen host or <code>sv_cheats 1</code>: print how <code>botoptions.txt</code> was parsed.</td></tr></tbody></table><h3 id=\"docs\">About grave_bot_commands.txt and server_commands.txt</h3><p><code>grave_bot_commands.txt</code> is Grave Bot's 2005 manual. It still describes Science &amp; Industry options and Half-Life models, and misses <code>bot_aim_difficulty</code>, <code>botmaxspeed</code>, <code>botpause</code>, <code>botfinditem</code> and the <code>sv_*</code> cvars. Where it and the code disagree, this page follows the code: <code>autowaypoint</code> takes <code>on</code>/<code>off</code> (not 0/1), <code>waypoint distance</code> needs three numbers (from, to, team), <code>bot_speed</code> accepts any multiplier, and the default reaction times are much longer than its examples. <code>server_commands.txt</code> lists the commands as server commands; on a dedicated server they only work through <code>gravebot</code>.</p>",
+   "entries": [
+    {
+     "anchor": "cvars",
+     "name": "Bot cvars",
+     "summary": "sv_defaultbots, sv_botaccuracy, sv_botsmelee, sv_bots_hook, sv_botsvote, gravebot."
+    },
+    {
+     "anchor": "commands",
+     "name": "Grave Bot commands",
+     "summary": "All bot console commands in one table."
+    },
+    {
+     "anchor": "game-commands",
+     "name": "Game commands for bot options",
+     "summary": "botoptions, votebotopt, botoptions_resend, botoptions_status."
+    },
+    {
+     "anchor": "docs",
+     "name": "Bot docs vs code",
+     "summary": "Where grave_bot_commands.txt and server_commands.txt are out of date."
+    },
+    {
+     "anchor": "sv-defaultbots",
+     "name": "sv_defaultbots",
+     "summary": "Bot quota: keep N bots, no bots, or manual mode. Grave Bot."
+    },
+    {
+     "anchor": "sv-botaccuracy",
+     "name": "sv_botaccuracy",
+     "summary": "Aim accuracy: 0 deadly, 1 default, 2 sloppy; same value as bot_aim_difficulty. Grave Bot, votable."
+    },
+    {
+     "anchor": "sv-botsmelee",
+     "name": "sv_botsmelee",
+     "summary": "Bots use kicks, punches, flips, slides, off-hand grenades, force grab and weapon throws. Grave Bot, votable."
+    },
+    {
+     "anchor": "sv-bots-hook",
+     "name": "sv_bots_hook",
+     "summary": "Bots fire the grappling hook (also needs mp_grapplinghook). Grave Bot, votable."
+    },
+    {
+     "anchor": "sv-botsvote",
+     "name": "sv_botsvote",
+     "summary": "Bots vote in every vote menu. Registered by the game (dlls/game.cpp)."
+    },
+    {
+     "anchor": "gravebot",
+     "name": "gravebot",
+     "summary": "Dedicated servers: Grave Bot runs the text as a bot command once per second, then empties it."
+    },
+    {
+     "anchor": "addbot",
+     "name": "addbot",
+     "summary": "Add a bot. Refused when sv_defaultbots is 0 or its limit is reached."
+    },
+    {
+     "anchor": "autowaypoint",
+     "name": "autowaypoint",
+     "summary": "Drop a waypoint automatically every 200 units you walk."
+    },
+    {
+     "anchor": "bot-aim-difficulty",
+     "name": "bot_aim_difficulty",
+     "summary": "Aim error scale: 0 perfect, 1 default, 2 sloppy. Also sets sv_botaccuracy."
+    },
+    {
+     "anchor": "bot-chat-debug",
+     "name": "bot_chat_debug",
+     "summary": "Bots say in chat what they are doing (items found, sounds heard, KTS goals)."
+    },
+    {
+     "anchor": "bot-random-color",
+     "name": "bot_random_color",
+     "summary": "New bots get random top and bottom colours."
+    },
+    {
+     "anchor": "bot-reaction-time",
+     "name": "bot_reaction_time",
+     "summary": "Multiplier for every skill's reaction delay."
+    },
+    {
+     "anchor": "bot-reaction-time-max",
+     "name": "bot_reaction_time_max",
+     "summary": "Upper end of one skill level's reaction delay."
+    },
+    {
+     "anchor": "bot-reaction-time-min",
+     "name": "bot_reaction_time_min",
+     "summary": "Lower end of one skill level's reaction delay."
+    },
+    {
+     "anchor": "bot-si-defend",
+     "name": "bot_si_defend",
+     "summary": "Science & Industry leftover, no effect in Cold Ice."
+    },
+    {
+     "anchor": "bot-speed",
+     "name": "bot_speed",
+     "summary": "Movement speed multiplier for one skill level."
+    },
+    {
+     "anchor": "botcam",
+     "name": "botcam",
+     "summary": "Listen host: look through a bot's eyes; without a name, back to yourself."
+    },
+    {
+     "anchor": "botdontshoot",
+     "name": "botdontshoot",
+     "summary": "1: bots look for no enemies at all."
+    },
+    {
+     "anchor": "botfinditem",
+     "name": "botfinditem",
+     "summary": "0: bots stop looking for items."
+    },
+    {
+     "anchor": "botinfo",
+     "name": "botinfo",
+     "summary": "Print a bot's model, skill, health, waypoints, item goal and weapons."
+    },
+    {
+     "anchor": "botmaxspeed",
+     "name": "botmaxspeed",
+     "summary": "Cap on every bot's run and strafe speed."
+    },
+    {
+     "anchor": "botpause",
+     "name": "botpause",
+     "summary": "1: bots stand still (they still turn and shoot)."
+    },
+    {
+     "anchor": "botrole",
+     "name": "botrole",
+     "summary": "Science & Industry role list; no use in Cold Ice."
+    },
+    {
+     "anchor": "botskill",
+     "name": "botskill",
+     "summary": "Skill of bots added from now on (1 best). Without a value: prints it."
+    },
+    {
+     "anchor": "botweapon",
+     "name": "botweapon",
+     "summary": "Change how bots use a weapon."
+    },
+    {
+     "anchor": "debug-engine",
+     "name": "debug_engine",
+     "summary": "Log engine calls to bot.txt in the Half-Life folder."
+    },
+    {
+     "anchor": "dump-research",
+     "name": "dump_research",
+     "summary": "Science & Industry leftover; do not use."
+    },
+    {
+     "anchor": "getteam",
+     "name": "getteam",
+     "summary": "Print the team number Grave Bot sees for a player."
+    },
+    {
+     "anchor": "kickall",
+     "name": "kickall",
+     "summary": "Kick every bot."
+    },
+    {
+     "anchor": "observer",
+     "name": "observer",
+     "summary": "1: bots ignore human players (they still fight bots and monsters)."
+    },
+    {
+     "anchor": "onteam",
+     "name": "onteam",
+     "summary": "Print how many players Grave Bot counts on a team."
+    },
+    {
+     "anchor": "pathwaypoint",
+     "name": "pathwaypoint",
+     "summary": "Show and edit waypoint paths."
+    },
+    {
+     "anchor": "pause",
+     "name": "pause",
+     "summary": "In bot config files: wait before the next line."
+    },
+    {
+     "anchor": "search",
+     "name": "search",
+     "summary": "Listen host: list entities around you (also into bot.txt)."
+    },
+    {
+     "anchor": "vector",
+     "name": "vector",
+     "summary": "Listen host: measure distances between two spots."
+    },
+    {
+     "anchor": "waypoint",
+     "name": "waypoint",
+     "summary": "Listen host: edit waypoints."
+    },
+    {
+     "anchor": "botoptions",
+     "name": "botoptions",
+     "summary": "Type in chat to request the bot-options vote."
+    },
+    {
+     "anchor": "votebotopt",
+     "name": "votebotopt",
+     "summary": "Cast a bot-options vote from the console (what the vote panel sends)."
+    },
+    {
+     "anchor": "botoptions-resend",
+     "name": "botoptions_resend",
+     "summary": "Ask the server again for the bot-options list."
+    },
+    {
+     "anchor": "botoptions-status",
+     "name": "botoptions_status",
+     "summary": "Listen host or sv_cheats 1: print how botoptions.txt was parsed."
+    }
+   ]
+  },
+  {
+   "id": "bot-skill",
+   "title": "Skill levels and botskill",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 210,
+   "summary": "Bot skill 1 (best) to 5 (worst): what botskill does and every number that depends on the skill.",
+   "keywords": [
+    "botskill",
+    "bot skill",
+    "skill level",
+    "difficulty",
+    "easy bots",
+    "hard bots",
+    "turn speed",
+    "yaw speed",
+    "aim error",
+    "reaction",
+    "strafe",
+    "skill 1",
+    "skill 5",
+    "bot difficulty"
+   ],
+   "html": "<p>Every bot has a skill level from <strong>1 (best)</strong> to <strong>5 (worst)</strong>. It is fixed when the bot is created: by the first <code>addbot</code> argument, or else by the current <code>botskill</code>. Changing <code>botskill</code> later does not change bots already in the game (kick them, or let the quota replace them).</p><h3 id=\"botskill\">botskill</h3><pre>botskill        // prints \"botskill is 3\"\nbotskill 1      // bots added from now on are skill 1</pre><p>Grave Bot starts with skill 2; the shipped <code>grave_bot.cfg</code> changes it to 3 a few seconds after the first map starts, so bots that join before that are skill 2. Values outside 1-5 are rejected (<em>invalid botskill value!</em>). The setting lasts until the server quits.</p><h3 id=\"skill-table\">What the skill changes</h3><table class=\"cmds\"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Turn speed, yaw (degrees/s)</td><td>786</td><td>640</td><td>384</td><td>256</td><td>192</td></tr><tr><td>Turn speed, pitch (degrees/s)</td><td>832</td><td>786</td><td>640</td><td>384</td><td>256</td></tr><tr><td>Aim error step, at accuracy 1 (degrees)</td><td>&plusmn;2.0</td><td>&plusmn;3.0</td><td>&plusmn;4.5</td><td>&plusmn;6.0</td><td>&plusmn;7.5</td></tr><tr><td>Aim wobble, at accuracy 1 (degrees)</td><td>&plusmn;0.15</td><td>&plusmn;0.25</td><td>&plusmn;0.35</td><td>&plusmn;0.50</td><td>&plusmn;0.60</td></tr><tr><td>Reaction delay range (s, before the &times;2.0 multiplier)</td><td>0.51</td><td>0.55-0.58</td><td>0.58-0.60</td><td>0.60-0.75</td><td>0.65-0.70</td></tr><tr><td>Sees see-through players down to render amount</td><td>16</td><td>32</td><td>48</td><td>64</td><td>80</td></tr><tr><td>Hears shooting or running players within (units)</td><td>768</td><td>512</td><td>384</td><td>256</td><td>128</td></tr><tr><td>Close-range kick/punch cooldown (s, +0-0.3)</td><td>0.6</td><td>0.8</td><td>1.0</td><td>1.25</td><td>1.5</td></tr><tr><td>Grappling hook cooldown (s)</td><td>3.0</td><td>3.6</td><td>4.5</td><td>6.0</td><td>9.0</td></tr><tr><td>Strafes while fighting</td><td>yes</td><td>yes</td><td>yes</td><td>yes</td><td>no</td></tr><tr><td>Extra pause between shots, e.g. crowbar (s)</td><td>0</td><td>0.2-0.3</td><td>0.3-0.5</td><td>0.4-0.7</td><td>0.6-1.0</td></tr><tr><td>Burst pause at range, multiplier</td><td>&times;1.0</td><td>&times;1.1</td><td>&times;1.2</td><td>&times;1.3</td><td>&times;1.4</td></tr></tbody></table><p>Explanations: <a href=\"#/p/bot-aim-reaction\">aim and reaction</a>, <a href=\"#/p/bot-combat/seeing\">seeing and hearing</a>, <a href=\"#/p/bot-melee-hook\">melee and hook</a>, <a href=\"#/p/bot-weapons/default-table\">pause between shots per weapon</a>.</p><h3 id=\"same-for-all\">What is the same for every skill</h3><ul><li>Weapons: every weapon in the bot table allows all skills (its <em>skill</em> field is 5); restrict one with <code>botweapon &lt;weapon&gt; skill &lt;n&gt;</code>.</li><li>Running speed: <code>bot_speed</code> is 1.0 for all skills (<a href=\"#/p/bot-switches/bot-speed\">change it</a>).</li><li>How much they want to fight: each bot gets a random aggressiveness of 50-100 when it is created.</li></ul><h3 id=\"examples\">Examples</h3><pre>// three easy bots and one hard one (manual mode)\nsv_defaultbots -1\naddbot 5\naddbot 5\naddbot 5\naddbot 1</pre><pre>// make skill 5 bots walk at 70 % speed and react later\nbot_speed 5 0.7\nbot_reaction_time_min 5 0.9\nbot_reaction_time_max 5 1.1</pre>",
+   "entries": [
+    {
+     "anchor": "botskill",
+     "name": "botskill",
+     "summary": "Default skill for bots added from now on; 2 at start, 3 after grave_bot.cfg."
+    },
+    {
+     "anchor": "skill-table",
+     "name": "What bot skill changes",
+     "summary": "Turn speed, aim error, reaction, sight, hearing, melee and hook cooldowns."
+    },
+    {
+     "anchor": "same-for-all",
+     "name": "Same for every bot skill",
+     "summary": "Weapons, speed and aggressiveness do not depend on skill."
+    },
+    {
+     "anchor": "examples",
+     "name": "Bot skill examples",
+     "summary": "Mixing easy and hard bots."
+    }
+   ]
+  },
+  {
+   "id": "bot-aim-reaction",
+   "title": "Aim and reaction time",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 220,
+   "summary": "How sv_botaccuracy, bot_aim_difficulty and the bot_reaction_time commands decide how well and how fast bots shoot.",
+   "keywords": [
+    "sv_botaccuracy",
+    "bot_aim_difficulty",
+    "bot_reaction_time",
+    "bot_reaction_time_min",
+    "bot_reaction_time_max",
+    "aim",
+    "accuracy",
+    "reaction time",
+    "bot aim",
+    "deadly",
+    "sloppy",
+    "burst",
+    "jitter",
+    "aimbot",
+    "difficulty",
+    "bot accuracy vote"
+   ],
+   "html": "<p>Two things make a bot beatable: it does not aim perfectly, and it needs a moment before it opens fire on someone it has just seen. Both are tuned per skill and scaled by a few global settings.</p><h3 id=\"sv-botaccuracy\">sv_botaccuracy</h3><table class=\"facts\"><tr><th>Cvar</th><td><code>sv_botaccuracy</code> (Grave Bot)</td></tr><tr><th>Default</th><td>1</td></tr><tr><th>Range</th><td>0 (deadly) to 2 (sloppy); outside values are clamped, nonsense becomes 1</td></tr><tr><th>Vote</th><td><em>Bot Accuracy</em>: Deadly 0, Default 1, Sloppy 2</td></tr></table><p>Grave Bot checks the cvar every frame; a new value (from <code>server.cfg</code>, rcon or the bot-options vote) is copied into <code>bot_aim_difficulty</code> right away.</p><h3 id=\"bot-aim-difficulty\">bot_aim_difficulty</h3><p>The bot command behind it. <code>bot_aim_difficulty 0.5</code> sets the value and writes it back to <code>sv_botaccuracy</code>; anything that is not a number from 0.0 to 2.0 is refused with <em>invalid bot_aim_difficulty value (0.0 - 2.0)!</em>. Without a value it prints the current one.</p><h3 id=\"aim\">How aim error works</h3><ul><li>Every 0.25-1.25 seconds the bot picks a new aim offset, up to &plusmn;(skill step &times; accuracy) degrees horizontally and vertically (skill steps 2.0, 3.0, 4.5, 6.0, 7.5 degrees for skills 1-5). The offset is multiplied by the target's speed / 100 (at least 1), so fast-moving players are harder to hit.</li><li>On top, a small wobble of &plusmn;(0.15-0.60 &times; accuracy) degrees is re-rolled every 0.15-0.30 seconds.</li><li>While the target is hidden the bot aims steadily at where it last saw it.</li><li>Accuracy 0 removes both: perfect aim. Accuracy 2 doubles the default error.</li></ul><p>Accuracy also changes other things:</p><table class=\"cmds\"><thead><tr><th>sv_botaccuracy</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody><tr><td>Chance to use an off-hand melee move when it fires (kick, flip, slide ...)</td><td>100 %</td><td>55 %</td><td>10 %</td></tr><tr><td>Pause after a 3-6 shot burst with automatic weapons beyond 350 units</td><td>0.13-0.30 s</td><td>0.25-0.60 s</td><td>0.50-1.20 s</td></tr><tr><td>Hesitation when an enemy reappears after hiding 0.5 s or more</td><td>none</td><td>&times;1</td><td>&times;2</td></tr></tbody></table><p>(The burst pause shown is for skill 1; it grows by 10 % per skill step.)</p><h3 id=\"reaction\">Reaction time: bot_reaction_time</h3><p>When a bot spots a <em>new</em> enemy it waits before it may fire:</p><pre>delay = random(min, max of its skill) x bot_reaction_time x max(1, 0.8 x log10(distance))</pre><p><code>bot_reaction_time</code> starts at <strong>2.0</strong>; <code>0</code> switches the delay off (shown as <em>bot_reaction_time is DISABLED</em>); negative values are refused. The distance factor is 1.6 at 100 units, 2.0 at 316, 2.4 at 1000. Examples at the default 2.0:</p><table class=\"cmds\"><thead><tr><th>Skill</th><th>min-max</th><th>at 100 units</th><th>at 500 units</th><th>at 1500 units</th></tr></thead><tbody><tr><td>1</td><td>0.51-0.51</td><td>1.6 s</td><td>2.2 s</td><td>2.6 s</td></tr><tr><td>3</td><td>0.58-0.60</td><td>1.9 s</td><td>2.5-2.6 s</td><td>2.9-3.0 s</td></tr><tr><td>5</td><td>0.65-0.70</td><td>2.1-2.2 s</td><td>2.8-3.0 s</td><td>3.3-3.6 s</td></tr></tbody></table><p>The delay only holds back the weapon: a bot within 96 units still kicks and punches, and a wounded bot can still fire its hook to escape.</p><h3 id=\"reaction-min-max\">bot_reaction_time_min and bot_reaction_time_max</h3><pre>bot_reaction_time_min &lt;skill 1-5&gt; &lt;seconds&gt;\nbot_reaction_time_max &lt;skill 1-5&gt; &lt;seconds&gt;</pre><p>Set the range of one skill level (before the multiplier). Defaults:</p><table class=\"cmds\"><thead><tr><th>Skill</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>min</td><td>0.51</td><td>0.55</td><td>0.58</td><td>0.60</td><td>0.65</td></tr><tr><td>max</td><td>0.51</td><td>0.58</td><td>0.60</td><td>0.75</td><td>0.70</td></tr></tbody></table><p>Keep max at least as large as min. Both need a skill and a time, otherwise they print <em>Command failed!</em>.</p><h3 id=\"reacquire\">Re-acquiring an enemy</h3><p>If the bot sees the same enemy again after losing sight of it for 0.5 seconds or more, it hesitates random(min, max) &times; <code>bot_reaction_time</code> &times; 0.6 &times; accuracy and its first aim is thrown off by the full skill step, and its burst counter restarts. This stops bots from \"snapping\" onto someone who peeks around a corner. Arena is exempt.</p><h3 id=\"exceptions\">Mode exceptions</h3><ul><li><strong>Busters</strong>: the first-sight delay is random(min, max) &times; <code>bot_reaction_time</code> &times; 0.4, capped at 0.5 seconds, because enemies change all the time there.</li><li><strong>Arena</strong>: no re-acquire hesitation, and a lost opponent is remembered for 5 seconds instead of 2.</li></ul><h3 id=\"tuning\">Tuning recipes</h3><pre>// newcomer friendly\nsv_botaccuracy 2\nbot_reaction_time 3\n\n// sweaty\nsv_botaccuracy 0.3\nbot_reaction_time 0.75\nbotskill 1\n\n// instant reactions but human-like aim\nbot_reaction_time 0\nsv_botaccuracy 1</pre>",
+   "entries": [
+    {
+     "anchor": "sv-botaccuracy",
+     "name": "sv_botaccuracy",
+     "summary": "Votable bot aim accuracy, 0 deadly to 2 sloppy."
+    },
+    {
+     "anchor": "bot-aim-difficulty",
+     "name": "bot_aim_difficulty",
+     "summary": "Bot command that sets the same value and writes sv_botaccuracy."
+    },
+    {
+     "anchor": "aim",
+     "name": "How bot aim error works",
+     "summary": "Offset per skill, scaled by accuracy and target speed, plus wobble.",
+     "keywords": [
+      "melee chance",
+      "burst pause"
+     ]
+    },
+    {
+     "anchor": "reaction",
+     "name": "bot_reaction_time",
+     "summary": "Global reaction multiplier, default 2.0, 0 disables.",
+     "keywords": [
+      "reaction delay"
+     ]
+    },
+    {
+     "anchor": "reaction-min-max",
+     "name": "bot_reaction_time_min / _max",
+     "summary": "Reaction delay range of one skill level."
+    },
+    {
+     "anchor": "reacquire",
+     "name": "Bot re-acquire hesitation",
+     "summary": "Delay and aim error when a hidden enemy reappears."
+    },
+    {
+     "anchor": "exceptions",
+     "name": "Reaction in Busters and Arena",
+     "summary": "Faster first reactions in Busters; Arena memory and no hesitation."
+    },
+    {
+     "anchor": "tuning",
+     "name": "Bot difficulty recipes",
+     "summary": "Easy, hard and instant-reaction settings."
+    }
+   ]
+  },
+  {
+   "id": "bot-switches",
+   "title": "Speed, pause and other bot switches",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 230,
+   "summary": "bot_speed, botmaxspeed, botpause, botdontshoot, botfinditem and observer: global switches for all bots.",
+   "keywords": [
+    "bot_speed",
+    "botmaxspeed",
+    "botpause",
+    "botdontshoot",
+    "botfinditem",
+    "observer",
+    "observer mode",
+    "bot speed",
+    "freeze bots",
+    "pause bots",
+    "bots don't shoot",
+    "peaceful bots",
+    "sv_maxspeed",
+    "items",
+    "statues"
+   ],
+   "html": "<p>A handful of on/off switches and speed settings change all bots at once. They are Grave Bot commands, so they are typed by the listen host, sent with <code>gravebot</code> on a dedicated server, or put in <code>grave_bot.cfg</code>. They last until the server quits.</p><h3 id=\"bot-speed\">bot_speed</h3><pre>bot_speed &lt;skill 1-5&gt; &lt;multiplier&gt;</pre><p>Bots run at <a href=\"#/p/cvar-list\"><code>sv_maxspeed</code></a> (read when they spawn). <code>bot_speed</code> multiplies the forward and sideways speed of all bots of one skill level; default 1.0 for every skill. Values above 1 are accepted but the engine still limits players to their maximum speed.</p><pre>bot_speed 5 0.75   // skill 5 bots at three quarters speed\nbot_speed 2 0.9</pre><h3 id=\"botmaxspeed\">botmaxspeed</h3><p>A hard cap, in units per second, on every bot's forward and strafe speed, whatever its skill: <code>botmaxspeed 200</code>. <code>0</code> (or a negative number) turns the cap off and bots use <code>sv_maxspeed</code> again; the command answers <em>botmaxspeed ENABLED (clamp = 200.0 units)</em> or <em>DISABLED (using sv_maxspeed)</em>. Handy to slow bots down for practice or to test maps.</p><h3 id=\"botpause\">botpause</h3><p><code>botpause 1</code> makes every bot stand where it is: no walking or strafing, and a hooked bot lets go of its hook. Bots still turn and <strong>shoot</strong> at enemies they see; add <code>botdontshoot 1</code> for harmless statues. <code>botpause 0</code> lets them move again. The answer reads <em>b_botpause ENABLED</em>.</p><h3 id=\"botdontshoot\">botdontshoot</h3><p><code>botdontshoot 1</code> clears every bot's enemy each frame, so bots never attack anyone (players, bots or monsters); they keep running around and picking things up. In Loot they still shoot at loot crates. <code>botdontshoot 0</code> (default) restores combat.</p><h3 id=\"botfinditem\">botfinditem</h3><p><code>botfinditem 0</code> stops bots from looking for weapons, ammo, health, armour and runes around them; they follow waypoint goals and fight. Default 1. It was added in v1.1 to work around a crash in the item search.</p><h3 id=\"observer\">observer</h3><p><code>observer 1</code> makes bots ignore human players completely: they neither see nor hear them, but still fight other bots and monsters. It does not make anyone a spectator. Useful to walk around a map with bots for waypoint testing. Default 0; the answer reads <em>observer mode ENABLED</em>.</p><h3 id=\"recipes\">Recipes</h3><pre>// statues for screenshots\nbotpause 1\nbotdontshoot 1\n\n// watch bots play without being shot\nobserver 1\n\n// slow-motion practice\nbotmaxspeed 150\nsv_botaccuracy 2</pre>",
+   "entries": [
+    {
+     "anchor": "bot-speed",
+     "name": "bot_speed",
+     "summary": "Speed multiplier for one skill level, default 1.0."
+    },
+    {
+     "anchor": "botmaxspeed",
+     "name": "botmaxspeed",
+     "summary": "Cap on every bot's run speed in units; 0 off."
+    },
+    {
+     "anchor": "botpause",
+     "name": "botpause",
+     "summary": "Bots stand still but still turn and shoot."
+    },
+    {
+     "anchor": "botdontshoot",
+     "name": "botdontshoot",
+     "summary": "Bots attack nobody."
+    },
+    {
+     "anchor": "botfinditem",
+     "name": "botfinditem",
+     "summary": "Turn the bot item search off or on."
+    },
+    {
+     "anchor": "observer",
+     "name": "observer (bot command)",
+     "summary": "Bots ignore human players.",
+     "keywords": [
+      "ignore players"
+     ]
+    },
+    {
+     "anchor": "recipes",
+     "name": "Bot switch recipes",
+     "summary": "Statues, spectating bots, slow practice."
+    }
+   ]
+  },
+  {
+   "id": "bot-weapons",
+   "title": "Weapons and the botweapon table",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 240,
+   "summary": "How bots choose weapons, the botweapon command and its 17 fields, and Grave Bot's default table for all 52 weapons.",
+   "keywords": [
+    "botweapon",
+    "bot weapons",
+    "weapon priority",
+    "bot weapon table",
+    "primary_max_distance",
+    "primary_fire_percent",
+    "skill",
+    "priority",
+    "tripmine",
+    "dual weapons",
+    "bot fire rate",
+    "burst",
+    "ammo_flak",
+    "weapon choice",
+    "bots nuke",
+    "bots vest",
+    "bot_weapons_hldm"
+   ],
+   "html": "<p>Bots choose weapons from a table compiled into Grave Bot. Each weapon has a priority, the distances at which its primary and secondary attacks are used and a few handling flags. The <code>botweapon</code> command changes any of these values while the server runs.</p><h3 id=\"choosing\">How a bot picks its weapon</h3><ol><li>It only considers weapons it carries and (unless the weapon allows it) not while it is fully under water.</li><li>It skips weapons whose skill limit is below its skill, weapons with negative priority, and weapons whose attack ranges do not fit the distance to the enemy or that lack ammo.</li><li>Of the rest it takes the <strong>lowest priority number</strong>; on a tie, the one listed earlier in the table below wins.</li><li>Then it rolls primary or secondary fire using <em>primary use</em> and the ranges.</li></ol><p>Against snarks and chumtoads a bot uses no melee weapon and never answers with its own snarks or chumtoads; if it has nothing else it backs away. In Shidden and Gun Game the mode decides the weapon (<a href=\"#/p/bot-game-modes\">modes</a>).</p><h3 id=\"botweapon\">botweapon</h3><pre>botweapon &lt;weapon classname&gt; &lt;field&gt; &lt;value&gt;</pre><p>The weapon is named exactly as in the first column below (case matters: <code>weapon_9mmAR</code>, <code>weapon_9mmhandgun</code>, <code>weapon_357</code>). The answer is <em>priority for weapon weapon_rpg is now 3</em>, or <em>Could not complete request!</em> for an unknown weapon or field. Changes last until the server quits; put them in <code>grave_bot.cfg</code> to keep them.</p><pre>botweapon weapon_nuke priority -1             // bots never fire the nuke\nbotweapon weapon_rpg primary_min_distance 500  // no rockets at close range\nbotweapon weapon_vest skill 2                  // only skill 1-2 bots blow themselves up\nbotweapon weapon_crossbow priority 3</pre><h4 id=\"fields\">Fields</h4><table class=\"cmds\"><thead><tr><th>Field</th><th>Values</th><th>Meaning</th></tr></thead><tbody><tr><td><code>priority</code></td><td>integer</td><td>Lower number = preferred. Below 0: bots never use the weapon.</td></tr><tr><td><code>skill</code></td><td>1-5</td><td>Worst skill allowed to use it (5 = everybody; 3 keeps skills 4 and 5 away).</td></tr><tr><td><code>primary_min_distance</code></td><td>units</td><td>Closer than this, no primary fire.</td></tr><tr><td><code>primary_max_distance</code></td><td>units</td><td>Farther than this, no primary fire (9999 = no limit).</td></tr><tr><td><code>secondary_min_distance</code></td><td>units</td><td>Closer than this, no secondary fire.</td></tr><tr><td><code>secondary_max_distance</code></td><td>units</td><td>Farther than this, no secondary fire.</td></tr><tr><td><code>can_use_underwater</code></td><td>0, 1</td><td>Whether the weapon is chosen while the bot is fully under water.</td></tr><tr><td><code>reload_delay</code></td><td>seconds</td><td>How long a reload takes for the bot's bookkeeping.</td></tr><tr><td><code>primary_fire_percent</code></td><td>0-100</td><td>How often (out of 100) the bot prefers primary fire when both are possible.</td></tr><tr><td><code>min_primary_ammo</code></td><td>number</td><td>Primary ammo needed to fire.</td></tr><tr><td><code>min_secondary_ammo</code></td><td>number</td><td>Secondary ammo needed to fire.</td></tr><tr><td><code>primary_fire_hold</code></td><td>0, 1</td><td>Hold the primary button down (automatic weapons, egon).</td></tr><tr><td><code>secondary_fire_hold</code></td><td>0, 1</td><td>Hold the secondary button down.</td></tr><tr><td><code>primary_fire_charge</code></td><td>0, 1</td><td>Hold primary to charge, release after the charge delay.</td></tr><tr><td><code>secondary_fire_charge</code></td><td>0, 1</td><td>Hold secondary to charge (gauss, railguns).</td></tr><tr><td><code>primary_charge_delay</code></td><td>seconds</td><td>Charge time for primary.</td></tr><tr><td><code>secondary_charge_delay</code></td><td>seconds</td><td>Charge time for secondary.</td></tr></tbody></table><h3 id=\"default-table\">Default weapon table</h3><p>All 52 entries, in table order (that order breaks priority ties). Every weapon allows all skills (skill field 5). Ranges are in units; \"-\" means the attack is not used. <em>Primary use</em> is how often the bot picks primary fire when both attacks fit. The last column is the time between shots for weapons fired click by click (base delay plus a random extra that grows with skill); \"held\" weapons keep the trigger down, \"charge\" weapons press and release it.</p><table class=\"cmds\"><thead><tr><th>Weapon (botweapon name)</th><th>Priority</th><th>Primary range</th><th>Primary use</th><th>Secondary range</th><th>Fire mode</th><th>Under water</th><th>Pause between shots, skill 1 / 5 (s)</th></tr></thead><tbody><tr id=\"w-crowbar\"><td><a href=\"#/p/weapon-crowbar\"><code>weapon_crowbar</code></a></td><td>10</td><td>0-75</td><td>90 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-egon\"><td><a href=\"#/p/weapon-egon\"><code>weapon_egon</code></a></td><td>5</td><td>32-1024</td><td>100 %</td><td>-</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-gauss\"><td><a href=\"#/p/weapon-gauss\"><code>weapon_gauss</code></a></td><td>5</td><td>any</td><td>75 %</td><td>any</td><td>charges secondary 0.8 s</td><td>no</td><td>0.2 / 1.2-1.4</td></tr><tr id=\"w-rpg\"><td><a href=\"#/p/weapon-rpg\"><code>weapon_rpg</code></a></td><td>4</td><td>300+</td><td>50 %</td><td>300+</td><td>-</td><td>yes</td><td>1.5 / 4.5-6.5</td></tr><tr id=\"w-shotgun\"><td><a href=\"#/p/weapon-shotgun\"><code>weapon_shotgun</code></a></td><td>6</td><td>0-300</td><td>60 %</td><td>0-300</td><td>-</td><td>no</td><td>0.75 / 1.35-1.75</td></tr><tr id=\"w-crossbow\"><td><a href=\"#/p/weapon-crossbow\"><code>weapon_crossbow</code></a></td><td>6</td><td>50+</td><td>100 %</td><td>-</td><td>-</td><td>yes</td><td>0.75 / 1.75-2.05</td></tr><tr id=\"w-python\"><td><a href=\"#/p/weapon-python\"><code>weapon_357</code></a></td><td>7</td><td>30-2048</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.5-1.75</td></tr><tr id=\"w-mp5\"><td><a href=\"#/p/weapon-mp5\"><code>weapon_9mmAR</code></a></td><td>5</td><td>0-786</td><td>90 %</td><td>300-600</td><td>-</td><td>no</td><td>0.1 / 0.3-0.6</td></tr><tr id=\"w-glock\"><td><a href=\"#/p/weapon-glock\"><code>weapon_9mmhandgun</code></a></td><td>9</td><td>any</td><td>70 %</td><td>0-256</td><td>-</td><td>yes</td><td>0.2 / 0.6-0.7</td></tr><tr id=\"w-hornetgun\"><td><a href=\"#/p/weapon-hornetgun\"><code>weapon_hornetgun</code></a></td><td>5</td><td>30-1000</td><td>90 %</td><td>30-1000</td><td>holds secondary</td><td>yes</td><td>0.25 / 1.25-1.75</td></tr><tr id=\"w-handgrenade\"><td><a href=\"#/p/weapon-handgrenade\"><code>weapon_handgrenade</code></a></td><td>4</td><td>250-750</td><td>100 %</td><td>-</td><td>-</td><td>yes</td><td>0.5 / 3.5-4.5</td></tr><tr id=\"w-snark\"><td><a href=\"#/p/weapon-snark\"><code>weapon_snark</code></a></td><td>5</td><td>50-500</td><td>90 %</td><td>50-500</td><td>-</td><td>no</td><td>0.1 / 0.7-1.1</td></tr><tr id=\"w-vest\"><td><a href=\"#/p/weapon-vest\"><code>weapon_vest</code></a></td><td>1</td><td>0-400</td><td>100 %</td><td>-</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-knife\"><td><a href=\"#/p/weapon-knife\"><code>weapon_knife</code></a></td><td>9</td><td>0-50</td><td>90 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-chumtoad\"><td><a href=\"#/p/weapon-chumtoad\"><code>weapon_chumtoad</code></a></td><td>3</td><td>50-500</td><td>90 %</td><td>50-500</td><td>-</td><td>no</td><td>0.1 / 0.7-1.1</td></tr><tr id=\"w-sniperrifle\"><td><a href=\"#/p/weapon-sniperrifle\"><code>weapon_sniperrifle</code></a></td><td>6</td><td>50+</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.75-2.05</td></tr><tr id=\"w-railgun\"><td><a href=\"#/p/weapon-railgun\"><code>weapon_railgun</code></a></td><td>4</td><td>any</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.2 / 1.2-1.4</td></tr><tr id=\"w-cannon\"><td><a href=\"#/p/weapon-cannon\"><code>weapon_cannon</code></a></td><td>4</td><td>150+</td><td>50 %</td><td>300+</td><td>-</td><td>no</td><td>1.5 / 4.5-6.5</td></tr><tr id=\"w-mag60\"><td><a href=\"#/p/weapon-mag60\"><code>weapon_mag60</code></a></td><td>6</td><td>any</td><td>70 %</td><td>0-256</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-chaingun\"><td><a href=\"#/p/weapon-chaingun\"><code>weapon_chaingun</code></a></td><td>4</td><td>0-786</td><td>100 %</td><td>-</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-glauncher\"><td><a href=\"#/p/weapon-glauncher\"><code>weapon_glauncher</code></a></td><td>4</td><td>300-600</td><td>50 %</td><td>300-786</td><td>-</td><td>no</td><td>0.1 / 0.3-0.6</td></tr><tr id=\"w-smg\"><td><a href=\"#/p/weapon-smg\"><code>weapon_smg</code></a></td><td>6</td><td>0-786</td><td>70 %</td><td>300-600</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-usas\"><td><a href=\"#/p/weapon-usas\"><code>weapon_usas</code></a></td><td>5</td><td>0-300</td><td>100 %</td><td>-</td><td>charges primary 0 s</td><td>no</td><td>charge</td></tr><tr id=\"w-fists\"><td><a href=\"#/p/weapon-fists\"><code>weapon_fists</code></a></td><td>10</td><td>0-100</td><td>80 %</td><td>0-100</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-wrench\"><td><a href=\"#/p/weapon-wrench\"><code>weapon_wrench</code></a></td><td>8</td><td>0-75</td><td>90 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-snowball\"><td><a href=\"#/p/weapon-snowball\"><code>weapon_snowball</code></a></td><td>9</td><td>50-750</td><td>90 %</td><td>-</td><td>-</td><td>no</td><td>0.5 / 3.5-4.5</td></tr><tr id=\"w-chainsaw\"><td><a href=\"#/p/weapon-chainsaw\"><code>weapon_chainsaw</code></a></td><td>2</td><td>0-75</td><td>80 %</td><td>0-75</td><td>holds primary, holds secondary</td><td>no</td><td>held</td></tr><tr id=\"w-12gauge\"><td><a href=\"#/p/weapon-12gauge\"><code>weapon_12gauge</code></a></td><td>6</td><td>0-300</td><td>70 %</td><td>0-300</td><td>-</td><td>no</td><td>0.75 / 1.35-1.75</td></tr><tr id=\"w-nuke\"><td><a href=\"#/p/weapon-nuke\"><code>weapon_nuke</code></a></td><td>1</td><td>300+</td><td>50 %</td><td>300+</td><td>-</td><td>yes</td><td>1.5 / 4.5-6.5</td></tr><tr id=\"w-deagle\"><td><a href=\"#/p/weapon-deagle\"><code>weapon_deagle</code></a></td><td>6</td><td>30-2048</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.5-1.75</td></tr><tr id=\"w-dual-deagle\"><td><a href=\"#/p/weapon-dual-deagle\"><code>weapon_dual_deagle</code></a></td><td>5</td><td>30-2048</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.5-1.75</td></tr><tr id=\"w-dual-rpg\"><td><a href=\"#/p/weapon-dual-rpg\"><code>weapon_dual_rpg</code></a></td><td>2</td><td>250+</td><td>50 %</td><td>250+</td><td>-</td><td>yes</td><td>1.5 / 4.5-6.5</td></tr><tr id=\"w-dual-smg\"><td><a href=\"#/p/weapon-dual-smg\"><code>weapon_dual_smg</code></a></td><td>3</td><td>0-786</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.1 / 0.3-0.6</td></tr><tr id=\"w-dual-wrench\"><td><a href=\"#/p/weapon-dual-wrench\"><code>weapon_dual_wrench</code></a></td><td>3</td><td>0-75</td><td>90 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-dual-usas\"><td><a href=\"#/p/weapon-dual-usas\"><code>weapon_dual_usas</code></a></td><td>2</td><td>0-400</td><td>100 %</td><td>-</td><td>charges primary 0 s</td><td>no</td><td>charge</td></tr><tr id=\"w-freezegun\"><td><a href=\"#/p/weapon-freezegun\"><code>weapon_freezegun</code></a></td><td>5</td><td>any</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.2 / 1.2-1.4</td></tr><tr id=\"w-dual-mag60\"><td><a href=\"#/p/weapon-dual-mag60\"><code>weapon_dual_mag60</code></a></td><td>3</td><td>0-786</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.1 / 0.3-0.6</td></tr><tr id=\"w-rocketcrowbar\"><td><a href=\"#/p/weapon-rocketcrowbar\"><code>weapon_rocketcrowbar</code></a></td><td>5</td><td>0-75</td><td>50 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-dual-railgun\"><td><a href=\"#/p/weapon-dual-railgun\"><code>weapon_dual_railgun</code></a></td><td>3</td><td>any</td><td>50 %</td><td>any</td><td>-</td><td>no</td><td>0.2 / 1.2-1.4</td></tr><tr id=\"w-gravitygun\"><td><a href=\"#/p/weapon-gravitygun\"><code>weapon_gravitygun</code></a></td><td>9</td><td>0-500</td><td>50 %</td><td>0-500</td><td>-</td><td>yes</td><td>0 / 0</td></tr><tr id=\"w-flamethrower\"><td><a href=\"#/p/weapon-flamethrower\"><code>weapon_flamethrower</code></a></td><td>5</td><td>32-1024</td><td>70 %</td><td>32-1024</td><td>holds primary, holds secondary</td><td>no</td><td>held</td></tr><tr id=\"w-dual-flamethrower\"><td><a href=\"#/p/weapon-dual-flamethrower\"><code>weapon_dual_flamethrower</code></a></td><td>2</td><td>32-1024</td><td>70 %</td><td>32-1024</td><td>holds primary, holds secondary</td><td>no</td><td>held</td></tr><tr id=\"w-ashpod\"><td><a href=\"#/p/weapon-ashpod\"><code>weapon_ashpod</code></a></td><td>9</td><td>0-500</td><td>50 %</td><td>0-500</td><td>-</td><td>yes</td><td>0.2 / 1.2-1.4</td></tr><tr id=\"w-satchel\"><td><a href=\"#/p/weapon-satchel\"><code>weapon_satchel</code></a></td><td>4</td><td>250-750</td><td>50 %</td><td>-</td><td>-</td><td>yes</td><td>0.5 / 3.5-4.5</td></tr><tr id=\"w-sawedoff\"><td><a href=\"#/p/weapon-sawedoff\"><code>weapon_sawedoff</code></a></td><td>8</td><td>0-300</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.35-1.75</td></tr><tr id=\"w-dual-sawedoff\"><td><a href=\"#/p/weapon-dual-sawedoff\"><code>weapon_dual_sawedoff</code></a></td><td>3</td><td>0-300</td><td>100 %</td><td>-</td><td>-</td><td>no</td><td>0.75 / 1.35-1.75</td></tr><tr id=\"w-dual-chaingun\"><td><a href=\"#/p/weapon-dual-chaingun\"><code>weapon_dual_chaingun</code></a></td><td>3</td><td>0-786</td><td>100 %</td><td>-</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-dual-hornetgun\"><td><a href=\"#/p/weapon-dual-hornetgun\"><code>weapon_dual_hornetgun</code></a></td><td>3</td><td>30-1000</td><td>90 %</td><td>30-1000</td><td>holds secondary</td><td>yes</td><td>0.25 / 1.25-1.75</td></tr><tr id=\"w-fingergun\"><td><a href=\"#/p/weapon-fingergun\"><code>weapon_fingergun</code></a></td><td>9</td><td>0-300</td><td>100 %</td><td>-</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr><tr id=\"w-zapgun\"><td><a href=\"#/p/weapon-zapgun\"><code>weapon_zapgun</code></a></td><td>4</td><td>0-1024</td><td>100 %</td><td>-</td><td>holds primary</td><td>no</td><td>held</td></tr><tr id=\"w-dual-glock\"><td><a href=\"#/p/weapon-dual-glock\"><code>weapon_dual_glock</code></a></td><td>6</td><td>30-2048</td><td>100 %</td><td>-</td><td>-</td><td>yes</td><td>0.75 / 1.5-1.75</td></tr><tr id=\"w-vice\"><td><a href=\"#/p/weapon-vice\"><code>weapon_vice</code></a></td><td>10</td><td>0-75</td><td>50 %</td><td>0-1000</td><td>-</td><td>yes</td><td>0 / 0.6-1</td></tr></tbody></table><h3 id=\"not-in-table\">Not in the table</h3><p>The <strong>tripmine</strong> (<a href=\"#/p/weapon-tripmine\"><code>weapon_tripmine</code></a>) has no entry, so bots never place tripmines; they do shoot enemy tripmines they see. Bots switch to a better weapon by its classname and hold dual weapons like any other weapon; they never press the dual-swap impulse 205 themselves.</p><h3 id=\"ammo-names\">Ammo the bots go looking for</h3><p>Each entry also names the ammo pickups that refill it, used when a bot looks for ammo through waypoints. Two names do not exist in Cold Ice: the cannon lists <code>ammo_flak</code> (the cannon uses rockets, i.e. <code>ammo_rpgclip</code>) and the dual Glocks list <code>ammo_9mm</code>. Bots therefore do not seek ammo for those two on purpose; they still pick it up when they run over it.</p><h3 id=\"firing\">Firing habits</h3><ul><li>Automatic weapons beyond 350 units are fired in bursts of 3-6 trigger ticks with a short pause (<a href=\"#/p/bot-aim-reaction/aim\">aim page</a>).</li><li>Bots do not fire while they are frozen, while they are in godmode, or at a target in godmode.</li><li>Under the <a data-search=\"dontshoot\"><code>dontshoot</code></a> mutator a bot that wants to fire only presses the button on one frame out of five.</li></ul>",
+   "entries": [
+    {
+     "anchor": "choosing",
+     "name": "How bots pick a weapon",
+     "summary": "Lowest priority number among carried weapons that fit the distance."
+    },
+    {
+     "anchor": "botweapon",
+     "name": "botweapon",
+     "summary": "Change a weapon's bot priority, distances or fire flags.",
+     "keywords": [
+      "botweapon command"
+     ]
+    },
+    {
+     "anchor": "fields",
+     "name": "botweapon fields",
+     "summary": "priority, skill, distances, underwater, reload, fire percent, hold and charge flags."
+    },
+    {
+     "anchor": "default-table",
+     "name": "Default bot weapon table",
+     "summary": "Priority, ranges, fire modes and shot pauses for all 52 weapons."
+    },
+    {
+     "anchor": "not-in-table",
+     "name": "Weapons bots never use",
+     "summary": "Tripmines; no dual swapping."
+    },
+    {
+     "anchor": "ammo-names",
+     "name": "Bot ammo names",
+     "summary": "Ammo pickups listed for each weapon; two wrong names."
+    },
+    {
+     "anchor": "firing",
+     "name": "Bot firing habits",
+     "summary": "Bursts, frozen and godmode rules, dontshoot mutator."
+    },
+    {
+     "anchor": "w-crowbar",
+     "name": "Bots and weapon_crowbar",
+     "summary": "Bot priority 10, primary range 0-75, primary fire 90 %.",
+     "keywords": [
+      "crowbar"
+     ]
+    },
+    {
+     "anchor": "w-egon",
+     "name": "Bots and weapon_egon",
+     "summary": "Bot priority 5, primary range 32-1024, primary fire 100 %.",
+     "keywords": [
+      "egon"
+     ]
+    },
+    {
+     "anchor": "w-gauss",
+     "name": "Bots and weapon_gauss",
+     "summary": "Bot priority 5, primary range any, primary fire 75 %.",
+     "keywords": [
+      "gauss"
+     ]
+    },
+    {
+     "anchor": "w-rpg",
+     "name": "Bots and weapon_rpg",
+     "summary": "Bot priority 4, primary range 300+, primary fire 50 %.",
+     "keywords": [
+      "rpg"
+     ]
+    },
+    {
+     "anchor": "w-shotgun",
+     "name": "Bots and weapon_shotgun",
+     "summary": "Bot priority 6, primary range 0-300, primary fire 60 %.",
+     "keywords": [
+      "shotgun"
+     ]
+    },
+    {
+     "anchor": "w-crossbow",
+     "name": "Bots and weapon_crossbow",
+     "summary": "Bot priority 6, primary range 50+, primary fire 100 %.",
+     "keywords": [
+      "crossbow"
+     ]
+    },
+    {
+     "anchor": "w-python",
+     "name": "Bots and weapon_357",
+     "summary": "Bot priority 7, primary range 30-2048, primary fire 100 %.",
+     "keywords": [
+      "python"
+     ]
+    },
+    {
+     "anchor": "w-mp5",
+     "name": "Bots and weapon_9mmAR",
+     "summary": "Bot priority 5, primary range 0-786, primary fire 90 %.",
+     "keywords": [
+      "mp5"
+     ]
+    },
+    {
+     "anchor": "w-glock",
+     "name": "Bots and weapon_9mmhandgun",
+     "summary": "Bot priority 9, primary range any, primary fire 70 %.",
+     "keywords": [
+      "glock"
+     ]
+    },
+    {
+     "anchor": "w-hornetgun",
+     "name": "Bots and weapon_hornetgun",
+     "summary": "Bot priority 5, primary range 30-1000, primary fire 90 %.",
+     "keywords": [
+      "hornetgun"
+     ]
+    },
+    {
+     "anchor": "w-handgrenade",
+     "name": "Bots and weapon_handgrenade",
+     "summary": "Bot priority 4, primary range 250-750, primary fire 100 %.",
+     "keywords": [
+      "handgrenade"
+     ]
+    },
+    {
+     "anchor": "w-snark",
+     "name": "Bots and weapon_snark",
+     "summary": "Bot priority 5, primary range 50-500, primary fire 90 %.",
+     "keywords": [
+      "snark"
+     ]
+    },
+    {
+     "anchor": "w-vest",
+     "name": "Bots and weapon_vest",
+     "summary": "Bot priority 1, primary range 0-400, primary fire 100 %.",
+     "keywords": [
+      "vest"
+     ]
+    },
+    {
+     "anchor": "w-knife",
+     "name": "Bots and weapon_knife",
+     "summary": "Bot priority 9, primary range 0-50, primary fire 90 %.",
+     "keywords": [
+      "knife"
+     ]
+    },
+    {
+     "anchor": "w-chumtoad",
+     "name": "Bots and weapon_chumtoad",
+     "summary": "Bot priority 3, primary range 50-500, primary fire 90 %.",
+     "keywords": [
+      "chumtoad"
+     ]
+    },
+    {
+     "anchor": "w-sniperrifle",
+     "name": "Bots and weapon_sniperrifle",
+     "summary": "Bot priority 6, primary range 50+, primary fire 100 %.",
+     "keywords": [
+      "sniperrifle"
+     ]
+    },
+    {
+     "anchor": "w-railgun",
+     "name": "Bots and weapon_railgun",
+     "summary": "Bot priority 4, primary range any, primary fire 100 %.",
+     "keywords": [
+      "railgun"
+     ]
+    },
+    {
+     "anchor": "w-cannon",
+     "name": "Bots and weapon_cannon",
+     "summary": "Bot priority 4, primary range 150+, primary fire 50 %.",
+     "keywords": [
+      "cannon"
+     ]
+    },
+    {
+     "anchor": "w-mag60",
+     "name": "Bots and weapon_mag60",
+     "summary": "Bot priority 6, primary range any, primary fire 70 %.",
+     "keywords": [
+      "mag60"
+     ]
+    },
+    {
+     "anchor": "w-chaingun",
+     "name": "Bots and weapon_chaingun",
+     "summary": "Bot priority 4, primary range 0-786, primary fire 100 %.",
+     "keywords": [
+      "chaingun"
+     ]
+    },
+    {
+     "anchor": "w-glauncher",
+     "name": "Bots and weapon_glauncher",
+     "summary": "Bot priority 4, primary range 300-600, primary fire 50 %.",
+     "keywords": [
+      "glauncher"
+     ]
+    },
+    {
+     "anchor": "w-smg",
+     "name": "Bots and weapon_smg",
+     "summary": "Bot priority 6, primary range 0-786, primary fire 70 %.",
+     "keywords": [
+      "smg"
+     ]
+    },
+    {
+     "anchor": "w-usas",
+     "name": "Bots and weapon_usas",
+     "summary": "Bot priority 5, primary range 0-300, primary fire 100 %.",
+     "keywords": [
+      "usas"
+     ]
+    },
+    {
+     "anchor": "w-fists",
+     "name": "Bots and weapon_fists",
+     "summary": "Bot priority 10, primary range 0-100, primary fire 80 %.",
+     "keywords": [
+      "fists"
+     ]
+    },
+    {
+     "anchor": "w-wrench",
+     "name": "Bots and weapon_wrench",
+     "summary": "Bot priority 8, primary range 0-75, primary fire 90 %.",
+     "keywords": [
+      "wrench"
+     ]
+    },
+    {
+     "anchor": "w-snowball",
+     "name": "Bots and weapon_snowball",
+     "summary": "Bot priority 9, primary range 50-750, primary fire 90 %.",
+     "keywords": [
+      "snowball"
+     ]
+    },
+    {
+     "anchor": "w-chainsaw",
+     "name": "Bots and weapon_chainsaw",
+     "summary": "Bot priority 2, primary range 0-75, primary fire 80 %.",
+     "keywords": [
+      "chainsaw"
+     ]
+    },
+    {
+     "anchor": "w-12gauge",
+     "name": "Bots and weapon_12gauge",
+     "summary": "Bot priority 6, primary range 0-300, primary fire 70 %.",
+     "keywords": [
+      "12gauge"
+     ]
+    },
+    {
+     "anchor": "w-nuke",
+     "name": "Bots and weapon_nuke",
+     "summary": "Bot priority 1, primary range 300+, primary fire 50 %.",
+     "keywords": [
+      "nuke"
+     ]
+    },
+    {
+     "anchor": "w-deagle",
+     "name": "Bots and weapon_deagle",
+     "summary": "Bot priority 6, primary range 30-2048, primary fire 100 %.",
+     "keywords": [
+      "deagle"
+     ]
+    },
+    {
+     "anchor": "w-dual-deagle",
+     "name": "Bots and weapon_dual_deagle",
+     "summary": "Bot priority 5, primary range 30-2048, primary fire 100 %.",
+     "keywords": [
+      "dual-deagle"
+     ]
+    },
+    {
+     "anchor": "w-dual-rpg",
+     "name": "Bots and weapon_dual_rpg",
+     "summary": "Bot priority 2, primary range 250+, primary fire 50 %.",
+     "keywords": [
+      "dual-rpg"
+     ]
+    },
+    {
+     "anchor": "w-dual-smg",
+     "name": "Bots and weapon_dual_smg",
+     "summary": "Bot priority 3, primary range 0-786, primary fire 100 %.",
+     "keywords": [
+      "dual-smg"
+     ]
+    },
+    {
+     "anchor": "w-dual-wrench",
+     "name": "Bots and weapon_dual_wrench",
+     "summary": "Bot priority 3, primary range 0-75, primary fire 90 %.",
+     "keywords": [
+      "dual-wrench"
+     ]
+    },
+    {
+     "anchor": "w-dual-usas",
+     "name": "Bots and weapon_dual_usas",
+     "summary": "Bot priority 2, primary range 0-400, primary fire 100 %.",
+     "keywords": [
+      "dual-usas"
+     ]
+    },
+    {
+     "anchor": "w-freezegun",
+     "name": "Bots and weapon_freezegun",
+     "summary": "Bot priority 5, primary range any, primary fire 100 %.",
+     "keywords": [
+      "freezegun"
+     ]
+    },
+    {
+     "anchor": "w-dual-mag60",
+     "name": "Bots and weapon_dual_mag60",
+     "summary": "Bot priority 3, primary range 0-786, primary fire 100 %.",
+     "keywords": [
+      "dual-mag60"
+     ]
+    },
+    {
+     "anchor": "w-rocketcrowbar",
+     "name": "Bots and weapon_rocketcrowbar",
+     "summary": "Bot priority 5, primary range 0-75, primary fire 50 %.",
+     "keywords": [
+      "rocketcrowbar"
+     ]
+    },
+    {
+     "anchor": "w-dual-railgun",
+     "name": "Bots and weapon_dual_railgun",
+     "summary": "Bot priority 3, primary range any, primary fire 50 %.",
+     "keywords": [
+      "dual-railgun"
+     ]
+    },
+    {
+     "anchor": "w-gravitygun",
+     "name": "Bots and weapon_gravitygun",
+     "summary": "Bot priority 9, primary range 0-500, primary fire 50 %.",
+     "keywords": [
+      "gravitygun"
+     ]
+    },
+    {
+     "anchor": "w-flamethrower",
+     "name": "Bots and weapon_flamethrower",
+     "summary": "Bot priority 5, primary range 32-1024, primary fire 70 %.",
+     "keywords": [
+      "flamethrower"
+     ]
+    },
+    {
+     "anchor": "w-dual-flamethrower",
+     "name": "Bots and weapon_dual_flamethrower",
+     "summary": "Bot priority 2, primary range 32-1024, primary fire 70 %.",
+     "keywords": [
+      "dual-flamethrower"
+     ]
+    },
+    {
+     "anchor": "w-ashpod",
+     "name": "Bots and weapon_ashpod",
+     "summary": "Bot priority 9, primary range 0-500, primary fire 50 %.",
+     "keywords": [
+      "ashpod"
+     ]
+    },
+    {
+     "anchor": "w-satchel",
+     "name": "Bots and weapon_satchel",
+     "summary": "Bot priority 4, primary range 250-750, primary fire 50 %.",
+     "keywords": [
+      "satchel"
+     ]
+    },
+    {
+     "anchor": "w-sawedoff",
+     "name": "Bots and weapon_sawedoff",
+     "summary": "Bot priority 8, primary range 0-300, primary fire 100 %.",
+     "keywords": [
+      "sawedoff"
+     ]
+    },
+    {
+     "anchor": "w-dual-sawedoff",
+     "name": "Bots and weapon_dual_sawedoff",
+     "summary": "Bot priority 3, primary range 0-300, primary fire 100 %.",
+     "keywords": [
+      "dual-sawedoff"
+     ]
+    },
+    {
+     "anchor": "w-dual-chaingun",
+     "name": "Bots and weapon_dual_chaingun",
+     "summary": "Bot priority 3, primary range 0-786, primary fire 100 %.",
+     "keywords": [
+      "dual-chaingun"
+     ]
+    },
+    {
+     "anchor": "w-dual-hornetgun",
+     "name": "Bots and weapon_dual_hornetgun",
+     "summary": "Bot priority 3, primary range 30-1000, primary fire 90 %.",
+     "keywords": [
+      "dual-hornetgun"
+     ]
+    },
+    {
+     "anchor": "w-fingergun",
+     "name": "Bots and weapon_fingergun",
+     "summary": "Bot priority 9, primary range 0-300, primary fire 100 %.",
+     "keywords": [
+      "fingergun"
+     ]
+    },
+    {
+     "anchor": "w-zapgun",
+     "name": "Bots and weapon_zapgun",
+     "summary": "Bot priority 4, primary range 0-1024, primary fire 100 %.",
+     "keywords": [
+      "zapgun"
+     ]
+    },
+    {
+     "anchor": "w-dual-glock",
+     "name": "Bots and weapon_dual_glock",
+     "summary": "Bot priority 6, primary range 30-2048, primary fire 100 %.",
+     "keywords": [
+      "dual-glock"
+     ]
+    },
+    {
+     "anchor": "w-vice",
+     "name": "Bots and weapon_vice",
+     "summary": "Bot priority 10, primary range 0-75, primary fire 50 %.",
+     "keywords": [
+      "vice"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bot-names-models",
+   "title": "Bot names, models and colours",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 250,
+   "summary": "grave_bot_names.txt, the 28 models bots pick from, choosing a model with addbot, and bot_random_color.",
+   "keywords": [
+    "grave_bot_names.txt",
+    "bot names",
+    "bot models",
+    "bot skins",
+    "player models",
+    "bot_random_color",
+    "topcolor",
+    "bottomcolor",
+    "colors",
+    "colours",
+    "addbot model",
+    "ice_bro",
+    "bbbbarney",
+    "santa",
+    "snowman",
+    "name list"
+   ],
+   "html": "<p>Every bot gets a name from <code>grave_bot_names.txt</code>, one of Cold Ice's player models and, usually, random colours. All three can be chosen with <code>addbot</code>.</p><h3 id=\"names-file\">grave_bot_names.txt</h3><ul><li>One name per line, read once when the server starts; at most 64 names, each cut to 32 characters.</li><li>Characters outside printable ASCII and double quotes are dropped; when the bot is created spaces are removed as well (<code>Big Bob</code> joins as <code>BigBob</code>).</li><li>A new bot takes a random name that nobody on the server uses. When all names are taken, names repeat.</li><li>Without the file Grave Bot prints <em>Grave Bot - Couldn't find grave_bot_names.txt!</em> and names bots after their model.</li></ul><h4 id=\"shipped-names\">The 60 shipped names</h4><p><code>Surreal</code>, <code>Slimshady</code>, <code>Infinity</code>, <code>Sting1313</code>, <code>rory</code>, <code>Coconutmonkey28</code>, <code>thebabel</code>, <code>-TCR-CyberSpy</code>, <code>ITF-ClockWorkOrange</code>, <code>ITF-Chaos</code>, <code>ITF-Camper</code>, <code>ITF-Sniper</code>, <code>ITF-RatTraP</code>, <code>MatthewHirsch</code>, <code>SSJ_MicroHack</code>, <code>HUDSON</code>, <code>Plug</code>, <code>Wolfsinn</code>, <code>Ixnay</code>, <code>[HS]BlackJack</code>, <code>Laserus</code>, <code>Snipe</code>, <code>DrewDawg</code>, <code>TheQuamosity</code>, <code>Jope</code>, <code>Panic</code>, <code>Apocalypso</code>, <code>Devious</code>, <code>Cyrus258</code>, <code>Schrade</code>, <code>Spyder</code>, <code>tommyd</code>, <code>Rapturer</code>, <code>Kurayamikage</code>, <code>SplitSpine</code>, <code>Gitbgff</code>, <code>EnemyZero</code>, <code>ToonCop</code>, <code>Hero</code>, <code>Jolteon</code>, <code>DarkCloud14</code>, <code>AudioCraZ</code>, <code>CRash&amp;bleED;</code>, <code>aSsMoNkEy</code>, <code>AxeL</code>, <code>Vinny</code>, <code>ssfcgasl'sgo!</code>, <code>Napoleon</code>, <code>TheSpacePirate</code>, <code>RadiationHazard</code>, <code>Kralich/David</code>, <code>BlueNightHawk</code>, <code>crazydog</code>, <code>Strast</code>, <code>MitchellTheBoneLord</code>, <code>Bacontsu</code>, <code>Gryfhorn</code>, <code>pigcop</code>, <code>Ferrick</code>, <code>Trashbang</code>, <code>b1rd</code></p><h3 id=\"models\">Models</h3><p>Without a model argument a bot gets one of these 28 models, picked at random without repeats until all have been used:</p><p><code>army</code>, <code>assassin</code>, <code>alpina</code>, <code>baer</code>, <code>barney</code>, <code>commando</code>, <code>frost</code>, <code>gman</code>, <code>hgrunt</code>, <code>hhev</code>, <code>gina</code>, <code>gordon</code>, <code>helmet</code>, <code>hotfire</code>, <code>ivan</code>, <code>iceman</code>, <code>jesus</code>, <code>navy</code>, <code>recon</code>, <code>robo</code>, <code>santa</code>, <code>scientist</code>, <code>skeleton</code>, <code>snowman</code>, <code>stormtrooper</code>, <code>swat</code>, <code>tmcm</code>, <code>zombie</code></p><p>The game ships two more player models, <code>bbbbarney</code> and <code>ice_bro</code>, which bots never pick by themselves but accept by name: <code>addbot 3 NULL ice_bro</code>. Any folder in <code>ice_v1_3/models/player/</code> or <code>valve/models/player/</code> works; an unknown name prints <em>model \"xyz\" is unknown.</em> (followed by an old list of Half-Life models) and no bot is added. Model names are lower-cased. Game modes that dress players (teams, Jesus, skeletons, props) do so for bots just like for humans.</p><h3 id=\"colours\">Colours: bot_random_color</h3><p>The 4th and 5th <code>addbot</code> arguments set the top and bottom colour (0-255). When both are left out and <code>bot_random_color</code> is 1 (default), each bot gets two random colours; with <code>bot_random_color 0</code> they keep the model's own colours. The answer reads <em>random_color ENABLED</em>.</p><pre>addbot 2 Frosty snowman 140 140\nbot_random_color 0</pre><h3 id=\"own-names\">Using your own names</h3><pre>// ice_v1_3/grave_bot_names.txt\nBlizzard\nSleet\nPolarBear\nIcicle</pre><p>Restart the server (not just the map) after editing; the list is read only once.</p>",
+   "entries": [
+    {
+     "anchor": "names-file",
+     "name": "grave_bot_names.txt",
+     "summary": "One name per line, up to 64 names of 32 characters, random unused pick."
+    },
+    {
+     "anchor": "shipped-names",
+     "name": "Shipped bot names",
+     "summary": "The 60 names in grave_bot_names.txt."
+    },
+    {
+     "anchor": "models",
+     "name": "Bot models",
+     "summary": "28 random models; bbbbarney and ice_bro by name only.",
+     "keywords": [
+      "skins"
+     ]
+    },
+    {
+     "anchor": "colours",
+     "name": "bot_random_color",
+     "summary": "Random or model colours; topcolor and bottomcolor with addbot.",
+     "keywords": [
+      "colors"
+     ]
+    },
+    {
+     "anchor": "own-names",
+     "name": "Custom bot names",
+     "summary": "Edit grave_bot_names.txt and restart the server."
+    }
+   ]
+  },
+  {
+   "id": "bot-debug",
+   "title": "Debugging and leftover bot commands",
+   "category": "Bots",
+   "section": "Commands & settings",
+   "order": 260,
+   "summary": "botinfo, botcam, bot_chat_debug, getteam, onteam, vector, search, debug_engine and the Science & Industry leftovers.",
+   "keywords": [
+    "botinfo",
+    "botcam",
+    "bot_chat_debug",
+    "getteam",
+    "onteam",
+    "vector",
+    "search",
+    "debug_engine",
+    "bot.txt",
+    "botrole",
+    "bot_si_defend",
+    "dump_research",
+    "science and industry",
+    "debug bots",
+    "bot camera"
+   ],
+   "html": "<p>Grave Bot keeps a few commands for finding out what a bot is thinking, plus some commands from its Science &amp; Industry days that mean nothing in Cold Ice. Most print to the server console (the host's console on a listen server).</p><h3 id=\"botinfo\">botinfo</h3><pre>botinfo Plug</pre><p>Prints the bot's model, skill, health, armour, current, goal and item waypoint, the item it is heading for with its position, and for every weapon in the bot table whether it carries it and its primary/secondary ammo rating. The name must match exactly; otherwise <em>Couldn't find a bot by the name \"Plug\"</em>.</p><h3 id=\"botcam\">botcam</h3><p>Listen host only: <code>botcam Plug</code> moves your view into the bot's eyes (you can still act, you just cannot see yourself); <code>botcam</code> alone returns the view. The camera lags a little; it was written for debugging.</p><h3 id=\"bot-chat-debug\">bot_chat_debug</h3><p><code>bot_chat_debug 1</code> makes bots say what they do, in public chat: <em>I found a(n) weapon_rpg at 37</em>, <em>I can hear Plug!</em>, <em>I tried to get to item_battery for too long!</em>, KTS goal messages. Everybody sees it, so only use it on test servers.</p><h3 id=\"getteam\">getteam and onteam</h3><p><code>getteam &lt;player name&gt;</code> prints the team number Grave Bot works out for a player (1 or 2 in team modes); <code>onteam &lt;number&gt;</code> prints how many players it counts on that team. Use them when bots shoot team mates or ignore enemies in a new mode.</p><h3 id=\"vector\">vector</h3><p>Listen host only. <code>vector set1</code> and <code>vector set2</code> store your position, <code>vector distance</code> and <code>vector distance2D</code> print the distance between them (3D or flat), <code>clear1</code>/<code>clear2</code> reset them. Handy for checking jump gaps against the 45-unit jump height and 400-unit waypoint reach.</p><h3 id=\"search\">search</h3><p>Listen host only. <code>search 200</code> lists every entity within 200 units (default 50) with classname, position, owner and model, and appends the list to <code>bot.txt</code>.</p><h3 id=\"debug-engine\">debug_engine</h3><p><code>debug_engine 1</code> logs engine and game calls (spawns, connects, commands) to <code>bot.txt</code> in the Half-Life folder; <code>debug_engine 0</code> stops. The file grows fast.</p><h3 id=\"si-leftovers\">Science &amp; Industry leftovers</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>In Cold Ice</th></tr></thead><tbody><tr><td><code>botrole [name]</code></td><td>Lists bots with team names MCL/AFD and attack/defend roles that Cold Ice never assigns.</td></tr><tr><td><code>bot_si_defend [team] [percent]</code></td><td>Sets an S&amp;I defend percentage that nothing in Cold Ice reads; without arguments it prints the two values. It also falls through to the game, which answers <em>Unknown command</em>.</td></tr><tr><td><code>dump_research</code></td><td>Tries to append to <code>si/dump_research.txt</code>; without an <code>si</code> folder the file cannot be opened and the server is likely to crash. Do not use.</td></tr></tbody></table><p>The <code>server_commands.txt</code> description of <code>bot_si_defend</code> (\"single-player defend percent\") is wrong: <em>si</em> stands for Science &amp; Industry.</p>",
+   "entries": [
+    {
+     "anchor": "botinfo",
+     "name": "botinfo",
+     "summary": "Print a bot's state, waypoints, goal item and weapons."
+    },
+    {
+     "anchor": "botcam",
+     "name": "botcam",
+     "summary": "See through a bot's eyes (listen host)."
+    },
+    {
+     "anchor": "bot-chat-debug",
+     "name": "bot_chat_debug",
+     "summary": "Bots announce their decisions in chat."
+    },
+    {
+     "anchor": "getteam",
+     "name": "getteam and onteam",
+     "summary": "Team number and team head count as Grave Bot sees them."
+    },
+    {
+     "anchor": "vector",
+     "name": "vector (bot command)",
+     "summary": "Measure distances between two spots."
+    },
+    {
+     "anchor": "search",
+     "name": "search (bot command)",
+     "summary": "List entities around you."
+    },
+    {
+     "anchor": "debug-engine",
+     "name": "debug_engine",
+     "summary": "Log engine calls to bot.txt."
+    },
+    {
+     "anchor": "si-leftovers",
+     "name": "Science & Industry bot commands",
+     "summary": "botrole, bot_si_defend and dump_research do nothing useful.",
+     "keywords": [
+      "bot_si_defend",
+      "dump_research",
+      "botrole"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bot-movement",
+   "title": "How bots move",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 300,
+   "summary": "Waypoint routes, jump and ladder flags, obstacles, napalm and headcrab avoidance, speed, strafing and hearing.",
+   "keywords": [
+    "bot movement",
+    "navigation",
+    "waypoints",
+    "pathing",
+    "ladder",
+    "lift",
+    "door",
+    "jump",
+    "double jump",
+    "duck jump",
+    "strafe",
+    "napalm",
+    "headcrab",
+    "hearing",
+    "footsteps",
+    "long jump",
+    "stuck bots",
+    "wander",
+    "flashlight",
+    "lightsout"
+   ],
+   "html": "<p>Bots find their way with the map's <strong>waypoints</strong>: points that a mapper or bot author placed along the walkable routes, joined by paths. All 41 maps ship a waypoint file (<a href=\"#/p/bot-waypoints\">Bot waypoints</a>). Between waypoints the bot steers by itself, avoids walls and drops, and reacts to what it sees and hears.</p><h3 id=\"routes\">Goals and routes</h3><p>A bot always has a goal waypoint: an item it wants, the objective of the game mode, or a random spot. It follows the shortest route through the waypoint graph (Grave Bot pre-computes all routes when the map loads). When it sees a wanted item or an enemy it leaves the route for a moment and walks straight there, then picks up the nearest waypoint again. If a waypoint has no paths, the bot walks to a waypoint it can see.</p><p>On a map without waypoints bots still play, but only wander: they walk until they hit a wall, turn, and pick up what they happen to see.</p><h3 id=\"waypoint-actions\">What waypoint flags make bots do</h3><table class=\"cmds\"><thead><tr><th>Flag on the next waypoint</th><th>Bot action</th></tr></thead><tbody><tr><td>jump</td><td>Jumps when it heads there.</td></tr><tr><td>duck jump</td><td>Jumps, then crouches 0.1 s later for 0.4 s (to clear a ledge).</td></tr><tr><td>double jump</td><td>Jumps, then jumps again 0.1 s later in the air.</td></tr><tr><td>crouch</td><td>Moves crouched.</td></tr><tr><td>ladder</td><td>Climbs the ladder.</td></tr><tr><td>lift</td><td>Waits until the lift is there before stepping on.</td></tr><tr><td>door</td><td>Waits for the door to open.</td></tr><tr><td>sniper</td><td>Stops and looks towards the nearby aiming point (&plusmn;15 degrees), turning again every 3-5 seconds.</td></tr><tr><td>health / armour / weapon / ammo / item</td><td>Used to choose goals: the bot heads for these when it needs them.</td></tr></tbody></table><p>Bots also press buttons (<code>func_button</code>) they walk to, and use health and HEV chargers when hurt.</p><h3 id=\"obstacles\">Obstacles, drops and hazards</h3><ul><li>Blocked in front: the bot tries to jump up (up to the 45-unit jump height) or duck under, otherwise turns away from the wall; in a corner it turns around.</li><li>It checks the floor ahead and backs off from a deadly drop.</li><li>Under water it swims up for air when needed.</li><li>Burning napalm pools (from explosions): within 256 units the bot notices them, within 160 it steers around, within 96 it stops or retreats at full speed.</li><li>Leaping headcrabs within 512 units are dodged; snarks and chumtoads that chase it are backed away from when it has no gun to shoot them.</li></ul><h3 id=\"speed\">Speed</h3><p>Bots run at <code>sv_maxspeed</code> &times; <a href=\"#/p/bot-switches/bot-speed\"><code>bot_speed</code></a> of their skill, never faster than <a href=\"#/p/bot-switches/botmaxspeed\"><code>botmaxspeed</code></a> when that is set. They do not wall-climb. With the long jump module they long-jump in fights (crouch + jump) to dodge.</p><h3 id=\"combat-moves\">Moving in a fight</h3><ul><li>Bots of skill 1-4 strafe left and right while shooting, switching direction every 1-3 seconds or when something is in the way. Skill 5 does not strafe.</li><li>They back off from an enemy closer than 64 units (128 with the long jump module), except with the crowbar.</li><li>Off-hand moves (kicks, slides, flips) and the grappling hook: <a href=\"#/p/bot-melee-hook\">Close combat and the hook</a>.</li></ul><h3 id=\"hearing\">Hearing</h3><p>When it has no enemy, a bot listens every half second: a player who is firing, or running faster than 220 units/s on the ground or in water, within its hearing range (768 units at skill 1 down to 128 at skill 5) makes it turn towards the noise. With <code>observer 1</code> human players make no noise for bots.</p><h3 id=\"lightsout\">Lights out</h3><p>While the <a data-search=\"lightsout\"><code>lightsout</code></a> mutator is on, bots switch their flashlight on (and off again afterwards), checking every 2.5 seconds.</p>",
+   "entries": [
+    {
+     "anchor": "routes",
+     "name": "Bot goals and routes",
+     "summary": "Shortest routes through the waypoint graph; wandering without waypoints."
+    },
+    {
+     "anchor": "waypoint-actions",
+     "name": "What waypoint flags make bots do",
+     "summary": "Jump, duck jump, double jump, ladder, lift, door, sniper."
+    },
+    {
+     "anchor": "obstacles",
+     "name": "Bot obstacles, drops and hazards",
+     "summary": "Jumping up, ducking under, drops, water, napalm pools, headcrabs.",
+     "keywords": [
+      "napalm_pool"
+     ]
+    },
+    {
+     "anchor": "speed",
+     "name": "Bot running speed",
+     "summary": "sv_maxspeed times bot_speed, capped by botmaxspeed; long jumps."
+    },
+    {
+     "anchor": "combat-moves",
+     "name": "Bot movement in fights",
+     "summary": "Strafing (skills 1-4) and backing off."
+    },
+    {
+     "anchor": "hearing",
+     "name": "Bot hearing",
+     "summary": "Shooting and running players within 128-768 units."
+    },
+    {
+     "anchor": "lightsout",
+     "name": "Bots and lights out",
+     "summary": "Bots use the flashlight under the lightsout mutator."
+    }
+   ]
+  },
+  {
+   "id": "bot-combat",
+   "title": "How bots fight",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 310,
+   "summary": "Who bots treat as enemies, how long they remember them, when they fire, and how they deal with grenades and mines.",
+   "keywords": [
+    "bot combat",
+    "enemy",
+    "target",
+    "field of view",
+    "cloak",
+    "invisible",
+    "godmode",
+    "team mates",
+    "friendly fire",
+    "grenades",
+    "tripmine",
+    "snark",
+    "kick grenade",
+    "monsters",
+    "aggressiveness",
+    "respawn",
+    "bots shooting"
+   ],
+   "html": "<p>A bot looks for an enemy every frame, picks a weapon for the distance, waits out its reaction time and then fires with a skill-dependent aim error. This page explains who bots fight; aim and reaction are on <a href=\"#/p/bot-aim-reaction\">Aim and reaction time</a>, weapon choice on <a href=\"#/p/bot-weapons\">Weapons and botweapon</a>.</p><h3 id=\"seeing\">Who a bot sees as an enemy</h3><ul><li>Players and monsters that are alive, can be damaged, are inside its field of view and not hidden behind walls.</li><li>Not team mates in team modes (<a href=\"#/p/bot-game-modes/teams\">how teams are worked out</a>).</li><li>Not players in godmode (<code>FL_GODMODE</code>), and a bot in godmode does not fire either.</li><li>Not players who are too see-through: a player drawn transparent with a render amount below 16/32/48/64/80 (skills 1-5) is not noticed; once seen, the bot only loses him again below half that value (or keeps him when he is within 80 units). Cloaked players and Shidden dealters are hard to spot for weak bots.</li><li>Not human players at all while <a href=\"#/p/bot-switches/observer\"><code>observer 1</code></a> is on, and nobody while <a href=\"#/p/bot-switches/botdontshoot\"><code>botdontshoot 1</code></a> is on.</li></ul><p>Game modes narrow this further, for example only the dribbler in Kick the Snowball or the chumtoad holder in Capture the Chumtoad (<a href=\"#/p/bot-game-modes\">modes</a>).</p><h3 id=\"memory\">Keeping an enemy</h3><p>When the enemy disappears the bot remembers it for 2 seconds (5 in Arena) and keeps aiming at the last seen spot. Each bot has a random aggressiveness of 50-100 that decides how often it leaves its route to chase an enemy; Busters raises it (100 for the buster, at least 85 for ghosts).</p><h3 id=\"firing\">When a bot fires</h3><p>Only when all of these hold: its shot timer has run out, the target is in view and visible, its reaction delay is over, it is not reloading, and neither it nor the target is in godmode. A frozen bot never fires. Weapons are fired click by click with a skill-dependent pause, held down, or charged (<a href=\"#/p/bot-weapons/default-table\">table</a>).</p><h3 id=\"grenades\">Grenades, mines and other dangers</h3><ul><li>Five times a second a bot scans 1000 units around it for visible enemy tripmines, <code>monster_proxmine</code>, snarks, chumtoads, Prop Hunt decoys and (in Kick the Snowball) the ball, and targets the nearest one unless its current enemy is closer to that thing.</li><li>A live hand grenade (<code>grenade</code>) is not shot but <em>kicked</em>: the bot runs at it and kicks it away within 192 units.</li><li>It also walks to visible grenades and satchels, grabs them with <code>+use</code> from up to 64 units (the game lets bots use objects up to 192 units away) and throws them with its next kick or punch.</li><li>It never shoots its own grenades.</li></ul><h3 id=\"monsters\">Monsters</h3><p>Bots attack monsters they see (Horde waves, mutator monsters) with the same rules; in Horde they choose targets with a special scoring (<a href=\"#/p/bot-game-modes/horde\">Horde</a>).</p><h3 id=\"after-death\">Death and respawn</h3><p>A dead bot presses fire 1-5 seconds later to respawn. During intermission all bots are frozen by the game.</p>",
+   "entries": [
+    {
+     "anchor": "seeing",
+     "name": "Who bots see as enemies",
+     "summary": "View cone, teams, godmode, see-through players, observer and botdontshoot.",
+     "keywords": [
+      "cloak",
+      "renderamt"
+     ]
+    },
+    {
+     "anchor": "memory",
+     "name": "How long bots remember enemies",
+     "summary": "2 seconds (5 in Arena); random aggressiveness 50-100."
+    },
+    {
+     "anchor": "firing",
+     "name": "When bots fire",
+     "summary": "Shot timer, visibility, reaction delay, reload, godmode, frozen."
+    },
+    {
+     "anchor": "grenades",
+     "name": "Bots and grenades",
+     "summary": "Shooting mines and snarks, kicking or throwing back grenades.",
+     "keywords": [
+      "monster_tripmine",
+      "satchel"
+     ]
+    },
+    {
+     "anchor": "monsters",
+     "name": "Bots and monsters",
+     "summary": "Monsters are attacked like players."
+    },
+    {
+     "anchor": "after-death",
+     "name": "Bot death and respawn",
+     "summary": "Respawn 1-5 seconds after death; frozen at intermission."
+    }
+   ]
+  },
+  {
+   "id": "bot-melee-hook",
+   "title": "Close combat, acrobatics and the hook",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 320,
+   "summary": "sv_botsmelee and sv_bots_hook: which kicks, flips, slides and grenades bots use at which distance, and when they fire the grappling hook.",
+   "keywords": [
+    "sv_botsmelee",
+    "sv_bots_hook",
+    "bots melee",
+    "bots hook",
+    "kick",
+    "punch",
+    "flip",
+    "slide",
+    "hurricane kick",
+    "off-hand grenade",
+    "force grab",
+    "throw weapon",
+    "grappling hook",
+    "impulse 206",
+    "impulse 217",
+    "acrobatics",
+    "close combat",
+    "bot close combat",
+    "bot hook usage"
+   ],
+   "html": "<p>Cold Ice's off-hand moves and the grappling hook are what make the bots feel at home in the mod. Each has a server switch, both on by default and both in the bot-options vote.</p><h3 id=\"sv-botsmelee\">sv_botsmelee: close combat</h3><table class=\"facts\"><tr><th>Cvar</th><td><code>sv_botsmelee</code> (Grave Bot)</td></tr><tr><th>Default</th><td>1</td></tr><tr><th>Create Server</th><td><em>Bot Close Combat</em></td></tr><tr><th>Vote</th><td><em>Bots Melee</em> (No 0 / Yes 1)</td></tr></table><p>With <code>sv_botsmelee 1</code> bots use the <a href=\"#/p/acrobatics\">acrobatics</a> impulses below. Never in Gun Game, never against snarks or chumtoads, and not while riding the hook.</p><h4 id=\"close-range\">Close range (96 units)</h4><p>An enemy within 96 units that the bot can see gets a kick (<code>impulse 206</code>) or a punch (<code>impulse 207</code>), at most once per 0.6 / 0.8 / 1.0 / 1.25 / 1.5 seconds (+ up to 0.3) for skills 1-5. This works even during the reaction delay or a weapon switch.</p><h4 id=\"while-firing\">While firing</h4><p>Each time a bot fires a primary attack it may add an off-hand move. The chance is 100 % at <code>sv_botaccuracy 0</code>, 55 % at 1 and 10 % at 2. Which move depends on the distance:</p><table class=\"cmds\"><thead><tr><th>Distance</th><th>Move</th><th>Impulse</th></tr></thead><tbody><tr><td>up to 80 units</td><td>kick or punch</td><td>206 / 207</td></tr><tr><td>81-120</td><td>right, left or back flip</td><td>210 / 211 / 212</td></tr><tr><td>121-250</td><td>slide or hurricane kick</td><td>208 / 214</td></tr><tr><td>251-450</td><td>off-hand grenade (freeze grenades too)</td><td>209</td></tr><tr><td>farther</td><td>1 in 10: force grab or throw the weapon</td><td>215 / 216</td></tr></tbody></table><p>Before rolling these, a bot with the hook enabled first checks the pursuit and close-the-gap hook shots below. Bots never use the front flip (213), wall climbing or holstering (219).</p><h4 id=\"other-moves\">Other moves</h4><ul><li>A bot holding a picked-up grenade throws it with a kick or punch.</li><li>Kick the Snowball bots kick the ball towards the goal (206).</li><li>A chumtoad holder in Capture the Chumtoad jukes with slides, hurricane kicks and flips (<a href=\"#/p/bot-game-modes/ctc\">CtC</a>).</li><li>Shidden dealters suppress all off-hand moves while finishing a frozen smelter with the knife.</li></ul><h3 id=\"sv-bots-hook\">sv_bots_hook: the grappling hook</h3><table class=\"facts\"><tr><th>Cvar</th><td><code>sv_bots_hook</code> (Grave Bot)</td></tr><tr><th>Default</th><td>1</td></tr><tr><th>Create Server</th><td><em>Bot Hook Usage</em></td></tr><tr><th>Vote</th><td><em>Bots Hook</em> (No 0 / Yes 1)</td></tr><tr><th>Also needs</th><td><a href=\"#/p/grappling-hook\"><code>mp_grapplinghook</code></a> above 0, and the mode must allow the hook for that player</td></tr></table><p>Bots fire the <a href=\"#/p/grappling-hook\">grappling hook</a> with <code>impulse 217</code> and let go with <code>impulse 218</code>. They never hook while paused (<code>botpause</code>), frozen, fully under water or spectating. After a shot they wait 3 seconds &times; 1.0 / 1.2 / 1.5 / 2.0 / 3.0 (skills 1-5) before hooking again. Reasons to hook, most important first:</p><table class=\"cmds\"><thead><tr><th>Reason</th><th>When</th><th>Where it aims</th></tr></thead><tbody><tr id=\"hook-escape\"><td>Escape</td><td>Health 25 or less and an enemy present</td><td>The best anchor of three traces: back-and-up, straight up, sideways-and-up, preferring spots far from the enemy (64-1024 units away, not open sky).</td></tr><tr id=\"hook-pursuit\"><td>Pursuit</td><td>Enemy at least 600 units away and running away (200 units/s or faster), own health 35 or more</td><td>A spot that pulls the bot after the enemy.</td></tr><tr id=\"hook-damage\"><td>Close the gap</td><td>Enemy seen in the last 1.5 seconds and no better option</td><td>Same as pursuit.</td></tr><tr id=\"hook-item\"><td>Item</td><td>No enemy; a wanted item at least 96 units higher and within 1024 units, with a ceiling within 256 units above it</td><td>The ceiling above the item, if visible.</td></tr></tbody></table><p>A bot lets go after at most 2 seconds, or earlier when it gets frozen or paused, picks up the chumtoad in CtC, the item disappears, a pursued enemy comes within 200 units, it ends up under water, or it stops moving (below 32 units/s twice in a row). It repeats the release command for 0.35 seconds so it is not lost.</p>",
+   "entries": [
+    {
+     "anchor": "sv-botsmelee",
+     "name": "sv_botsmelee",
+     "summary": "Turn bot kicks, flips, slides and off-hand grenades on or off.",
+     "keywords": [
+      "bots melee"
+     ]
+    },
+    {
+     "anchor": "close-range",
+     "name": "Bot kicks within 96 units",
+     "summary": "Kick or punch with a per-skill cooldown."
+    },
+    {
+     "anchor": "while-firing",
+     "name": "Bot off-hand moves by distance",
+     "summary": "Kick, flip, slide, grenade, force grab or throw while firing."
+    },
+    {
+     "anchor": "other-moves",
+     "name": "Other bot acrobatics",
+     "summary": "Throwing picked-up grenades, KTS kicks, CtC jukes."
+    },
+    {
+     "anchor": "sv-bots-hook",
+     "name": "sv_bots_hook",
+     "summary": "Bots use the grappling hook; needs mp_grapplinghook.",
+     "keywords": [
+      "bots hook"
+     ]
+    },
+    {
+     "anchor": "hook-escape",
+     "name": "Bot hook: escape",
+     "summary": "Hook away when at 25 health or less."
+    },
+    {
+     "anchor": "hook-pursuit",
+     "name": "Bot hook: pursuit",
+     "summary": "Hook after an enemy fleeing 600+ units away."
+    },
+    {
+     "anchor": "hook-damage",
+     "name": "Bot hook: close the gap",
+     "summary": "Fallback hook towards a recently seen enemy."
+    },
+    {
+     "anchor": "hook-item",
+     "name": "Bot hook: reach items",
+     "summary": "Hook up to items at least 96 units higher."
+    }
+   ]
+  },
+  {
+   "id": "bot-items-runes",
+   "title": "Bots, items and runes",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 330,
+   "summary": "What bots pick up and when, which modes switch the item search off, and how bots score and swap runes.",
+   "keywords": [
+    "bot items",
+    "botfinditem",
+    "pickups",
+    "health",
+    "armor",
+    "armour",
+    "chargers",
+    "weaponbox",
+    "ammo",
+    "long jump",
+    "runes",
+    "rune swap",
+    "drop_rune",
+    "rune_strength",
+    "rune_haste",
+    "rune_regen",
+    "rune_cloak",
+    "bot runes"
+   ],
+   "html": "<p>About once a second every bot looks around for useful things it can see nearby (roughly 500 units) and walks to the best one. <a href=\"#/p/bot-switches/botfinditem\"><code>botfinditem 0</code></a> turns this search off.</p><h3 id=\"items\">What bots pick up</h3><table class=\"cmds\"><thead><tr><th>Thing</th><th>When</th></tr></thead><tbody><tr><td>Weapons (<code>weapon_*</code>) and <code>weaponbox</code></td><td>When it does not have the weapon, or needs its ammo.</td></tr><tr><td>Ammo (<code>ammo_*</code>)</td><td>When a weapon it carries needs that ammo.</td></tr><tr><td><code>item_healthkit</code>, <code>func_healthcharger</code></td><td>When hurt; at a charger it uses it until full or the charger is empty.</td></tr><tr><td><code>item_battery</code>, <code>func_recharge</code></td><td>When armour is below the maximum.</td></tr><tr><td><code>item_longjump</code></td><td>When it has no long jump module yet.</td></tr><tr><td><a href=\"#/p/runes\">Runes</a> (<code>rune_*</code>)</td><td>Any rune when it has none; a better rune when it has one (below).</td></tr><tr><td><code>grenade</code>, <code>monster_satchel</code></td><td>To pick up and throw back (<a href=\"#/p/bot-combat/grenades\">grenades</a>).</td></tr><tr><td><code>func_button</code></td><td>Pressed when the bot reaches it.</td></tr><tr><td><code>skull</code>, loot, chumtoad, flags</td><td>Handled by the game-mode logic (<a href=\"#/p/bot-game-modes\">modes</a>).</td></tr></tbody></table><p>The search is switched off in Kick the Snowball, Cold Skulls, Capture the Chumtoad, Loot and Arena (the mode logic does the routing), for the buster in Busters and for Shidden dealters (they may not pick things up anyway). A bot gives up on an item it could not reach for a while.</p><h3 id=\"runes\">Runes</h3><p>Bots score every <a href=\"#/p/runes\">rune</a> they see and compare it with the one they hold:</p><table class=\"cmds\"><thead><tr><th>Rune</th><th>Base score</th><th>Bonus</th></tr></thead><tbody><tr><td><code>rune_strength</code></td><td>90</td><td>-</td></tr><tr><td><code>rune_haste</code></td><td>85</td><td>+20 while carrying the CTF flag</td></tr><tr><td><code>rune_vampire</code></td><td>80</td><td>+20 below 60 health</td></tr><tr><td><code>rune_protect</code></td><td>80</td><td>+15 while fighting</td></tr><tr><td><code>rune_regen</code></td><td>70</td><td>+50 below 30 health, +25 below 60</td></tr><tr><td><code>rune_frag</code></td><td>65</td><td>+15 in modes without teams</td></tr><tr><td><code>rune_cloak</code></td><td>60</td><td>+15 below 40 health when not fighting</td></tr><tr><td><code>rune_ammo</code></td><td>55</td><td>+30 when the current weapon is almost out of ammo</td></tr><tr><td><code>rune_gravity</code></td><td>50</td><td>-</td></tr></tbody></table><p>A bot without a rune takes any rune. A bot with a rune only goes for another one if it scores more than 8 points higher; within 120 units of it, the bot drops its own rune with the <code>drop_rune</code> command (like a player) and ignores runes for 1.5 seconds so it does not grab the dropped one again. Runes that have not respawned yet are ignored.</p><div class=\"note\">Grave Bot cannot read the game's own rune state; it tracks which rune a bot holds from the pickup message.</div>",
+   "entries": [
+    {
+     "anchor": "items",
+     "name": "What bots pick up",
+     "summary": "Weapons, ammo, health, armour, chargers, long jump, runes, grenades, buttons."
+    },
+    {
+     "anchor": "runes",
+     "name": "How bots choose runes",
+     "summary": "Rune scores and bonuses; drop_rune to swap for a better rune.",
+     "keywords": [
+      "drop_rune",
+      "rune score"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bot-game-modes",
+   "title": "Bots in each game mode",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 340,
+   "summary": "How Grave Bot plays all 19 Cold Ice game modes: roles, objectives and team detection.",
+   "keywords": [
+    "bots game modes",
+    "bot ctf",
+    "bot ctc",
+    "bot horde",
+    "bot loot",
+    "bot prophunt",
+    "bot shidden",
+    "bot busters",
+    "bot kts",
+    "bot coldspot",
+    "bot coldskull",
+    "bot lms",
+    "bot arena",
+    "bot gungame",
+    "roles",
+    "teams",
+    "mp_gamemode",
+    "mp_royaleteam",
+    "bot objectives"
+   ],
+   "html": "<p>Grave Bot knows all 19 <a href=\"#/p/game-modes\">game modes</a>. It reads <code>mp_gamemode</code> (name or number) when the first bot is created on a map, decides whether the mode has teams and switches on special logic for the modes below. Everything else (scoring, respawns, weapons given) is done by the game, which treats bots like any player.</p><h3 id=\"teams\">How bots tell teams apart</h3><p>Team modes for the bots are Teamplay (<code>mp_teamplay</code>), Jesus vs Santa, Shidden, Chilldemic, CTF, Cold Spot, Horde, Prop Hunt, Busters, Loot, KTS, Arena, and LMS when <code>mp_royaleteam</code> is on. Grave Bot reads team markers the game puts on players (for example in Busters, Prop Hunt, Shidden, Horde, Arena and Cold Spot), the player model <code>santa</code> (red side in CTF, KTS and Cold Spot) or <code>skeleton</code> (Chilldemic), in Loot the four team models <code>iceman</code>, <code>santa</code>, <code>gina</code> and <code>frost</code>, and otherwise the model name against <code>mp_teamlist</code>. <a href=\"#/p/bot-debug/getteam\"><code>getteam</code></a> shows the result.</p><h3 id=\"ffa\">Free for all</h3><p>No special logic: bots collect weapons and items and fight everyone they see. The frag rune gets a +15 bonus in modes without teams. Mode page: <a href=\"#/p/mode-ffa\">Free for all</a>.</p><h3 id=\"teamplay\">Teamplay</h3><p>The mode sets <code>mp_teamplay 1</code>, so bots spare team mates. Grave Bot finds each player's team by matching his model with the names in <code>mp_teamlist</code>. Mode page: <a href=\"#/p/mode-teamplay\">Teamplay</a>.</p><h3 id=\"arena\">Arena (1 on 1)</h3><p>A bot fighting in the arena only cares about its one opponent: no item detours, it chases him, remembers him for 5 seconds after losing sight and skips the re-acquire hesitation. Teams come from the game's red/blue radar marker. Mode page: <a href=\"#/p/mode-arena\">Arena (1 on 1)</a>.</p><h3 id=\"lms\">Last Man Standing</h3><p>Bots play the shrinking safe zone (<code>safespot</code>) with roles re-checked every 0.75 s: <em>survivor</em> (move to the zone centre), <em>retreater</em> (low health, outside the zone or taking ring damage: run inwards and avoid fights), and in team LMS (<code>mp_royaleteam 1</code>) also <em>holder</em> (stay inside with allies) and <em>hunter</em> (rush an enemy inside the zone). Routes are reset when the zone moves or shrinks. Mode page: <a href=\"#/p/mode-lms\">Last Man Standing</a>.</p><h3 id=\"gungame\">Gun Game</h3><p>The mode hands out the weapons. Bots never use off-hand moves here (no kicks, flips, slides, grenades, force grab or weapon throws), whatever <code>sv_botsmelee</code> says. Mode page: <a href=\"#/p/mode-gungame\">Gun Game</a>.</p><h3 id=\"instagib\">Instagib</h3><p>No special logic; bots use the weapons the mode gives them. Mode page: <a href=\"#/p/mode-instagib\">Instagib</a>.</p><h3 id=\"snowball\">Snowball fight</h3><p>No special logic; the snowball has bot priority 9 (above the fists). Mode page: <a href=\"#/p/mode-snowball\">Snowball fight</a>.</p><h3 id=\"horde\">Horde</h3><p>Monsters are the enemy team. Bots pick a monster by a score and stick to it for 4 seconds. Roles: <em>hunter</em> while a wave is on, <em>resupply</em> between waves (collect pickups), <em>retreat</em> at 25 health or less or out of ammo (fall back to a team mate or a pickup). Mode page: <a href=\"#/p/mode-horde\">Horde</a>.</p><h3 id=\"coldspot\">Cold Spot</h3><p>Roles around the <code>coldspot</code> entity: <em>seeker</em> (nobody of ours in the zone: rush it), <em>hunter</em> (enemy in the zone: rush in and clear it), <em>holder</em> (in the zone: stay near the centre facing the nearest threat), <em>defender</em> (an ally scores alone: patrol the edge). Routes are reset when the spot moves. Mode page: <a href=\"#/p/mode-coldspot\">Cold Spot</a>.</p><h3 id=\"coldskull\">Cold Skulls</h3><p>Bots scan every skull on the map and go for the best value/&radic;distance; at 25 health or less they look for health first. The normal item search is off. Mode page: <a href=\"#/p/mode-coldskull\">Cold Skulls</a>.</p><h3 id=\"ctf\">Capture the Flag</h3><p>Roles: <em>carrier</em> (has the enemy flag: run home to score), <em>retriever</em> (our flag is not home: go touch it), <em>escort</em> (a team mate carries the flag: follow and protect), <em>defender</em> (guard our flag and base), <em>seeker</em> (default: fetch the enemy flag). The haste rune is worth more to a carrier. Mode page: <a href=\"#/p/mode-ctf\">Capture the Flag</a>.</p><h3 id=\"ctc\">Capture the Chumtoad</h3><p>The holder runs away from the nearest enemy (re-planned every 2 s), jukes with slides, hurricane kicks and flips (35 % chance per window below 80 health, 10 % otherwise), does not fire while it holds the toad above 25 health, and at 30 health or less fires the toad to drop it and goes for health. Others chase the holder or run to a loose toad. A bot releases its hook when it gets the toad. Mode page: <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>.</p><h3 id=\"kts\">Kick the Snowball</h3><p>The dribbler takes the ball to the enemy <code>kts_goal</code> and kicks it in (<code>impulse 206</code>). Opponents treat only the dribbler as an enemy and tackle him; a loose ball is fetched through normal navigation. The item search is off. Mode page: <a href=\"#/p/mode-kts\">Kick the Snowball</a>.</p><h3 id=\"loot\">Loot</h3><p>Roles: <em>carrier</em> (holds the loot: run to <code>loot_goal</code>, ignore fights above 25 health), <em>recoverer</em> (an enemy holds it: attack the carrier), <em>escort</em>, <em>grabber</em> (loot is loose: grab it), <em>breaker</em> (default: find and break <code>loot_crate</code>s). Bots without the loot shoot any crate they see within 1024 units, stand still to shoot within 600, jump off crates they land on, swap their worst weapon for a better one lying around and drop empty weapons. Changed in v1.3: a loot box held by a carrier no longer counts as loose (it is attached to the carrier, not hidden), so bots no longer all turn grabber and run at the carrier, and escorts and recoverers work again; teammate bots spread over different crates (a crate a living teammate is already breaking counts as 512 units farther away); old crate picks expire, so a bot no longer keeps a stale target; and bots holding fists, which is what Loot respawns players with, no longer back away from a crate or player at point-blank range. Mode page: <a href=\"#/p/mode-loot\">Loot</a>.</p><h3 id=\"busters\">Busters</h3><p>The buster bot hunts the nearest ghost with the egon and picks nothing else up. Ghost bots chase the buster (with jukes so two bots do not loop forever); when there is no buster they race to the dropped egon weaponbox. Reactions are faster here (<a href=\"#/p/bot-aim-reaction/exceptions\">details</a>). Mode page: <a href=\"#/p/mode-busters\">Busters</a>.</p><h3 id=\"chilldemic\">Chilldemic</h3><p>Team mode: players with the <code>skeleton</code> model are the virus team. No other special logic. Mode page: <a href=\"#/p/mode-chilldemic\">Chilldemic</a>.</p><h3 id=\"jvs\">Jesus vs Santa</h3><p>Team mode (<code>mp_teamlist</code> <code>jesus;santa</code>); no other special logic. Mode page: <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>.</p><h3 id=\"prophunt\">Prop Hunt</h3><p>Props walk to a hiding spot during the freeze, then hide still and morph to match a nearby item, may drop decoys, flee to a new spot when a hunter comes within about 512 units, and as last prop (extra health and grenades) play aggressively. Props never attack frozen hunters. Hunters search clusters of items and decoys, look around at each waypoint, pursue a suspect and help team mates; a frozen hunter does nothing. Mode page: <a href=\"#/p/mode-prophunt\">Prop Hunt</a>.</p><h3 id=\"shidden\">Shidden</h3><p>Dealters (invisible, fists and knife) stalk a smelter and fart at up to 240 units to freeze him, then switch to the knife and stab within 64 units; they never throw the knife. Smelters flock together, defend a frozen team mate by watching for the dealter, or scout when nothing happens. Mode page: <a href=\"#/p/mode-shidden\">Shidden</a>.</p>",
+   "entries": [
+    {
+     "anchor": "teams",
+     "name": "How bots tell teams apart",
+     "summary": "Team markers, santa/skeleton models, Loot team models and mp_teamlist.",
+     "keywords": [
+      "mp_teamlist",
+      "teams"
+     ]
+    },
+    {
+     "anchor": "ffa",
+     "name": "Bots in Free for all",
+     "summary": "How bots play Free for all.",
+     "keywords": [
+      "ffa"
+     ]
+    },
+    {
+     "anchor": "teamplay",
+     "name": "Bots in Teamplay",
+     "summary": "How bots play Teamplay.",
+     "keywords": [
+      "teamplay"
+     ]
+    },
+    {
+     "anchor": "arena",
+     "name": "Bots in Arena (1 on 1)",
+     "summary": "How bots play Arena (1 on 1).",
+     "keywords": [
+      "arena"
+     ]
+    },
+    {
+     "anchor": "lms",
+     "name": "Bots in Last Man Standing",
+     "summary": "How bots play Last Man Standing.",
+     "keywords": [
+      "lms"
+     ]
+    },
+    {
+     "anchor": "gungame",
+     "name": "Bots in Gun Game",
+     "summary": "How bots play Gun Game.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "instagib",
+     "name": "Bots in Instagib",
+     "summary": "How bots play Instagib.",
+     "keywords": [
+      "instagib"
+     ]
+    },
+    {
+     "anchor": "snowball",
+     "name": "Bots in Snowball fight",
+     "summary": "How bots play Snowball fight.",
+     "keywords": [
+      "snowball"
+     ]
+    },
+    {
+     "anchor": "horde",
+     "name": "Bots in Horde",
+     "summary": "How bots play Horde.",
+     "keywords": [
+      "horde"
+     ]
+    },
+    {
+     "anchor": "coldspot",
+     "name": "Bots in Cold Spot",
+     "summary": "How bots play Cold Spot.",
+     "keywords": [
+      "coldspot"
+     ]
+    },
+    {
+     "anchor": "coldskull",
+     "name": "Bots in Cold Skulls",
+     "summary": "How bots play Cold Skulls.",
+     "keywords": [
+      "coldskull"
+     ]
+    },
+    {
+     "anchor": "ctf",
+     "name": "Bots in Capture the Flag",
+     "summary": "How bots play Capture the Flag.",
+     "keywords": [
+      "ctf"
+     ]
+    },
+    {
+     "anchor": "ctc",
+     "name": "Bots in Capture the Chumtoad",
+     "summary": "How bots play Capture the Chumtoad.",
+     "keywords": [
+      "ctc"
+     ]
+    },
+    {
+     "anchor": "kts",
+     "name": "Bots in Kick the Snowball",
+     "summary": "How bots play Kick the Snowball.",
+     "keywords": [
+      "kts"
+     ]
+    },
+    {
+     "anchor": "loot",
+     "name": "Bots in Loot",
+     "summary": "How bots play Loot, with the v1.3 role and crate fixes.",
+     "keywords": [
+      "loot"
+     ]
+    },
+    {
+     "anchor": "busters",
+     "name": "Bots in Busters",
+     "summary": "How bots play Busters.",
+     "keywords": [
+      "busters"
+     ]
+    },
+    {
+     "anchor": "chilldemic",
+     "name": "Bots in Chilldemic",
+     "summary": "How bots play Chilldemic.",
+     "keywords": [
+      "chilldemic"
+     ]
+    },
+    {
+     "anchor": "jvs",
+     "name": "Bots in Jesus vs Santa",
+     "summary": "How bots play Jesus vs Santa.",
+     "keywords": [
+      "jvs"
+     ]
+    },
+    {
+     "anchor": "prophunt",
+     "name": "Bots in Prop Hunt",
+     "summary": "How bots play Prop Hunt.",
+     "keywords": [
+      "prophunt"
+     ]
+    },
+    {
+     "anchor": "shidden",
+     "name": "Bots in Shidden",
+     "summary": "How bots play Shidden.",
+     "keywords": [
+      "shidden"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bot-mutators",
+   "title": "Bots and mutators",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 350,
+   "summary": "Which mutators bots react to (lightsout, dontshoot, topsyturvy), which skip bots, and the turrets/dontshoot mix-up.",
+   "keywords": [
+    "bots mutators",
+    "lightsout",
+    "dontshoot",
+    "topsyturvy",
+    "turrets",
+    "autorun",
+    "backwards",
+    "fly",
+    "vvvvvv",
+    "sleepy",
+    "godmode",
+    "startspot",
+    "mutator ids",
+    "flashlight",
+    "mutator vote"
+   ],
+   "html": "<p>Most <a href=\"#/p/mutators\">mutators</a> simply change the world and the players, and bots get the same treatment as humans. A few are handled specially, either by the game or by Grave Bot.</p><h3 id=\"bot-aware\">Mutators Grave Bot reacts to</h3><table class=\"cmds\"><thead><tr><th>Mutator</th><th>Bot reaction</th></tr></thead><tbody><tr id=\"lightsout\"><td><a data-search=\"lightsout\"><code>lightsout</code></a></td><td>Bots turn their flashlight on, and off when it ends (checked every 2.5 s).</td></tr><tr id=\"dontshoot\"><td><a data-search=\"dontshoot\"><code>dontshoot</code></a></td><td>A bot that wants to fire presses the button only on one frame in five.</td></tr><tr id=\"topsyturvy\"><td><a data-search=\"topsyturvy\"><code>topsyturvy</code></a></td><td>Bots roll their view upside down too.</td></tr></tbody></table><p>Grave Bot learns which mutators run from the list of mutator numbers <code>ice.dll</code> mirrors into <code>gpGlobals-&gt;startspot</code> (<code>24;56;</code> style). The numbers are the v1.3 indexes, which is why the game and the bot must come from the same release.</p><div class=\"warn\"><strong>Turrets looks like dontshoot.</strong> Grave Bot checks a mutator by searching the list for \"<em>number</em>;\" as plain text, so the dontshoot check (v1.3 index 24) also matches turrets (v1.3 index 124). While the <a data-search=\"turrets\"><code>turrets</code></a> mutator runs, bots behave as if dontshoot were on and fire only rarely. (Grave Bot's <code>UTIL_MutatorEnabled</code> in <code>dlls/util.cpp</code>.)</div><h3 id=\"skip-bots\">Mutators that skip bots</h3><ul><li><a data-search=\"autorun\"><code>autorun</code></a>, <a data-search=\"backwards\"><code>backwards</code></a> and <a data-search=\"fly\"><code>fly</code></a> change only human movement; bots keep steering along their waypoints and stopping for lifts and doors.</li><li><a data-search=\"vvvvvv\"><code>vvvvvv</code></a> (gravity flip on jump) is never enabled for bots.</li><li><a data-search=\"sleepy\"><code>sleepy</code></a> does not put bots to sleep.</li><li>Screen-only effects (screen tints, the BSOD and cookie instant mutators ...) are sent to human screens only.</li></ul><h3 id=\"godmode\">Godmode</h3><p>Bots never fire at a player in godmode and never fire while they are in godmode themselves, so mutators or modes that grant godmode to everyone stop bot gunfire for that time (off-hand kicks at close range still happen).</p><h3 id=\"voting\">Mutator votes</h3><p>When bots vote in the mutator vote they pick a random mutator that the current mode allows, and in 5 % of votes the CLEAR (\"No mutators, please.\") button (<a href=\"#/p/bot-voting\">Bots and voting</a>).</p>",
+   "entries": [
+    {
+     "anchor": "bot-aware",
+     "name": "Mutators bots react to",
+     "summary": "lightsout, dontshoot and topsyturvy; mutator ids read from startspot."
+    },
+    {
+     "anchor": "lightsout",
+     "name": "Bots under lightsout",
+     "summary": "Bots use the flashlight."
+    },
+    {
+     "anchor": "dontshoot",
+     "name": "Bots under dontshoot",
+     "summary": "Bots fire on one frame in five; turrets triggers the same.",
+     "keywords": [
+      "turrets"
+     ]
+    },
+    {
+     "anchor": "topsyturvy",
+     "name": "Bots under topsyturvy",
+     "summary": "Bots roll their view."
+    },
+    {
+     "anchor": "skip-bots",
+     "name": "Mutators that skip bots",
+     "summary": "autorun, backwards, fly, vvvvvv, sleepy and screen effects."
+    },
+    {
+     "anchor": "godmode",
+     "name": "Bots and godmode",
+     "summary": "No firing at or from godmode players."
+    },
+    {
+     "anchor": "voting",
+     "name": "Bots in mutator votes",
+     "summary": "Random allowed mutator, 5 % CLEAR."
+    }
+   ]
+  },
+  {
+   "id": "bot-voting",
+   "title": "Bots and voting",
+   "category": "Bots",
+   "section": "How bots play",
+   "order": 360,
+   "summary": "sv_botsvote, how and when bots vote, and the rtv bot-options vote with botoptions.txt.",
+   "keywords": [
+    "sv_botsvote",
+    "bots vote",
+    "botoptions",
+    "botoptions.txt",
+    "bot options vote",
+    "rtv",
+    "votebotopt",
+    "botoptions_status",
+    "botoptions_resend",
+    "bot count vote",
+    "bot accuracy vote",
+    "bots melee vote",
+    "bots hook vote",
+    "voting",
+    "mp_voteidleclose",
+    "idle close",
+    "mp_voting"
+   ],
+   "html": "<p>Bots take part in Cold Ice's <a href=\"#/p/voting\">votes</a>: every vote panel, both the mid-match rtv votes and the end-of-game sequence, gets bot votes a few seconds after it opens. There is also a vote just for bot settings.</p><h3 id=\"sv-botsvote\">sv_botsvote</h3><table class=\"facts\"><tr><th>Cvar</th><td><code>sv_botsvote</code> (registered by the game, <code>dlls/game.cpp</code>)</td></tr><tr><th>Default</th><td>1</td></tr><tr><th>Create Server</th><td><em>Bots Vote in Menus</em></td></tr><tr><th>Vote</th><td><em>Bots Vote</em> in the bot-options vote</td></tr></table><p><code>sv_botsvote 0</code> keeps bots out of all votes; switching it off while a vote is open drops the bot votes still to come.</p><h3 id=\"how-bots-vote\">How bots vote</h3><ul><li>Each bot waits a random \"reading\" time: between 0.75 and 4.5 seconds after the panel opens, mostly in the middle. Only an <a data-search=\"mp_voting\"><code>mp_voting</code></a> below 9 seconds shrinks the window (to half of <code>mp_voting</code>); the default 15 keeps the full window.</li><li>Game mode, map and mutator panels: one random pick from the same choices a human has (including the random entry); for mutators a random mutator the current mode allows, or CLEAR in 5 % of cases.</li><li>Option panels (game options, server options, bot options): the bot fills the rows one after another, with a random value in each row.</li><li>Their votes count like human votes and show up in everyone's live tally. A vote closes early only once every human has voted and no bot vote is pending.</li><li>Bots do not count for the idle close (<a data-search=\"mp_voteidleclose\"><code>mp_voteidleclose</code></a>, new in v1.3): it looks only at human voters (3 or more, all but one voted), and a pending bot vote holds it off as well. Bots are always done within 4.5 seconds, well inside the default 15-second panels.</li><li>Bots never start a vote or support an rtv request, and the number of votes an rtv request needs counts humans only.</li></ul><h3 id=\"bot-options-vote\">The bot-options vote</h3><p>Type <strong><code>botoptions</code></strong> in chat during a match (or use <em>RTV Bot Options</em> in the command menu). Once enough humans agree (alone, you get it at once) a panel opens with one row per setting from <code>botoptions.txt</code>; it lasts <code>mp_voting</code> seconds (default 15). Each row is decided separately: the most voted value wins, ties are broken at random, a row nobody voted on stays unchanged. It is an rtv-only vote; it never appears at the end of a game. Rows whose cvar does not exist (for example when Grave Bot is not loaded) are skipped.</p><h4 id=\"botoptions-txt\">Shipped botoptions.txt</h4><table class=\"cmds\"><thead><tr><th>Row</th><th>Cvar</th><th>Choices</th></tr></thead><tbody><tr><td>Bot Count</td><td><code>sv_defaultbots</code></td><td>Zero 0, Three 3, Six 6, Twelve 12</td></tr><tr><td>Bot Accuracy</td><td><code>sv_botaccuracy</code></td><td>Deadly 0, Default 1, Sloppy 2</td></tr><tr><td>Bots Melee</td><td><code>sv_botsmelee</code></td><td>No 0, Yes 1</td></tr><tr><td>Bots Hook</td><td><code>sv_bots_hook</code></td><td>No 0, Yes 1</td></tr><tr><td>Bots Vote</td><td><code>sv_botsvote</code></td><td>No 0, Yes 1</td></tr></tbody></table><p>With <code>sv_botsvote 1</code> the bots vote on these rows too, including whether bots may vote. Voting <em>Bot Count</em> to a number switches the server out of manual mode (-1).</p><h4 id=\"botoptions-format\">Writing your own rows</h4><pre>\"Bot Aim\"\n{\n    \"cvar\"     \"sv_botaccuracy\"\n    \"restart\"  \"0\"\n    \"Sharp\"    \"0.5\"\n    \"Normal\"   \"1\"\n    \"Blind\"    \"2\"\n}</pre><ul><li>Title in quotes, then a block with <code>\"cvar\"</code>, optional <code>\"restart\" \"1\"</code> (restart the map after the vote) and 2 to 5 label/value pairs.</li><li>The cvar must already be registered (Grave Bot's bot commands such as <code>botskill</code> are not cvars and cannot be voted).</li><li>No <code>\"game\"</code> key: bot options are global. At most 16 rows; title 63, cvar 31, label 23, value 31 characters; values may not contain <code>;</code>, quotes, <code>\\</code>, <code>$</code> or line breaks.</li><li>The server reads the file the first time it is needed on a map and sends it to each client a few seconds after connecting.</li></ul><h4 id=\"botoptions-commands\">Related commands</h4><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>botoptions</code> (chat)</td><td>Request or support the bot-options vote.</td></tr><tr><td><code>votebotopt &lt;item&gt; &lt;option&gt;</code></td><td>Vote from the console (1-based numbers).</td></tr><tr><td><code>botoptions_resend</code></td><td>Ask the server for the list again (short cooldown).</td></tr><tr><td><code>botoptions_status</code></td><td>Listen host or <code>sv_cheats 1</code> only: show the parse log and loaded rows.</td></tr></tbody></table><p>Messages you may see: <em>[VOTE] No bot-options vote is currently open.</em>, <em>[VOTE] Bot-options vote success!</em>, <em>[VOTE] No bot options available.</em>, <em>Waiting for bot-options manifest...</em>.</p>",
+   "entries": [
+    {
+     "anchor": "sv-botsvote",
+     "name": "sv_botsvote",
+     "summary": "Let bots vote in every vote panel (default 1)."
+    },
+    {
+     "anchor": "how-bots-vote",
+     "name": "How bots vote",
+     "summary": "Random picks 0.75-4.5 s after a panel opens; humans-only rtv thresholds and idle close."
+    },
+    {
+     "anchor": "bot-options-vote",
+     "name": "Bot-options vote",
+     "summary": "Type botoptions in chat to vote on bot settings.",
+     "keywords": [
+      "rtv bot options"
+     ]
+    },
+    {
+     "anchor": "botoptions-txt",
+     "name": "Shipped botoptions.txt rows",
+     "summary": "Bot Count, Bot Accuracy, Bots Melee, Bots Hook, Bots Vote."
+    },
+    {
+     "anchor": "botoptions-format",
+     "name": "botoptions.txt format",
+     "summary": "cvar, restart, 2-5 choices, 16 rows, length limits."
+    },
+    {
+     "anchor": "botoptions-commands",
+     "name": "Bot-options commands",
+     "summary": "botoptions, votebotopt, botoptions_resend, botoptions_status."
+    }
+   ]
+  },
+  {
+   "id": "bot-waypoints",
+   "title": "Bot waypoints (.gbw files)",
+   "category": "Bots",
+   "section": "Waypoints",
+   "order": 370,
+   "summary": "What Grave Bot waypoints are, where the .gbw files live, their format, flags and automatic paths; all 41 maps have one.",
+   "keywords": [
+    "waypoints",
+    "gbw",
+    ".gbw",
+    "wpt",
+    "gb1",
+    "bot navigation",
+    "waypoint file",
+    "waypoint flags",
+    "paths",
+    "mapping bots",
+    "bot support for maps",
+    "HPB_bot",
+    "jump flag",
+    "ladder flag",
+    "team waypoint"
+   ],
+   "html": "<p>Waypoints tell bots where they can go. A waypoint is a point in the map with flags (jump here, ladder, health nearby ...); paths connect waypoints that can be walked between. Every one of the 41 maps comes with a Grave Bot waypoint file. Mappers who add a map should make one too, or bots will only wander (<a href=\"#/p/bot-waypoint-editing\">Editing waypoints</a>).</p><h3 id=\"files\">Files</h3><table class=\"cmds\"><thead><tr><th>File</th><th>What</th></tr></thead><tbody><tr><td><code>ice_v1_3/maps/&lt;map&gt;.gbw</code></td><td>The waypoints and paths. Loaded when the map starts (multiplayer only).</td></tr><tr><td><code>ice_v1_3/maps/&lt;map&gt;.wpt</code></td><td>Tried when there is no .gbw (HPB bot format).</td></tr><tr><td><code>ice_v1_3/maps/&lt;map&gt;.gb1</code> ... <code>.gb4</code></td><td>Route tables (.gb1 always, .gb2-.gb4 for teams that have team-only waypoints). Written by Grave Bot after calculating; reused while they are newer than the .gbw.</td></tr></tbody></table><p>The console shows <em>loading waypoint file: ...</em> and <em>Grave Bot waypoints loaded...</em>, or <em>waypoint file ... not found!</em>.</p><h3 id=\"maps\">Maps with waypoints</h3><p>All 41: <code>bounce2</code>, <code>canyon</code>, <code>catacombs</code>, <code>chillworks</code>, <code>cold_base</code>, <code>coldice</code>, <code>comet</code>, <code>cryotamination</code>, <code>datafloe</code>, <code>defroster</code>, <code>depot</code>, <code>doublefrost</code>, <code>drift</code>, <code>fences</code>, <code>focus</code>, <code>frost_party</code>, <code>frostfire</code>, <code>frostmill</code>, <code>frosty</code>, <code>frozen_bunker</code>, <code>frozenwarehouse</code>, <code>furrow</code>, <code>glacialcore</code>, <code>glupshitto</code>, <code>ice_pit</code>, <code>latenightxmas</code>, <code>overflow</code>, <code>quadfrost</code>, <code>rimewaste</code>, <code>snow_camp</code>, <code>snowcross</code>, <code>snowtransit</code>, <code>snowyard</code>, <code>stalkyard2</code>, <code>storm</code>, <code>suspension</code>, <code>thechill</code>, <code>themill</code>, <code>thetemple</code>, <code>training</code>, <code>training2</code> (<a href=\"#/p/maps-list\">map list</a>).</p><h3 id=\"format\">File format</h3><table class=\"facts\"><tr><th>Header</th><td>8 bytes file type <code>[Grave]</code> (also accepted: <code>HPB_bot</code>, <code>Crabbed</code>), int version (must be 4), int flags (unused), int number of waypoints, 32 bytes map name (must match the map)</td></tr><tr><th>Waypoint record</th><td>int flags, 3 floats origin, 19 bytes item classname (HPB_bot files: no item field)</td></tr><tr><th>Paths</th><td>for each waypoint: a short count, then that many short waypoint indexes</td></tr><tr><th>Limits</th><td>1024 waypoints; paths are one-way</td></tr></table><h3 id=\"flags\">Waypoint flags</h3><table class=\"cmds\"><thead><tr><th>Flag</th><th>Bit</th><th>Set by</th><th>Meaning</th></tr></thead><tbody><tr id=\"flag-team\"><td><code>team</code></td><td>0-1 (+2)</td><td><code>waypoint setflag team &lt;1-4&gt;</code></td><td>Only bots of that team use it. Shown blue (team 1) or green (team 2).</td></tr><tr id=\"flag-crouch\"><td><code>crouch</code></td><td>3</td><td>automatic when you add it while ducking, or <code>setflag crouch</code></td><td>Bots crouch to reach it.</td></tr><tr id=\"flag-ladder\"><td><code>ladder</code></td><td>4</td><td>automatic when you add it on a ladder, or <code>setflag ladder</code></td><td>Ladder point.</td></tr><tr id=\"flag-lift\"><td><code>lift</code></td><td>5</td><td><code>setflag lift</code>, menu</td><td>Wait for the lift.</td></tr><tr id=\"flag-door\"><td><code>door</code></td><td>6</td><td><code>setflag door</code>, menu</td><td>Wait for the door.</td></tr><tr id=\"flag-health\"><td><code>health</code></td><td>7</td><td>automatic near health items/chargers, <code>setflag health</code></td><td>Health here.</td></tr><tr id=\"flag-armor\"><td><code>armor</code></td><td>8</td><td>automatic near batteries/chargers, <code>setflag armor</code></td><td>Armour here.</td></tr><tr id=\"flag-ammo\"><td><code>ammo</code></td><td>9</td><td>automatic near ammo, <code>setflag ammo</code></td><td>Ammo here.</td></tr><tr id=\"flag-sniper\"><td><code>sniper</code></td><td>10</td><td><code>setflag sniper</code>, menu (adds an aiming point)</td><td>Good sniping spot; bots look towards the aiming point.</td></tr><tr id=\"flag-aiming\"><td><code>aiming</code></td><td>14</td><td>added by the menu's sniper option</td><td>Direction marker for a sniper waypoint (not walked to).</td></tr><tr id=\"flag-weapon\"><td><code>weapon</code></td><td>17</td><td>automatic near weapons, <code>setflag weapon</code></td><td>Weapon here.</td></tr><tr id=\"flag-jump\"><td><code>jump</code></td><td>18</td><td><code>setflag jump</code>, menu</td><td>Jump towards it.</td></tr><tr id=\"flag-item\"><td><code>item</code></td><td>19</td><td>automatic near the long jump, <code>setflag item</code></td><td>Other item (the menu calls it Longjump).</td></tr><tr id=\"flag-duckjump\"><td><code>duckjump</code></td><td>20</td><td><code>setflag duckjump</code>, menu</td><td>Jump and crouch towards it.</td></tr><tr id=\"flag-defend\"><td><code>defend</code></td><td>21</td><td><code>setflag defend</code></td><td>Patrol point for defending bots (a Science &amp; Industry role).</td></tr><tr id=\"flag-doublejump\"><td><code>doublejump</code></td><td>22</td><td><code>setflag doublejump</code></td><td>Jump twice towards it (added for Cold Ice).</td></tr></tbody></table><h3 id=\"auto-paths\">Automatic paths</h3><p>When a waypoint is added, Grave Bot links it, in each direction separately, to every waypoint that is \"reachable\": closer than 400 units, in plain sight, not more than 45 units higher (the jump height) and without a step up on the way higher than that. Under water any visible waypoint is reachable. Other links must be made by hand with <a href=\"#/p/bot-waypoint-editing/pathwaypoint\"><code>pathwaypoint</code></a>.</p><h3 id=\"items-tagging\">Item tagging</h3><p>Items within 40 units of a waypoint (health kits, batteries, chargers, long jump, ammo, unowned weapons, grenades) set its health/armour/ammo/weapon/item flag and store the item's classname (<code>waypoint update</code> re-tags all).</p>",
+   "entries": [
+    {
+     "anchor": "files",
+     "name": "Waypoint files",
+     "summary": ".gbw, .wpt and the .gb1-.gb4 route tables.",
+     "keywords": [
+      "gbw",
+      "gb1"
+     ]
+    },
+    {
+     "anchor": "maps",
+     "name": "Maps with bot waypoints",
+     "summary": "All 41 maps ship a .gbw."
+    },
+    {
+     "anchor": "format",
+     "name": ".gbw file format",
+     "summary": "Header, waypoint records and paths; version 4, 1024 waypoints."
+    },
+    {
+     "anchor": "flags",
+     "name": "Waypoint flags",
+     "summary": "Team, crouch, ladder, lift, door, items, sniper, jump, duck jump, double jump, defend."
+    },
+    {
+     "anchor": "auto-paths",
+     "name": "Automatic waypoint paths",
+     "summary": "Links within 400 units, visible, 45-unit jump height."
+    },
+    {
+     "anchor": "items-tagging",
+     "name": "Waypoint item tagging",
+     "summary": "Items within 40 units set flags and the item name."
+    },
+    {
+     "anchor": "flag-team",
+     "name": "Waypoint flag: team",
+     "summary": "Only bots of that team use it. Shown blue (team 1) or green (team 2)."
+    },
+    {
+     "anchor": "flag-crouch",
+     "name": "Waypoint flag: crouch",
+     "summary": "Bots crouch to reach it."
+    },
+    {
+     "anchor": "flag-ladder",
+     "name": "Waypoint flag: ladder",
+     "summary": "Ladder point."
+    },
+    {
+     "anchor": "flag-lift",
+     "name": "Waypoint flag: lift",
+     "summary": "Wait for the lift."
+    },
+    {
+     "anchor": "flag-door",
+     "name": "Waypoint flag: door",
+     "summary": "Wait for the door."
+    },
+    {
+     "anchor": "flag-health",
+     "name": "Waypoint flag: health",
+     "summary": "Health here."
+    },
+    {
+     "anchor": "flag-armor",
+     "name": "Waypoint flag: armor",
+     "summary": "Armour here."
+    },
+    {
+     "anchor": "flag-ammo",
+     "name": "Waypoint flag: ammo",
+     "summary": "Ammo here."
+    },
+    {
+     "anchor": "flag-sniper",
+     "name": "Waypoint flag: sniper",
+     "summary": "Good sniping spot; bots look towards the aiming point."
+    },
+    {
+     "anchor": "flag-aiming",
+     "name": "Waypoint flag: aiming",
+     "summary": "Direction marker for a sniper waypoint (not walked to)."
+    },
+    {
+     "anchor": "flag-weapon",
+     "name": "Waypoint flag: weapon",
+     "summary": "Weapon here."
+    },
+    {
+     "anchor": "flag-jump",
+     "name": "Waypoint flag: jump",
+     "summary": "Jump towards it."
+    },
+    {
+     "anchor": "flag-item",
+     "name": "Waypoint flag: item",
+     "summary": "Other item (the menu calls it Longjump)."
+    },
+    {
+     "anchor": "flag-duckjump",
+     "name": "Waypoint flag: duckjump",
+     "summary": "Jump and crouch towards it."
+    },
+    {
+     "anchor": "flag-defend",
+     "name": "Waypoint flag: defend",
+     "summary": "Patrol point for defending bots (a Science & Industry role)."
+    },
+    {
+     "anchor": "flag-doublejump",
+     "name": "Waypoint flag: doublejump",
+     "summary": "Jump twice towards it (added for Cold Ice)."
+    }
+   ]
+  },
+  {
+   "id": "bot-waypoint-editing",
+   "title": "Editing waypoints",
+   "category": "Bots",
+   "section": "Waypoints",
+   "order": 380,
+   "summary": "The waypoint, autowaypoint and pathwaypoint commands, the waypoint menu and a workflow for waypointing a new map.",
+   "keywords": [
+    "waypoint",
+    "autowaypoint",
+    "pathwaypoint",
+    "waypoint menu",
+    "setflag",
+    "clearflag",
+    "waypoint save",
+    "waypoint add",
+    "waypointing",
+    "create1",
+    "create2",
+    "bot paths",
+    "new map bots",
+    "mapper",
+    "gbw editing"
+   ],
+   "html": "<p>Waypoints are edited in the game, walking through the map as the host of a listen server. The <code>waypoint</code> commands only work for the listen-server host (they need your position), in a multiplayer game.</p><h3 id=\"setup\">Setting up</h3><pre>maxplayers 4\nmap mymap\nsv_defaultbots 0          // no bots in the way\nwaypoint on\npathwaypoint on</pre><p><code>noclip</code> (with <code>sv_cheats 1</code>) helps to reach high spots, but waypoints must sit where a player can really stand.</p><h3 id=\"waypoint\">waypoint</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr id=\"wp-on\"><td><code>waypoint on</code> / <code>off</code></td><td>Show or hide waypoints within 500 units as vertical beams (white; blue/green for team 1/2).</td></tr><tr id=\"wp-add\"><td><code>waypoint add</code></td><td>Add a waypoint where you stand (crouch/ladder flags are set automatically, items nearby are tagged, paths are made).</td></tr><tr id=\"wp-delete\"><td><code>waypoint delete</code></td><td>Delete the nearest waypoint within 50 units (and its aiming point if it is a sniper spot).</td></tr><tr id=\"wp-save\"><td><code>waypoint save</code></td><td>Write <code>ice_v1_3/maps/&lt;map&gt;.gbw</code>.</td></tr><tr id=\"wp-load\"><td><code>waypoint load</code></td><td>Reload the .gbw (or .wpt), replacing what is in memory.</td></tr><tr id=\"wp-info\"><td><code>waypoint info</code></td><td>Print the nearest waypoint's number and flags.</td></tr><tr id=\"wp-update\"><td><code>waypoint update</code></td><td>Re-tag every waypoint with the items around it.</td></tr><tr id=\"wp-menu\"><td><code>waypoint menu</code></td><td>Open the flag menu for the nearest waypoint (below).</td></tr><tr id=\"wp-distance\"><td><code>waypoint distance &lt;from&gt; &lt;to&gt; &lt;team&gt;</code></td><td>Print the route length between two waypoint numbers for a team.</td></tr><tr id=\"wp-setflag\"><td><code>waypoint setflag &lt;flag&gt; [value]</code></td><td>Set a flag on the nearest waypoint: <code>team &lt;1-4&gt;</code>, <code>jump</code>, <code>crouch</code>, <code>duckjump</code>, <code>doublejump</code>, <code>ladder</code>, <code>lift</code>, <code>door</code>, <code>health</code>, <code>armor</code>, <code>sniper</code>, <code>weapon</code>, <code>ammo</code>, <code>item</code>, <code>defend</code>, <code>itemname &lt;classname&gt;</code>, <code>update</code> (re-tag this one).</td></tr><tr id=\"wp-clearflag\"><td><code>waypoint clearflag [flag]</code></td><td>Clear one of the flags above, or <code>aim</code> (remove the nearest aiming point), <code>itemname</code>; without a flag clears all flags and the item.</td></tr></tbody></table><p>Most subcommands act on the nearest waypoint <strong>within 50 units</strong>: stand on it. Adding plays a crossbow-hit sound, deleting a mine sound. <code>waypoint</code> with any other word prints whether waypoints are shown.</p><h3 id=\"menu\">The waypoint menu</h3><p><code>waypoint menu</code> shows a numbered menu; choose with the number keys. Options toggle the flag on and off.</p><table class=\"cmds\"><thead><tr><th>Page</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody><tr><td>Waypoint Tags</td><td>Team Specific (next page: Team 1-4)</td><td>Wait for Lift</td><td>Door</td><td>Sniper Spot (adds an aiming point in your view direction)</td><td>More...</td></tr><tr><td>page 2</td><td>Jump</td><td>Ladder</td><td>Weapon</td><td>Ammo</td><td>More...</td></tr><tr><td>page 3</td><td>Health</td><td>Armor</td><td>Longjump (item flag)</td><td>Duck Jump</td><td>Cancel</td></tr></tbody></table><h3 id=\"autowaypoint\">autowaypoint</h3><p><code>autowaypoint on</code> drops a waypoint whenever you are more than 200 units from the last one and no reachable waypoint is within 200 units; <code>autowaypoint off</code> stops. It takes <code>on</code>/<code>off</code>, not 0/1. Turning it on also shows waypoints.</p><h3 id=\"pathwaypoint\">pathwaypoint</h3><table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody><tr><td><code>pathwaypoint on</code> / <code>off</code></td><td>Draw the paths leaving the waypoint you stand on (within 50 units), refreshed every second.</td></tr><tr><td><code>pathwaypoint create1</code>, then <code>create2</code></td><td>Make a one-way path from the waypoint at create1 to the waypoint at create2. Do it the other way round for a two-way path.</td></tr><tr><td><code>pathwaypoint remove1</code>, then <code>remove2</code></td><td>Remove the path between them.</td></tr></tbody></table><p>Sounds tell you what happened: start, done, cancelled (no waypoint near) or error.</p><h3 id=\"workflow\">Workflow</h3><ol><li><code>autowaypoint on</code> and walk every route, including jumps, ladders and lifts. Crouch where bots must crouch.</li><li>Stand at special spots and set flags: <code>waypoint setflag jump</code> before a gap, <code>doublejump</code> or <code>duckjump</code> for higher ledges, <code>lift</code> at lift entrances, <code>sniper</code> (via the menu) at lookout spots.</li><li>Check paths with <code>pathwaypoint on</code>; add missing links (drops, jump pads, one-way routes) with <code>create1</code>/<code>create2</code>, remove impossible ones.</li><li><code>waypoint update</code> to tag items, then <code>waypoint save</code>.</li><li>Test: <code>sv_defaultbots -1</code>, <code>addbot</code> a few times, <code>observer 1</code> and watch, or follow one with <code>botcam</code> and <code>bot_chat_debug 1</code>. The .gb1 route table is rebuilt automatically because the .gbw is newer.</li></ol><div class=\"warn\">Keep item names short: the waypoint stores at most 18 characters of an item classname, but Grave Bot copies longer names without checking (e.g. <code>weapon_rocketcrowbar</code>, <code>weapon_dual_flamethrower</code>), which overwrites the next waypoint's data in memory. Avoid <code>setflag itemname</code> with long names and check flags with <code>waypoint info</code> after tagging.</div>",
+   "entries": [
+    {
+     "anchor": "setup",
+     "name": "Waypoint editing setup",
+     "summary": "Listen server host, no bots, waypoint on."
+    },
+    {
+     "anchor": "waypoint",
+     "name": "waypoint command",
+     "summary": "Show, add, delete, save, load, info, update, menu, distance, setflag, clearflag."
+    },
+    {
+     "anchor": "menu",
+     "name": "Waypoint menu",
+     "summary": "Number-key menu for flags: team, lift, door, sniper, jump, ladder, weapon, ammo, health, armor."
+    },
+    {
+     "anchor": "autowaypoint",
+     "name": "autowaypoint",
+     "summary": "Drop waypoints automatically every 200 units; on/off."
+    },
+    {
+     "anchor": "pathwaypoint",
+     "name": "pathwaypoint",
+     "summary": "Show paths and create or remove one-way paths."
+    },
+    {
+     "anchor": "workflow",
+     "name": "Waypointing a new map",
+     "summary": "Step by step from walking the routes to testing with bots."
+    },
+    {
+     "anchor": "wp-on",
+     "name": "waypoint on / off",
+     "summary": "Show or hide waypoints within 500 units as vertical beams (white; blue/green for team 1/2)."
+    },
+    {
+     "anchor": "wp-add",
+     "name": "waypoint add",
+     "summary": "Add a waypoint where you stand (crouch/ladder flags are set automatically, items nearby are tagged, paths are made)."
+    },
+    {
+     "anchor": "wp-delete",
+     "name": "waypoint delete",
+     "summary": "Delete the nearest waypoint within 50 units (and its aiming point if it is a sniper spot)."
+    },
+    {
+     "anchor": "wp-save",
+     "name": "waypoint save",
+     "summary": "Write ice_v1_3/maps/<map>.gbw."
+    },
+    {
+     "anchor": "wp-load",
+     "name": "waypoint load",
+     "summary": "Reload the .gbw (or .wpt), replacing what is in memory."
+    },
+    {
+     "anchor": "wp-info",
+     "name": "waypoint info",
+     "summary": "Print the nearest waypoint's number and flags."
+    },
+    {
+     "anchor": "wp-update",
+     "name": "waypoint update",
+     "summary": "Re-tag every waypoint with the items around it."
+    },
+    {
+     "anchor": "wp-menu",
+     "name": "waypoint menu",
+     "summary": "Open the flag menu for the nearest waypoint (below)."
+    },
+    {
+     "anchor": "wp-distance",
+     "name": "waypoint distance <from> <to> <team>",
+     "summary": "Print the route length between two waypoint numbers for a team."
+    },
+    {
+     "anchor": "wp-setflag",
+     "name": "waypoint setflag <flag> [value]",
+     "summary": "Set a flag on the nearest waypoint: team <1-4>, jump, crouch, duckjump, doublejump, ladder, lift, door, health, armor, sniper, weapon, ammo, item, def"
+    },
+    {
+     "anchor": "wp-clearflag",
+     "name": "waypoint clearflag [flag]",
+     "summary": "Clear one of the flags above, or aim (remove the nearest aiming point), itemname; without a flag clears all flags and the item."
+    }
+   ]
+  },
+  {
+   "id": "bot-known-problems",
+   "title": "Known bot problems",
+   "category": "Bots",
+   "section": "Reference",
+   "order": 390,
+   "summary": "Known Grave Bot problems and quirks in Cold Ice v1.3, with workarounds.",
+   "keywords": [
+    "bot problems",
+    "bot bugs",
+    "known issues",
+    "bots not shooting",
+    "bots don't join",
+    "addbot refused",
+    "kicked bots return",
+    "turrets",
+    "dontshoot",
+    "grave_bot.cfg",
+    "reaction time",
+    "tripmine",
+    "dump_research",
+    "troubleshooting bots",
+    "bot crash"
+   ],
+   "html": "<p>Things that surprise hosts and players, most of them found in Grave Bot's source (a separate repository). Workarounds are given where there are any.</p><h3 id=\"commands\">Bot commands are not server commands</h3><p>Only the listen-server host can type them; dedicated servers must use <code>gravebot \"...\"</code> (one per second, 79 characters, 4 arguments). <code>server_commands.txt</code> lists them like normal server commands. <a href=\"#/p/bot-adding/dedicated\">More</a>.</p><h3 id=\"addbot-refused\">addbot is refused</h3><p><code>sv_defaultbots</code> starts at 0, and then <code>addbot</code> answers <em>Cannot add bot: sv_defaultbots is set to 0 (disabled)</em>; with a positive value it stops at the limit. Use <code>sv_defaultbots -1</code> for manual control, or set a number and let Grave Bot add the bots.</p><h3 id=\"kicked-return\">Kicked bots come back</h3><p>While <code>sv_defaultbots</code> is positive the quota replaces every kicked bot within seconds; <code>kickall</code> only clears the server for good with <code>sv_defaultbots 0</code>.</p><h3 id=\"cfg-once\">grave_bot.cfg runs only on the first map</h3><p>Bot settings survive map changes anyway, but edits to the file need a server restart. Per-map files run on every visit.</p><h3 id=\"not-saved\">Bot settings are not saved</h3><p>botskill, bot_speed, botweapon and the other bot commands are lost when the server quits. Put them in <code>grave_bot.cfg</code>.</p><h3 id=\"early-skill\">First bots may get skill 2</h3><p>Bots created before <code>grave_bot.cfg</code> sets <code>botskill 3</code> (a few seconds into the first map) use the built-in default 2.</p><h3 id=\"slow-reactions\">Bots are slow to open fire</h3><p>The default <code>bot_reaction_time 2.0</code> gives about 2-3 seconds at mid range for a new enemy. Lower it (<a href=\"#/p/bot-aim-reaction/reaction\">reaction</a>).</p><h3 id=\"turrets\">Turrets makes bots hold fire</h3><p>While the turrets mutator (v1.3 index 124) runs, Grave Bot's mutator check also sees dontshoot (index 24), so bots fire only one frame in five (<a href=\"#/p/bot-mutators/dontshoot\">details</a>).</p><h3 id=\"godmode\">Godmode stops bot gunfire</h3><p>Bots neither fire at nor from godmode players.</p><h3 id=\"folder\">Renamed folder (fixed in v1.3)</h3><p>In v1.2 Grave Bot only worked in a folder called <code>ice_v1_2</code> (compiled in as <code>ICE_MOD_NAME</code>). Since v1.3 it takes the folder name from the engine, so a renamed folder works as long as it contains <code>dlls/ice.dll</code> (<a href=\"#/p/bot-grave-bot/folder-name\">details</a>).</p><h3 id=\"names\">Duplicate names with many bots</h3><p>60 names ship; with more bots names repeat. Spaces in names are removed.</p><h3 id=\"model-bookkeeping\">Random model bookkeeping bug</h3><p>Grave Bot marks used random models in a 10-entry array but picks among 28 models, so it writes past the end of that array. No visible effect is known; it is a code bug for the owner.</p><h3 id=\"itemname\">Long item names in waypoints</h3><p>Item classnames longer than 18 characters overflow the waypoint item field (<a href=\"#/p/bot-waypoint-editing/workflow\">details</a>).</p><h3 id=\"ammo-table\">Two wrong ammo names</h3><p>The bot table expects <code>ammo_flak</code> for the cannon and <code>ammo_9mm</code> for the dual Glocks; neither exists, so bots do not go looking for that ammo.</p><h3 id=\"tripmine\">Bots never use tripmines</h3><p>The tripmine is not in Grave Bot's weapon table; they also never front-flip, wall-climb, use iron sights or taunt.</p><h3 id=\"si-leftovers\">Science &amp; Industry leftovers</h3><p><code>botrole</code> and <code>bot_si_defend</code> do nothing useful; <code>dump_research</code> can crash the server. <code>server_commands.txt</code> calls bot_si_defend a single-player option.</p><h3 id=\"pause\">pause in the console</h3><p>Typed in the console, <code>pause</code> is the engine's pause; Grave Bot's pause only works in bot config files.</p><h3 id=\"listen-remote\">No remote bot commands on a listen server</h3><p>The <code>gravebot</code> cvar is only read on dedicated servers, so rcon users of a listen server can only change bot cvars.</p><h3 id=\"scoreboard\">\"bot\" in the scoreboard</h3><p>The ping column says bot for any player with ping 0 other than you.</p><h3 id=\"chat-debug\">bot_chat_debug is public</h3><p>Its messages go to everyone's chat.</p><h3 id=\"full-server\">No message when the server is full</h3><p>When <code>maxplayers</code> is reached, new bots are silently not created.</p><h3 id=\"old-docs\">Old Grave Bot documents</h3><p><code>grave_bot_commands.txt</code> and <code>grave_bot_readme.txt</code> date from 2005 (b0.3) and describe Half-Life and Science &amp; Industry options; use <a href=\"#/p/bot-commands\">the reference</a>.</p><h3 id=\"source-version\">Source may differ from the shipped DLL</h3><p>Grave Bot's public repository has no v1.2 tag; this manual follows its latest commit.</p>",
+   "entries": [
+    {
+     "anchor": "commands",
+     "name": "Bot commands are not server commands",
+     "summary": "Only the listen-server host can type them; dedicated servers must use gravebot \"...\" (one per second, 79 characters, 4 arguments). server_commands.txt lists the"
+    },
+    {
+     "anchor": "addbot-refused",
+     "name": "addbot is refused",
+     "summary": "sv_defaultbots starts at 0, and then addbot answers Cannot add bot: sv_defaultbots is set to 0 (disabled); with a positive value it stops at the limit. Use sv_d"
+    },
+    {
+     "anchor": "kicked-return",
+     "name": "Kicked bots come back",
+     "summary": "While sv_defaultbots is positive the quota replaces every kicked bot within seconds; kickall only clears the server for good with sv_defaultbots 0."
+    },
+    {
+     "anchor": "cfg-once",
+     "name": "grave_bot.cfg runs only on the first map",
+     "summary": "Bot settings survive map changes anyway, but edits to the file need a server restart. Per-map files run on every visit."
+    },
+    {
+     "anchor": "not-saved",
+     "name": "Bot settings are not saved",
+     "summary": "botskill, bot_speed, botweapon and the other bot commands are lost when the server quits. Put them in grave_bot.cfg."
+    },
+    {
+     "anchor": "early-skill",
+     "name": "First bots may get skill 2",
+     "summary": "Bots created before grave_bot.cfg sets botskill 3 (a few seconds into the first map) use the built-in default 2."
+    },
+    {
+     "anchor": "slow-reactions",
+     "name": "Bots are slow to open fire",
+     "summary": "The default bot_reaction_time 2.0 gives about 2-3 seconds at mid range for a new enemy. Lower it (reaction)."
+    },
+    {
+     "anchor": "turrets",
+     "name": "Turrets makes bots hold fire",
+     "summary": "While the turrets mutator (v1.3 index 124) runs, Grave Bot's mutator check also sees dontshoot (index 24), so bots fire only one frame in five (details)."
+    },
+    {
+     "anchor": "godmode",
+     "name": "Godmode stops bot gunfire",
+     "summary": "Bots neither fire at nor from godmode players."
+    },
+    {
+     "anchor": "folder",
+     "name": "Renamed folder (fixed in v1.3)",
+     "summary": "Grave Bot now takes the folder name from the engine; a renamed folder works if it contains dlls/ice.dll."
+    },
+    {
+     "anchor": "names",
+     "name": "Duplicate names with many bots",
+     "summary": "60 names ship; with more bots names repeat. Spaces in names are removed."
+    },
+    {
+     "anchor": "model-bookkeeping",
+     "name": "Random model bookkeeping bug",
+     "summary": "Grave Bot marks used random models in a 10-entry array but picks among 28 models, so it writes past the end of that array. No visible effect is known; it is a c"
+    },
+    {
+     "anchor": "itemname",
+     "name": "Long item names in waypoints",
+     "summary": "Item classnames longer than 18 characters overflow the waypoint item field (details)."
+    },
+    {
+     "anchor": "ammo-table",
+     "name": "Two wrong ammo names",
+     "summary": "The bot table expects ammo_flak for the cannon and ammo_9mm for the dual Glocks; neither exists, so bots do not go looking for that ammo."
+    },
+    {
+     "anchor": "tripmine",
+     "name": "Bots never use tripmines",
+     "summary": "The tripmine is not in Grave Bot's weapon table; they also never front-flip, wall-climb, use iron sights or taunt."
+    },
+    {
+     "anchor": "si-leftovers",
+     "name": "Science & Industry leftovers",
+     "summary": "botrole and bot_si_defend do nothing useful; dump_research can crash the server. server_commands.txt calls bot_si_defend a single-player option."
+    },
+    {
+     "anchor": "pause",
+     "name": "pause in the console",
+     "summary": "Typed in the console, pause is the engine's pause; Grave Bot's pause only works in bot config files."
+    },
+    {
+     "anchor": "listen-remote",
+     "name": "No remote bot commands on a listen server",
+     "summary": "The gravebot cvar is only read on dedicated servers, so rcon users of a listen server can only change bot cvars."
+    },
+    {
+     "anchor": "scoreboard",
+     "name": "\"bot\" in the scoreboard",
+     "summary": "The ping column says bot for any player with ping 0 other than you."
+    },
+    {
+     "anchor": "chat-debug",
+     "name": "bot_chat_debug is public",
+     "summary": "Its messages go to everyone's chat."
+    },
+    {
+     "anchor": "full-server",
+     "name": "No message when the server is full",
+     "summary": "When maxplayers is reached, new bots are silently not created."
+    },
+    {
+     "anchor": "old-docs",
+     "name": "Old Grave Bot documents",
+     "summary": "grave_bot_commands.txt and grave_bot_readme.txt date from 2005 (b0.3) and describe Half-Life and Science & Industry options; use the reference."
+    },
+    {
+     "anchor": "source-version",
+     "name": "Source may differ from the shipped DLL",
+     "summary": "Grave Bot's public repository has no v1.2 tag; this manual follows its latest commit."
+    }
+   ]
+  }
+ ]
+}

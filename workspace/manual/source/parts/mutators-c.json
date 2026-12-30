@@ -1,0 +1,2967 @@
+{
+ "part": "mutators-c",
+ "pages": [
+  {
+   "id": "mutators",
+   "title": "How mutators work",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 100,
+   "summary": "Timed mutators: starting them with sv_addmutator, durations, chaos mode, sv_mutatorlist, limits, round pauses and map changes.",
+   "keywords": [
+    "mutators",
+    "mutator",
+    "sv_addmutator",
+    "sv_mutatorlist",
+    "sv_mutatortime",
+    "sv_mutatorcount",
+    "sv_chaosfilter",
+    "chaos",
+    "chaos mode",
+    "unchaos",
+    "clear",
+    "three",
+    "permanent mutator",
+    "mutator duration",
+    "random mutators",
+    "addmutator",
+    "mutatorlist",
+    "mutatortime",
+    "mutatorcount",
+    "chaosfilter",
+    "timed mutators",
+    "how mutators work",
+    "mutater",
+    "mutators not working"
+   ],
+   "html": "\n<p>Mutators are short, silly rule changes that sit on top of whatever game mode is running: low gravity, fog, everyone\nholding a chainsaw, a key that blows you up. Cold Ice Remastered v1.3 has <strong>134 timed mutators</strong> (they\nrun for a while, then end; every one is in the <a href=\"#/p/mutator-list\">mutator list</a>) and\n<strong>45 instant mutators</strong> (one-off events such as \"everyone drops to 1 health\", see\n<a href=\"#/p/instant-mutators\">instant mutators</a>). Any number of timed mutators can run at the same time. This page\nexplains how the server starts, times and ends them; the <a href=\"#/p/mut-vote\">mutator vote</a>,\n<a href=\"#/p/mut-hud\">HUD and screen effects</a>, <a href=\"#/p/mut-filters\">mode filters</a> and\n<a href=\"#/p/mut-internals\">internals</a> have pages of their own.</p>\n\n<div class=\"tip\">Use mutator <strong>names</strong> in configs and binds. The numbers are alphabetical and are\nrenumbered on purpose in every release (a new mutator shifts every later number), so a number only means the same\nmutator within one version. In this manual they are given as \"v1.3 index\".</div>\n\n<h3 id=\"quick-start\">Quick start</h3>\n<p>From the server console (or <code>rcon</code>):</p>\n<pre>sv_addmutator \"fog\"          // fog for sv_mutatortime seconds (30 by default)\nsv_addmutator \"megarun 120\"  // megarun for 120 seconds\nsv_addmutator \"ice 0\"        // ice until the map changes or \"clear\"\nsv_addmutator \"chaos\"        // chaos mode: a new random mutator every sv_mutatortime seconds\nsv_addmutator \"unchaos\"      // stop chaos mode (running mutators finish their time)\nsv_addmutator \"clear\"        // end every running mutator and chaos mode at once</pre>\n<p>Players start a mutator vote by typing <code>mutators</code> in chat (see <a href=\"#/p/mut-vote\">mutator vote</a>).\nIn the Create Server dialog the <em>Gameplay Mutators</em> list sets <code>sv_addmutator</code>; its default entry is\n<em>chaos (rotates)</em>, so a server started from the menu begins in chaos mode unless you pick <em>none</em>.</p>\n\n<h3 id=\"cvars\">Commands and cvars</h3>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"sv-addmutator\"><td><code>sv_addmutator</code></td><td>\"\"</td><td>name or v1.3 index, optional seconds; <code>chaos</code>, <code>unchaos</code>, <code>clear</code>, <code>three</code></td><td>Adds one mutator on the next mutator tick, then empties itself. See <a href=\"#/p/mutators/addmutator\">sv_addmutator in detail</a>.</td></tr>\n<tr id=\"sv-mutatorlist\"><td><code>sv_mutatorlist</code></td><td>\"\"</td><td><code>\"name [seconds];name [seconds];...\"</code></td><td>A queue: each tick the first entry is moved into <code>sv_addmutator</code>, so the list is applied one mutator per second. The mutator vote writes its result here.</td></tr>\n<tr id=\"sv-mutatortime\"><td><code>sv_mutatortime</code></td><td>30</td><td>10 to 120 (clamped)</td><td>Default lifetime of a mutator in seconds, the chaos interval and the instant-mutator interval.</td></tr>\n<tr id=\"sv-mutatorcount\"><td><code>sv_mutatorcount</code></td><td>3</td><td>0 to 7 (clamped)</td><td>Chaos only adds a mutator while fewer than this many mutators (of any origin) are running. 0 stops chaos from adding anything.</td></tr>\n<tr id=\"sv-chaosfilter\"><td><code>sv_chaosfilter</code></td><td>\"itemsexplode;\"</td><td>text, e.g. <code>\"fog;nojump;\"</code></td><td>Mutators chaos and the vote's RANDOM slot never pick. Matching is by substring, see <a href=\"#/p/mutators/chaosfilter\">chaos filter</a>.</td></tr>\n<tr id=\"sv-instantmutators\"><td><code>sv_instantmutators</code></td><td>0</td><td>0, 1</td><td>Turns the instant-mutator timer on (see <a href=\"#/p/instant-mutators\">instant mutators</a>).</td></tr>\n<tr id=\"sv-addinstantmutator\"><td><code>sv_addinstantmutator</code></td><td>\"\"</td><td>0 to 44, -1 = none</td><td>Fires one instant mutator by index on the next tick.</td></tr>\n<tr id=\"cl-screeneffects\"><td><code>cl_screeneffects</code></td><td>1</td><td>0, 1 (client, saved)</td><td>Client option that switches off the colour-correction and mirror screen effects, see <a href=\"#/p/mut-hud/cl-screeneffects\">cl_screeneffects</a>.</td></tr>\n</tbody></table>\n<p>All are registered in <code>dlls/game.cpp</code> (<code>cl_screeneffects</code> in <code>cl_dll/hud.cpp</code>).\n<code>sv_addmutator</code>, <code>sv_mutatorlist</code>, <code>sv_instantmutators</code> and\n<code>sv_addinstantmutator</code> are flagged as unlogged, so changing them does not write a \"server cvar\" log line.\nRelated elsewhere: <a data-search=\"mp_voting\">mp_voting</a> (end-of-map votes, including the mutator vote),\n<a data-search=\"sv_botsvote\">sv_botsvote</a> (bots vote too), the full <a href=\"#/p/cvar-list\">server cvar list</a>.</p>\n\n<h3 id=\"addmutator\">sv_addmutator in detail</h3>\n<p><code>sv_addmutator</code> is a cvar that works like a command. Once a second (the <em>mutator tick</em>) the\nserver reads it, acts on it and sets it back to empty. The value is parsed like this\n(<code>dlls/gamerules.cpp</code>, <code>CGameRules::MutatorsThink</code>):</p>\n<ul>\n<li>The first word (up to a space or <code>;</code>) is the mutator: a name, matched without regard to case\n(<code>FOG</code> works), or its v1.3 index (<code>sv_addmutator 37</code> is fog in v1.3, <code>1</code> is chaos).</li>\n<li>An optional number after a space is the duration in seconds: <code>\"fog 90\"</code>. <code>0</code> means\n<strong>permanent</strong> (until the map ends or <code>clear</code>). Without a number the mutator lasts\n<code>sv_mutatortime</code> seconds. A custom duration is not clamped to 10&ndash;120.</li>\n<li>Only one mutator is taken per value. To add several, use <code>sv_mutatorlist</code> or several commands a second\napart.</li>\n<li>If the mutator is already running, nothing happens: its timer is <em>not</em> restarted and a permanent request\ndoes not make a timed one permanent. Use <code>clear</code> first if you need that.</li>\n<li>If the current game mode filters the mutator, the console prints\n<code>Mutator \"fog\" has been filtered in this mode.</code>; an unknown name prints\n<code>Mutator \"xyz\" is unknown and cannot be applied.</code></li>\n</ul>\n<table class=\"cmds\"><thead><tr><th>Keyword</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"kw-chaos\"><td><code>chaos</code></td><td>&mdash;</td><td>also index 1</td><td>Starts (or restarts) the chaos timer; any duration given is ignored. Console: <code>Mutator chaos enabled.</code></td></tr>\n<tr id=\"kw-unchaos\"><td><code>unchaos</code></td><td>&mdash;</td><td>&mdash;</td><td>Stops the chaos timer. Mutators chaos already added run out normally. Console: <code>Mutator chaos disabled.</code></td></tr>\n<tr id=\"kw-clear\"><td><code>clear</code></td><td>&mdash;</td><td>&mdash;</td><td>Ends every running mutator (timed and permanent) at the next tick and stops chaos. It does not empty <code>sv_mutatorlist</code> and does not touch <code>sv_instantmutators</code>.</td></tr>\n<tr id=\"kw-three\"><td><code>three</code></td><td>&mdash;</td><td>&mdash;</td><td>Puts three random mutators at the front of <code>sv_mutatorlist</code> (each with the normal duration); \"three\" itself never shows as running.</td></tr>\n</tbody></table>\n<div class=\"note\">There is no command to end one single mutator early: <code>clear</code> ends all of them. The\nCreate Server list entry <em>none</em> sets <code>sv_addmutator 0</code>, which simply prints the \"unknown\" message.</div>\n\n<h3 id=\"lifecycle\">How a mutator starts and ends</h3>\n<ol>\n<li><strong>Tick.</strong> <code>MutatorsThink</code> runs every server frame but does its work once a second; the first\ncheck is 5 seconds into the map. Each tick it: moves the first <code>sv_mutatorlist</code> entry into\n<code>sv_addmutator</code>, handles <code>sv_addmutator</code>, handles <code>sv_addinstantmutator</code>, removes\nexpired mutators, lets chaos add one, fires a timed instant mutator if due, and runs the exploder fuses.</li>\n<li><strong>Start.</strong> A started mutator is added to the server's list with an end time (now + duration, or \"never\"),\nevery client is told (<code>AddMut</code> message), its icon appears with a horse neigh sound, and the log gets\n<code>Mutator \"fog\" enabled at 123.45 until 153.45</code> (<code>until -1.00</code> when permanent).</li>\n<li><strong>Apply.</strong> About a second after any start or end the server re-applies everything: skill data,\ngravity/jump/step cvars, fog, lights, player bodies and models, god mode, noclip, 999 health, weapons the mutator hands\nout, and so on. Players who spawn later get the same treatment when they spawn.</li>\n<li><strong>End.</strong> When its time is up the mutator is removed at the next tick (log: <code>Mutator \"fog\" disabled\nat 153.45</code>) and the apply step undoes what it changed. Clients drop the icon on their own when its time runs out.</li>\n</ol>\n<p>Everything above lives in the game-rules object, which is rebuilt on <strong>every map load</strong>. So all running\nmutators, permanent ones included, and chaos mode end when the map changes. The mutator vote at the end of a map writes\nits winners into <code>sv_mutatorlist</code>, a cvar, which survives the change and is applied on the new map. To have\nchaos on every map, set <code>sv_addmutator chaos</code> again at each map start (for example from a config your server\nruns on every map).</p>\n<p>Players who connect mid-game receive the list of running mutators with their remaining time.</p>\n\n<h3 id=\"chaos\">Chaos mode</h3>\n<p>Chaos is the \"cycle everything\" mode, and it is not a mutator in the list: it is a timer. Once started, every\n<code>sv_mutatortime</code> seconds (clamped 10&ndash;120) the server picks one random mutator and adds it with the normal\nduration, <em>but only while fewer than <code>sv_mutatorcount</code> mutators are running</em> (all of them count, also\nvoted or hand-added ones). A thin bar fills up the left edge of every player's screen until the next pick, with an fvox\ncountdown in the last five seconds (see <a href=\"#/p/mut-hud/chaos-bar\">chaos bar</a>).</p>\n<ul>\n<li>Because a chaos mutator lasts exactly as long as the interval, with the defaults (30 s, count 3) roughly one chaos\nmutator runs at a time, overlapping the next for a second. More pile up only when a pick is <code>three</code>, when\nmutators are added by hand or by vote, or when <code>sv_mutatortime</code> changes.</li>\n<li>If the cap is reached the timer waits; as soon as a mutator ends, a new one is added at the next tick.</li>\n<li>Picks come from a <strong>shrinking pool</strong>: at the first pick the server lists every mutator the current mode\nallows that is not in <code>sv_chaosfilter</code> (chaos itself is never in it), and each pick is removed from the pool\nuntil it is empty, then the pool is rebuilt. So you see every mutator once before any repeats. Changes to\n<code>sv_chaosfilter</code> take effect at the next rebuild (or the next map).</li>\n<li>A pick that is already running is skipped silently for that round.</li>\n<li>Chaos stops on <code>unchaos</code>, <code>clear</code>, a map change, and pauses between rounds (see below).</li>\n</ul>\n<pre>// a calmer chaos: a new mutator every minute, at most two at a time, never the screen-wreckers\nsv_mutatortime 60\nsv_mutatorcount 2\nsv_chaosfilter \"itemsexplode;discomode;mirror;nomouse;\"\nsv_addmutator chaos</pre>\n\n<h3 id=\"chaosfilter\">Chaos filter</h3>\n<p><code>sv_chaosfilter</code> is a plain text: a mutator is skipped when its name appears <em>anywhere</em> in the\ntext (it is only checked when the text is at least two characters long). Separators are not needed, but\n<code>;</code> keeps it readable. Because it is a substring test, filtering a long name also filters a shorter name\ninside it: <code>ammoregen</code> also filters <code>regen</code>, and <code>nelliaschoice</code> also filters\n<code>ice</code>. The default <code>itemsexplode;</code> keeps <code>itemsexplode</code> out of chaos. The same filter is\nused when a vote's RANDOM slot or a bot picks a mutator.</p>\n\n<h3 id=\"mutatorlist\">sv_mutatorlist, the queue</h3>\n<p><code>sv_mutatorlist</code> holds mutators separated by <code>;</code>, each with an optional duration:</p>\n<pre>sv_mutatorlist \"fog 0;ice 0;nojump 60\"</pre>\n<p>Each tick its first entry is moved into <code>sv_addmutator</code> and the rest stays, so the example starts fog,\nice and nojump one second apart. The list is read into a 512-byte buffer; anything longer is cut off with a console\nwarning. Note that while the list is not empty its first entry overwrites whatever is in <code>sv_addmutator</code>\nat that tick. The end-of-map vote fills this list for the next map (with duration 0, permanent).</p>\n\n<h3 id=\"how-many\">How many at once</h3>\n<p>There is no cap on mutators started by hand, by <code>sv_mutatorlist</code> or by votes (a vote adds up to three).\n<code>sv_mutatorcount</code> (0&ndash;7) only limits chaos. The HUD shows the first few icons in full and the rest as\ntext labels (see <a href=\"#/p/mut-hud\">HUD</a>). Mutators combine freely; when two touch the same thing the code\nusually lets one win (for example the crowbar keeps its normal model when <code>expcrowbar</code> and\n<code>snarkbar</code> run together).</p>\n\n<h3 id=\"rounds\">Pauses between rounds and at the end of the map</h3>\n<p>Round-based modes (<a href=\"#/p/mode-arena\">Arena</a>, <a href=\"#/p/mode-lms\">Last Man Standing</a>,\n<a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-jvs\">Jesus vs Santa</a>,\n<a href=\"#/p/mode-shidden\">Shidden</a>, <a href=\"#/p/mode-horde\">Horde</a>, <a href=\"#/p/mode-prophunt\">Prop Hunt</a>,\n<a href=\"#/p/mode-loot\">Loot</a>) pause mutators while a round is decided. Pausing saves the running mutators and the\nchaos timer, ends them for the clients, and stops the mutator tick (so <code>sv_addmutator</code> and\n<code>sv_addinstantmutator</code> wait). When the next round starts they come back with their remaining time extended\nby the length of the pause, permanent ones stay permanent, and chaos resumes where it was. The console shows\n<code>[Mutators] Pausing mutators for round intermission</code> and <code>[Mutators] Restored mutator 'fog' with 12\nseconds remaining</code>. The end-of-map intermission also pauses them (and the mutator tick does not run during\nintermission at all).</p>\n\n<h3 id=\"single-player\">In single player</h3>\n<p>The <a href=\"#/p/single-player\">single-player game</a> (<code>ice_v1_3_sp</code>) runs the same mutator code: type the\nsame commands in the console. Single player allows every mutator except <code>maxpack</code>, including the four that\nmultiplayer blocks (<code>slowmo</code>, <code>speedup</code>, <code>topsyturvy</code>, <code>explosiveai</code>) and\nthe four monster cheats (<code>cantaim</code>, <code>fastanimation</code>, <code>rocketenemies</code>,\n<code>weakenemies</code>). Remember that a level transition is a map load, so mutators and chaos end at every\nchangelevel. There are no votes in single player.</p>\n<pre>sv_addmutator \"weakenemies 0\"\nsv_addmutator \"rocketenemies 0\"</pre>\n",
+   "entries": [
+    {
+     "anchor": "quick-start",
+     "name": "Mutators: quick start",
+     "summary": "Console lines to add, time, stop and clear mutators.",
+     "keywords": [
+      "example",
+      "console"
+     ]
+    },
+    {
+     "anchor": "sv-addmutator",
+     "name": "sv_addmutator",
+     "summary": "Adds one mutator by name or v1.3 index, with optional duration in seconds.",
+     "keywords": [
+      "addmutator",
+      "add mutator"
+     ]
+    },
+    {
+     "anchor": "sv-mutatorlist",
+     "name": "sv_mutatorlist",
+     "summary": "Semicolon-separated queue applied one mutator per second.",
+     "keywords": [
+      "mutatorlist",
+      "queue"
+     ]
+    },
+    {
+     "anchor": "sv-mutatortime",
+     "name": "sv_mutatortime",
+     "summary": "Default mutator lifetime and chaos/instant interval, 30 s, clamped 10-120.",
+     "keywords": [
+      "mutatortime",
+      "duration"
+     ]
+    },
+    {
+     "anchor": "sv-mutatorcount",
+     "name": "sv_mutatorcount",
+     "summary": "Chaos adds only while fewer than this many mutators run (default 3, 0-7).",
+     "keywords": [
+      "mutatorcount",
+      "mutatoramount"
+     ]
+    },
+    {
+     "anchor": "sv-chaosfilter",
+     "name": "sv_chaosfilter",
+     "summary": "Mutators chaos and RANDOM never pick; default itemsexplode.",
+     "keywords": [
+      "chaosfilter",
+      "filter"
+     ]
+    },
+    {
+     "anchor": "addmutator",
+     "name": "sv_addmutator syntax and rules",
+     "summary": "Names, indices, durations, permanent 0, already-running and filtered mutators.",
+     "keywords": [
+      "duration",
+      "permanent",
+      "index"
+     ]
+    },
+    {
+     "anchor": "kw-chaos",
+     "name": "sv_addmutator chaos",
+     "summary": "Starts chaos mode.",
+     "keywords": [
+      "chaos"
+     ]
+    },
+    {
+     "anchor": "kw-unchaos",
+     "name": "sv_addmutator unchaos",
+     "summary": "Stops chaos mode; running mutators finish their time.",
+     "keywords": [
+      "unchaos",
+      "stop chaos"
+     ]
+    },
+    {
+     "anchor": "kw-clear",
+     "name": "sv_addmutator clear",
+     "summary": "Ends every running mutator and chaos at once.",
+     "keywords": [
+      "clear",
+      "remove mutators"
+     ]
+    },
+    {
+     "anchor": "kw-three",
+     "name": "three (keyword mutator)",
+     "summary": "Queues three random mutators.",
+     "keywords": [
+      "three"
+     ]
+    },
+    {
+     "anchor": "lifecycle",
+     "name": "Mutator lifecycle",
+     "summary": "The once-a-second mutator tick, start, apply, end and map changes.",
+     "keywords": [
+      "tick",
+      "map change",
+      "expire"
+     ]
+    },
+    {
+     "anchor": "chaos",
+     "name": "Chaos mode",
+     "summary": "A random mutator every sv_mutatortime seconds while fewer than sv_mutatorcount run; shrinking pool.",
+     "keywords": [
+      "chaos",
+      "rotate",
+      "pool"
+     ]
+    },
+    {
+     "anchor": "chaosfilter",
+     "name": "Chaos filter matching",
+     "summary": "sv_chaosfilter is a substring test: ammoregen also filters regen.",
+     "keywords": [
+      "chaosfilter",
+      "substring"
+     ]
+    },
+    {
+     "anchor": "mutatorlist",
+     "name": "sv_mutatorlist queue",
+     "summary": "How the semicolon queue is consumed, 512-byte limit.",
+     "keywords": [
+      "queue"
+     ]
+    },
+    {
+     "anchor": "how-many",
+     "name": "How many mutators can run at once",
+     "summary": "No cap except for chaos (sv_mutatorcount).",
+     "keywords": [
+      "limit",
+      "maximum"
+     ]
+    },
+    {
+     "anchor": "rounds",
+     "name": "Mutator pause between rounds",
+     "summary": "Round-based modes and intermission pause and restore mutators.",
+     "keywords": [
+      "pause",
+      "round",
+      "intermission"
+     ]
+    },
+    {
+     "anchor": "single-player",
+     "name": "Mutators in single player",
+     "summary": "Everything but maxpack allowed; mutators end at each level transition.",
+     "keywords": [
+      "single player",
+      "sp"
+     ]
+    },
+    {
+     "anchor": "cl-screeneffects",
+     "name": "cl_screeneffects (cvar table)",
+     "summary": "Client switch for mutator screen effects.",
+     "keywords": [
+      "screeneffects"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-vote",
+   "title": "Mutator vote",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 110,
+   "summary": "The VOTE MUTATOR panel at the end of a map and as a mid-game RTV: RANDOM, CHAOS, INSTANT and CLEAR, and how the top three win.",
+   "keywords": [
+    "mutator vote",
+    "vote mutator",
+    "rtv",
+    "mutators",
+    "rock the vote",
+    "RANDOM",
+    "INSTANT",
+    "CLEAR",
+    "no mutators please",
+    "vote",
+    "end of map vote",
+    "intermission",
+    "tally",
+    "tie",
+    "bots vote",
+    "sv_botsvote",
+    "chaos vote",
+    "instant mutators vote",
+    "say mutators"
+   ],
+   "html": "\n<p>Players choose mutators by vote: at the end of every map (when end-of-map voting is on, see\n<a href=\"#/p/voting\">voting</a>) and in the middle of a match with a \"rock the vote\" started by typing\n<code>mutators</code> in chat. Both use the same <strong>VOTE MUTATOR</strong> panel and the same counting rules\n(<code>TallyMutatorVotes</code> in <code>dlls/multiplay_gamerules.cpp</code>). Single player has no votes.</p>\n\n<h3 id=\"panel\">The panel</h3>\n<p>The title reads <em>VOTE MUTATOR for &lt;mode&gt; | Your Vote: &lt;name&gt; | Time Left: &lt;seconds&gt;</em>. The\nbuttons sit in two columns, each with its name, a one-line description and the current tally on the right:</p>\n<table class=\"cmds\"><thead><tr><th>Button</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"random\"><td><strong>RANDOM</strong> (top left)</td><td>\"don't make me think\"</td><td>vote 135 in v1.3</td><td>If it makes the top three, the server picks a mutator the current mode allows that is not in <code>sv_chaosfilter</code> (three tries, then it falls back to <strong>chaos</strong>).</td></tr>\n<tr id=\"chaos-button\"><td><strong>CHAOS</strong> (top right)</td><td>\"cycle all on a timer\"</td><td>vote 1</td><td>Wins like any mutator and turns chaos mode on (see <a href=\"#/p/mutators/chaos\">chaos</a>).</td></tr>\n<tr id=\"instant\"><td><strong>INSTANT</strong> (row 2 left)</td><td>\"swapped stats, tripmines, etc.\"</td><td>vote 136</td><td>If it makes the top three, <code>sv_instantmutators</code> is set to 1 (see <a href=\"#/p/instant-mutators\">instant mutators</a>); otherwise it is set to 0.</td></tr>\n<tr id=\"clear\"><td><strong>CLEAR</strong> (row 2 right)</td><td>\"No mutators, please.\"</td><td>vote 137</td><td>Wins outright when its votes are at least equal to the most-voted other button: no mutators and no instant mutators.</td></tr>\n<tr id=\"mutator-buttons\"><td>every mutator, alphabetically</td><td>its short description</td><td>vote = v1.3 index</td><td>A normal candidate.</td></tr>\n</tbody></table>\n<p>Five mutators are not on the panel at all: <code>slowmo</code>, <code>speedup</code>, <code>topsyturvy</code>,\n<code>explosiveai</code> (all blocked in multiplayer anyway) and <code>itemsexplode</code>\n(<code>cl_dll/vgui_VoteMutatorWindow.cpp</code>). The panel does not hide mutators the mode filters; a filtered winner\nis simply refused when it is applied (see <a href=\"#/p/mut-filters\">mode filters</a>). The descriptions are the\n<code>CI_MD_&lt;name&gt;</code> strings of <code>titles.txt</code>, so they are translated in the language folders.\nClicking a button sends <code>vote &lt;number&gt;</code> to the server; numbers outside 1-137 are ignored.</p>\n\n<h3 id=\"counting\">How votes are counted</h3>\n<ol>\n<li>CLEAR's votes are set aside. Every other button (each mutator, RANDOM, INSTANT) is ranked by votes; only buttons\nwith at least one vote count. On a tie the button with the lower number ranks higher, so a real mutator beats RANDOM\nand INSTANT, and an earlier name in the alphabet beats a later one.</li>\n<li>If CLEAR has votes and at least as many as the top button, <strong>CLEAR wins</strong>.</li>\n<li>Otherwise the top <strong>three</strong> buttons win. Each RANDOM among them is replaced by a random mutator\n(<em>Randomizing mutator mode #1...</em>). If INSTANT is among them, instant mutators are switched on.</li>\n<li>The winning mutators are written to <code>sv_mutatorlist</code> as <code>\"name 0;name 0;name 0\"</code>:\n<strong>permanent</strong> for the rest of the map (RTV) or for the whole next map (end-of-map vote).</li>\n</ol>\n<p>Note that RANDOM and the bots pick with the filter of the mode being played <em>now</em>; after an end-of-map vote\nfor a different game mode, a mutator the new mode blocks is dropped with a console message when the new map applies it.</p>\n\n<h3 id=\"end-of-map\">End-of-map mutator vote</h3>\n<p>During the intermission vote sequence the mutator vote comes after the game-options and server-options votes and\nbefore the map vote, and lasts <code>mp_voting</code> seconds (15 by default; it closes early once everyone has voted, see <a href=\"#/p/voting\">voting</a>). Results go to the chat:</p>\n<table class=\"cmds\"><thead><tr><th>Message</th><th>Default</th><th>Values</th><th>When</th></tr></thead><tbody>\n<tr id=\"msg-next\"><td><em>[VOTE] \"fog\", \"ice\" and \"nojump\" are the next mutators!</em></td><td>&mdash;</td><td>also two names, or <em>\"fog\" is the next mutator with 3 votes!</em></td><td>Mutators won.</td></tr>\n<tr id=\"msg-instant-next\"><td><em>[VOTE] INSTANT MUTATORS enabled for next map.</em></td><td>&mdash;</td><td>&mdash;</td><td>INSTANT was in the top three.</td></tr>\n<tr id=\"msg-clear-next\"><td><em>[VOTE] CLEAR wins with 4 votes. No mutators next map.</em></td><td>&mdash;</td><td>&mdash;</td><td>CLEAR won: <code>sv_mutatorlist</code> emptied, <code>sv_instantmutators 0</code>.</td></tr>\n<tr id=\"msg-none-next\"><td><em>[VOTE] Not enough votes received for mutators.</em></td><td>&mdash;</td><td>&mdash;</td><td>Nobody voted: <code>sv_instantmutators 0</code>.</td></tr>\n</tbody></table>\n\n<h3 id=\"rtv\">Mid-game mutator vote (RTV)</h3>\n<p>Type <code>mutators</code> in chat to call a mutator vote during the match (the rules for starting an RTV, cooldowns\nand confirmation are on the <a href=\"#/p/voting\">voting</a> page). When the panel opens the server immediately runs\n<code>sv_addmutator clear</code> and <code>sv_instantmutators 0</code>: <strong>every running mutator ends as the vote\nstarts</strong>. When it closes, the winners start right away as permanent mutators (<em>[VOTE] \"fog\" is the new\nmutator!</em>, <em>... are the new mutators!</em>), and if INSTANT won, instant mutators are switched on and one instant\nfires at once (<em>[VOTE] INSTANT MUTATORS enabled.</em>). CLEAR prints <em>[VOTE] CLEAR wins with 3 votes. No\nmutators, please!</em>. If the match ends while the vote is open, it is settled at once without firing an instant.</p>\n\n<h3 id=\"bots\">Bots</h3>\n<p>With <code>sv_botsvote 1</code> (default) each bot votes a few seconds after the panel opens: 5% of bot votes go to\nCLEAR, the rest to a random mutator picked like the RANDOM slot (so it respects the current mode and\n<code>sv_chaosfilter</code>, and can fall back to CHAOS). Bots never vote RANDOM or INSTANT. See\n<a href=\"#/p/bots-overview\">bots</a>.</p>\n",
+   "entries": [
+    {
+     "anchor": "panel",
+     "name": "VOTE MUTATOR panel",
+     "summary": "Layout of the mutator vote panel.",
+     "keywords": [
+      "panel",
+      "menu"
+     ]
+    },
+    {
+     "anchor": "random",
+     "name": "Mutator vote: RANDOM",
+     "summary": "Replaced by a random allowed mutator, falls back to chaos.",
+     "keywords": [
+      "random",
+      "surprise"
+     ]
+    },
+    {
+     "anchor": "chaos-button",
+     "name": "Mutator vote: CHAOS",
+     "summary": "Voting CHAOS turns chaos mode on.",
+     "keywords": [
+      "chaos"
+     ]
+    },
+    {
+     "anchor": "instant",
+     "name": "Mutator vote: INSTANT",
+     "summary": "In the top three, it sets sv_instantmutators 1.",
+     "keywords": [
+      "instant"
+     ]
+    },
+    {
+     "anchor": "clear",
+     "name": "Mutator vote: CLEAR",
+     "summary": "Wins when it ties or beats the top button: no mutators.",
+     "keywords": [
+      "clear",
+      "no mutators"
+     ]
+    },
+    {
+     "anchor": "counting",
+     "name": "How mutator votes are counted",
+     "summary": "Top three win; ties go to the lower number; winners are permanent.",
+     "keywords": [
+      "tally",
+      "tie",
+      "count"
+     ]
+    },
+    {
+     "anchor": "end-of-map",
+     "name": "End-of-map mutator vote",
+     "summary": "Fourth phase of the intermission votes; results for the next map.",
+     "keywords": [
+      "intermission",
+      "next map"
+     ]
+    },
+    {
+     "anchor": "rtv",
+     "name": "Mutator RTV (say mutators)",
+     "summary": "Mid-game vote; clears running mutators when it opens.",
+     "keywords": [
+      "rtv",
+      "mutators",
+      "chat"
+     ]
+    },
+    {
+     "anchor": "bots",
+     "name": "Bots in the mutator vote",
+     "summary": "5% CLEAR, otherwise a random allowed mutator.",
+     "keywords": [
+      "bots"
+     ]
+    },
+    {
+     "anchor": "msg-clear-next",
+     "name": "CLEAR wins message",
+     "summary": "[VOTE] CLEAR wins with N votes.",
+     "keywords": [
+      "message"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-hud",
+   "title": "Mutator HUD and screen effects",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 120,
+   "summary": "Mutator icons and timer bars, the chaos bar and fvox countdown, mutator sounds, and what cl_screeneffects turns off.",
+   "keywords": [
+    "mutator hud",
+    "mutator icons",
+    "icon",
+    "timer bar",
+    "chaos bar",
+    "countdown",
+    "fvox",
+    "horse",
+    "chicken",
+    "cl_screeneffects",
+    "screen effects",
+    "colorcor",
+    "mirror",
+    "inverse",
+    "oldtime",
+    "sildenafil",
+    "photosensitive",
+    "flashing",
+    "hud.txt",
+    "status icons",
+    "nohud"
+   ],
+   "html": "\n<p>Everything players see of the mutator system itself: the icon column, the timer bars, the chaos bar and its\ncountdown, the sounds, and the one client option that tones the screen effects down. What each mutator looks like is\ndescribed on its own entry (search for its name).</p>\n\n<h3 id=\"icons\">Mutator icons</h3>\n<p>Every running timed mutator shows an icon on the left side of the screen, starting two thirds of the way down and\nstacking upwards, with the mutator's name underneath. The icons come from <code>sprites/hud.txt</code> in\n<code>pak0.pak</code>: the sprite alias is the mutator name itself (for example <code>fog</code> points into\n<code>gameicons4</code>). Under each icon a thin bar (64 units wide) shrinks as its time runs out; permanent mutators\nhave no bar. The column shows up to four full icons and stops above the radar box; any further mutators are listed as\nnames only. The icons follow your HUD colour and <a data-search=\"cl_hudscale\">cl_hudscale</a>.</p>\n<ul>\n<li><code>chaos</code> and <code>three</code> never get an icon (chaos is a timer, three only queues others).</li>\n<li><code>topsyturvy</code> has no sprite in v1.3's <code>hud.txt</code>, so in single player it runs without an icon\n(the developer console prints <code>[Mutators] Missing HUD sprite alias 'topsyturvy' in sprites/hud.txt</code>).</li>\n<li>Under <code>nohud</code> the whole column, the chaos bar and everything else disappear except the\n<code>nohud</code> icon itself.</li>\n<li>Icons are hidden while you spectate or have the weapon menu open (unless <code>nohud</code> is running).</li>\n</ul>\n\n<h3 id=\"sounds\">Sounds</h3>\n<table class=\"cmds\"><thead><tr><th>Sound</th><th>Default</th><th>Values</th><th>When</th></tr></thead><tbody>\n<tr id=\"horse\"><td><code>horse_neigh.wav</code></td><td>&mdash;</td><td>&mdash;</td><td>Each time a timed mutator starts (played by the client).</td></tr>\n<tr id=\"chicken\"><td><code>chicken.wav</code></td><td>&mdash;</td><td>&mdash;</td><td>Each time an instant mutator fires.</td></tr>\n<tr id=\"fvox\"><td><code>fvox/five.wav</code> ... <code>fvox/one.wav</code></td><td>&mdash;</td><td>&mdash;</td><td>The last five seconds before the next chaos pick (or timed instant).</td></tr>\n<tr id=\"fvox-minute\"><td><code>fvox/bell.wav</code>, <code>fvox/one.wav</code>, <code>fvox/minutes.wav</code></td><td>&mdash;</td><td>&mdash;</td><td>One minute before the next pick, only possible when <code>sv_mutatortime</code> is 60 or more.</td></tr>\n</tbody></table>\n\n<h3 id=\"chaos-bar\">Chaos bar</h3>\n<p>While chaos mode runs (and also after every timed instant mutator), a 3-unit-wide bar in your HUD colour grows up the\n<strong>left edge</strong> of the screen, from empty to full height over <code>sv_mutatortime</code> seconds; when it is\nfull the next mutator comes. The fvox voice counts the last five seconds. The server restarts the bar with a\n<code>Chaos</code> message on every chaos pick and every random instant; <code>clear</code> and round pauses remove it.\nChaos and instant mutators share the one bar, so with both running it shows whichever fired last.</p>\n\n<h3 id=\"cl-screeneffects\">cl_screeneffects</h3>\n<p><code>cl_screeneffects</code> (client cvar, default <code>1</code>, saved in your config; also in the command menu\nunder <em>Mutator Screen Effects</em>) controls the full-screen post effects drawn by <code>cl_dll/colorcor.cpp</code>\nand the mirror pass:</p>\n<table class=\"cmds\"><thead><tr><th>Effect</th><th>Default</th><th>Values</th><th>Switched off by cl_screeneffects 0</th></tr></thead><tbody>\n<tr id=\"se-oldtime\"><td><code>oldtime</code> desaturation</td><td>on</td><td>&mdash;</td><td>yes</td></tr>\n<tr id=\"se-inverse\"><td><code>inverse</code> colour inversion</td><td>on</td><td>&mdash;</td><td>yes</td></tr>\n<tr id=\"se-sildenafil\"><td><code>sildenafil</code> blue tint</td><td>on</td><td>&mdash;</td><td>yes</td></tr>\n<tr id=\"se-mirror\"><td><code>mirror</code> flipped screen</td><td>on</td><td>&mdash;</td><td>yes</td></tr>\n<tr id=\"se-colorcor\"><td>your own <code>colorcor_r/g/b/alpha</code>, <code>colorcor_inverse</code>, <code>colorcor_blackwhite</code></td><td>&mdash;</td><td>&mdash;</td><td>yes, they share the same pass</td></tr>\n<tr id=\"se-others\"><td><code>blur</code>, <code>discomode</code>, <code>linemode</code>, <code>myfavtexture</code>, <code>nobackgrounds</code>, <code>predator</code>, <code>virtualboy</code>, <code>xray</code>, <code>goldeneye</code>, <code>tinnitus</code></td><td>&mdash;</td><td>&mdash;</td><td>no: these are separate renderers (<code>cl_dll/mutator_*.cpp</code>) and always draw</td></tr>\n</tbody></table>\n<pre>cl_screeneffects 0   // no mirror, inversion, desaturation or blue tint</pre>\n<div class=\"warn\"><code>discomode</code> flashes rapidly and is <em>not</em> covered by <code>cl_screeneffects</code>. Hosts\nwith photosensitive players can keep it out of chaos with <code>sv_chaosfilter \"itemsexplode;discomode;\"</code>.</div>\n<p>See also the <a href=\"#/p/client-cvars\">client cvars</a>.</p>\n",
+   "entries": [
+    {
+     "anchor": "icons",
+     "name": "Mutator icons",
+     "summary": "Left-side icon column with names and shrinking timer bars.",
+     "keywords": [
+      "icon",
+      "status icon"
+     ]
+    },
+    {
+     "anchor": "sounds",
+     "name": "Mutator sounds",
+     "summary": "Horse neigh on start, chicken on instants, fvox countdown.",
+     "keywords": [
+      "sound",
+      "horse",
+      "chicken"
+     ]
+    },
+    {
+     "anchor": "chaos-bar",
+     "name": "Chaos bar",
+     "summary": "Bar up the left screen edge until the next chaos pick.",
+     "keywords": [
+      "chaos bar",
+      "timer"
+     ]
+    },
+    {
+     "anchor": "cl-screeneffects",
+     "name": "cl_screeneffects",
+     "summary": "Client cvar: turns off colour-correction and mirror effects (default 1).",
+     "keywords": [
+      "screeneffects",
+      "screen effects"
+     ]
+    },
+    {
+     "anchor": "se-others",
+     "name": "Effects cl_screeneffects does not cover",
+     "summary": "Blur, disco, line mode, predator, virtualboy, xray and others always draw.",
+     "keywords": [
+      "discomode",
+      "blur"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-filters",
+   "title": "Mutator mode filters",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 130,
+   "summary": "Which game modes refuse which mutators (MutatorAllowed), why, and how names are matched.",
+   "keywords": [
+    "mode filters",
+    "filtered in this mode",
+    "MutatorAllowed",
+    "blocked mutators",
+    "allowed mutators",
+    "prop hunt",
+    "shidden",
+    "gungame",
+    "instagib",
+    "loot",
+    "snowball",
+    "busters",
+    "horde",
+    "single player",
+    "thirdperson",
+    "999",
+    "filter"
+   ],
+   "html": "\n<p>Some mutators break some game modes (a prop that cannot stand still, a Shidden dealter made visible, a GunGame\nplayer handed a free weapon), so each mode can refuse mutators. A refused mutator is never started: by command, by\n<code>sv_mutatorlist</code> or by vote it prints <code>Mutator \"x\" has been filtered in this mode.</code> in the server\nconsole, and chaos, the vote's RANDOM slot and bots never pick it. The <a href=\"#/p/mutator-list\">mutator list</a>\nshows, for every mutator, the modes that block it. Modes are described under <a href=\"#/p/game-modes\">game modes</a>.</p>\n\n<h3 id=\"table\">Who blocks what</h3>\n<p>Each mode's filter is checked first, then the multiplayer base filter.</p>\n<table class=\"cmds\"><thead><tr><th>Mode</th><th>Blocked mutators</th><th>Code</th></tr></thead><tbody>\n<tr id=\"f-sp\"><td><a href=\"#/p/single-player\">Single player</a> (<code>CHalfLifeRules</code>)</td><td><code>maxpack</code></td><td><code>dlls/singleplay_gamerules.cpp:518</code></td></tr>\n<tr id=\"f-base\"><td>Every multiplayer mode (<code>CHalfLifeMultiplay</code>, inherited by all)</td><td><code>slowmo</code>, <code>speedup</code>, <code>topsyturvy</code>, <code>explosiveai</code>; and <code>cantaim</code>, <code>fastanimation</code>, <code>rocketenemies</code>, <code>weakenemies</code> everywhere except <a href=\"#/p/mode-horde\">Horde</a></td><td><code>dlls/multiplay_gamerules.cpp:6640</code></td></tr>\n<tr id=\"f-snowball\"><td><a href=\"#/p/mode-snowball\">Snowball Fight</a> (no class of its own; base rules check the mode)</td><td><code>maxpack</code>, <code>berserker</code>, <code>plumber</code>, <code>cowboy</code>, <code>busters</code>, <code>firestarter</code>, <code>portal</code>, <code>randomweapon</code>, <code>rocketcrowbar</code>, <code>vested</code>, <code>firebullets</code></td><td><code>dlls/multiplay_gamerules.cpp:6655</code></td></tr>\n<tr id=\"f-busters\"><td><a href=\"#/p/mode-busters\">Busters</a></td><td><code>randomweapon</code>, <code>invisible</code>, <code>busters</code>, <code>thirdperson</code></td><td><code>dlls/busters_gamerules.cpp:847</code></td></tr>\n<tr id=\"f-chilldemic\"><td><a href=\"#/p/mode-chilldemic\">Chilldemic</a></td><td><code>999</code>, <code>thirdperson</code></td><td><code>dlls/chilldemic_gamerules.cpp:951</code></td></tr>\n<tr id=\"f-ctc\"><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a></td><td><code>999</code>, <code>chumxplode</code>, <code>noclip</code>, <code>dontshoot</code>, <code>thirdperson</code></td><td><code>dlls/ctc_gamerules.cpp:891</code></td></tr>\n<tr id=\"f-ctf\"><td><a href=\"#/p/mode-ctf\">Capture the Flag</a></td><td><code>thirdperson</code></td><td><code>dlls/ctf_gamerules.cpp:1143</code></td></tr>\n<tr id=\"f-gungame\"><td><a href=\"#/p/mode-gungame\">GunGame</a></td><td><code>barrels</code>, <code>berserker</code>, <code>dealter</code>, <code>dontshoot</code>, <code>instagib</code>, <code>plumber</code>, <code>cowboy</code>, <code>busters</code>, <code>firestarter</code>, <code>portal</code>, <code>railguns</code>, <code>ricochet</code>, <code>rocketbees</code>, <code>rocketcrowbar</code>, <code>vested</code>, <code>randomweapon</code></td><td><code>dlls/gungame_gamerules.cpp:794</code></td></tr>\n<tr id=\"f-instagib\"><td><a href=\"#/p/mode-instagib\">Instagib</a></td><td><code>999</code>, <code>berserker</code>, <code>instagib</code>, <code>maxpack</code>, <code>noreload</code>, <code>plumber</code>, <code>busters</code>, <code>cowboy</code>, <code>firestarter</code>, <code>portal</code>, <code>railguns</code>, <code>randomweapon</code>, <code>rocketcrowbar</code>, <code>slowbullets</code>, <code>vested</code></td><td><code>dlls/instagib_gamerules.cpp:218</code></td></tr>\n<tr id=\"f-kts\"><td><a href=\"#/p/mode-kts\">Kick the Snowball</a></td><td><code>thirdperson</code></td><td><code>dlls/kts_gamerules.cpp:2019</code></td></tr>\n<tr id=\"f-loot\"><td><a href=\"#/p/mode-loot\">Loot</a></td><td><code>999</code>, <code>chumxplode</code>, <code>noclip</code>, <code>randomweapon</code>, <code>dontshoot</code>, <code>maxpack</code>, <code>thirdperson</code></td><td><code>dlls/loot_gamerules.cpp:2441</code></td></tr>\n<tr id=\"f-prophunt\"><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td><td><code>autorun</code>, <code>pogo</code>, <code>santahat</code>, <code>piratehat</code>, <code>cowboy</code>, <code>marshmellow</code>, <code>jack</code>, <code>pumpkin</code>, <code>predator</code>, <code>sanic</code>, <code>toilet</code>, <code>vvvvvv</code>, <code>nobackgrounds</code>, <code>xray</code></td><td><code>dlls/prophunt_gamerules.cpp:1495</code></td></tr>\n<tr id=\"f-shidden\"><td><a href=\"#/p/mode-shidden\">Shidden</a></td><td><code>invisible</code>, <code>dealter</code>, <code>sanic</code>, <code>nobackgrounds</code>, <code>virtualboy</code>, <code>predator</code></td><td><code>dlls/shidden_gamerules.cpp:1001</code></td></tr>\n<tr id=\"f-none\"><td><a href=\"#/p/mode-ffa\">Free for All</a>, <a href=\"#/p/mode-teamplay\">Teamplay</a>, <a href=\"#/p/mode-arena\">Arena</a>, <a href=\"#/p/mode-lms\">Last Man Standing</a>, <a href=\"#/p/mode-coldskull\">Cold Skull</a>, <a href=\"#/p/mode-coldspot\">Cold Spot</a>, <a href=\"#/p/mode-horde\">Horde</a>, <a href=\"#/p/mode-jvs\">Jesus vs Santa</a></td><td>nothing beyond the multiplayer base</td><td>no override</td></tr>\n</tbody></table>\n\n<h3 id=\"why\">Why (from the code comments)</h3>\n<ul>\n<li><strong>Multiplayer base:</strong> <code>slowmo</code> and <code>speedup</code> change <code>sys_timescale</code> and\n<code>topsyturvy</code>/<code>explosiveai</code> are single-player toys; the four GoldenEye monster cheats only make\nsense where there are monsters (Horde, single player).</li>\n<li><strong>Snowball Fight, GunGame, Instagib, Loot, Busters:</strong> mutators that hand out weapons or change the\nloadout would break the mode's weapon rules.</li>\n<li><strong>Prop Hunt:</strong> props hide by standing still (no <code>autorun</code>, <code>pogo</code>), hats and models\nwould give props away, thermal vision and <code>xray</code> would reveal them.</li>\n<li><strong>Shidden:</strong> dealters are translucent, so anything that outlines or reveals them is out.</li>\n<li><strong>Chilldemic:</strong> skeletons would keep 999 health after <code>999</code> ends.</li>\n<li><strong>Third person</strong> is refused in Busters, Chilldemic, CTC, CTF, KTS and Loot.</li>\n</ul>\n\n<h3 id=\"substring\">Name matching</h3>\n<p>Filters compare names with a substring test (<code>strstr</code>), so a blocked name also blocks any longer mutator\nname that contains it. In v1.3 no blocked name is inside another mutator's name, so this has no effect today, but keep\nit in mind when adding mutators (<code>ice</code> sits inside <code>nelliaschoice</code>, <code>regen</code> inside\n<code>ammoregen</code>). The same kind of test is used by <a href=\"#/p/mutators/chaosfilter\">sv_chaosfilter</a>.</p>\n\n<h3 id=\"other-gates\">Other places modes restrict mutators</h3>\n<ul>\n<li>The vote panel never offers <code>slowmo</code>, <code>speedup</code>, <code>topsyturvy</code>,\n<code>explosiveai</code> and <code>itemsexplode</code>.</li>\n<li><code>sv_chaosfilter</code> (default <code>itemsexplode;</code>) keeps mutators out of chaos and RANDOM.</li>\n<li>Instant mutators have no filter list: each one checks the mode itself (see\n<a href=\"#/p/instant-mutators/mode-gates\">instant mutator gates</a>).</li>\n</ul>\n",
+   "entries": [
+    {
+     "anchor": "table",
+     "name": "Mutator filters per mode",
+     "summary": "Table of every MutatorAllowed override and the mutators it blocks.",
+     "keywords": [
+      "MutatorAllowed"
+     ]
+    },
+    {
+     "anchor": "f-busters",
+     "name": "Mutators blocked in Busters",
+     "summary": "Mutators the Busters mode refuses.",
+     "keywords": [
+      "busters"
+     ]
+    },
+    {
+     "anchor": "f-chilldemic",
+     "name": "Mutators blocked in Chilldemic",
+     "summary": "Mutators the Chilldemic mode refuses.",
+     "keywords": [
+      "chilldemic"
+     ]
+    },
+    {
+     "anchor": "f-ctc",
+     "name": "Mutators blocked in Capture the Chumtoad",
+     "summary": "Mutators the Capture the Chumtoad mode refuses.",
+     "keywords": [
+      "ctc"
+     ]
+    },
+    {
+     "anchor": "f-ctf",
+     "name": "Mutators blocked in Capture the Flag",
+     "summary": "Mutators the Capture the Flag mode refuses.",
+     "keywords": [
+      "ctf"
+     ]
+    },
+    {
+     "anchor": "f-gungame",
+     "name": "Mutators blocked in GunGame",
+     "summary": "Mutators the GunGame mode refuses.",
+     "keywords": [
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "f-instagib",
+     "name": "Mutators blocked in Instagib",
+     "summary": "Mutators the Instagib mode refuses.",
+     "keywords": [
+      "instagib"
+     ]
+    },
+    {
+     "anchor": "f-kts",
+     "name": "Mutators blocked in Kick the Snowball",
+     "summary": "Mutators the Kick the Snowball mode refuses.",
+     "keywords": [
+      "kts"
+     ]
+    },
+    {
+     "anchor": "f-loot",
+     "name": "Mutators blocked in Loot",
+     "summary": "Mutators the Loot mode refuses.",
+     "keywords": [
+      "loot"
+     ]
+    },
+    {
+     "anchor": "f-prophunt",
+     "name": "Mutators blocked in Prop Hunt",
+     "summary": "Mutators the Prop Hunt mode refuses.",
+     "keywords": [
+      "prophunt"
+     ]
+    },
+    {
+     "anchor": "f-shidden",
+     "name": "Mutators blocked in Shidden",
+     "summary": "Mutators the Shidden mode refuses.",
+     "keywords": [
+      "shidden"
+     ]
+    },
+    {
+     "anchor": "f-sp",
+     "name": "Mutators blocked in single player",
+     "summary": "Only maxpack.",
+     "keywords": [
+      "single player"
+     ]
+    },
+    {
+     "anchor": "f-base",
+     "name": "Mutators blocked in all multiplayer",
+     "summary": "slowmo, speedup, topsyturvy, explosiveai, and monster cheats outside Horde.",
+     "keywords": [
+      "multiplayer"
+     ]
+    },
+    {
+     "anchor": "f-snowball",
+     "name": "Mutators blocked in Snowball Fight",
+     "summary": "Weapon-giving mutators.",
+     "keywords": [
+      "snowball"
+     ]
+    },
+    {
+     "anchor": "substring",
+     "name": "Mutator name matching (strstr)",
+     "summary": "Blocked names also block longer names containing them.",
+     "keywords": [
+      "strstr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-internals",
+   "title": "Mutator internals and logging",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 140,
+   "summary": "For modders and admins: parallel mutator lists, server data, AddMut/Chaos messages, the startspot mirror, log lines and adding a mutator.",
+   "keywords": [
+    "mutator code",
+    "MUTATOR_",
+    "g_szMutators",
+    "sMutators",
+    "MAX_MUTATORS",
+    "MutatorEnabled",
+    "AddMut",
+    "gmsgAddMutator",
+    "gmsgChaos",
+    "startspot",
+    "gpGlobals->startspot",
+    "grave bot",
+    "log",
+    "logging",
+    "UTIL_LogPrintf",
+    "MutatorsThink",
+    "EnvMutators",
+    "SpawnMutators",
+    "GiveMutators",
+    "modding",
+    "new mutator",
+    "PutClientInServer: no info_player_start on level"
+   ],
+   "html": "\n<p>Notes for server admins who read logs and for modders who change the mutator code. Everything here is in\n<code>dlls/gamerules.cpp</code>, <code>dlls/gamerules.h</code>, <code>dlls/multiplay_gamerules.cpp</code>,\n<code>cl_dll/hud_msg.cpp</code>, <code>cl_dll/status_icons.cpp</code> and <code>common/const.h</code>.</p>\n\n<h3 id=\"lists\">The lists that must move together</h3>\n<p>A timed mutator exists in several parallel lists, all alphabetical, all renumbered when one is added\n(<code>.github/copilot-instructions.md</code>, item 6):</p>\n<ul>\n<li><code>MUTATOR_*</code> defines in <code>common/const.h</code> (1 = <code>MUTATOR_CHAOS</code> ... 134 =\n<code>MUTATOR_XRAY</code>), <code>MAX_MUTATORS</code> (<code>dlls/gamerules.h</code>, = <code>MUTATOR_XRAY</code>) and\n<code>MAX_MUTATORS_CL</code> (+1 for the client's RANDOM entry);</li>\n<li><code>g_szMutators[]</code> (server names, <code>dlls/gamerules.cpp:68</code>; index = ID &minus; 1);</li>\n<li><code>sMutators[]</code> (client names and vote-panel descriptions, <code>cl_dll/vgui_TeamFortressViewport.cpp</code>,\nending with RANDOM);</li>\n<li>outside the code: a <code>CI_MD_&lt;name&gt;</code> description in <code>titles.txt</code> (and the language\nfolders), a sprite alias named after the mutator in <code>sprites/hud.txt</code>, the Create Server list in\n<code>settings.scr</code>, <code>server_commands.txt</code>, and Grave Bot's own copy of <code>const.h</code>.</li>\n</ul>\n<p>Synthetic vote IDs follow the last real mutator: <code>MUTATOR_VOTE_RANDOM</code> = 135,\n<code>MUTATOR_VOTE_INSTANT</code> = 136, <code>MUTATOR_VOTE_CLEAR</code> = 137 in v1.3 (a compile-time check in\n<code>multiplay_gamerules.cpp</code> keeps RANDOM right after <code>MAX_MUTATORS</code>). Every new mutator also needs a\nlook at every <code>MutatorAllowed</code> override (see <a href=\"#/p/mut-filters\">mode filters</a>).</p>\n\n<h3 id=\"data\">Server data</h3>\n<p>Running mutators are a linked list of <code>mutators_t</code> (<code>mutatorId</code>, <code>timeToLive</code> as\nan absolute server time or <code>-1</code> for permanent, <code>next</code>) in <code>CGameRules::m_Mutators</code>.\n<code>CGameRules::MutatorEnabled(id)</code> is the test every feature uses. Mutator effects are applied in three places:\n<code>EnvMutators</code> (world: light style, gravity, jump height, step size, fog, rats), the big apply block at the end\nof <code>MutatorsThink</code> (players and cvars) and <code>SpawnMutators</code>/<code>GiveMutators</code> (each spawn,\nweapons handed out). Several mutators work by setting cvars and putting them back afterwards:\n<code>sv_infiniteammo 2</code>, <code>mp_randomweapon 2</code>, <code>sv_slowbullets 2</code>,\n<code>sys_timescale</code> 0.49/1.49, <code>sv_jumpheight 299</code>, <code>sv_gravity 199</code>,\n<code>sv_stepsize 192</code>, <code>mp_flashlight 2</code>. When the mutator ends they put the stock value back\n(<code>sv_gravity 800</code>, <code>sv_jumpheight 45</code>, <code>sv_stepsize 18</code>, <code>sys_timescale 1</code>,\n0 for the others) but only if the cvar still holds the mutator's value; a custom value the admin had set before the\nmutator started is not restored. <code>sv_infiniteammo 1</code> and <code>mp_randomweapon 1</code> set by the admin are\nleft alone.</p>\n\n<h3 id=\"messages\">Network messages</h3>\n<table class=\"cmds\"><thead><tr><th>Message</th><th>Default</th><th>Values</th><th>Meaning</th></tr></thead><tbody>\n<tr id=\"msg-addmut\"><td><code>AddMut</code> (variable size)</td><td>&mdash;</td><td>pairs of byte ID + short seconds</td><td>Start mutators on the client; seconds 0 = permanent. ID 254 = remove all (sent by <code>clear</code> and round pauses); ID 255 is skipped. On connect a player gets every running mutator with its remaining time in one message.</td></tr>\n<tr id=\"msg-chaos\"><td><code>Chaos</code> (1 byte)</td><td>&mdash;</td><td>seconds</td><td>Restart the chaos bar for that many seconds; 0 hides it.</td></tr>\n</tbody></table>\n<p>The client keeps its own list (<code>gHUD.m_Mutators</code>) and its own <code>MutatorEnabled()</code>\n(<code>cl_dll/hud.cpp</code>), which the visual effects, prediction code and HUD read. A few mutators need a client\naction at start and end: <code>thirdperson</code> switches the camera, <code>tinnitus</code> runs\n<code>tinnitus_start</code>/<code>tinnitus_stop</code>, <code>closeup</code> forces iron sights.</p>\n\n<h3 id=\"startspot\">The startspot mirror</h3>\n<p>Every tick the server writes the IDs of the running mutators into the engine global\n<code>gpGlobals-&gt;startspot</code> as text, for example <code>\"37;12;\"</code> (newest first), and only re-allocates\nthe string when it changes. Normally that global is the optional spot name of a <code>changelevel</code>; Cold Ice\nrepurposes it so that Grave Bot, which sits between the engine and <code>ice.dll</code>, can see which mutators are on.\nGrave Bot's source (a separate repository) reads it in <code>UTIL_MutatorEnabled</code> to react to\n<code>lightsout</code> (bots turn on their flashlight), <code>dontshoot</code> (bots mostly hold fire) and\n<code>topsyturvy</code>. Two side effects:</p>\n<ul>\n<li><strong>Spawn fallback.</strong> <code>EntSelectSpawnPoint</code> (<code>dlls/player.cpp</code>) ends with \"if\nstartspot is set, spawn at the entity with that targetname, otherwise at <code>info_player_start</code>\". This branch is\nreached in single player and on a multiplayer map that has no <code>info_player_deathmatch</code>. While any mutator\nruns, startspot holds the ID list, no entity has that name, and the player is put at the world origin with the error\n<em>PutClientInServer: no info_player_start on level</em>. In single player the end of <code>noclip</code>, which\nmoves you to a spawn point, goes through this code: you land on <code>info_player_start</code> if no other mutator is\nrunning, otherwise at the world origin. Mappers: always place <code>info_player_deathmatch</code> spawns.</li>\n<li><strong>Bot false positives.</strong> Grave Bot looks for <code>\"24;\"</code> with a plain substring search, which\nalso matches <code>\"124;\"</code>: while <code>turrets</code> (124) runs, bots behave as if <code>dontshoot</code> (24)\nwere on and fire only about one frame in five (Grave Bot's source: <code>dlls/util.cpp:740-746</code>,\n<code>dlls/bot_combat.cpp:5775</code>).</li>\n</ul>\n\n<h3 id=\"logging\">Log lines and console messages</h3>\n<p>Written to the server log (<code>log on</code>) with <code>UTIL_LogPrintf</code>:</p>\n<pre>Mutator \"fog\" enabled at 123.45 until 153.45\nMutator \"ice\" enabled at 130.00 until -1.00\nMutator \"fog\" disabled at 153.45\nMutator \"nelliaschoice\" selected danger key \"RELOAD\" at 200.10\nMutator \"nelliaschoice\" detonated \"Player\" with key \"RELOAD\" at 210.55\nMutator \"exploder\" detonated \"Player\" at 220.30\nInstant mutator \"6\" enabled at 240.00\nInstant mutator \"Remove func_*\" removed 12 \"func_door\" at 270.00\nInstant mutator \"kaboom\" blew up 31 \"func_breakable\" at 300.00\nInstant mutator \"insurrection\" spawned 4 \"monster_human_grunt\" at 330.00</pre>\n<p>Instant mutators are logged by <strong>index</strong>, so read them with the index table of the same version\n(<a href=\"#/p/instant-mutators/index\">instant index</a>). Server console only (not logged):</p>\n<pre>Mutator chaos enabled.\nMutator chaos disabled.\nMutator \"xyz\" is unknown and cannot be applied.\nMutator \"thirdperson\" has been filtered in this mode.\n[Mutators] No mutators available in pool\n[Mutators] sv_mutatorlist exceeded parser buffer and was truncated\n[Mutators] Pausing mutators for round intermission\n[Mutators] Restoring mutators after round intermission\n[Mutators] Restored mutator 'fog' with 12 seconds remaining\n[Mutators] Restored chaos timer with 8.00 seconds remaining\nInstant mutator \"99\" is unknown, use an index from 0 to 44.\nInstant mutator \"5\" (allguns) is single player only.</pre>\n\n<h3 id=\"adding\">Adding a timed mutator (checklist)</h3>\n<ol>\n<li>Insert <code>MUTATOR_NAME</code> in alphabetical place in <code>common/const.h</code> and renumber the rest; update\n<code>MAX_MUTATORS</code> if it is last.</li>\n<li>Insert the name in <code>g_szMutators[]</code> and <code>{ \"name\", \"description\" }</code> in <code>sMutators[]</code>\nat the same place.</li>\n<li>Implement it with <code>MutatorEnabled(MUTATOR_NAME)</code> checks (server) and <code>MutatorEnabled()</code> on the\nclient; undo cvar changes only if the cvar still holds your value.</li>\n<li>Review every <code>MutatorAllowed</code> override.</li>\n<li>Add a <code>sprites/hud.txt</code> icon alias, a <code>CI_MD_name</code> string in <code>titles.txt</code> (and\ntranslations), the <code>settings.scr</code> entry and the docs; update Grave Bot's <code>const.h</code> if bots react\nto it.</li>\n</ol>\n",
+   "entries": [
+    {
+     "anchor": "lists",
+     "name": "Mutator lists that must move together",
+     "summary": "const.h, g_szMutators, sMutators, MAX_MUTATORS and the files outside the code.",
+     "keywords": [
+      "const.h",
+      "g_szMutators"
+     ]
+    },
+    {
+     "anchor": "data",
+     "name": "Mutator server data",
+     "summary": "mutators_t list, MutatorEnabled and where effects are applied.",
+     "keywords": [
+      "mutators_t",
+      "MutatorEnabled"
+     ]
+    },
+    {
+     "anchor": "msg-addmut",
+     "name": "AddMut message",
+     "summary": "Byte ID + short seconds pairs; 254 clears all.",
+     "keywords": [
+      "gmsgAddMutator"
+     ]
+    },
+    {
+     "anchor": "msg-chaos",
+     "name": "Chaos message",
+     "summary": "Restarts the chaos bar.",
+     "keywords": [
+      "gmsgChaos"
+     ]
+    },
+    {
+     "anchor": "startspot",
+     "name": "startspot mirror of mutator IDs",
+     "summary": "Mutator IDs in gpGlobals->startspot for Grave Bot, and its side effects.",
+     "keywords": [
+      "startspot",
+      "grave bot",
+      "spawn"
+     ]
+    },
+    {
+     "anchor": "logging",
+     "name": "Mutator log lines and console messages",
+     "summary": "Every log line and console message of the mutator system.",
+     "keywords": [
+      "log",
+      "console"
+     ]
+    },
+    {
+     "anchor": "adding",
+     "name": "Adding a new timed mutator",
+     "summary": "Checklist for modders.",
+     "keywords": [
+      "new mutator",
+      "modding"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mutator-list",
+   "title": "Mutator list (all 134)",
+   "category": "Mutators",
+   "section": "How mutators work",
+   "order": 150,
+   "summary": "Every timed mutator of v1.3: index, name, one-line effect and the modes that block it.",
+   "keywords": [
+    "mutator list",
+    "all mutators",
+    "list of mutators",
+    "mutators table",
+    "index",
+    "mutator numbers",
+    "sv_addmutator",
+    "blocked",
+    "which mutators",
+    "mutator names",
+    "134 mutators",
+    "mutatorlist"
+   ],
+   "html": "\n<p>All 134 timed mutators of v1.3 in one table. Click a name to search for its full entry (what it really does, how long,\nsounds, bugs). \"Blocked in\" lists the game modes that refuse it (details on <a href=\"#/p/mut-filters\">mode filters</a>);\n\"&mdash;\" means it works everywhere. Start one with <code>sv_addmutator \"name\"</code> (see\n<a href=\"#/p/mutators\">how mutators work</a>).</p>\n<div class=\"note\">The v1.3 index is the number <code>sv_addmutator</code>, the vote and the log use in this version only;\nmutators are renumbered alphabetically in every release. Use names in configs.</div>\n<table class=\"cmds\"><thead><tr><th>v1.3 index</th><th>Mutator</th><th>Effect</th><th>Blocked in</th></tr></thead><tbody>\n<tr id=\"m-chaos\"><td>1</td><td><a data-search=\"chaos\"><code>chaos</code></a></td><td>Starts chaos mode: one random mutator is added every <code>sv_mutatortime</code> seconds while fewer than <code>sv_mutatorcount</code> are running. Has no icon of its own, only the chaos bar.</td><td>&mdash;</td></tr>\n<tr id=\"m-999\"><td>2</td><td><a data-search=\"999\"><code>999</code></a></td><td>Everyone gets 999 health, 999 maximum health and 999 armor.</td><td><a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-amidead\"><td>3</td><td><a data-search=\"amidead\"><code>amidead</code></a></td><td>Your view is tilted on its side.</td><td>&mdash;</td></tr>\n<tr id=\"m-ammoregen\"><td>4</td><td><a data-search=\"ammoregen\"><code>ammoregen</code></a></td><td>Living players slowly regenerate ammo for the weapon in their hands.</td><td>&mdash;</td></tr>\n<tr id=\"m-astronaut\"><td>5</td><td><a data-search=\"astronaut\"><code>astronaut</code></a></td><td>Low gravity (<code>sv_gravity 199</code>).</td><td>&mdash;</td></tr>\n<tr id=\"m-autoaim\"><td>6</td><td><a data-search=\"autoaim\"><code>autoaim</code></a></td><td>Extreme autoaim on every weapon.</td><td>&mdash;</td></tr>\n<tr id=\"m-autorun\"><td>7</td><td><a data-search=\"autorun\"><code>autorun</code></a></td><td>You never stop running forward; you can only steer and strafe (bots are not affected).</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-backwards\"><td>8</td><td><a data-search=\"backwards\"><code>backwards</code></a></td><td>Movement keys are reversed: forward walks back, left strafes right (bots are not affected).</td><td>&mdash;</td></tr>\n<tr id=\"m-barrels\"><td>9</td><td><a data-search=\"barrels\"><code>barrels</code></a></td><td>Everyone gets the gravity gun and explosive barrels spawn to throw around.</td><td><a href=\"#/p/mode-gungame\">GunGame</a></td></tr>\n<tr id=\"m-berserker\"><td>10</td><td><a data-search=\"berserker\"><code>berserker</code></a></td><td>Everyone gets a chainsaw: fists and chainsaws.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-bigfoot\"><td>11</td><td><a data-search=\"bigfoot\"><code>bigfoot</code></a></td><td>Huge step height (<code>sv_stepsize 192</code>): walk straight up ledges.</td><td>&mdash;</td></tr>\n<tr id=\"m-bighead\"><td>12</td><td><a data-search=\"bighead\"><code>bighead</code></a></td><td>Big heads, GoldenEye style.</td><td>&mdash;</td></tr>\n<tr id=\"m-blur\"><td>13</td><td><a data-search=\"blur\"><code>blur</code></a></td><td>Motion blur: everything smears as it moves (client-side visual).</td><td>&mdash;</td></tr>\n<tr id=\"m-busters\"><td>14</td><td><a data-search=\"busters\"><code>busters</code></a></td><td>Everyone gets the egon.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-cantaim\"><td>15</td><td><a data-search=\"cantaim\"><code>cantaim</code></a></td><td>GoldenEye cheat: enemy monsters cannot aim.</td><td>All multiplayer modes except <a href=\"#/p/mode-horde\">Horde</a> (allowed in single player)</td></tr>\n<tr id=\"m-chumxplode\"><td>16</td><td><a data-search=\"chumxplode\"><code>chumxplode</code></a></td><td>A killer chumtoad appears after explosions.</td><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-closeup\"><td>17</td><td><a data-search=\"closeup\"><code>closeup</code></a></td><td>Iron sights are locked on.</td><td>&mdash;</td></tr>\n<tr id=\"m-coolflesh\"><td>18</td><td><a data-search=\"coolflesh\"><code>coolflesh</code></a></td><td>Gibs stay longer; pick them up to eat them and heal.</td><td>&mdash;</td></tr>\n<tr id=\"m-cowboy\"><td>19</td><td><a data-search=\"cowboy\"><code>cowboy</code></a></td><td>Cowboy hats, and everyone gets the dual sawed-off shotguns.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-crate\"><td>20</td><td><a data-search=\"crate\"><code>crate</code></a></td><td>Everyone is a crate (boxwars).</td><td>&mdash;</td></tr>\n<tr id=\"m-credits\"><td>21</td><td><a data-search=\"credits\"><code>credits</code></a></td><td>The contributor credits roll on screen in a loop.</td><td>&mdash;</td></tr>\n<tr id=\"m-dealter\"><td>22</td><td><a data-search=\"dealter\"><code>dealter</code></a></td><td>Primary fire lets off a fart cloud instead of shooting.</td><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-discomode\"><td>23</td><td><a data-search=\"discomode\"><code>discomode</code></a></td><td>GoldenEye GameShark disco mode: every polygon flashes in shifting colours (client-side visual, rapid flashing).</td><td>&mdash;</td></tr>\n<tr id=\"m-dontshoot\"><td>24</td><td><a data-search=\"dontshoot\"><code>dontshoot</code></a></td><td>Firing an ammo weapon (or the zapgun or rocket crowbar) blows up in your face; everyone gets the finger gun.</td><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-drunk\"><td>25</td><td><a data-search=\"drunk\"><code>drunk</code></a></td><td>Your view keeps swaying and spinning.</td><td>&mdash;</td></tr>\n<tr id=\"m-ducked\"><td>26</td><td><a data-search=\"ducked\"><code>ducked</code></a></td><td>Everyone is stuck crouching.</td><td>&mdash;</td></tr>\n<tr id=\"m-expcrowbar\"><td>27</td><td><a data-search=\"expcrowbar\"><code>expcrowbar</code></a></td><td>Everyone gets a crowbar whose swings explode on contact.</td><td>&mdash;</td></tr>\n<tr id=\"m-exploder\"><td>28</td><td><a data-search=\"exploder\"><code>exploder</code></a></td><td>Every living player carries a random 4 to 45 second fuse; when it burns down there is a 35% chance they explode (140 damage).</td><td>&mdash;</td></tr>\n<tr id=\"m-explosiveai\"><td>29</td><td><a data-search=\"explosiveai\"><code>explosiveai</code></a></td><td>Monsters explode when they cannot find their next task. Not on the vote panel.</td><td>All multiplayer modes (single player only)</td></tr>\n<tr id=\"m-fadetoblack\"><td>30</td><td><a data-search=\"fadetoblack\"><code>fadetoblack</code></a></td><td>Your vision darkens as your health drops, and low-health attackers deal up to 3x damage.</td><td>&mdash;</td></tr>\n<tr id=\"m-fastanimation\"><td>31</td><td><a data-search=\"fastanimation\"><code>fastanimation</code></a></td><td>GoldenEye cheat: monsters move and attack at double speed.</td><td>All multiplayer modes except <a href=\"#/p/mode-horde\">Horde</a> (allowed in single player)</td></tr>\n<tr id=\"m-fastweapons\"><td>32</td><td><a data-search=\"fastweapons\"><code>fastweapons</code></a></td><td>All weapons fire faster.</td><td>&mdash;</td></tr>\n<tr id=\"m-firebullets\"><td>33</td><td><a data-search=\"firebullets\"><code>firebullets</code></a></td><td>Bullet tracers are hot and set things on fire.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a></td></tr>\n<tr id=\"m-firestarter\"><td>34</td><td><a data-search=\"firestarter\"><code>firestarter</code></a></td><td>Everyone gets a flamethrower.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-floorislava\"><td>35</td><td><a data-search=\"floorislava\"><code>floorislava</code></a></td><td>The ground scorches your boots.</td><td>&mdash;</td></tr>\n<tr id=\"m-fly\"><td>36</td><td><a data-search=\"fly\"><code>fly</code></a></td><td>Fly like noclip, but walls, floors and players still block you; no fall damage (bots are not affected).</td><td>&mdash;</td></tr>\n<tr id=\"m-fog\"><td>37</td><td><a data-search=\"fog\"><code>fog</code></a></td><td>Heavy grey fog rolls in.</td><td>&mdash;</td></tr>\n<tr id=\"m-fragswap\"><td>38</td><td><a data-search=\"fragswap\"><code>fragswap</code></a></td><td>On player-vs-player frags the attacker's and victim's frag totals swap.</td><td>&mdash;</td></tr>\n<tr id=\"m-godmode\"><td>39</td><td><a data-search=\"godmode\"><code>godmode</code></a></td><td>Everyone is invincible; everyone gets the vice.</td><td>&mdash;</td></tr>\n<tr id=\"m-goldeneye\"><td>40</td><td><a data-search=\"goldeneye\"><code>goldeneye</code></a></td><td>Health and armor numbers are replaced by GoldenEye curved bars that appear when you are hurt.</td><td>&mdash;</td></tr>\n<tr id=\"m-goldenguns\"><td>41</td><td><a data-search=\"goldenguns\"><code>goldenguns</code></a></td><td>One-shot frags; victims turn into golden statues.</td><td>&mdash;</td></tr>\n<tr id=\"m-grenades\"><td>42</td><td><a data-search=\"grenades\"><code>grenades</code></a></td><td>Attacking has a 1 in 11 chance of also throwing a grenade.</td><td>&mdash;</td></tr>\n<tr id=\"m-halflife\"><td>43</td><td><a data-search=\"halflife\"><code>halflife</code></a></td><td>Hides the Cold Ice HUD elements for a plain Half-Life look.</td><td>&mdash;</td></tr>\n<tr id=\"m-headshot\"><td>44</td><td><a data-search=\"headshot\"><code>headshot</code></a></td><td>Only a headshot finishing blow can kill a player; other lethal hits leave 1 health.</td><td>&mdash;</td></tr>\n<tr id=\"m-heavy\"><td>45</td><td><a data-search=\"heavy\"><code>heavy</code></a></td><td>Double gravity: low jumps, hard landings.</td><td>&mdash;</td></tr>\n<tr id=\"m-hitstun\"><td>46</td><td><a data-search=\"hitstun\"><code>hitstun</code></a></td><td>Anything that gets hurt cannot move or attack for a moment.</td><td>&mdash;</td></tr>\n<tr id=\"m-ice\"><td>47</td><td><a data-search=\"ice\"><code>ice</code></a></td><td>Every floor is slippery (player friction 0.3).</td><td>&mdash;</td></tr>\n<tr id=\"m-infiniteammo\"><td>48</td><td><a data-search=\"infiniteammo\"><code>infiniteammo</code></a></td><td>Infinite reserve ammo (sets <code>sv_infiniteammo 2</code> while it runs).</td><td>&mdash;</td></tr>\n<tr id=\"m-instagib\"><td>49</td><td><a data-search=\"instagib\"><code>instagib</code></a></td><td>Everyone gets the zapgun: one hit kills.</td><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-inverse\"><td>50</td><td><a data-search=\"inverse\"><code>inverse</code></a></td><td>Screen colours are inverted (screen effect).</td><td>&mdash;</td></tr>\n<tr id=\"m-invisible\"><td>51</td><td><a data-search=\"invisible\"><code>invisible</code></a></td><td>Everyone is partly invisible.</td><td><a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-itemsexplode\"><td>52</td><td><a data-search=\"itemsexplode\"><code>itemsexplode</code></a></td><td>Weapons and items lying on the map react to explosions. Not on the vote panel. Kept out of chaos by the default <code>sv_chaosfilter</code>.</td><td>&mdash;</td></tr>\n<tr id=\"m-jack\"><td>53</td><td><a data-search=\"jack\"><code>jack</code></a></td><td>Everyone wears the jack hat (<code>models/hats.mdl</code>).</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-jeepathon\"><td>54</td><td><a data-search=\"jeepathon\"><code>jeepathon</code></a></td><td>Everyone is a jeep.</td><td>&mdash;</td></tr>\n<tr id=\"m-jope\"><td>55</td><td><a data-search=\"jope\"><code>jope</code></a></td><td>Everyone is renamed \"Jope\" until it ends.</td><td>&mdash;</td></tr>\n<tr id=\"m-lightsout\"><td>56</td><td><a data-search=\"lightsout\"><code>lightsout</code></a></td><td>The lights go out; everyone's flashlight comes on with unlimited battery.</td><td>&mdash;</td></tr>\n<tr id=\"m-linemode\"><td>57</td><td><a data-search=\"linemode\"><code>linemode</code></a></td><td>GoldenEye line mode: white world, black edges (client-side visual).</td><td>&mdash;</td></tr>\n<tr id=\"m-loopback\"><td>58</td><td><a data-search=\"loopback\"><code>loopback</code></a></td><td>After a frag you teleport to where your victim was.</td><td>&mdash;</td></tr>\n<tr id=\"m-marshmellow\"><td>59</td><td><a data-search=\"marshmellow\"><code>marshmellow</code></a></td><td>Everyone wears the marshmallow hat.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-maxpack\"><td>60</td><td><a data-search=\"maxpack\"><code>maxpack</code></a></td><td>Killed players drop all their weapons and ammo.</td><td><a href=\"#/p/single-player\">Single player</a>, <a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-mcclane\"><td>61</td><td><a data-search=\"mcclane\"><code>mcclane</code></a></td><td>The weapon view model is flipped upside down.</td><td>&mdash;</td></tr>\n<tr id=\"m-megarun\"><td>62</td><td><a data-search=\"megarun\"><code>megarun</code></a></td><td>Run much faster than normal.</td><td>&mdash;</td></tr>\n<tr id=\"m-minime\"><td>63</td><td><a data-search=\"minime\"><code>minime</code></a></td><td>Players are half size.</td><td>&mdash;</td></tr>\n<tr id=\"m-mirror\"><td>64</td><td><a data-search=\"mirror\"><code>mirror</code></a></td><td>The screen is mirrored (screen effect).</td><td>&mdash;</td></tr>\n<tr id=\"m-myfavtexture\"><td>65</td><td><a data-search=\"myfavtexture\"><code>myfavtexture</code></a></td><td>Every wall and brush surface wears the same texture (client-side visual).</td><td>&mdash;</td></tr>\n<tr id=\"m-napkinstory\"><td>66</td><td><a data-search=\"napkinstory\"><code>napkinstory</code></a></td><td>Game sounds are replaced by the napkin story clip.</td><td>&mdash;</td></tr>\n<tr id=\"m-negativepi\"><td>67</td><td><a data-search=\"negativepi\"><code>negativepi</code></a></td><td>Pi is -1 in the movement code, with predictably odd results.</td><td>&mdash;</td></tr>\n<tr id=\"m-nelliaschoice\"><td>68</td><td><a data-search=\"nelliaschoice\"><code>nelliaschoice</code></a></td><td>One random non-movement key becomes the danger key: pressing it blows you up.</td><td>&mdash;</td></tr>\n<tr id=\"m-nobackgrounds\"><td>69</td><td><a data-search=\"nobackgrounds\"><code>nobackgrounds</code></a></td><td>GameShark no-background code: walls, floors and sky vanish over a flat blue backdrop (client-side visual).</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-noclip\"><td>70</td><td><a data-search=\"noclip\"><code>noclip</code></a></td><td>Everyone flies through walls; when it ends you are moved to a spawn point.</td><td><a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-noduck\"><td>71</td><td><a data-search=\"noduck\"><code>noduck</code></a></td><td>No one can crouch.</td><td>&mdash;</td></tr>\n<tr id=\"m-nohud\"><td>72</td><td><a data-search=\"nohud\"><code>nohud</code></a></td><td>Hides the whole HUD except the nohud icon.</td><td>&mdash;</td></tr>\n<tr id=\"m-nojump\"><td>73</td><td><a data-search=\"nojump\"><code>nojump</code></a></td><td>No one can jump; flips, wall climbs and the hurricane kick are off too.</td><td>&mdash;</td></tr>\n<tr id=\"m-nomouse\"><td>74</td><td><a data-search=\"nomouse\"><code>nomouse</code></a></td><td>Living players lose mouse movement and mouse buttons.</td><td>&mdash;</td></tr>\n<tr id=\"m-noradar\"><td>75</td><td><a data-search=\"noradar\"><code>noradar</code></a></td><td>Hides the radar, compass and world indicators.</td><td>&mdash;</td></tr>\n<tr id=\"m-noreload\"><td>76</td><td><a data-search=\"noreload\"><code>noreload</code></a></td><td>No one can reload.</td><td><a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-notify\"><td>77</td><td><a data-search=\"notify\"><code>notify</code></a></td><td>Annoying chat notification sounds interrupt you.</td><td>&mdash;</td></tr>\n<tr id=\"m-notthebees\"><td>78</td><td><a data-search=\"notthebees\"><code>notthebees</code></a></td><td>Hornets burst out of killed players and monsters.</td><td>&mdash;</td></tr>\n<tr id=\"m-oldtime\"><td>79</td><td><a data-search=\"oldtime\"><code>oldtime</code></a></td><td>The picture is desaturated (screen effect).</td><td>&mdash;</td></tr>\n<tr id=\"m-pacifist\"><td>80</td><td><a data-search=\"pacifist\"><code>pacifist</code></a></td><td>Player-vs-player frags give the victim +1 frag; the killer gains nothing.</td><td>&mdash;</td></tr>\n<tr id=\"m-paintball\"><td>81</td><td><a data-search=\"paintball\"><code>paintball</code></a></td><td>Weapons and explosions leave paint decals.</td><td>&mdash;</td></tr>\n<tr id=\"m-paper\"><td>82</td><td><a data-search=\"paper\"><code>paper</code></a></td><td>Players are flat.</td><td>&mdash;</td></tr>\n<tr id=\"m-pinball\"><td>83</td><td><a data-search=\"pinball\"><code>pinball</code></a></td><td>Running hard into a wall bounces you back.</td><td>&mdash;</td></tr>\n<tr id=\"m-piratehat\"><td>84</td><td><a data-search=\"piratehat\"><code>piratehat</code></a></td><td>Everyone wears a pirate hat.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-planted\"><td>85</td><td><a data-search=\"planted\"><code>planted</code></a></td><td>You cannot move or jump while holding a fire button.</td><td>&mdash;</td></tr>\n<tr id=\"m-plumber\"><td>86</td><td><a data-search=\"plumber\"><code>plumber</code></a></td><td>Everyone gets dual pipe wrenches.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-pogo\"><td>87</td><td><a data-search=\"pogo\"><code>pogo</code></a></td><td>Every landing jumps again.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-portal\"><td>88</td><td><a data-search=\"portal\"><code>portal</code></a></td><td>Everyone gets the portal gun.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-predator\"><td>89</td><td><a data-search=\"predator\"><code>predator</code></a></td><td>Predator thermal vision (client-side visual).</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-pumpkin\"><td>90</td><td><a data-search=\"pumpkin\"><code>pumpkin</code></a></td><td>Everyone wears a pumpkin head.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-pushy\"><td>91</td><td><a data-search=\"pushy\"><code>pushy</code></a></td><td>Every weapon attack pushes you backwards.</td><td>&mdash;</td></tr>\n<tr id=\"m-railguns\"><td>92</td><td><a data-search=\"railguns\"><code>railguns</code></a></td><td>Everyone gets dual railguns and full uranium.</td><td><a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-randomweapon\"><td>93</td><td><a data-search=\"randomweapon\"><code>randomweapon</code></a></td><td>Players spawn with a random weapon (sets <code>mp_randomweapon 2</code> while it runs).</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-rats\"><td>94</td><td><a data-search=\"rats\"><code>rats</code></a></td><td>Explosive rats spawn around the map.</td><td>&mdash;</td></tr>\n<tr id=\"m-regen\"><td>95</td><td><a data-search=\"regen\"><code>regen</code></a></td><td>Living players regenerate health, then armor.</td><td>&mdash;</td></tr>\n<tr id=\"m-revive\"><td>96</td><td><a data-search=\"revive\"><code>revive</code></a></td><td>The first lethal player-vs-player frag per spawn revives the victim on the spot.</td><td>&mdash;</td></tr>\n<tr id=\"m-ricochet\"><td>97</td><td><a data-search=\"ricochet\"><code>ricochet</code></a></td><td>Ricochet tribute: weapons are hidden and fire throws discs.</td><td><a href=\"#/p/mode-gungame\">GunGame</a></td></tr>\n<tr id=\"m-rocketbees\"><td>98</td><td><a data-search=\"rocketbees\"><code>rocketbees</code></a></td><td>Hornets explode; everyone gets the hornet gun.</td><td><a href=\"#/p/mode-gungame\">GunGame</a></td></tr>\n<tr id=\"m-rocketcrowbar\"><td>99</td><td><a data-search=\"rocketcrowbar\"><code>rocketcrowbar</code></a></td><td>Everyone gets the rocket crowbar, and rockets fly drunk.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-rocketenemies\"><td>100</td><td><a data-search=\"rocketenemies\"><code>rocketenemies</code></a></td><td>GoldenEye cheat: enemy monsters fire rockets.</td><td>All multiplayer modes except <a href=\"#/p/mode-horde\">Horde</a> (allowed in single player)</td></tr>\n<tr id=\"m-rocketjump\"><td>101</td><td><a data-search=\"rocketjump\"><code>rocketjump</code></a></td><td>Your own rockets launch you high with minimal self-damage.</td><td>&mdash;</td></tr>\n<tr id=\"m-rockets\"><td>102</td><td><a data-search=\"rockets\"><code>rockets</code></a></td><td>Attacking has a 1 in 11 chance of also firing a rocket.</td><td>&mdash;</td></tr>\n<tr id=\"m-sanic\"><td>103</td><td><a data-search=\"sanic\"><code>sanic</code></a></td><td>Players are drawn as Sanic sprites, and nobody gibs.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a>, <a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-santahat\"><td>104</td><td><a data-search=\"santahat\"><code>santahat</code></a></td><td>Everyone wears a Santa hat and says ho ho ho now and then.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-sildenafil\"><td>105</td><td><a data-search=\"sildenafil\"><code>sildenafil</code></a></td><td>The screen turns blue and weapons fire faster.</td><td>&mdash;</td></tr>\n<tr id=\"m-skyhook\"><td>106</td><td><a data-search=\"skyhook\"><code>skyhook</code></a></td><td>Touching a sky texture gibs you.</td><td>&mdash;</td></tr>\n<tr id=\"m-sleepy\"><td>107</td><td><a data-search=\"sleepy\"><code>sleepy</code></a></td><td>Your screen fades to black in pulses, like nodding off.</td><td>&mdash;</td></tr>\n<tr id=\"m-slide\"><td>108</td><td><a data-search=\"slide\"><code>slide</code></a></td><td>Everyone keeps doing Selaco slides.</td><td>&mdash;</td></tr>\n<tr id=\"m-slowbullets\"><td>109</td><td><a data-search=\"slowbullets\"><code>slowbullets</code></a></td><td>Bullets travel slowly to their target (sets <code>sv_slowbullets 2</code>).</td><td><a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-slowmo\"><td>110</td><td><a data-search=\"slowmo\"><code>slowmo</code></a></td><td>Everything runs at half speed (<code>sys_timescale 0.49</code>). Not on the vote panel.</td><td>All multiplayer modes (single player only)</td></tr>\n<tr id=\"m-slowweapons\"><td>111</td><td><a data-search=\"slowweapons\"><code>slowweapons</code></a></td><td>All weapons fire slower.</td><td>&mdash;</td></tr>\n<tr id=\"m-snarkbar\"><td>112</td><td><a data-search=\"snarkbar\"><code>snarkbar</code></a></td><td>Everyone gets a crowbar; a thrown crowbar that hits something releases five snarks.</td><td>&mdash;</td></tr>\n<tr id=\"m-snowballs\"><td>113</td><td><a data-search=\"snowballs\"><code>snowballs</code></a></td><td>Attacking has a 1 in 11 chance of also throwing a snowball.</td><td>&mdash;</td></tr>\n<tr id=\"m-speedup\"><td>114</td><td><a data-search=\"speedup\"><code>speedup</code></a></td><td>Everything runs at about 1.5x speed (<code>sys_timescale 1.49</code>). Not on the vote panel.</td><td>All multiplayer modes (single player only)</td></tr>\n<tr id=\"m-stahp\"><td>115</td><td><a data-search=\"stahp\"><code>stahp</code></a></td><td>Game sounds are replaced by a scientist yelling \"stahp!\".</td><td>&mdash;</td></tr>\n<tr id=\"m-stomponhead\"><td>116</td><td><a data-search=\"stomponhead\"><code>stomponhead</code></a></td><td>Landing on someone's head gibs them; player gravity drops to 0.7.</td><td>&mdash;</td></tr>\n<tr id=\"m-superjump\"><td>117</td><td><a data-search=\"superjump\"><code>superjump</code></a></td><td>Jump far higher (<code>sv_jumpheight 299</code>) with no fall damage.</td><td>&mdash;</td></tr>\n<tr id=\"m-thirdperson\"><td>118</td><td><a data-search=\"thirdperson\"><code>thirdperson</code></a></td><td>Third-person camera for everyone.</td><td><a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a>, <a href=\"#/p/mode-ctf\">Capture the Flag</a>, <a href=\"#/p/mode-kts\">Kick the Snowball</a>, <a href=\"#/p/mode-loot\">Loot</a></td></tr>\n<tr id=\"m-three\"><td>119</td><td><a data-search=\"three\"><code>three</code></a></td><td>Queues three random mutators at once (normal duration); has no icon of its own.</td><td>&mdash;</td></tr>\n<tr id=\"m-tinnitus\"><td>120</td><td><a data-search=\"tinnitus\"><code>tinnitus</code></a></td><td>Sound effects get quieter and a ringing starts.</td><td>&mdash;</td></tr>\n<tr id=\"m-toilet\"><td>121</td><td><a data-search=\"toilet\"><code>toilet</code></a></td><td>Players turn into toilets or cameras.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-topsyturvy\"><td>122</td><td><a data-search=\"topsyturvy\"><code>topsyturvy</code></a></td><td>Everything is turned upside down. Not on the vote panel. No HUD icon in v1.3.</td><td>All multiplayer modes (single player only)</td></tr>\n<tr id=\"m-triplebang\"><td>123</td><td><a data-search=\"triplebang\"><code>triplebang</code></a></td><td>Every trigger pull fires three shots.</td><td>&mdash;</td></tr>\n<tr id=\"m-turrets\"><td>124</td><td><a data-search=\"turrets\"><code>turrets</code></a></td><td>Sentry guns appear around the map and shoot everyone.</td><td>&mdash;</td></tr>\n<tr id=\"m-upsidedown\"><td>125</td><td><a data-search=\"upsidedown\"><code>upsidedown</code></a></td><td>Your view is flipped upside down.</td><td>&mdash;</td></tr>\n<tr id=\"m-vampire\"><td>126</td><td><a data-search=\"vampire\"><code>vampire</code></a></td><td>Damage you deal drains health into you.</td><td>&mdash;</td></tr>\n<tr id=\"m-vested\"><td>127</td><td><a data-search=\"vested\"><code>vested</code></a></td><td>Everyone gets the explosive vest.</td><td><a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-gungame\">GunGame</a>, <a href=\"#/p/mode-instagib\">Instagib</a></td></tr>\n<tr id=\"m-victor\"><td>128</td><td><a data-search=\"victor\"><code>victor</code></a></td><td>A fragged player's weaponbox glides only to the fragger, for up to 10 seconds.</td><td>&mdash;</td></tr>\n<tr id=\"m-virtualboy\"><td>129</td><td><a data-search=\"virtualboy\"><code>virtualboy</code></a></td><td>Virtual Boy display: red and black LED image with red wireframe edges (client-side visual).</td><td><a href=\"#/p/mode-shidden\">Shidden</a></td></tr>\n<tr id=\"m-volatile\"><td>130</td><td><a data-search=\"volatile\"><code>volatile</code></a></td><td>Fragged players blow up.</td><td>&mdash;</td></tr>\n<tr id=\"m-vvvvvv\"><td>131</td><td><a data-search=\"vvvvvv\"><code>vvvvvv</code></a></td><td>Jumping flips your gravity: walk on the ceiling.</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n<tr id=\"m-waterhurt\"><td>132</td><td><a data-search=\"waterhurt\"><code>waterhurt</code></a></td><td>Touching water gibs you.</td><td>&mdash;</td></tr>\n<tr id=\"m-weakenemies\"><td>133</td><td><a data-search=\"weakenemies\"><code>weakenemies</code></a></td><td>Enemy monsters, turrets and gunships die from any single hit.</td><td>All multiplayer modes except <a href=\"#/p/mode-horde\">Horde</a> (allowed in single player)</td></tr>\n<tr id=\"m-xray\"><td>134</td><td><a data-search=\"xray\"><code>xray</code></a></td><td>GameShark x-ray: nearby walls, floors and ceilings turn see-through (client-side visual).</td><td><a href=\"#/p/mode-prophunt\">Prop Hunt</a></td></tr>\n</tbody></table>\n<p>Not in this table: the <code>sv_addmutator</code> keywords <code>unchaos</code> and <code>clear</code> (see\n<a href=\"#/p/mutators/addmutator\">sv_addmutator</a>) and the vote buttons RANDOM, INSTANT and CLEAR (see\n<a href=\"#/p/mut-vote\">mutator vote</a>). <code>longjump</code> was a timed mutator until v1.1 and is an\n<a href=\"#/p/mut-instant-items/longjump\">instant mutator</a> since v1.2.</p>\n",
+   "entries": [
+    {
+     "anchor": "m-chaos",
+     "name": "chaos (mutator list)",
+     "summary": "v1.3 index 1; blocked in: no mode.",
+     "keywords": [
+      "chaos",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-999",
+     "name": "999 (mutator list)",
+     "summary": "v1.3 index 2; blocked in: Chilldemic, Capture the Chumtoad, Instagib, Loot.",
+     "keywords": [
+      "999",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-amidead",
+     "name": "amidead (mutator list)",
+     "summary": "v1.3 index 3; blocked in: no mode.",
+     "keywords": [
+      "amidead",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-ammoregen",
+     "name": "ammoregen (mutator list)",
+     "summary": "v1.3 index 4; blocked in: no mode.",
+     "keywords": [
+      "ammoregen",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-astronaut",
+     "name": "astronaut (mutator list)",
+     "summary": "v1.3 index 5; blocked in: no mode.",
+     "keywords": [
+      "astronaut",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-autoaim",
+     "name": "autoaim (mutator list)",
+     "summary": "v1.3 index 6; blocked in: no mode.",
+     "keywords": [
+      "autoaim",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-autorun",
+     "name": "autorun (mutator list)",
+     "summary": "v1.3 index 7; blocked in: Prop Hunt.",
+     "keywords": [
+      "autorun",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-backwards",
+     "name": "backwards (mutator list)",
+     "summary": "v1.3 index 8; blocked in: no mode.",
+     "keywords": [
+      "backwards",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-barrels",
+     "name": "barrels (mutator list)",
+     "summary": "v1.3 index 9; blocked in: GunGame.",
+     "keywords": [
+      "barrels",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-berserker",
+     "name": "berserker (mutator list)",
+     "summary": "v1.3 index 10; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "berserker",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-bigfoot",
+     "name": "bigfoot (mutator list)",
+     "summary": "v1.3 index 11; blocked in: no mode.",
+     "keywords": [
+      "bigfoot",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-bighead",
+     "name": "bighead (mutator list)",
+     "summary": "v1.3 index 12; blocked in: no mode.",
+     "keywords": [
+      "bighead",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-blur",
+     "name": "blur (mutator list)",
+     "summary": "v1.3 index 13; blocked in: no mode.",
+     "keywords": [
+      "blur",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-busters",
+     "name": "busters (mutator list)",
+     "summary": "v1.3 index 14; blocked in: Snowball Fight, Busters, GunGame, Instagib.",
+     "keywords": [
+      "busters",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-cantaim",
+     "name": "cantaim (mutator list)",
+     "summary": "v1.3 index 15; blocked in: All multiplayer modes except Horde (allowed in single player).",
+     "keywords": [
+      "cantaim",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-chumxplode",
+     "name": "chumxplode (mutator list)",
+     "summary": "v1.3 index 16; blocked in: Capture the Chumtoad, Loot.",
+     "keywords": [
+      "chumxplode",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-closeup",
+     "name": "closeup (mutator list)",
+     "summary": "v1.3 index 17; blocked in: no mode.",
+     "keywords": [
+      "closeup",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-coolflesh",
+     "name": "coolflesh (mutator list)",
+     "summary": "v1.3 index 18; blocked in: no mode.",
+     "keywords": [
+      "coolflesh",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-cowboy",
+     "name": "cowboy (mutator list)",
+     "summary": "v1.3 index 19; blocked in: Snowball Fight, GunGame, Instagib, Prop Hunt.",
+     "keywords": [
+      "cowboy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-crate",
+     "name": "crate (mutator list)",
+     "summary": "v1.3 index 20; blocked in: no mode.",
+     "keywords": [
+      "crate",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-credits",
+     "name": "credits (mutator list)",
+     "summary": "v1.3 index 21; blocked in: no mode.",
+     "keywords": [
+      "credits",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-dealter",
+     "name": "dealter (mutator list)",
+     "summary": "v1.3 index 22; blocked in: GunGame, Shidden.",
+     "keywords": [
+      "dealter",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-discomode",
+     "name": "discomode (mutator list)",
+     "summary": "v1.3 index 23; blocked in: no mode.",
+     "keywords": [
+      "discomode",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-dontshoot",
+     "name": "dontshoot (mutator list)",
+     "summary": "v1.3 index 24; blocked in: Capture the Chumtoad, GunGame, Loot.",
+     "keywords": [
+      "dontshoot",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-drunk",
+     "name": "drunk (mutator list)",
+     "summary": "v1.3 index 25; blocked in: no mode.",
+     "keywords": [
+      "drunk",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-ducked",
+     "name": "ducked (mutator list)",
+     "summary": "v1.3 index 26; blocked in: no mode.",
+     "keywords": [
+      "ducked",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-expcrowbar",
+     "name": "expcrowbar (mutator list)",
+     "summary": "v1.3 index 27; blocked in: no mode.",
+     "keywords": [
+      "expcrowbar",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-exploder",
+     "name": "exploder (mutator list)",
+     "summary": "v1.3 index 28; blocked in: no mode.",
+     "keywords": [
+      "exploder",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-explosiveai",
+     "name": "explosiveai (mutator list)",
+     "summary": "v1.3 index 29; blocked in: All multiplayer modes (single player only).",
+     "keywords": [
+      "explosiveai",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fadetoblack",
+     "name": "fadetoblack (mutator list)",
+     "summary": "v1.3 index 30; blocked in: no mode.",
+     "keywords": [
+      "fadetoblack",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fastanimation",
+     "name": "fastanimation (mutator list)",
+     "summary": "v1.3 index 31; blocked in: All multiplayer modes except Horde (allowed in single player).",
+     "keywords": [
+      "fastanimation",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fastweapons",
+     "name": "fastweapons (mutator list)",
+     "summary": "v1.3 index 32; blocked in: no mode.",
+     "keywords": [
+      "fastweapons",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-firebullets",
+     "name": "firebullets (mutator list)",
+     "summary": "v1.3 index 33; blocked in: Snowball Fight.",
+     "keywords": [
+      "firebullets",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-firestarter",
+     "name": "firestarter (mutator list)",
+     "summary": "v1.3 index 34; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "firestarter",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-floorislava",
+     "name": "floorislava (mutator list)",
+     "summary": "v1.3 index 35; blocked in: no mode.",
+     "keywords": [
+      "floorislava",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fly",
+     "name": "fly (mutator list)",
+     "summary": "v1.3 index 36; blocked in: no mode.",
+     "keywords": [
+      "fly",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fog",
+     "name": "fog (mutator list)",
+     "summary": "v1.3 index 37; blocked in: no mode.",
+     "keywords": [
+      "fog",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-fragswap",
+     "name": "fragswap (mutator list)",
+     "summary": "v1.3 index 38; blocked in: no mode.",
+     "keywords": [
+      "fragswap",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-godmode",
+     "name": "godmode (mutator list)",
+     "summary": "v1.3 index 39; blocked in: no mode.",
+     "keywords": [
+      "godmode",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-goldeneye",
+     "name": "goldeneye (mutator list)",
+     "summary": "v1.3 index 40; blocked in: no mode.",
+     "keywords": [
+      "goldeneye",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-goldenguns",
+     "name": "goldenguns (mutator list)",
+     "summary": "v1.3 index 41; blocked in: no mode.",
+     "keywords": [
+      "goldenguns",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-grenades",
+     "name": "grenades (mutator list)",
+     "summary": "v1.3 index 42; blocked in: no mode.",
+     "keywords": [
+      "grenades",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-halflife",
+     "name": "halflife (mutator list)",
+     "summary": "v1.3 index 43; blocked in: no mode.",
+     "keywords": [
+      "halflife",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-headshot",
+     "name": "headshot (mutator list)",
+     "summary": "v1.3 index 44; blocked in: no mode.",
+     "keywords": [
+      "headshot",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-heavy",
+     "name": "heavy (mutator list)",
+     "summary": "v1.3 index 45; blocked in: no mode.",
+     "keywords": [
+      "heavy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-hitstun",
+     "name": "hitstun (mutator list)",
+     "summary": "v1.3 index 46; blocked in: no mode.",
+     "keywords": [
+      "hitstun",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-ice",
+     "name": "ice (mutator list)",
+     "summary": "v1.3 index 47; blocked in: no mode.",
+     "keywords": [
+      "ice",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-infiniteammo",
+     "name": "infiniteammo (mutator list)",
+     "summary": "v1.3 index 48; blocked in: no mode.",
+     "keywords": [
+      "infiniteammo",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-instagib",
+     "name": "instagib (mutator list)",
+     "summary": "v1.3 index 49; blocked in: GunGame, Instagib.",
+     "keywords": [
+      "instagib",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-inverse",
+     "name": "inverse (mutator list)",
+     "summary": "v1.3 index 50; blocked in: no mode.",
+     "keywords": [
+      "inverse",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-invisible",
+     "name": "invisible (mutator list)",
+     "summary": "v1.3 index 51; blocked in: Busters, Shidden.",
+     "keywords": [
+      "invisible",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-itemsexplode",
+     "name": "itemsexplode (mutator list)",
+     "summary": "v1.3 index 52; blocked in: no mode.",
+     "keywords": [
+      "itemsexplode",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-jack",
+     "name": "jack (mutator list)",
+     "summary": "v1.3 index 53; blocked in: Prop Hunt.",
+     "keywords": [
+      "jack",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-jeepathon",
+     "name": "jeepathon (mutator list)",
+     "summary": "v1.3 index 54; blocked in: no mode.",
+     "keywords": [
+      "jeepathon",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-jope",
+     "name": "jope (mutator list)",
+     "summary": "v1.3 index 55; blocked in: no mode.",
+     "keywords": [
+      "jope",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-lightsout",
+     "name": "lightsout (mutator list)",
+     "summary": "v1.3 index 56; blocked in: no mode.",
+     "keywords": [
+      "lightsout",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-linemode",
+     "name": "linemode (mutator list)",
+     "summary": "v1.3 index 57; blocked in: no mode.",
+     "keywords": [
+      "linemode",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-loopback",
+     "name": "loopback (mutator list)",
+     "summary": "v1.3 index 58; blocked in: no mode.",
+     "keywords": [
+      "loopback",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-marshmellow",
+     "name": "marshmellow (mutator list)",
+     "summary": "v1.3 index 59; blocked in: Prop Hunt.",
+     "keywords": [
+      "marshmellow",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-maxpack",
+     "name": "maxpack (mutator list)",
+     "summary": "v1.3 index 60; blocked in: Single player, Snowball Fight, Instagib, Loot.",
+     "keywords": [
+      "maxpack",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-mcclane",
+     "name": "mcclane (mutator list)",
+     "summary": "v1.3 index 61; blocked in: no mode.",
+     "keywords": [
+      "mcclane",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-megarun",
+     "name": "megarun (mutator list)",
+     "summary": "v1.3 index 62; blocked in: no mode.",
+     "keywords": [
+      "megarun",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-minime",
+     "name": "minime (mutator list)",
+     "summary": "v1.3 index 63; blocked in: no mode.",
+     "keywords": [
+      "minime",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-mirror",
+     "name": "mirror (mutator list)",
+     "summary": "v1.3 index 64; blocked in: no mode.",
+     "keywords": [
+      "mirror",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-myfavtexture",
+     "name": "myfavtexture (mutator list)",
+     "summary": "v1.3 index 65; blocked in: no mode.",
+     "keywords": [
+      "myfavtexture",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-napkinstory",
+     "name": "napkinstory (mutator list)",
+     "summary": "v1.3 index 66; blocked in: no mode.",
+     "keywords": [
+      "napkinstory",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-negativepi",
+     "name": "negativepi (mutator list)",
+     "summary": "v1.3 index 67; blocked in: no mode.",
+     "keywords": [
+      "negativepi",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-nelliaschoice",
+     "name": "nelliaschoice (mutator list)",
+     "summary": "v1.3 index 68; blocked in: no mode.",
+     "keywords": [
+      "nelliaschoice",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-nobackgrounds",
+     "name": "nobackgrounds (mutator list)",
+     "summary": "v1.3 index 69; blocked in: Prop Hunt, Shidden.",
+     "keywords": [
+      "nobackgrounds",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-noclip",
+     "name": "noclip (mutator list)",
+     "summary": "v1.3 index 70; blocked in: Capture the Chumtoad, Loot.",
+     "keywords": [
+      "noclip",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-noduck",
+     "name": "noduck (mutator list)",
+     "summary": "v1.3 index 71; blocked in: no mode.",
+     "keywords": [
+      "noduck",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-nohud",
+     "name": "nohud (mutator list)",
+     "summary": "v1.3 index 72; blocked in: no mode.",
+     "keywords": [
+      "nohud",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-nojump",
+     "name": "nojump (mutator list)",
+     "summary": "v1.3 index 73; blocked in: no mode.",
+     "keywords": [
+      "nojump",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-nomouse",
+     "name": "nomouse (mutator list)",
+     "summary": "v1.3 index 74; blocked in: no mode.",
+     "keywords": [
+      "nomouse",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-noradar",
+     "name": "noradar (mutator list)",
+     "summary": "v1.3 index 75; blocked in: no mode.",
+     "keywords": [
+      "noradar",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-noreload",
+     "name": "noreload (mutator list)",
+     "summary": "v1.3 index 76; blocked in: Instagib.",
+     "keywords": [
+      "noreload",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-notify",
+     "name": "notify (mutator list)",
+     "summary": "v1.3 index 77; blocked in: no mode.",
+     "keywords": [
+      "notify",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-notthebees",
+     "name": "notthebees (mutator list)",
+     "summary": "v1.3 index 78; blocked in: no mode.",
+     "keywords": [
+      "notthebees",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-oldtime",
+     "name": "oldtime (mutator list)",
+     "summary": "v1.3 index 79; blocked in: no mode.",
+     "keywords": [
+      "oldtime",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-pacifist",
+     "name": "pacifist (mutator list)",
+     "summary": "v1.3 index 80; blocked in: no mode.",
+     "keywords": [
+      "pacifist",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-paintball",
+     "name": "paintball (mutator list)",
+     "summary": "v1.3 index 81; blocked in: no mode.",
+     "keywords": [
+      "paintball",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-paper",
+     "name": "paper (mutator list)",
+     "summary": "v1.3 index 82; blocked in: no mode.",
+     "keywords": [
+      "paper",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-pinball",
+     "name": "pinball (mutator list)",
+     "summary": "v1.3 index 83; blocked in: no mode.",
+     "keywords": [
+      "pinball",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-piratehat",
+     "name": "piratehat (mutator list)",
+     "summary": "v1.3 index 84; blocked in: Prop Hunt.",
+     "keywords": [
+      "piratehat",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-planted",
+     "name": "planted (mutator list)",
+     "summary": "v1.3 index 85; blocked in: no mode.",
+     "keywords": [
+      "planted",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-plumber",
+     "name": "plumber (mutator list)",
+     "summary": "v1.3 index 86; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "plumber",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-pogo",
+     "name": "pogo (mutator list)",
+     "summary": "v1.3 index 87; blocked in: Prop Hunt.",
+     "keywords": [
+      "pogo",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-portal",
+     "name": "portal (mutator list)",
+     "summary": "v1.3 index 88; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "portal",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-predator",
+     "name": "predator (mutator list)",
+     "summary": "v1.3 index 89; blocked in: Prop Hunt, Shidden.",
+     "keywords": [
+      "predator",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-pumpkin",
+     "name": "pumpkin (mutator list)",
+     "summary": "v1.3 index 90; blocked in: Prop Hunt.",
+     "keywords": [
+      "pumpkin",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-pushy",
+     "name": "pushy (mutator list)",
+     "summary": "v1.3 index 91; blocked in: no mode.",
+     "keywords": [
+      "pushy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-railguns",
+     "name": "railguns (mutator list)",
+     "summary": "v1.3 index 92; blocked in: GunGame, Instagib.",
+     "keywords": [
+      "railguns",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-randomweapon",
+     "name": "randomweapon (mutator list)",
+     "summary": "v1.3 index 93; blocked in: Snowball Fight, Busters, GunGame, Instagib, Loot.",
+     "keywords": [
+      "randomweapon",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rats",
+     "name": "rats (mutator list)",
+     "summary": "v1.3 index 94; blocked in: no mode.",
+     "keywords": [
+      "rats",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-regen",
+     "name": "regen (mutator list)",
+     "summary": "v1.3 index 95; blocked in: no mode.",
+     "keywords": [
+      "regen",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-revive",
+     "name": "revive (mutator list)",
+     "summary": "v1.3 index 96; blocked in: no mode.",
+     "keywords": [
+      "revive",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-ricochet",
+     "name": "ricochet (mutator list)",
+     "summary": "v1.3 index 97; blocked in: GunGame.",
+     "keywords": [
+      "ricochet",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rocketbees",
+     "name": "rocketbees (mutator list)",
+     "summary": "v1.3 index 98; blocked in: GunGame.",
+     "keywords": [
+      "rocketbees",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rocketcrowbar",
+     "name": "rocketcrowbar (mutator list)",
+     "summary": "v1.3 index 99; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "rocketcrowbar",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rocketenemies",
+     "name": "rocketenemies (mutator list)",
+     "summary": "v1.3 index 100; blocked in: All multiplayer modes except Horde (allowed in single player).",
+     "keywords": [
+      "rocketenemies",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rocketjump",
+     "name": "rocketjump (mutator list)",
+     "summary": "v1.3 index 101; blocked in: no mode.",
+     "keywords": [
+      "rocketjump",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-rockets",
+     "name": "rockets (mutator list)",
+     "summary": "v1.3 index 102; blocked in: no mode.",
+     "keywords": [
+      "rockets",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-sanic",
+     "name": "sanic (mutator list)",
+     "summary": "v1.3 index 103; blocked in: Prop Hunt, Shidden.",
+     "keywords": [
+      "sanic",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-santahat",
+     "name": "santahat (mutator list)",
+     "summary": "v1.3 index 104; blocked in: Prop Hunt.",
+     "keywords": [
+      "santahat",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-sildenafil",
+     "name": "sildenafil (mutator list)",
+     "summary": "v1.3 index 105; blocked in: no mode.",
+     "keywords": [
+      "sildenafil",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-skyhook",
+     "name": "skyhook (mutator list)",
+     "summary": "v1.3 index 106; blocked in: no mode.",
+     "keywords": [
+      "skyhook",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-sleepy",
+     "name": "sleepy (mutator list)",
+     "summary": "v1.3 index 107; blocked in: no mode.",
+     "keywords": [
+      "sleepy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-slide",
+     "name": "slide (mutator list)",
+     "summary": "v1.3 index 108; blocked in: no mode.",
+     "keywords": [
+      "slide",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-slowbullets",
+     "name": "slowbullets (mutator list)",
+     "summary": "v1.3 index 109; blocked in: Instagib.",
+     "keywords": [
+      "slowbullets",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-slowmo",
+     "name": "slowmo (mutator list)",
+     "summary": "v1.3 index 110; blocked in: All multiplayer modes (single player only).",
+     "keywords": [
+      "slowmo",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-slowweapons",
+     "name": "slowweapons (mutator list)",
+     "summary": "v1.3 index 111; blocked in: no mode.",
+     "keywords": [
+      "slowweapons",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-snarkbar",
+     "name": "snarkbar (mutator list)",
+     "summary": "v1.3 index 112; blocked in: no mode.",
+     "keywords": [
+      "snarkbar",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-snowballs",
+     "name": "snowballs (mutator list)",
+     "summary": "v1.3 index 113; blocked in: no mode.",
+     "keywords": [
+      "snowballs",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-speedup",
+     "name": "speedup (mutator list)",
+     "summary": "v1.3 index 114; blocked in: All multiplayer modes (single player only).",
+     "keywords": [
+      "speedup",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-stahp",
+     "name": "stahp (mutator list)",
+     "summary": "v1.3 index 115; blocked in: no mode.",
+     "keywords": [
+      "stahp",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-stomponhead",
+     "name": "stomponhead (mutator list)",
+     "summary": "v1.3 index 116; blocked in: no mode.",
+     "keywords": [
+      "stomponhead",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-superjump",
+     "name": "superjump (mutator list)",
+     "summary": "v1.3 index 117; blocked in: no mode.",
+     "keywords": [
+      "superjump",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-thirdperson",
+     "name": "thirdperson (mutator list)",
+     "summary": "v1.3 index 118; blocked in: Busters, Chilldemic, Capture the Chumtoad, Capture the Flag, Kick the Snowball, Loot.",
+     "keywords": [
+      "thirdperson",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-three",
+     "name": "three (mutator list)",
+     "summary": "v1.3 index 119; blocked in: no mode.",
+     "keywords": [
+      "three",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-tinnitus",
+     "name": "tinnitus (mutator list)",
+     "summary": "v1.3 index 120; blocked in: no mode.",
+     "keywords": [
+      "tinnitus",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-toilet",
+     "name": "toilet (mutator list)",
+     "summary": "v1.3 index 121; blocked in: Prop Hunt.",
+     "keywords": [
+      "toilet",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-topsyturvy",
+     "name": "topsyturvy (mutator list)",
+     "summary": "v1.3 index 122; blocked in: All multiplayer modes (single player only).",
+     "keywords": [
+      "topsyturvy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-triplebang",
+     "name": "triplebang (mutator list)",
+     "summary": "v1.3 index 123; blocked in: no mode.",
+     "keywords": [
+      "triplebang",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-turrets",
+     "name": "turrets (mutator list)",
+     "summary": "v1.3 index 124; blocked in: no mode.",
+     "keywords": [
+      "turrets",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-upsidedown",
+     "name": "upsidedown (mutator list)",
+     "summary": "v1.3 index 125; blocked in: no mode.",
+     "keywords": [
+      "upsidedown",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-vampire",
+     "name": "vampire (mutator list)",
+     "summary": "v1.3 index 126; blocked in: no mode.",
+     "keywords": [
+      "vampire",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-vested",
+     "name": "vested (mutator list)",
+     "summary": "v1.3 index 127; blocked in: Snowball Fight, GunGame, Instagib.",
+     "keywords": [
+      "vested",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-victor",
+     "name": "victor (mutator list)",
+     "summary": "v1.3 index 128; blocked in: no mode.",
+     "keywords": [
+      "victor",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-virtualboy",
+     "name": "virtualboy (mutator list)",
+     "summary": "v1.3 index 129; blocked in: Shidden.",
+     "keywords": [
+      "virtualboy",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-volatile",
+     "name": "volatile (mutator list)",
+     "summary": "v1.3 index 130; blocked in: no mode.",
+     "keywords": [
+      "volatile",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-vvvvvv",
+     "name": "vvvvvv (mutator list)",
+     "summary": "v1.3 index 131; blocked in: Prop Hunt.",
+     "keywords": [
+      "vvvvvv",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-waterhurt",
+     "name": "waterhurt (mutator list)",
+     "summary": "v1.3 index 132; blocked in: no mode.",
+     "keywords": [
+      "waterhurt",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-weakenemies",
+     "name": "weakenemies (mutator list)",
+     "summary": "v1.3 index 133; blocked in: All multiplayer modes except Horde (allowed in single player).",
+     "keywords": [
+      "weakenemies",
+      "mutator"
+     ]
+    },
+    {
+     "anchor": "m-xray",
+     "name": "xray (mutator list)",
+     "summary": "v1.3 index 134; blocked in: Prop Hunt.",
+     "keywords": [
+      "xray",
+      "mutator"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "instant-mutators",
+   "title": "Instant mutators",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 600,
+   "summary": "One-off mutator events: the sv_instantmutators timer, sv_addinstantmutator by index, who is affected, mode gates, edict safety and the v1.3 index list.",
+   "keywords": [
+    "instant mutators",
+    "instant mutator",
+    "sv_instantmutators",
+    "sv_addinstantmutator",
+    "instants",
+    "instant index",
+    "INSTANT",
+    "chicken",
+    "nothing allowed here",
+    "edict",
+    "allguns",
+    "random instant",
+    "addinstantmutator",
+    "instantmutators",
+    "one-off mutator"
+   ],
+   "html": "\n<p>Instant mutators are one-off events: they happen once, to everybody, and are over. \"Everyone drops to 1 health\",\n\"a live grenade lands in front of everyone\", \"a blue screen of death\". There are 45 of them in v1.3\n(<code>enum instant_mutator_e</code> in <code>dlls/gamerules.cpp</code>), numbered alphabetically. Unlike\n<a href=\"#/p/mutators\">timed mutators</a> they have no icon and no duration: the chat shows a\n<em>[Mutators] ...!</em> line and everyone hears a chicken.</p>\n\n<h3 id=\"timer\">The instant timer: sv_instantmutators</h3>\n<p>With <code>sv_instantmutators 1</code> (default <code>0</code>) the server fires one random instant mutator every\n<code>sv_mutatortime</code> seconds (clamped 10&ndash;120, default 30). The pick is uniform over all 45, including\n<code>nothing</code>, except that <code>allguns</code> is never picked in multiplayer. When the timer is switched on in\nthe middle of a map the first instant comes one full interval later; at the start of a map it fires at the first\nmutator tick (about five seconds in), then every interval. After each random instant the\n<a href=\"#/p/mut-hud/chaos-bar\">chaos bar</a> restarts, so players can see the next one coming. The timer runs\nindependently of chaos mode and of timed mutators, pauses between rounds like they do, and switching\n<code>sv_instantmutators</code> off resets it.</p>\n<p>Players switch it on by voting the <strong>INSTANT</strong> button in the <a href=\"#/p/mut-vote\">mutator vote</a>; a\nmid-game vote win also fires one instant right away. Any mutator vote that INSTANT does not win sets it back to 0, and\na mid-game mutator vote turns it off while the vote is open. The Create Server dialog has it as the <em>Instant\nMutators</em> checkbox.</p>\n\n<h3 id=\"addinstant\">Firing one by hand: sv_addinstantmutator</h3>\n<pre>sv_addinstantmutator 6     // bsod for everyone\nsv_addinstantmutator 41    // swap health and armor</pre>\n<ul>\n<li>Takes an <strong>index</strong> only (0&ndash;44 in v1.3), not a name. It fires at the next mutator tick (within a\nsecond) and the cvar empties itself.</li>\n<li>Works whether <code>sv_instantmutators</code> is on or off, does not move the timer and does not restart the chaos\nbar.</li>\n<li>Between rounds of a round-based mode, and during the end-of-map intermission, the mutator tick does not run, so the\nrequest waits (after an intermission it fires on the next map).</li>\n<li>An index outside the list prints <code>Instant mutator \"99\" is unknown, use an index from 0 to 44.</code>;\n<code>-1</code> (the <em>none</em> entry of the Create Server list <em>Invoke Instant Mutator</em>) is silently ignored.\n<code>allguns</code> (5) in multiplayer prints <code>Instant mutator \"5\" (allguns) is single player only.</code> and does\nnothing.</li>\n<li>Every instant, random or forced, is logged as <code>Instant mutator \"6\" enabled at 240.00</code> (by index).</li>\n</ul>\n<div class=\"tip\">Indices shift whenever an instant mutator is added (alphabetical order), so recheck binds and configs\nafter an update. The list below is for v1.3.</div>\n\n<h3 id=\"who\">Who is affected</h3>\n<p>Instants act on every connected player who is alive and not spectating or observing, bots included (except the two\npop-up screens, which only human players see). Dead players and spectators are skipped; nothing is queued for them.\nMost instants that hand out or take away things check the mode, see below. The chicken sound plays for everyone on\nevery instant, even one that reports \"nothing allowed here\" (for <code>accept all cookies</code> and <code>bsod</code>\nonly players without the pop-up hear it, so it does not cut off the pop-up's own sound).</p>\n\n<h3 id=\"mode-gates\">Mode gates</h3>\n<p>Instants have no filter list like <a href=\"#/p/mut-filters\">timed mutators</a>; each checks what it needs, and\nprints <em>[Mutators] &lt;name&gt;: nothing allowed here!</em> (or <em>nobody to ...</em>) when it cannot run.</p>\n<ul>\n<li><strong>Weapon instants</strong> (unarm, randomweapon, allguns, dualwield, roulette, robinhood, passitleft, the\nthree volleys, the three mine parties, freezer, insurrection) refuse to run in the modes that block the\n<code>randomweapon</code> mutator: <a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-gungame\">GunGame</a> and <a href=\"#/p/mode-instagib\">Instagib</a>. They also respect each mode's own weapon rules\n(<code>CanHaveNamedItem</code>, <code>CanRandomizeWeapon</code>) and <a data-search=\"sv_disallowlist\">sv_disallowlist</a>.\nFists, the nuke, the vice and the finger gun are never handed out or passed around.</li>\n<li><strong>Dropping</strong> (butterfingers, hotfingers) needs <a data-search=\"mp_weaponstay\">mp_weaponstay 0</a> and a\nmode that allows dropping; never in single player.</li>\n<li><strong>Runes</strong> (randomrune) need <a data-search=\"mp_allowrunes\">mp_allowrunes</a> and a mode that allows the\nrune; never in single player.</li>\n<li><strong>Monsters:</strong> insurrection needs <a data-search=\"mp_allowmonsters\">mp_allowmonsters</a> (default 1) and\ndeathmatch spawn points; human assassin, pet snark and pet chumtoad do not check <code>mp_allowmonsters</code>.</li>\n<li><strong>Prop Hunt and Shidden</strong> refuse freezer and insurrection (they would give props and dealters away);\nKick the Snowball refuses insurrection.</li>\n<li><strong>Jesus</strong> in <a href=\"#/p/mode-jvs\">Jesus vs Santa</a> keeps his armor and his cloak rune through\nnoarmor and the rune instants; the chumtoad carrier in <a href=\"#/p/mode-ctc\">Capture the Chumtoad</a> keeps his\nweapons through unarm and robinhood.</li>\n</ul>\n\n<h3 id=\"edicts\">Edict safety</h3>\n<p>GoldSrc servers have a fixed number of entity slots (edicts), and some instants create one or more entities per\nplayer at once. The code limits the damage:</p>\n<ul>\n<li><code>allguns</code> would add about 45 weapon entities per player, enough to run a full server out of edicts, so it\nis single player only.</li>\n<li><code>kaboom</code> draws its extra explosions as temporary effects instead of spawning an\n<code>env_explosion</code> (with sparks) per breakable.</li>\n<li><code>insurrection</code> spawns 3 to 6 grunts and never lets more than 12 of its grunts be alive at once; a grunt\nthe server refuses is freed at once, and corpses fade.</li>\n<li>Party mines that nobody sets off are removed 10 seconds after they arm.</li>\n<li>Player lists are capped at 32 (the GoldSrc player maximum).</li>\n<li><code>remove func_*</code> stops the looping sounds of chargers and other removed entities, which would otherwise keep\nplaying on clients.</li>\n</ul>\n<p>Hot potato, tripmine, human assassin, pet snark and pet chumtoad create one entity per living player each time they\nfire and have no cap of their own.</p>\n\n<h3 id=\"index\">Index list (v1.3)</h3>\n<table class=\"cmds\"><thead><tr><th>Index</th><th>Instant mutator</th></tr></thead><tbody>\n<tr id=\"i0\"><td>0</td><td><a href=\"#/p/mut-instant-health/plus-1-health\"><code>+1 health</code></a></td></tr>\n<tr id=\"i1\"><td>1</td><td><a href=\"#/p/mut-instant-health/plus-100-armor\"><code>+100 armor</code></a></td></tr>\n<tr id=\"i2\"><td>2</td><td><a href=\"#/p/mut-instant-health/plus-100-health\"><code>+100 health</code></a></td></tr>\n<tr id=\"i3\"><td>3</td><td><a href=\"#/p/mut-instant-health/one-health\"><code>1 health</code></a></td></tr>\n<tr id=\"i4\"><td>4</td><td><a href=\"#/p/mut-instant-pranks/accept-all-cookies\"><code>accept all cookies</code></a></td></tr>\n<tr id=\"i5\"><td>5</td><td><a href=\"#/p/mut-instant-weapons/allguns\"><code>allguns</code></a></td></tr>\n<tr id=\"i6\"><td>6</td><td><a href=\"#/p/mut-instant-pranks/bsod\"><code>bsod</code></a></td></tr>\n<tr id=\"i7\"><td>7</td><td><a href=\"#/p/mut-instant-weapons/butterfingers\"><code>butterfingers</code></a></td></tr>\n<tr id=\"i8\"><td>8</td><td><a href=\"#/p/mut-instant-explosives/drugparty\"><code>drugparty</code></a></td></tr>\n<tr id=\"i9\"><td>9</td><td><a href=\"#/p/mut-instant-weapons/dryfire\"><code>dryfire</code></a></td></tr>\n<tr id=\"i10\"><td>10</td><td><a href=\"#/p/mut-instant-weapons/dualwield\"><code>dualwield</code></a></td></tr>\n<tr id=\"i11\"><td>11</td><td><a href=\"#/p/mut-instant-weapons/extra-ammo\"><code>extra ammo</code></a></td></tr>\n<tr id=\"i12\"><td>12</td><td><a href=\"#/p/mut-instant-spawns/freezer\"><code>freezer</code></a></td></tr>\n<tr id=\"i13\"><td>13</td><td><a href=\"#/p/mut-instant-explosives/hot-potato\"><code>hot potato</code></a></td></tr>\n<tr id=\"i14\"><td>14</td><td><a href=\"#/p/mut-instant-weapons/hotfingers\"><code>hotfingers</code></a></td></tr>\n<tr id=\"i15\"><td>15</td><td><a href=\"#/p/mut-instant-spawns/human-assassin\"><code>human assassin</code></a></td></tr>\n<tr id=\"i16\"><td>16</td><td><a href=\"#/p/mut-instant-spawns/insurrection\"><code>insurrection</code></a></td></tr>\n<tr id=\"i17\"><td>17</td><td><a href=\"#/p/mut-instant-explosives/kaboom\"><code>kaboom</code></a></td></tr>\n<tr id=\"i18\"><td>18</td><td><a href=\"#/p/mut-instant-explosives/knifevolley\"><code>knifevolley</code></a></td></tr>\n<tr id=\"i19\"><td>19</td><td><a href=\"#/p/mut-instant-items/longjump\"><code>longjump</code></a></td></tr>\n<tr id=\"i20\"><td>20</td><td><a href=\"#/p/mut-instant-weapons/maxammo\"><code>maxammo</code></a></td></tr>\n<tr id=\"i21\"><td>21</td><td><a href=\"#/p/mut-instant-health/nice\"><code>nice</code></a></td></tr>\n<tr id=\"i22\"><td>22</td><td><a href=\"#/p/mut-instant-health/noarmor\"><code>noarmor</code></a></td></tr>\n<tr id=\"i23\"><td>23</td><td><a href=\"#/p/mut-instant-pranks/nothing\"><code>nothing</code></a></td></tr>\n<tr id=\"i24\"><td>24</td><td><a href=\"#/p/mut-instant-explosives/nukeparty\"><code>nukeparty</code></a></td></tr>\n<tr id=\"i25\"><td>25</td><td><a href=\"#/p/mut-instant-weapons/passitleft\"><code>passitleft</code></a></td></tr>\n<tr id=\"i26\"><td>26</td><td><a href=\"#/p/mut-instant-spawns/pet-chumtoad\"><code>pet chumtoad</code></a></td></tr>\n<tr id=\"i27\"><td>27</td><td><a href=\"#/p/mut-instant-spawns/pet-snark\"><code>pet snark</code></a></td></tr>\n<tr id=\"i28\"><td>28</td><td><a href=\"#/p/mut-instant-explosives/pipevolley\"><code>pipevolley</code></a></td></tr>\n<tr id=\"i29\"><td>29</td><td><a href=\"#/p/mut-instant-explosives/proxparty\"><code>proxparty</code></a></td></tr>\n<tr id=\"i30\"><td>30</td><td><a href=\"#/p/mut-instant-health/random-damage\"><code>random damage</code></a></td></tr>\n<tr id=\"i31\"><td>31</td><td><a href=\"#/p/mut-instant-weapons/randomammo\"><code>randomammo</code></a></td></tr>\n<tr id=\"i32\"><td>32</td><td><a href=\"#/p/mut-instant-items/randomitem\"><code>randomitem</code></a></td></tr>\n<tr id=\"i33\"><td>33</td><td><a href=\"#/p/mut-instant-items/randomrune\"><code>randomrune</code></a></td></tr>\n<tr id=\"i34\"><td>34</td><td><a href=\"#/p/mut-instant-weapons/randomweapon\"><code>randomweapon</code></a></td></tr>\n<tr id=\"i35\"><td>35</td><td><a href=\"#/p/mut-instant-pranks/remove-func\"><code>remove func_*</code></a></td></tr>\n<tr id=\"i36\"><td>36</td><td><a href=\"#/p/mut-instant-weapons/robinhood\"><code>robinhood</code></a></td></tr>\n<tr id=\"i37\"><td>37</td><td><a href=\"#/p/mut-instant-weapons/roulette\"><code>roulette</code></a></td></tr>\n<tr id=\"i38\"><td>38</td><td><a href=\"#/p/mut-instant-items/runeburst\"><code>runeburst</code></a></td></tr>\n<tr id=\"i39\"><td>39</td><td><a href=\"#/p/mut-instant-items/runeshuffle\"><code>runeshuffle</code></a></td></tr>\n<tr id=\"i40\"><td>40</td><td><a href=\"#/p/mut-instant-health/six-seven\"><code>six seven</code></a></td></tr>\n<tr id=\"i41\"><td>41</td><td><a href=\"#/p/mut-instant-health/swap-health-armor\"><code>swap health and armor</code></a></td></tr>\n<tr id=\"i42\"><td>42</td><td><a href=\"#/p/mut-instant-explosives/tripmine\"><code>tripmine</code></a></td></tr>\n<tr id=\"i43\"><td>43</td><td><a href=\"#/p/mut-instant-weapons/unarm\"><code>unarm</code></a></td></tr>\n<tr id=\"i44\"><td>44</td><td><a href=\"#/p/mut-instant-explosives/wrenchvolley\"><code>wrenchvolley</code></a></td></tr>\n</tbody></table>\n<p>The names are the ones in <code>server_commands.txt</code>, which the code keeps in ASCII order (that is why\n<code>+1 health</code> comes before <code>1 health</code>).</p>\n",
+   "entries": [
+    {
+     "anchor": "timer",
+     "name": "sv_instantmutators",
+     "summary": "Fires a random instant every sv_mutatortime seconds (default off).",
+     "keywords": [
+      "instantmutators",
+      "timer"
+     ]
+    },
+    {
+     "anchor": "addinstant",
+     "name": "sv_addinstantmutator",
+     "summary": "Fires one instant by v1.3 index (0-44) on the next tick.",
+     "keywords": [
+      "addinstantmutator",
+      "index"
+     ]
+    },
+    {
+     "anchor": "who",
+     "name": "Who instant mutators affect",
+     "summary": "Living, non-spectating players, bots included.",
+     "keywords": [
+      "targets"
+     ]
+    },
+    {
+     "anchor": "mode-gates",
+     "name": "Instant mutator mode gates",
+     "summary": "Weapon, drop, rune and monster checks per mode.",
+     "keywords": [
+      "mode",
+      "gates",
+      "nothing allowed here"
+     ]
+    },
+    {
+     "anchor": "edicts",
+     "name": "Instant mutators and edict limits",
+     "summary": "allguns single player only, capped grunts, temporary blasts.",
+     "keywords": [
+      "edict",
+      "entities"
+     ]
+    },
+    {
+     "anchor": "index",
+     "name": "Instant mutator index list",
+     "summary": "All 45 instant mutators with their v1.3 index.",
+     "keywords": [
+      "index",
+      "list"
+     ]
+    },
+    {
+     "anchor": "i0",
+     "name": "Instant index 0: +1 health",
+     "summary": "sv_addinstantmutator 0 fires +1 health.",
+     "keywords": [
+      "+1 health",
+      "0"
+     ]
+    },
+    {
+     "anchor": "i1",
+     "name": "Instant index 1: +100 armor",
+     "summary": "sv_addinstantmutator 1 fires +100 armor.",
+     "keywords": [
+      "+100 armor",
+      "1"
+     ]
+    },
+    {
+     "anchor": "i2",
+     "name": "Instant index 2: +100 health",
+     "summary": "sv_addinstantmutator 2 fires +100 health.",
+     "keywords": [
+      "+100 health",
+      "2"
+     ]
+    },
+    {
+     "anchor": "i3",
+     "name": "Instant index 3: 1 health",
+     "summary": "sv_addinstantmutator 3 fires 1 health.",
+     "keywords": [
+      "1 health",
+      "3"
+     ]
+    },
+    {
+     "anchor": "i4",
+     "name": "Instant index 4: accept all cookies",
+     "summary": "sv_addinstantmutator 4 fires accept all cookies.",
+     "keywords": [
+      "accept all cookies",
+      "4"
+     ]
+    },
+    {
+     "anchor": "i5",
+     "name": "Instant index 5: allguns",
+     "summary": "sv_addinstantmutator 5 fires allguns.",
+     "keywords": [
+      "allguns",
+      "5"
+     ]
+    },
+    {
+     "anchor": "i6",
+     "name": "Instant index 6: bsod",
+     "summary": "sv_addinstantmutator 6 fires bsod.",
+     "keywords": [
+      "bsod",
+      "6"
+     ]
+    },
+    {
+     "anchor": "i7",
+     "name": "Instant index 7: butterfingers",
+     "summary": "sv_addinstantmutator 7 fires butterfingers.",
+     "keywords": [
+      "butterfingers",
+      "7"
+     ]
+    },
+    {
+     "anchor": "i8",
+     "name": "Instant index 8: drugparty",
+     "summary": "sv_addinstantmutator 8 fires drugparty.",
+     "keywords": [
+      "drugparty",
+      "8"
+     ]
+    },
+    {
+     "anchor": "i9",
+     "name": "Instant index 9: dryfire",
+     "summary": "sv_addinstantmutator 9 fires dryfire.",
+     "keywords": [
+      "dryfire",
+      "9"
+     ]
+    },
+    {
+     "anchor": "i10",
+     "name": "Instant index 10: dualwield",
+     "summary": "sv_addinstantmutator 10 fires dualwield.",
+     "keywords": [
+      "dualwield",
+      "10"
+     ]
+    },
+    {
+     "anchor": "i11",
+     "name": "Instant index 11: extra ammo",
+     "summary": "sv_addinstantmutator 11 fires extra ammo.",
+     "keywords": [
+      "extra ammo",
+      "11"
+     ]
+    },
+    {
+     "anchor": "i12",
+     "name": "Instant index 12: freezer",
+     "summary": "sv_addinstantmutator 12 fires freezer.",
+     "keywords": [
+      "freezer",
+      "12"
+     ]
+    },
+    {
+     "anchor": "i13",
+     "name": "Instant index 13: hot potato",
+     "summary": "sv_addinstantmutator 13 fires hot potato.",
+     "keywords": [
+      "hot potato",
+      "13"
+     ]
+    },
+    {
+     "anchor": "i14",
+     "name": "Instant index 14: hotfingers",
+     "summary": "sv_addinstantmutator 14 fires hotfingers.",
+     "keywords": [
+      "hotfingers",
+      "14"
+     ]
+    },
+    {
+     "anchor": "i15",
+     "name": "Instant index 15: human assassin",
+     "summary": "sv_addinstantmutator 15 fires human assassin.",
+     "keywords": [
+      "human assassin",
+      "15"
+     ]
+    },
+    {
+     "anchor": "i16",
+     "name": "Instant index 16: insurrection",
+     "summary": "sv_addinstantmutator 16 fires insurrection.",
+     "keywords": [
+      "insurrection",
+      "16"
+     ]
+    },
+    {
+     "anchor": "i17",
+     "name": "Instant index 17: kaboom",
+     "summary": "sv_addinstantmutator 17 fires kaboom.",
+     "keywords": [
+      "kaboom",
+      "17"
+     ]
+    },
+    {
+     "anchor": "i18",
+     "name": "Instant index 18: knifevolley",
+     "summary": "sv_addinstantmutator 18 fires knifevolley.",
+     "keywords": [
+      "knifevolley",
+      "18"
+     ]
+    },
+    {
+     "anchor": "i19",
+     "name": "Instant index 19: longjump",
+     "summary": "sv_addinstantmutator 19 fires longjump.",
+     "keywords": [
+      "longjump",
+      "19"
+     ]
+    },
+    {
+     "anchor": "i20",
+     "name": "Instant index 20: maxammo",
+     "summary": "sv_addinstantmutator 20 fires maxammo.",
+     "keywords": [
+      "maxammo",
+      "20"
+     ]
+    },
+    {
+     "anchor": "i21",
+     "name": "Instant index 21: nice",
+     "summary": "sv_addinstantmutator 21 fires nice.",
+     "keywords": [
+      "nice",
+      "21"
+     ]
+    },
+    {
+     "anchor": "i22",
+     "name": "Instant index 22: noarmor",
+     "summary": "sv_addinstantmutator 22 fires noarmor.",
+     "keywords": [
+      "noarmor",
+      "22"
+     ]
+    },
+    {
+     "anchor": "i23",
+     "name": "Instant index 23: nothing",
+     "summary": "sv_addinstantmutator 23 fires nothing.",
+     "keywords": [
+      "nothing",
+      "23"
+     ]
+    },
+    {
+     "anchor": "i24",
+     "name": "Instant index 24: nukeparty",
+     "summary": "sv_addinstantmutator 24 fires nukeparty.",
+     "keywords": [
+      "nukeparty",
+      "24"
+     ]
+    },
+    {
+     "anchor": "i25",
+     "name": "Instant index 25: passitleft",
+     "summary": "sv_addinstantmutator 25 fires passitleft.",
+     "keywords": [
+      "passitleft",
+      "25"
+     ]
+    },
+    {
+     "anchor": "i26",
+     "name": "Instant index 26: pet chumtoad",
+     "summary": "sv_addinstantmutator 26 fires pet chumtoad.",
+     "keywords": [
+      "pet chumtoad",
+      "26"
+     ]
+    },
+    {
+     "anchor": "i27",
+     "name": "Instant index 27: pet snark",
+     "summary": "sv_addinstantmutator 27 fires pet snark.",
+     "keywords": [
+      "pet snark",
+      "27"
+     ]
+    },
+    {
+     "anchor": "i28",
+     "name": "Instant index 28: pipevolley",
+     "summary": "sv_addinstantmutator 28 fires pipevolley.",
+     "keywords": [
+      "pipevolley",
+      "28"
+     ]
+    },
+    {
+     "anchor": "i29",
+     "name": "Instant index 29: proxparty",
+     "summary": "sv_addinstantmutator 29 fires proxparty.",
+     "keywords": [
+      "proxparty",
+      "29"
+     ]
+    },
+    {
+     "anchor": "i30",
+     "name": "Instant index 30: random damage",
+     "summary": "sv_addinstantmutator 30 fires random damage.",
+     "keywords": [
+      "random damage",
+      "30"
+     ]
+    },
+    {
+     "anchor": "i31",
+     "name": "Instant index 31: randomammo",
+     "summary": "sv_addinstantmutator 31 fires randomammo.",
+     "keywords": [
+      "randomammo",
+      "31"
+     ]
+    },
+    {
+     "anchor": "i32",
+     "name": "Instant index 32: randomitem",
+     "summary": "sv_addinstantmutator 32 fires randomitem.",
+     "keywords": [
+      "randomitem",
+      "32"
+     ]
+    },
+    {
+     "anchor": "i33",
+     "name": "Instant index 33: randomrune",
+     "summary": "sv_addinstantmutator 33 fires randomrune.",
+     "keywords": [
+      "randomrune",
+      "33"
+     ]
+    },
+    {
+     "anchor": "i34",
+     "name": "Instant index 34: randomweapon",
+     "summary": "sv_addinstantmutator 34 fires randomweapon.",
+     "keywords": [
+      "randomweapon",
+      "34"
+     ]
+    },
+    {
+     "anchor": "i35",
+     "name": "Instant index 35: remove func_*",
+     "summary": "sv_addinstantmutator 35 fires remove func_*.",
+     "keywords": [
+      "remove func_*",
+      "35"
+     ]
+    },
+    {
+     "anchor": "i36",
+     "name": "Instant index 36: robinhood",
+     "summary": "sv_addinstantmutator 36 fires robinhood.",
+     "keywords": [
+      "robinhood",
+      "36"
+     ]
+    },
+    {
+     "anchor": "i37",
+     "name": "Instant index 37: roulette",
+     "summary": "sv_addinstantmutator 37 fires roulette.",
+     "keywords": [
+      "roulette",
+      "37"
+     ]
+    },
+    {
+     "anchor": "i38",
+     "name": "Instant index 38: runeburst",
+     "summary": "sv_addinstantmutator 38 fires runeburst.",
+     "keywords": [
+      "runeburst",
+      "38"
+     ]
+    },
+    {
+     "anchor": "i39",
+     "name": "Instant index 39: runeshuffle",
+     "summary": "sv_addinstantmutator 39 fires runeshuffle.",
+     "keywords": [
+      "runeshuffle",
+      "39"
+     ]
+    },
+    {
+     "anchor": "i40",
+     "name": "Instant index 40: six seven",
+     "summary": "sv_addinstantmutator 40 fires six seven.",
+     "keywords": [
+      "six seven",
+      "40"
+     ]
+    },
+    {
+     "anchor": "i41",
+     "name": "Instant index 41: swap health and armor",
+     "summary": "sv_addinstantmutator 41 fires swap health and armor.",
+     "keywords": [
+      "swap health and armor",
+      "41"
+     ]
+    },
+    {
+     "anchor": "i42",
+     "name": "Instant index 42: tripmine",
+     "summary": "sv_addinstantmutator 42 fires tripmine.",
+     "keywords": [
+      "tripmine",
+      "42"
+     ]
+    },
+    {
+     "anchor": "i43",
+     "name": "Instant index 43: unarm",
+     "summary": "sv_addinstantmutator 43 fires unarm.",
+     "keywords": [
+      "unarm",
+      "43"
+     ]
+    },
+    {
+     "anchor": "i44",
+     "name": "Instant index 44: wrenchvolley",
+     "summary": "sv_addinstantmutator 44 fires wrenchvolley.",
+     "keywords": [
+      "wrenchvolley",
+      "44"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-health",
+   "title": "Instant mutators: health and armor",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 610,
+   "summary": "+1 health, +100 armor, +100 health, 1 health, nice, six seven, swap health and armor, noarmor and random damage.",
+   "keywords": [
+    "+1 health",
+    "+100 armor",
+    "+100 health",
+    "1 health",
+    "nice",
+    "69",
+    "six seven",
+    "67",
+    "swap health and armor",
+    "noarmor",
+    "random damage",
+    "health",
+    "armor",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Nine instant mutators that set, add to or swap everyone's health and armor. Fire any of them with <code>sv_addinstantmutator &lt;index&gt;</code> (see <a href=\"#/p/instant-mutators\">instant mutators</a>). None of them has a mode gate.</p>\n<h3 id=\"plus-1-health\">+1 health (v1.3 index 0)</h3>\n<p>Everyone gains 1 health, up to their maximum health.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating</td></tr><tr><th>Cap</th><td>max health (100, or 999 under <code>999</code>)</td></tr><tr><th>Chat</th><td>[Mutators] +1 health!</td></tr></table>\n<h3 id=\"plus-100-armor\">+100 armor (v1.3 index 1)</h3>\n<p>Everyone gains 100 armor.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating</td></tr><tr><th>Cap</th><td>the player's <em>max health</em> value (100 normally, 999 under the <code>999</code> mutator)</td></tr><tr><th>Chat</th><td>[Mutators] +100 armor!</td></tr></table>\n<p><strong>Docs vs code:</strong> <code>server_commands.txt</code> says \"up to the max\"; the cap the code uses is the maximum <em>health</em> (<code>dlls/gamerules.cpp:2730</code>).</p>\n<h3 id=\"plus-100-health\">+100 health (v1.3 index 2)</h3>\n<p>Everyone gains 100 health, up to their maximum health.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating</td></tr><tr><th>Cap</th><td>max health</td></tr><tr><th>Chat</th><td>[Mutators] +100 health!</td></tr></table>\n<h3 id=\"one-health\">1 health (v1.3 index 3)</h3>\n<p>Everyone drops to 1 health. One stray pellet now ends you.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, not in god mode</td></tr><tr><th>Chat</th><td>[Mutators] 1 health!</td></tr></table>\n<p><strong>Docs vs code:</strong> \"everyone drops to 1 health\": god-mode players are skipped (<code>dlls/gamerules.cpp:2750</code>).</p>\n<h3 id=\"nice\">nice (v1.3 index 21)</h3>\n<p>Everyone is set to exactly 69 health and 69 armor, up or down.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, <strong>including</strong> god-mode players and Jesus</td></tr><tr><th>Chat</th><td>[Mutators] Nice!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches the docs; note that unlike <code>six seven</code> it has no god-mode check (<code>dlls/gamerules.cpp:2909</code>), so it also cuts Jesus's 750 armor to 69.</p>\n<h3 id=\"six-seven\">six seven (v1.3 index 40)</h3>\n<p>Everyone is set to 67 health and 67 armor.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, not in god mode</td></tr><tr><th>Chat</th><td>[Mutators] Six, seeeeven!</td></tr></table>\n<p><strong>Docs vs code:</strong> \"everyone\": god-mode players are skipped (<code>dlls/gamerules.cpp:3048</code>).</p>\n<h3 id=\"swap-health-armor\">swap health and armor (v1.3 index 41)</h3>\n<p>Health and armor trade places. If you have no armor, you drop to 1 health and your old health becomes armor.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, not in god mode</td></tr><tr><th>Example</th><td>80 health / 20 armor &rarr; 20 / 80; 100 / 0 &rarr; 1 / 100</td></tr><tr><th>Chat</th><td>[Mutators] Swap health and armor!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. Since v1.1 an armorless swap no longer frags you (changelog). Jesus is not exempt: his 750 armor becomes 750 health.</p>\n<h3 id=\"noarmor\">noarmor (v1.3 index 22)</h3>\n<p>Everyone loses all their armor.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, not in god mode, not Jesus in Jesus vs Santa</td></tr><tr><th>Chat</th><td>[Mutators] No Armor!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches <code>server_commands.txt</code>.</p>\n<h3 id=\"random-damage\">random damage (v1.3 index 30)</h3>\n<p>Everyone takes 10 to 20 points of slash damage from the world (each player rolls separately). Armor absorbs it as usual, and it can kill.</p>\n<table class=\"facts\"><tr><th>Targets</th><td>alive, not spectating, not in god mode</td></tr><tr><th>Damage</th><td>10&ndash;20, <code>DMG_SLASH</code>, no attacker</td></tr><tr><th>Chat</th><td>[Mutators] Random damage!</td></tr></table>\n<p><strong>Docs vs code:</strong> \"everyone takes 10 to 20 damage\": god-mode players are skipped.</p>\n",
+   "entries": [
+    {
+     "anchor": "plus-1-health",
+     "name": "+1 health (instant mutator)",
+     "summary": "Everyone gains 1 health.",
+     "keywords": [
+      "+1 health",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "plus-100-armor",
+     "name": "+100 armor (instant mutator)",
+     "summary": "Everyone gains 100 armor, capped at max health.",
+     "keywords": [
+      "+100 armor",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "plus-100-health",
+     "name": "+100 health (instant mutator)",
+     "summary": "Everyone gains 100 health.",
+     "keywords": [
+      "+100 health",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "one-health",
+     "name": "1 health (instant mutator)",
+     "summary": "Everyone drops to 1 health.",
+     "keywords": [
+      "1 health",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "nice",
+     "name": "nice (instant mutator)",
+     "summary": "Everyone set to 69 health and 69 armor.",
+     "keywords": [
+      "nice",
+      "instant",
+      "69"
+     ]
+    },
+    {
+     "anchor": "six-seven",
+     "name": "six seven (instant mutator)",
+     "summary": "Everyone set to 67 health and 67 armor.",
+     "keywords": [
+      "six seven",
+      "instant",
+      "67"
+     ]
+    },
+    {
+     "anchor": "swap-health-armor",
+     "name": "swap health and armor (instant mutator)",
+     "summary": "Health and armor trade places.",
+     "keywords": [
+      "swap health and armor",
+      "instant",
+      "swap"
+     ]
+    },
+    {
+     "anchor": "noarmor",
+     "name": "noarmor (instant mutator)",
+     "summary": "Everyone loses all armor.",
+     "keywords": [
+      "noarmor",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "random-damage",
+     "name": "random damage (instant mutator)",
+     "summary": "Everyone takes 10-20 damage.",
+     "keywords": [
+      "random damage",
+      "instant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-weapons",
+   "title": "Instant mutators: weapons and ammo",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 620,
+   "summary": "allguns, butterfingers, dryfire, dualwield, extra ammo, hotfingers, maxammo, passitleft, randomammo, randomweapon, robinhood, roulette and unarm.",
+   "keywords": [
+    "allguns",
+    "butterfingers",
+    "dryfire",
+    "dualwield",
+    "extra ammo",
+    "hotfingers",
+    "maxammo",
+    "passitleft",
+    "pass it left",
+    "randomammo",
+    "randomweapon",
+    "robinhood",
+    "robin hood",
+    "roulette",
+    "unarm",
+    "weapons",
+    "ammo",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Thirteen instant mutators that give, take, drop, swap or refill weapons and ammo. The <em>weapon instants rule</em> below means: refused in <a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-gungame\">GunGame</a> and <a href=\"#/p/mode-instagib\">Instagib</a> (the modes that block the <code>randomweapon</code> mutator), and only weapons the mode lets that player have. See <a href=\"#/p/instant-mutators/mode-gates\">mode gates</a> and the <a href=\"#/p/weapon-list-all\">weapon list</a>.</p>\n<h3 id=\"allguns\">allguns (v1.3 index 5)</h3>\n<p>Everyone gets every weapon the game allows them to have, and keeps holding what they had.</p>\n<table class=\"facts\"><tr><th>Where</th><td>single player only; never picked at random in multiplayer, and refused when forced</td></tr><tr><th>Gate</th><td>weapon instants rule; fists, nuke, vice and finger gun excluded</td></tr><tr><th>Chat</th><td>[Mutators] All Guns!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches (<code>server_commands.txt</code> and readme say single player only). Reason in the code: about 45 weapon entities per player would exhaust the edicts of a full server (<code>dlls/gamerules.cpp:2696</code>).</p>\n<h3 id=\"butterfingers\">butterfingers (v1.3 index 7)</h3>\n<p>Everyone drops the weapon in their hands (weapons flagged as not droppable stay).</p>\n<table class=\"facts\"><tr><th>Needs</th><td><code>mp_weaponstay 0</code> and a mode that lets at least one target drop</td></tr><tr><th>Never in</th><td>single player, Snowball Fight, Kick the Snowball, Instagib, GunGame, Capture the Chumtoad; Loot only during a round; busters and props cannot drop</td></tr><tr><th>Chat</th><td>[Mutators] Butterfingers! / Butterfingers: nothing allowed here!</td></tr></table>\n<p><strong>Docs vs code:</strong> the docs do not mention that it needs <code>mp_weaponstay 0</code> and never works in single player (<code>dlls/gamerules.cpp:1760</code>, <code>dlls/singleplay_gamerules.cpp:484</code>).</p>\n<h3 id=\"dryfire\">dryfire (v1.3 index 9)</h3>\n<p>Everyone's magazine is emptied: the weapon in hand has 0 rounds in the clip, time to reload. Reserve ammo is untouched. A <code>triplebang</code> burst in progress is cancelled.</p>\n<table class=\"facts\"><tr><th>Affects</th><td>the active weapon, if it uses a clip; never the nuke</td></tr><tr><th>Chat</th><td>[Mutators] Dry Fire!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"dualwield\">dualwield (v1.3 index 10)</h3>\n<p>If the weapon in your hands has a dual version, you get the dual version and switch to it. Pairs: glock (both classnames), chaingun, deagle, flamethrower, hornet gun, mag60, railgun, RPG, sawed-off, SMG, USAS, wrench.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>weapon instants rule; the mode must allow randomizing the dual weapon</td></tr><tr><th>Chat</th><td>[Mutators] Dual Wield! (printed even if nobody held a pairable weapon)</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. See the dual weapons, e.g. <a href=\"#/p/weapon-dual-deagle\">dual deagle</a>.</p>\n<h3 id=\"extra-ammo\">extra ammo (v1.3 index 11)</h3>\n<p>Everyone gets one magazine's worth of reserve ammo for the weapon in hand (one eighth of the maximum for weapons without a magazine), up to the maximum carry.</p>\n<table class=\"facts\"><tr><th>Affects</th><td>primary ammo of the active weapon</td></tr><tr><th>Chat</th><td>[Mutators] Extra Ammo!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches (v1.1 changelog: \"extra primary ammo for their current weapon\").</p>\n<h3 id=\"hotfingers\">hotfingers (v1.3 index 14)</h3>\n<p>Everyone throws the weapon in their hands as a live explosive, like the weapon throw (<a data-search=\"impulse 216\">impulse 216</a>).</p>\n<table class=\"facts\"><tr><th>Needs</th><td><code>mp_weaponstay 0</code>, a mode that allows dropping, and the <code>ricochet</code> mutator not running</td></tr><tr><th>Skips</th><td>weapons that cannot be dropped or holstered right now</td></tr><tr><th>Chat</th><td>[Mutators] Hotfingers! / Hotfingers: nothing allowed here!</td></tr></table>\n<p><strong>Docs vs code:</strong> the docs do not mention the <code>mp_weaponstay</code>, drop and <code>ricochet</code> conditions (<code>dlls/gamerules.cpp:1996</code>); never in single player.</p>\n<h3 id=\"maxammo\">maxammo (v1.3 index 20)</h3>\n<p>Everyone's weapon in hand gets its primary and secondary ammo filled to the maximum.</p>\n<table class=\"facts\"><tr><th>Skips</th><td>the nuke; the chumtoad in Capture the Chumtoad</td></tr><tr><th>Chat</th><td>[Mutators] Max Ammo!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"passitleft\">passitleft (v1.3 index 25)</h3>\n<p>Everyone hands the weapon in their hands to the next player (in player-slot order, the last one to the first), who switches to it. A weapon the receiver may not hold stays with its owner.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>at least two living players; weapon instants rule</td></tr><tr><th>Chat</th><td>[Mutators] Pass It Left! / nobody to pass to! / nothing allowed here!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"randomammo\">randomammo (v1.3 index 31)</h3>\n<p>Everyone receives the same random ammo pickup: .357 rounds, 9mm rounds, AR grenades, buckshot, crossbow bolts, uranium or rockets. If you are full it simply vanishes.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>only ammo some target may have is rolled</td></tr><tr><th>Chat</th><td>[Mutators] Random Ammo: Buckshot!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"randomweapon\">randomweapon (v1.3 index 34)</h3>\n<p>Everyone gets the same random weapon and switches to it.</p>\n<table class=\"facts\"><tr><th>Pool</th><td>every registered weapon except fists, nuke, vice and finger gun, that the mode allows</td></tr><tr><th>Gate</th><td>weapon instants rule</td></tr><tr><th>Chat</th><td>[Mutators] Random Weapon: &lt;weapon&gt;!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. Not to be confused with the timed mutator <a data-search=\"randomweapon\">randomweapon</a> (spawn with a random weapon).</p>\n<h3 id=\"robinhood\">robinhood (v1.3 index 36)</h3>\n<p>The player with the most frags is stripped to their fists, and the player with the fewest frags gets copies of all their weapons (except fists, nuke, vice and finger gun). Ties are broken at random.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>the top fragger must have more frags than the bottom one; weapon instants rule</td></tr><tr><th>Skips</th><td>the chumtoad carrier in Capture the Chumtoad</td></tr><tr><th>Chat</th><td>[Mutators] Robin Hood: A was robbed, B got the loot! / nobody to rob!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"roulette\">roulette (v1.3 index 37)</h3>\n<p>Everyone gets a different random weapon and switches to it, picked first among weapons they do not own yet.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>weapon instants rule; per-player weapon rules</td></tr><tr><th>Chat</th><td>[Mutators] Weapon Roulette!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"unarm\">unarm (v1.3 index 43)</h3>\n<p>Everyone loses everything and is left with their fists.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>weapon instants rule</td></tr><tr><th>Skips</th><td>the chumtoad carrier in Capture the Chumtoad</td></tr><tr><th>Chat</th><td>[Mutators] Unarmed!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n",
+   "entries": [
+    {
+     "anchor": "allguns",
+     "name": "allguns (instant mutator)",
+     "summary": "Every allowed weapon; single player only.",
+     "keywords": [
+      "allguns",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "butterfingers",
+     "name": "butterfingers (instant mutator)",
+     "summary": "Everyone drops the weapon in hand.",
+     "keywords": [
+      "butterfingers",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "dryfire",
+     "name": "dryfire (instant mutator)",
+     "summary": "Everyone's clip emptied.",
+     "keywords": [
+      "dryfire",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "dualwield",
+     "name": "dualwield (instant mutator)",
+     "summary": "Weapon in hand becomes its dual version.",
+     "keywords": [
+      "dualwield",
+      "instant",
+      "dual"
+     ]
+    },
+    {
+     "anchor": "extra-ammo",
+     "name": "extra ammo (instant mutator)",
+     "summary": "One clip of reserve ammo for the weapon in hand.",
+     "keywords": [
+      "extra ammo",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "hotfingers",
+     "name": "hotfingers (instant mutator)",
+     "summary": "Everyone throws their weapon as a live explosive.",
+     "keywords": [
+      "hotfingers",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "maxammo",
+     "name": "maxammo (instant mutator)",
+     "summary": "Ammo of the weapon in hand filled to max.",
+     "keywords": [
+      "maxammo",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "passitleft",
+     "name": "passitleft (instant mutator)",
+     "summary": "Weapons in hand passed to the next player.",
+     "keywords": [
+      "passitleft",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "randomammo",
+     "name": "randomammo (instant mutator)",
+     "summary": "Same random ammo pickup for everyone.",
+     "keywords": [
+      "randomammo",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "randomweapon",
+     "name": "randomweapon (instant mutator)",
+     "summary": "Same random weapon for everyone.",
+     "keywords": [
+      "randomweapon",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "robinhood",
+     "name": "robinhood (instant mutator)",
+     "summary": "Top fragger disarmed, last place gets the guns.",
+     "keywords": [
+      "robinhood",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "roulette",
+     "name": "roulette (instant mutator)",
+     "summary": "Different random weapon for everyone.",
+     "keywords": [
+      "roulette",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "unarm",
+     "name": "unarm (instant mutator)",
+     "summary": "Everyone stripped to fists.",
+     "keywords": [
+      "unarm",
+      "instant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-items",
+   "title": "Instant mutators: items and runes",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 630,
+   "summary": "longjump, randomitem, randomrune, runeburst and runeshuffle.",
+   "keywords": [
+    "longjump",
+    "long jump",
+    "item_longjump",
+    "randomitem",
+    "randomrune",
+    "runeburst",
+    "runeshuffle",
+    "rune",
+    "runes",
+    "battery",
+    "health kit",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Five instant mutators that hand out items and runes or move runes around. None of them is affected by the weapon rule of the other instants.</p>\n<h3 id=\"longjump\">longjump (v1.3 index 19)</h3>\n<p>Everyone who wears the HEV suit gets a long jump module, exactly as if they had picked up an <code>item_longjump</code> (pickup notice, HUD icon). It lasts until they die. Players who already have one get nothing.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>suit, and a mode that allows <code>item_longjump</code></td></tr><tr><th>Chat</th><td>[Mutators] Long Jump! / Long Jump: nothing allowed here!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. It was a timed mutator until v1.1; v1.2 moved it here and every later timed mutator number shifted down by one (readme).</p>\n<h3 id=\"randomitem\">randomitem (v1.3 index 32)</h3>\n<p>Everyone receives the same random item: a battery, a health kit or a long jump module.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>only items some target may have are rolled</td></tr><tr><th>Chat</th><td>[Mutators] Random Item: Health Kit!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"randomrune\">randomrune (v1.3 index 33)</h3>\n<p>Everyone gets the same random rune, replacing the one they held. Players already holding that rune keep it. See <a href=\"#/p/runes\">runes</a>.</p>\n<table class=\"facts\"><tr><th>Runes</th><td>ammo, cloak, frag, gravity, haste, protect, regen, strength, vampire</td></tr><tr><th>Needs</th><td><code>mp_allowrunes</code> &gt; 0 and the mode allowing the rune</td></tr><tr><th>Never</th><td>single player and Prop Hunt (no runes at all); the mode-specific bans apply (for example no frag rune in Last Man Standing, CTC and Loot, no cloak rune in Shidden)</td></tr><tr><th>Skips</th><td>Jesus in Jesus vs Santa</td></tr><tr><th>Chat</th><td>[Mutators] Random Rune: Haste Rune!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches; the docs do not mention the <code>mp_allowrunes</code> requirement.</p>\n<h3 id=\"runeburst\">runeburst (v1.3 index 38)</h3>\n<p>Everyone holding a rune drops it on the spot, all at once.</p>\n<table class=\"facts\"><tr><th>Skips</th><td>Jesus's cloak rune</td></tr><tr><th>Chat</th><td>[Mutators] Rune Burst! / Rune Burst: nobody had a rune!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"runeshuffle\">runeshuffle (v1.3 index 39)</h3>\n<p>Every rune holder passes their rune to the next rune holder (player-slot order).</p>\n<table class=\"facts\"><tr><th>Needs</th><td>at least two rune holders (Jesus not counted)</td></tr><tr><th>Chat</th><td>[Mutators] Rune Shuffle! / Rune Shuffle: nobody to shuffle!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n",
+   "entries": [
+    {
+     "anchor": "longjump",
+     "name": "longjump (instant mutator)",
+     "summary": "Long jump module for everyone with a suit.",
+     "keywords": [
+      "longjump",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "randomitem",
+     "name": "randomitem (instant mutator)",
+     "summary": "Same random item for everyone.",
+     "keywords": [
+      "randomitem",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "randomrune",
+     "name": "randomrune (instant mutator)",
+     "summary": "Same random rune for everyone.",
+     "keywords": [
+      "randomrune",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "runeburst",
+     "name": "runeburst (instant mutator)",
+     "summary": "Rune holders drop their runes.",
+     "keywords": [
+      "runeburst",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "runeshuffle",
+     "name": "runeshuffle (instant mutator)",
+     "summary": "Runes rotate between holders.",
+     "keywords": [
+      "runeshuffle",
+      "instant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-explosives",
+   "title": "Instant mutators: explosives and volleys",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 640,
+   "summary": "proxparty, drugparty, nukeparty, hot potato, tripmine, kaboom, knifevolley, pipevolley and wrenchvolley.",
+   "keywords": [
+    "proxparty",
+    "drugparty",
+    "nukeparty",
+    "prox party",
+    "drug party",
+    "nuke party",
+    "proximity mine",
+    "hot potato",
+    "grenade",
+    "tripmine",
+    "kaboom",
+    "func_breakable",
+    "knifevolley",
+    "pipevolley",
+    "wrenchvolley",
+    "volley",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Nine instant mutators that put explosives or flying blades into play. The <em>weapon instants rule</em> means: refused in <a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-gungame\">GunGame</a> and <a href=\"#/p/mode-instagib\">Instagib</a> (see <a href=\"#/p/instant-mutators/mode-gates\">mode gates</a>).</p>\n<h3 id=\"proxparty\">proxparty (v1.3 index 29)</h3>\n<p>A proximity mine drops onto the floor under every eligible player, owned by that player. It arms after 2.5 seconds, so run. Unlike a mine you place yourself, a party mine also goes off for its own owner, and a kill is always credited to the player it was dropped on.</p>\n<table class=\"facts\"><tr><th>Detect radius</th><td>200 units</td></tr><tr><th>Lifetime</th><td>removed with sparks 10 seconds after arming if nobody set it off</td></tr><tr><th>Placement</th><td>the floor within 256 units below you, if it is not too steep and is the world or a brush entity (not a conveyor); otherwise no mine for you</td></tr><tr><th>Gate</th><td>weapon instants rule; player must be allowed <code>weapon_tripmine</code> and not frozen</td></tr><tr><th>Chat</th><td>[Mutators] Prox Party! Run!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. See the <a href=\"#/p/weapon-tripmine\">tripmine</a> page for the proximity mine.</p>\n<h3 id=\"drugparty\">drugparty (v1.3 index 8)</h3>\n<p>Like proxparty, but with drug mines: when one goes off it releases a drug cloud (150 units) that deals 6 damage every 0.25 seconds for 1.5 seconds.</p>\n<table class=\"facts\"><tr><th>Detect radius</th><td>160 units</td></tr><tr><th>Arms</th><td>after 2.5 s</td></tr><tr><th>Gate</th><td>as proxparty</td></tr><tr><th>Chat</th><td>[Mutators] Drug Party! Run!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"nukeparty\">nukeparty (v1.3 index 24)</h3>\n<p>Like proxparty, but with nuclear mines. A nuclear mine that goes off kills everyone on the map, like the nuke: every player and monster, except god-mode players, spectators and the owner's teammates (the owner is not spared).</p>\n<table class=\"facts\"><tr><th>Detect radius</th><td>220 units</td></tr><tr><th>Arms</th><td>after 2.5 s</td></tr><tr><th>Gate</th><td>as proxparty, plus the player must be allowed <code>weapon_nuke</code>: refused in Chilldemic, Horde, Jesus vs Santa and Shidden</td></tr><tr><th>Chat</th><td>[Mutators] Nuke Party! Run!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches (\"not in modes that refuse the nuke\").</p>\n<h3 id=\"hot-potato\">hot potato (v1.3 index 13)</h3>\n<p>A live hand grenade drops 64 units in front of every player (16 units up, with a tiny random toss) and explodes after 2 to 4 seconds. Each grenade belongs to the player it dropped in front of.</p>\n<table class=\"facts\"><tr><th>Damage</th><td>the hand grenade's (<code>sk_plr_hand_grenade</code>, 100 in <code>skill.cfg</code>)</td></tr><tr><th>Gate</th><td>none</td></tr><tr><th>Chat</th><td>[Mutators] Hot potato!</td></tr></table>\n<p><strong>Docs vs code:</strong> <code>server_commands.txt</code> (\"in front of everyone\") matches; the v1.0 changelog said \"at everyone's feet\".</p>\n<h3 id=\"tripmine\">tripmine (v1.3 index 42)</h3>\n<p>A tripmine is planted on the floor in front of every player: the server looks 64 units ahead and up to 128 units down and mounts a <code>monster_tripmine</code> on the surface it finds, beam pointing away from it. Owned by that player.</p>\n<table class=\"facts\"><tr><th>Skips</th><td>no surface found, or a conveyor</td></tr><tr><th>Gate</th><td>none</td></tr><tr><th>Chat</th><td>[Mutators] Tripmine!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"kaboom\">kaboom (v1.3 index 17)</h3>\n<p>Every breakable on the map (<code>func_breakable</code>: crates, glass, vents...) breaks at once, as if triggered: gibs, sounds, its targets fire, its spawn object drops, and it respawns after <a data-search=\"sv_breakabletime\">sv_breakabletime</a> as usual. Breakables with their own explosion use it; every other one also explodes with a hand-grenade-sized blast (magnitude 100, radius 250).</p>\n<table class=\"facts\"><tr><th>Skips</th><td>breakables that cannot take damage (trigger-only), are already broken or not solid</td></tr><tr><th>Kills</th><td>count as world kills</td></tr><tr><th>Chat</th><td>[Mutators] Kaboom! / Kaboom: nothing left to blow up!</td></tr><tr><th>Log</th><td>Instant mutator \"kaboom\" blew up N \"func_breakable\"</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. Mappers: see <a data-search=\"func_breakable\">func_breakable</a>.</p>\n<h3 id=\"knifevolley\">knifevolley (v1.3 index 18)</h3>\n<p>Everyone throws a fan of five knives at once, 8 degrees apart, at 1000 units per second plus their own speed, with low gravity. They hurt like the thrown weapon but vanish on impact instead of leaving a pickup.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>player allowed <code>weapon_knife</code>, not frozen; weapon instants rule</td></tr><tr><th>Chat</th><td>[Mutators] Knife Volley!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"pipevolley\">pipevolley (v1.3 index 28)</h3>\n<p>Everyone throws a fan of five crowbars at once, 8 degrees apart, at 1000 units per second plus their own speed, with low gravity. They hurt like the thrown weapon but vanish on impact instead of leaving a pickup.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>player allowed <code>weapon_crowbar</code>, not frozen; weapon instants rule</td></tr><tr><th>Chat</th><td>[Mutators] Pipe Volley!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"wrenchvolley\">wrenchvolley (v1.3 index 44)</h3>\n<p>Everyone throws a fan of five wrenches at once, 8 degrees apart, at 1000 units per second plus their own speed, with low gravity. They hurt like the thrown weapon but vanish on impact instead of leaving a pickup.</p>\n<table class=\"facts\"><tr><th>Needs</th><td>player allowed <code>weapon_wrench</code>, not frozen; weapon instants rule</td></tr><tr><th>Chat</th><td>[Mutators] Wrench Volley!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. A throw whose start point is inside a wall is skipped. The success line of the three volleys is plain English text in the code, not a <code>titles.txt</code> string, so it is not translated.</p>\n",
+   "entries": [
+    {
+     "anchor": "proxparty",
+     "name": "proxparty (instant mutator)",
+     "summary": "Armed proximity mine at everyone's feet.",
+     "keywords": [
+      "proxparty",
+      "instant",
+      "proxmine"
+     ]
+    },
+    {
+     "anchor": "drugparty",
+     "name": "drugparty (instant mutator)",
+     "summary": "Drug proximity mine at everyone's feet.",
+     "keywords": [
+      "drugparty",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "nukeparty",
+     "name": "nukeparty (instant mutator)",
+     "summary": "Nuclear proximity mine at everyone's feet.",
+     "keywords": [
+      "nukeparty",
+      "instant",
+      "nuke"
+     ]
+    },
+    {
+     "anchor": "hot-potato",
+     "name": "hot potato (instant mutator)",
+     "summary": "Live grenade in front of everyone.",
+     "keywords": [
+      "hot potato",
+      "instant",
+      "grenade"
+     ]
+    },
+    {
+     "anchor": "tripmine",
+     "name": "tripmine (instant mutator)",
+     "summary": "Tripmine planted in front of everyone.",
+     "keywords": [
+      "tripmine",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "kaboom",
+     "name": "kaboom (instant mutator)",
+     "summary": "Every func_breakable breaks and explodes.",
+     "keywords": [
+      "kaboom",
+      "instant",
+      "breakable"
+     ]
+    },
+    {
+     "anchor": "knifevolley",
+     "name": "knifevolley (instant mutator)",
+     "summary": "Everyone throws five knives.",
+     "keywords": [
+      "knifevolley",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "pipevolley",
+     "name": "pipevolley (instant mutator)",
+     "summary": "Everyone throws five crowbars.",
+     "keywords": [
+      "pipevolley",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "wrenchvolley",
+     "name": "wrenchvolley (instant mutator)",
+     "summary": "Everyone throws five wrenches.",
+     "keywords": [
+      "wrenchvolley",
+      "instant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-spawns",
+   "title": "Instant mutators: monsters and freezer",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 650,
+   "summary": "freezer, human assassin, insurrection, pet chumtoad and pet snark.",
+   "keywords": [
+    "freezer",
+    "freeze",
+    "human assassin",
+    "monster_human_assassin",
+    "insurrection",
+    "grunts",
+    "monster_human_grunt",
+    "pet chumtoad",
+    "pet snark",
+    "chumtoad",
+    "snark",
+    "monsters",
+    "telefrag",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Five instant mutators that bring monsters into play or freeze half the server. The <em>weapon instants rule</em> means: refused in <a href=\"#/p/mode-snowball\">Snowball Fight</a>, <a href=\"#/p/mode-busters\">Busters</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-gungame\">GunGame</a> and <a href=\"#/p/mode-instagib\">Instagib</a> (see <a href=\"#/p/instant-mutators/mode-gates\">mode gates</a>).</p>\n<h3 id=\"freezer\">freezer (v1.3 index 12)</h3>\n<p>The living players are shuffled and split in half (an odd player out lands on a random side). One half is frozen solid in a full ice shell for 6 seconds, with a blue screen flash; the other half gets the freeze gun in hand. The freeze itself never shatters anyone, but the next freezing hit stacks past 4.5 seconds and shatters the ice, so the armed half has 6 seconds to finish the job.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>weapon instants rule; refused in Prop Hunt and Shidden; needs at least one freezable and one armable player</td></tr><tr><th>Immune</th><td>spawn protection, god mode and Jesus refuse the freeze</td></tr><tr><th>Chat</th><td>[Mutators] Freezer! Half of you are frozen, the other half got freeze guns!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches; <code>server_commands.txt</code> does not mention the Prop Hunt and Shidden refusal. See <a href=\"#/p/weapon-freezegun\">freeze gun</a>.</p>\n<h3 id=\"human-assassin\">human assassin (v1.3 index 15)</h3>\n<p>A female human assassin (<code>monster_human_assassin</code>) appears in front of every player, 24 to 96 units ahead along the view, if there is room.</p>\n<table class=\"facts\"><tr><th>Behaviour</th><td>hostile to every player, the one she appeared for included; her kills are credited to that player in the death notices</td></tr><tr><th>Removal</th><td>removed when that player dies (when monsters are allowed)</td></tr><tr><th>Gate</th><td>none: does not check <code>mp_allowmonsters</code>; <code>sv_disallowlist</code> can still refuse the entity</td></tr><tr><th>Chat</th><td>[Mutators] Human assassin!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"insurrection\">insurrection (v1.3 index 16)</h3>\n<p>A squad of human grunts (<code>monster_human_grunt</code>, each with an MP5 or a shotgun plus grenades) appears on the deathmatch spawn points. Free spots are used first; when they run out, anyone standing on a spot (player or monster) is telefragged. Each grunt goes straight for the nearest player.</p>\n<table class=\"facts\"><tr><th>How many</th><td>one per living player, at least 3 and at most 6; never more than the number of <code>info_player_deathmatch</code> spots, and never more than 12 insurrection grunts alive at once</td></tr><tr><th>Needs</th><td><code>mp_allowmonsters</code> (default 1, always on in single player), deathmatch spawn points, the weapon instants rule; refused in Prop Hunt, Shidden and Kick the Snowball</td></tr><tr><th>Corpses</th><td>fade</td></tr><tr><th>Chat</th><td>[Mutators] Insurrection! Grunts are storming the spawn points!</td></tr><tr><th>Log</th><td>Instant mutator \"insurrection\" spawned N \"monster_human_grunt\"</td></tr></table>\n<p><strong>Docs vs code:</strong> <code>server_commands.txt</code> only mentions <code>mp_allowmonsters 1</code>; the code also refuses it in the modes above and on maps without <code>info_player_deathmatch</code> (typical of single-player maps) (<code>dlls/gamerules.cpp:2547</code>). Grunts drop their guns, which is why weapon-rule modes refuse it.</p>\n<h3 id=\"pet-chumtoad\">pet chumtoad (v1.3 index 26)</h3>\n<p>A chumtoad (<code>monster_chumtoad</code>) is tossed out in front of every player, like a thrown chumtoad.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>refused in modes that block the <code>chumxplode</code> mutator: Capture the Chumtoad and Loot; then nothing happens and no chat line is printed (the chicken still sounds)</td></tr><tr><th>Chat</th><td>[Mutators] Pet Chumtoad!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches (\"not in modes that block chumxplode\").</p>\n<h3 id=\"pet-snark\">pet snark (v1.3 index 27)</h3>\n<p>A snark (<code>monster_snark</code>) is tossed out in front of every player, like a thrown snark.</p>\n<table class=\"facts\"><tr><th>Gate</th><td>none</td></tr><tr><th>Chat</th><td>[Mutators] Pet Snark!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. See <a href=\"#/p/weapon-snark\">snark</a>.</p>\n",
+   "entries": [
+    {
+     "anchor": "freezer",
+     "name": "freezer (instant mutator)",
+     "summary": "Half frozen for 6 s, half get freeze guns.",
+     "keywords": [
+      "freezer",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "human-assassin",
+     "name": "human assassin (instant mutator)",
+     "summary": "Hostile human assassin in front of everyone.",
+     "keywords": [
+      "human assassin",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "insurrection",
+     "name": "insurrection (instant mutator)",
+     "summary": "Grunts storm the deathmatch spawn points.",
+     "keywords": [
+      "insurrection",
+      "instant",
+      "grunts"
+     ]
+    },
+    {
+     "anchor": "pet-chumtoad",
+     "name": "pet chumtoad (instant mutator)",
+     "summary": "A chumtoad tossed in front of everyone.",
+     "keywords": [
+      "pet chumtoad",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "pet-snark",
+     "name": "pet snark (instant mutator)",
+     "summary": "A snark tossed in front of everyone.",
+     "keywords": [
+      "pet snark",
+      "instant"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mut-instant-pranks",
+   "title": "Instant mutators: pranks and map changes",
+   "category": "Mutators",
+   "section": "Instant mutators",
+   "order": 660,
+   "summary": "accept all cookies, bsod, nothing and remove func_*.",
+   "keywords": [
+    "accept all cookies",
+    "cookies",
+    "cookie wall",
+    "bsod",
+    "blue screen of death",
+    "failed successfully",
+    "nothing",
+    "remove func_*",
+    "remove func",
+    "func_door",
+    "func_wall",
+    "prank",
+    "instant mutator",
+    "sv_addinstantmutator"
+   ],
+   "html": "<p>Four instant mutators that mess with the player's screen or with the map itself. None is affected by mode rules.</p>\n<h3 id=\"accept-all-cookies\">accept all cookies (v1.3 index 4)</h3>\n<p>A full-screen cookie consent wall (\"WE VALUE YOUR PRIVACY\") pops up with a long, silly cookie policy and two buttons. <em>Accept All Cookies</em> closes it; <em>Reject All Cookies</em> disconnects you from the server. The game keeps running behind it, so you are a sitting target while you read.</p>\n<table class=\"facts\"><tr><th>Who</th><td>living human players (not bots, not spectators)</td></tr><tr><th>Listen server</th><td>the host's Reject button does not disconnect, since that would end the match for everyone</td></tr><tr><th>Buttons</th><td>ignored for the first 0.5 s, so a click in progress does not hit them</td></tr><tr><th>Sound</th><td><code>acceptall.wav</code></td></tr><tr><th>Text</th><td><code>Cookies_Title</code>, <code>Cookies_Agreement</code>, <code>Cookies_Accept</code>, <code>Cookies_Reject</code> in <code>titles.txt</code></td></tr><tr><th>Chat</th><td>[Mutators] Accept All Cookies!</td></tr></table>\n<p><strong>Docs vs code:</strong> \"reject to be disconnected\": not for the listen-server host (<code>dlls/gamerules.cpp:2764</code>, <code>cl_dll/vgui_CookiesWindow.cpp:183</code>).</p>\n<h3 id=\"bsod\">bsod (v1.3 index 6)</h3>\n<p>A fake blue screen of death (\"COLD ICE OS\", fatal exception text, register dump) fills your screen until you click <em>Failed Successfully</em>. The match goes on behind it.</p>\n<table class=\"facts\"><tr><th>Who</th><td>living human players</td></tr><tr><th>Button</th><td>ignored for the first 0.5 s</td></tr><tr><th>Sound</th><td><code>bsod.wav</code></td></tr><tr><th>Text</th><td><code>BSOD_Title</code>, <code>BSOD_Body</code>, <code>BSOD_Button</code> in <code>titles.txt</code></td></tr><tr><th>Chat</th><td>[Mutators] Blue Screen of Death!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"nothing\">nothing (v1.3 index 23)</h3>\n<p>Nothing happens, except the chat line and the chicken.</p>\n<table class=\"facts\"><tr><th>Chat</th><td>[Mutators] Nothing selected!</td></tr></table>\n<p><strong>Docs vs code:</strong> matches.</p>\n<h3 id=\"remove-func\">remove func_* (v1.3 index 35)</h3>\n<p>One random kind of brush entity present on the map disappears completely, every entity of that class, until the next map. The chat names the class. This can delete doors, lifts, ladders, walls, water, glass, trains, chargers or buttons, so it can change a map a lot.</p>\n<table class=\"facts\"><tr><th>Classes</th><td>func_breakable, func_button, func_conveyor, func_door, func_door_rotating, func_friction, func_guntarget, func_healthcharger, func_illusionary, func_ladder, func_monsterclip, func_mortar_field, func_pendulum, func_plat, func_platrot, func_pushable, func_recharge, func_rot_button, func_rotating, func_tank, func_tankcontrols, func_tanklaser, func_tankmortar, func_tankrocket, func_trackautochange, func_trackchange, func_tracktrain, func_train, func_traincontrols, func_vehicle, func_vehiclecontrols, func_wall, func_wall_toggle, func_water</td></tr><tr><th>Sounds</th><td>looping sounds of the removed entities are stopped</td></tr><tr><th>Gate</th><td>none</td></tr><tr><th>Chat</th><td>[Mutators] Remove func_*: func_door was removed! / Remove func_*: nothing left to remove!</td></tr><tr><th>Log</th><td>Instant mutator \"Remove func_*\" removed N \"func_door\"</td></tr></table>\n<p><strong>Docs vs code:</strong> matches. Mappers: gameplay that depends on brush entities can break while it lasts.</p>\n",
+   "entries": [
+    {
+     "anchor": "accept-all-cookies",
+     "name": "accept all cookies (instant mutator)",
+     "summary": "Cookie consent wall; reject disconnects you.",
+     "keywords": [
+      "accept all cookies",
+      "instant",
+      "cookies"
+     ]
+    },
+    {
+     "anchor": "bsod",
+     "name": "bsod (instant mutator)",
+     "summary": "Fake blue screen of death.",
+     "keywords": [
+      "bsod",
+      "instant",
+      "blue screen"
+     ]
+    },
+    {
+     "anchor": "nothing",
+     "name": "nothing (instant mutator)",
+     "summary": "Nothing happens.",
+     "keywords": [
+      "nothing",
+      "instant"
+     ]
+    },
+    {
+     "anchor": "remove-func",
+     "name": "remove func_* (instant mutator)",
+     "summary": "One random func_* class removed until next map.",
+     "keywords": [
+      "remove func_*",
+      "instant",
+      "func"
+     ]
+    }
+   ]
+  }
+ ]
+}

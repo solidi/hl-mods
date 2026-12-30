@@ -518,8 +518,11 @@ To add one (the step-by-step procedure is the `mutator` skill,
    list (and add the new one there with its index), the same lines of the
    `server_commands.txt` copies in `redist_ru/`, `redist_de/` and `redist_es/`
    (description translated, see [localization.md](localization.md) §3), the index list below,
-   the numbers in §3.3.1-§3.3.5 and §5.3, and the cookie wall / BSOD
-   entries in `vgui_system.md`.
+   the numbers in §3.3.1-§3.3.5 and §5.3, the cookie wall / BSOD
+   entries in `vgui_system.md`, and the index numbers in the game manual
+   (`instant-mutators` and `mut-instant-*` in
+   `workspace/manual/source/parts/mutators-c.json`, the index table in
+   `sp.json`; [manual.md](manual.md)).
 5. Update the `0..<n>` range in the §2 cvar table.
 6. Run the mode review in §9 step 6: instants have no `MutatorAllowed` path
    of their own, so every mode restriction has to be a gate inside the
@@ -3678,7 +3681,13 @@ when the procedure changes.
   with name + short description. If the mutator adds `titles.txt` entries,
   `Ice_*` resource tokens or command-menu buttons, add their twins in every
   overlay (`workspace/redist_ru/`, `redist_de/`, `redist_es/`) in the same change
-  ([localization.md](localization.md) §3).
+  ([localization.md](localization.md) §3). Update the game manual in the same
+  change ([manual.md](manual.md)): a timed mutator gets its entry on its
+  `mutators-a.json`/`mutators-b.json` page, a row in `mutator-list` and the
+  filter matrix on `mut-filters` (`mutators-c.json`); an instant gets its row on
+  `instant-mutators` and its `mut-instant-*` page. Renumber every "vX.Y index"
+  the insert shifts (`mutator-list`, `instant-mutators`, per-mutator pages,
+  `sp.json`), then rebuild with `Build-Manual`.
 11. **Build.** Windows: `workspace/Build-Windows.ps1`. Linux:
    `workspace/build-linux.sh`. Both DLLs must rebuild (`ice.dll` and
    `client.dll`) so the shared const.h change is picked up on both sides.
@@ -3782,8 +3791,8 @@ when the procedure changes.
   switch, and every later value shifts by one; never append it at the end to
   keep the old numbers. Renumber every list in the same change:
   `server_commands.txt` (list + the `allguns` note, English and every overlay copy), `settings.scr`,
-  `readme.txt`, this doc (§3.3 list, §3.3.1-§3.3.5, §5.3) and
-  `vgui_system.md`. Operator configs that use `sv_addinstantmutator <n>` must
+  `readme.txt`, this doc (§3.3 list, §3.3.1-§3.3.5, §5.3),
+  `vgui_system.md` and the manual's index tables ([manual.md](manual.md)). Operator configs that use `sv_addinstantmutator <n>` must
   be rechecked after an update.
 - **Removing owned weapons.** `RemovePlayerItem` unlinks the weapon and
   clears `m_pLastItem` and `m_pLastRef` (holster-mode last weapon), so

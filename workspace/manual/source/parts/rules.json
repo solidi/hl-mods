@@ -1,0 +1,1834 @@
+{
+ "part": "rules",
+ "pages": [
+  {
+   "id": "rules-match-flow",
+   "title": "How a match starts: map load and InstallGameRules",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 100,
+   "summary": "What the server does when a map loads: picking the game mode, running the config files and installing the rules class.",
+   "keywords": [
+    "InstallGameRules",
+    "game rules",
+    "rules class",
+    "map load",
+    "startup",
+    "mp_gamemode",
+    "mp_teamplay",
+    "mp_randomgamemodes",
+    "SetGameMode",
+    "worldspawn",
+    "game.cfg",
+    "mode cfg",
+    "ctf.cfg",
+    "restart",
+    "CHalfLifeMultiplay",
+    "CHalfLifeTeamplay",
+    "CHalfLifeRules",
+    "g_GameMode",
+    "mode number",
+    "gamemode number",
+    "deathmatch",
+    "motdfile",
+    "random game mode",
+    "change game mode"
+   ],
+   "html": "<p>Every time a map loads, Cold Ice Remastered decides which set of rules (the <em>game rules class</em>) will run the match. This page follows that start-up from the first entity to the first frag, so you can see where <code>mp_gamemode</code>, the config files and the damage values come in. The individual modes are described on their own pages (start at <a href=\"#/p/game-modes\">Game modes</a>).</p>\n\n<h3 id=\"map-load-order\">What happens when a map loads</h3>\n<ol>\n<li><strong>The world spawns and the mode is chosen</strong> (<code>CWorld::SetGameMode</code> in <code>dlls/world.cpp</code>). If <code>mp_randomgamemodes</code> is above 0, a random mode name is written into <code>mp_gamemode</code> first. Then <code>mp_gamemode</code> is matched against the 19 mode names, or read as a number from 0 to 18. Anything unknown becomes <code>ffa</code>. The server console prints <code>Gamemode set to &lt;name&gt;</code>.</li>\n<li><strong>Mode presets are applied.</strong> Busters sets <code>mp_teamlist \"buster;ghosts\"</code>, Chilldemic sets <code>\"skeletons;survivors\"</code> and Jesus vs. Santa sets <code>\"jesus;santa\"</code>. Teamplay sets <code>mp_teamplay 1</code>, and puts <code>mp_teamlist</code> back to <code>\"iceman;santa;gina;frost\"</code> if one of those three presets is still in it. Every other mode sets <code>mp_teamplay 0</code>.</li>\n<li><strong>The mode's own config file is queued.</strong> For every mode except Free for All the server queues <code>exec &lt;mode&gt;.cfg</code> (for example <code>ctf.cfg</code> or <code>gungame.cfg</code>) and sets <code>motdfile</code> to <code>modes/&lt;mode&gt;.txt</code>. Free for All sets <code>motdfile</code> to <code>motd.txt</code> and writes <code>ffa</code> back into <code>mp_gamemode</code>. No mode config files ship with the game, so create the ones you want.</li>\n<li><strong><code>InstallGameRules</code> runs</strong> (<code>dlls/gamerules.cpp</code>). It queues <code>exec game.cfg</code> and runs the command buffer straight away, so the mode config and then <code>game.cfg</code> are executed at this point, before the rules exist. The folder ships no <code>game.cfg</code> either. Next, every <a href=\"#/p/rules-awards\">award statistic</a> is reset and the rules class is picked (see the table below).</li>\n<li><strong>The multiplayer rules start up.</strong> The voice-chat manager is set up, and the damage and health values are loaded from the <code>sk_*</code> cvars (see <a href=\"#/p/rules-config-files/skill-cfg\">skill.cfg</a>). On a listen server the file named by <code>lservercfgfile</code> (normally <code>listenserver.cfg</code>) is executed. The round counters are reset.</li>\n<li><strong>Runes.</strong> If <code>mp_allowrunes</code> is not 0, the rune spawner is created (see <a href=\"#/p/runes\">Runes</a>).</li>\n</ol>\n\n<h3 id=\"rules-class\">Which rules class runs the match</h3>\n<p><code>InstallGameRules</code> checks three things, in this order:</p>\n<ol>\n<li><code>deathmatch 0</code> (a single-player game): <code>CHalfLifeRules</code>, the campaign rules used by <a href=\"#/p/single-player\">Cold Ice single player</a>.</li>\n<li><code>mp_teamplay</code> above 0: <code>CHalfLifeTeamplay</code>.</li>\n<li>Otherwise, the mode taken from <code>mp_gamemode</code>:</li>\n</ol>\n<table class=\"cmds\"><thead><tr><th>mp_gamemode</th><th>Number</th><th>Shown in votes as</th><th>Rules class</th><th>Notes</th></tr></thead><tbody>\n<tr id=\"mode-row-ffa\"><td><code>ffa</code></td><td>0</td><td>Deathmatch</td><td><code>CHalfLifeMultiplay</code></td><td>Free for all. <a href=\"#/p/mode-ffa\">Mode page</a></td></tr>\n<tr id=\"mode-row-arena\"><td><code>arena</code></td><td>1</td><td>1 vs. 1</td><td><code>CHalfLifeArena</code></td><td>Round-based duels. <a href=\"#/p/mode-arena\">Mode page</a></td></tr>\n<tr id=\"mode-row-lms\"><td><code>lms</code></td><td>2</td><td>Battle Royale</td><td><code>CHalfLifeLastManStanding</code></td><td>Round-based, lives and a shrinking zone. <a href=\"#/p/mode-lms\">Mode page</a></td></tr>\n<tr id=\"mode-row-busters\"><td><code>busters</code></td><td>3</td><td>Busters</td><td><code>CMultiplayBusters</code></td><td>Sets mp_teamlist &quot;buster;ghosts&quot;. <a href=\"#/p/mode-busters\">Mode page</a></td></tr>\n<tr id=\"mode-row-chilldemic\"><td><code>chilldemic</code></td><td>4</td><td>Chilldemic</td><td><code>CHalfLifeChilldemic</code></td><td>Round-based; sets mp_teamlist &quot;skeletons;survivors&quot;. <a href=\"#/p/mode-chilldemic\">Mode page</a></td></tr>\n<tr id=\"mode-row-coldskull\"><td><code>coldskull</code></td><td>5</td><td>Cold Skulls</td><td><code>CHalfLifeColdSkull</code></td><td> <a href=\"#/p/mode-coldskull\">Mode page</a></td></tr>\n<tr id=\"mode-row-coldspot\"><td><code>coldspot</code></td><td>6</td><td>Cold Spot</td><td><code>CHalfLifeColdSpot</code></td><td> <a href=\"#/p/mode-coldspot\">Mode page</a></td></tr>\n<tr id=\"mode-row-ctc\"><td><code>ctc</code></td><td>7</td><td>Capture The Chumtoad</td><td><code>CHalfLifeCaptureTheChumtoad</code></td><td> <a href=\"#/p/mode-ctc\">Mode page</a></td></tr>\n<tr id=\"mode-row-ctf\"><td><code>ctf</code></td><td>8</td><td>Capture The Flag</td><td><code>CHalfLifeCaptureTheFlag</code></td><td> <a href=\"#/p/mode-ctf\">Mode page</a></td></tr>\n<tr id=\"mode-row-gungame\"><td><code>gungame</code></td><td>9</td><td>GunGame</td><td><code>CHalfLifeGunGame</code></td><td> <a href=\"#/p/mode-gungame\">Mode page</a></td></tr>\n<tr id=\"mode-row-horde\"><td><code>horde</code></td><td>10</td><td>Horde</td><td><code>CHalfLifeHorde</code></td><td>Round-based waves of monsters. <a href=\"#/p/mode-horde\">Mode page</a></td></tr>\n<tr id=\"mode-row-instagib\"><td><code>instagib</code></td><td>11</td><td>Instagib</td><td><code>CHalfLifeInstagib</code></td><td> <a href=\"#/p/mode-instagib\">Mode page</a></td></tr>\n<tr id=\"mode-row-jvs\"><td><code>jvs</code></td><td>12</td><td>Jesus vs. Santa</td><td><code>CHalfLifeJesusVsSanta</code></td><td>Code name GAME_ICEMAN; round-based; sets mp_teamlist &quot;jesus;santa&quot;. <a href=\"#/p/mode-jvs\">Mode page</a></td></tr>\n<tr id=\"mode-row-kts\"><td><code>kts</code></td><td>13</td><td>Kick the Snowball</td><td><code>CHalfLifeKickTheSnowball</code></td><td> <a href=\"#/p/mode-kts\">Mode page</a></td></tr>\n<tr id=\"mode-row-loot\"><td><code>loot</code></td><td>14</td><td>Loot</td><td><code>CHalfLifeLoot</code></td><td>Round-based. <a href=\"#/p/mode-loot\">Mode page</a></td></tr>\n<tr id=\"mode-row-prophunt\"><td><code>prophunt</code></td><td>15</td><td>Prop Hunt</td><td><code>CHalfLifePropHunt</code></td><td>Round-based. <a href=\"#/p/mode-prophunt\">Mode page</a></td></tr>\n<tr id=\"mode-row-shidden\"><td><code>shidden</code></td><td>16</td><td>Shidden</td><td><code>CHalfLifeShidden</code></td><td>Round-based. <a href=\"#/p/mode-shidden\">Mode page</a></td></tr>\n<tr id=\"mode-row-snowball\"><td><code>snowball</code></td><td>17</td><td>Snowball Fight</td><td><code>CHalfLifeMultiplay</code></td><td>No class of its own: the base rules check for it. <a href=\"#/p/mode-snowball\">Mode page</a></td></tr>\n<tr id=\"mode-row-teamplay\"><td><code>teamplay</code></td><td>18</td><td>Teamplay</td><td><code>CHalfLifeTeamplay</code></td><td>Chosen through mp_teamplay 1, which the mode sets. <a href=\"#/p/mode-teamplay\">Mode page</a></td></tr>\n</tbody></table>\n<p>Every class above except <code>CHalfLifeRules</code> is built on <code>CHalfLifeMultiplay</code>, the base multiplayer rules (<code>dlls/multiplay_gamerules.cpp</code>). The other pages in this section describe those shared rules: <a href=\"#/p/rules-joining-spawning\">spawning</a>, <a href=\"#/p/rules-spawn-protection\">spawn protection</a>, <a href=\"#/p/rules-scoring\">scoring</a>, <a href=\"#/p/rules-match-limits\">limits</a>, <a href=\"#/p/rules-teams\">teams</a>, <a href=\"#/p/rules-world\">pickups</a> and <a href=\"#/p/rules-intermission\">intermission</a>. Each mode then changes some of them.</p>\n\n<div class=\"warn\" id=\"teamplay-warning\"><strong><code>mp_teamplay</code> is overwritten at every map start.</strong> To run team play, set <code>mp_gamemode teamplay</code> (or <code>18</code>). If you set <code>mp_teamplay 1</code> on its own, the next map load sets it back to 0 and you get Free for All.</div>\n\n<h3 id=\"snowball-in-base\">How Snowball Fight works without a class</h3>\n<p>Snowball Fight (<code>mp_gamemode snowball</code>) uses the base class, which checks for the mode in several places:</p>\n<ul>\n<li>You spawn with the <a href=\"#/p/weapon-vice\">Vice</a> and <a href=\"#/p/weapon-snowball\">snowballs</a> (plus fists).</li>\n<li>Only fists, snowballs, the Vice and the grenade launcher can be given to a player.</li>\n<li>Weapons and ammo placed in the map are replaced by snowballs, with a 1 in 9 chance of an ammo rune instead. Fists and the Vice stay as they are.</li>\n<li>Snowballs deal 250 damage. You can't drop weapons, and nothing is dropped when you die.</li>\n<li>The objective line reads \"Snowball 'em\", and new players get a \"Snowball Fight\" banner.</li>\n<li>The mutators maxpack, berserker, plumber, cowboy, busters, firestarter, portal, randomweapon, rocketcrowbar, vested and firebullets are not allowed.</li>\n</ul>\n<p>The full description is on the <a href=\"#/p/mode-snowball\">Snowball Fight</a> page.</p>\n\n<h3 id=\"mode-change\">Changing the mode during a match</h3>\n<p>Outside intermission the rules compare <code>mp_gamemode</code> with its value at map start on every frame. As soon as the text changes, the server runs <code>restart</code>, which reloads the current map so that the new rules class can be installed:</p>\n<pre>mp_gamemode ctf\n// the map restarts at once, now running Capture the Flag</pre>\n<p>A number that doesn't match the running mode (Create Server writes numbers) also forces a restart. When a vote picks the next mode at the end of a match, nothing restarts: the new mode is used when the next map loads. Any mode change starts the map over, so frags and rounds are lost.</p>\n\n<h3 id=\"random-modes\">Random game modes</h3>\n<p>With <code>mp_randomgamemodes 1</code> (default <code>0</code>), every map load picks one of the 19 mode names at random, each equally likely (Teamplay included), and writes it into <code>mp_gamemode</code>. Whatever was set before is replaced, and so is the result of a mode vote.</p>\n\n<h3 id=\"multiplayer-skill\">Multiplayer damage overrides</h3>\n<p>After loading the <code>sk_*</code> values, the multiplayer rules change a few of them:</p>\n<ul>\n<li>Snowball Fight: snowballs deal 250.</li>\n<li>The goldenguns mutator (<a data-search=\"goldenguns\">goldenguns</a>): nearly every weapon deals 900, which kills in one hit.</li>\n<li>GunGame: the knife deals 900.</li>\n</ul>",
+   "entries": [
+    {
+     "anchor": "map-load-order",
+     "name": "Map load order",
+     "summary": "The steps from worldspawn to the running rules: mode choice, config files, rules class.",
+     "keywords": [
+      "SetGameMode",
+      "worldspawn"
+     ]
+    },
+    {
+     "anchor": "rules-class",
+     "name": "Rules class selection (InstallGameRules)",
+     "summary": "deathmatch 0, then mp_teamplay, then mp_gamemode decide the class.",
+     "keywords": [
+      "InstallGameRules",
+      "CHalfLifeRules"
+     ]
+    },
+    {
+     "anchor": "mode-row-ffa",
+     "name": "mp_gamemode ffa (0)",
+     "summary": "Deathmatch runs with the CHalfLifeMultiplay rules class.",
+     "keywords": [
+      "ffa",
+      "CHalfLifeMultiplay",
+      "deathmatch"
+     ]
+    },
+    {
+     "anchor": "mode-row-arena",
+     "name": "mp_gamemode arena (1)",
+     "summary": "1 vs. 1 runs with the CHalfLifeArena rules class.",
+     "keywords": [
+      "arena",
+      "CHalfLifeArena",
+      "1 vs. 1"
+     ]
+    },
+    {
+     "anchor": "mode-row-lms",
+     "name": "mp_gamemode lms (2)",
+     "summary": "Battle Royale runs with the CHalfLifeLastManStanding rules class.",
+     "keywords": [
+      "lms",
+      "CHalfLifeLastManStanding",
+      "battle royale"
+     ]
+    },
+    {
+     "anchor": "mode-row-busters",
+     "name": "mp_gamemode busters (3)",
+     "summary": "Busters runs with the CMultiplayBusters rules class.",
+     "keywords": [
+      "busters",
+      "CMultiplayBusters",
+      "busters"
+     ]
+    },
+    {
+     "anchor": "mode-row-chilldemic",
+     "name": "mp_gamemode chilldemic (4)",
+     "summary": "Chilldemic runs with the CHalfLifeChilldemic rules class.",
+     "keywords": [
+      "chilldemic",
+      "CHalfLifeChilldemic",
+      "chilldemic"
+     ]
+    },
+    {
+     "anchor": "mode-row-coldskull",
+     "name": "mp_gamemode coldskull (5)",
+     "summary": "Cold Skulls runs with the CHalfLifeColdSkull rules class.",
+     "keywords": [
+      "coldskull",
+      "CHalfLifeColdSkull",
+      "cold skulls"
+     ]
+    },
+    {
+     "anchor": "mode-row-coldspot",
+     "name": "mp_gamemode coldspot (6)",
+     "summary": "Cold Spot runs with the CHalfLifeColdSpot rules class.",
+     "keywords": [
+      "coldspot",
+      "CHalfLifeColdSpot",
+      "cold spot"
+     ]
+    },
+    {
+     "anchor": "mode-row-ctc",
+     "name": "mp_gamemode ctc (7)",
+     "summary": "Capture The Chumtoad runs with the CHalfLifeCaptureTheChumtoad rules class.",
+     "keywords": [
+      "ctc",
+      "CHalfLifeCaptureTheChumtoad",
+      "capture the chumtoad"
+     ]
+    },
+    {
+     "anchor": "mode-row-ctf",
+     "name": "mp_gamemode ctf (8)",
+     "summary": "Capture The Flag runs with the CHalfLifeCaptureTheFlag rules class.",
+     "keywords": [
+      "ctf",
+      "CHalfLifeCaptureTheFlag",
+      "capture the flag"
+     ]
+    },
+    {
+     "anchor": "mode-row-gungame",
+     "name": "mp_gamemode gungame (9)",
+     "summary": "GunGame runs with the CHalfLifeGunGame rules class.",
+     "keywords": [
+      "gungame",
+      "CHalfLifeGunGame",
+      "gungame"
+     ]
+    },
+    {
+     "anchor": "mode-row-horde",
+     "name": "mp_gamemode horde (10)",
+     "summary": "Horde runs with the CHalfLifeHorde rules class.",
+     "keywords": [
+      "horde",
+      "CHalfLifeHorde",
+      "horde"
+     ]
+    },
+    {
+     "anchor": "mode-row-instagib",
+     "name": "mp_gamemode instagib (11)",
+     "summary": "Instagib runs with the CHalfLifeInstagib rules class.",
+     "keywords": [
+      "instagib",
+      "CHalfLifeInstagib",
+      "instagib"
+     ]
+    },
+    {
+     "anchor": "mode-row-jvs",
+     "name": "mp_gamemode jvs (12)",
+     "summary": "Jesus vs. Santa runs with the CHalfLifeJesusVsSanta rules class.",
+     "keywords": [
+      "jvs",
+      "CHalfLifeJesusVsSanta",
+      "jesus vs. santa"
+     ]
+    },
+    {
+     "anchor": "mode-row-kts",
+     "name": "mp_gamemode kts (13)",
+     "summary": "Kick the Snowball runs with the CHalfLifeKickTheSnowball rules class.",
+     "keywords": [
+      "kts",
+      "CHalfLifeKickTheSnowball",
+      "kick the snowball"
+     ]
+    },
+    {
+     "anchor": "mode-row-loot",
+     "name": "mp_gamemode loot (14)",
+     "summary": "Loot runs with the CHalfLifeLoot rules class.",
+     "keywords": [
+      "loot",
+      "CHalfLifeLoot",
+      "loot"
+     ]
+    },
+    {
+     "anchor": "mode-row-prophunt",
+     "name": "mp_gamemode prophunt (15)",
+     "summary": "Prop Hunt runs with the CHalfLifePropHunt rules class.",
+     "keywords": [
+      "prophunt",
+      "CHalfLifePropHunt",
+      "prop hunt"
+     ]
+    },
+    {
+     "anchor": "mode-row-shidden",
+     "name": "mp_gamemode shidden (16)",
+     "summary": "Shidden runs with the CHalfLifeShidden rules class.",
+     "keywords": [
+      "shidden",
+      "CHalfLifeShidden",
+      "shidden"
+     ]
+    },
+    {
+     "anchor": "mode-row-snowball",
+     "name": "mp_gamemode snowball (17)",
+     "summary": "Snowball Fight runs with the CHalfLifeMultiplay rules class.",
+     "keywords": [
+      "snowball",
+      "CHalfLifeMultiplay",
+      "snowball fight"
+     ]
+    },
+    {
+     "anchor": "mode-row-teamplay",
+     "name": "mp_gamemode teamplay (18)",
+     "summary": "Teamplay runs with the CHalfLifeTeamplay rules class.",
+     "keywords": [
+      "teamplay",
+      "CHalfLifeTeamplay",
+      "teamplay"
+     ]
+    },
+    {
+     "anchor": "teamplay-warning",
+     "name": "mp_teamplay is reset every map",
+     "summary": "Use mp_gamemode teamplay; mp_teamplay alone is reset to 0.",
+     "keywords": [
+      "mp_teamplay"
+     ]
+    },
+    {
+     "anchor": "snowball-in-base",
+     "name": "Snowball Fight in the base rules",
+     "summary": "How the base class handles Snowball Fight: loadout, item swaps, damage.",
+     "keywords": [
+      "snowball"
+     ]
+    },
+    {
+     "anchor": "mode-change",
+     "name": "Changing mp_gamemode mid-match",
+     "summary": "A changed mp_gamemode restarts the map immediately.",
+     "keywords": [
+      "restart"
+     ]
+    },
+    {
+     "anchor": "random-modes",
+     "name": "mp_randomgamemodes",
+     "summary": "Pick a random mode at every map load.",
+     "keywords": [
+      "random"
+     ]
+    },
+    {
+     "anchor": "multiplayer-skill",
+     "name": "Multiplayer damage overrides",
+     "summary": "Snowball 250, goldenguns 900, GunGame knife 900.",
+     "keywords": [
+      "goldenguns"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rules-joining-spawning",
+   "title": "Joining, spawning and respawning",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 110,
+   "summary": "The join menu, how spawn points are chosen, what you spawn with and how the respawn timer works.",
+   "keywords": [
+    "spawn",
+    "respawn",
+    "spawn point",
+    "info_player_deathmatch",
+    "telefrag",
+    "loadout",
+    "spawn weapons",
+    "mp_spawnweaponlist",
+    "mp_startwithall",
+    "mp_randomweapon",
+    "mp_forcerespawn",
+    "cl_respawnbar",
+    "respawn bar",
+    "respawn timer",
+    "death cam",
+    "info_intermission",
+    "join menu",
+    "auto_join",
+    "spectate",
+    "allow_spectators",
+    "menu",
+    "limbo",
+    "game_player_equip",
+    "random melee",
+    "starting weapons"
+   ],
+   "html": "<p>This page covers the life cycle every multiplayer mode shares: entering the game, where you appear, what you carry, and how long you wait after dying. Modes can change any of it (round-based modes keep late joiners out until the next round, for example), so check the mode's page too.</p>\n\n<h3 id=\"join-menu\">Joining: the join menu</h3>\n<p>Every human who connects to a multiplayer server starts as a spectator with the join menu open, in every mode. Bots skip the menu and join straight away. Four seconds after you connect, a welcome line appears in chat: <em>[System] Welcome to Cold Ice Remastered v1.3. For commands, type \"help\" in the console.</em> The menu shows the map's description from <code>maps/&lt;map&gt;.txt</code>.</p>\n<table class=\"cmds\"><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"cmd-auto-join\"><td><code>auto_join</code></td><td>Join the game. In modes that aren't round-based you drop in at once. In round-based modes the menu closes, \"You will play next round\" appears, and you join when the next round starts.</td></tr>\n<tr id=\"cmd-spectate\"><td><code>spectate</code></td><td>Stay a spectator. In modes that aren't round-based this works from the join menu, or at any time if <code>allow_spectators</code> is 1. In round-based modes it is always allowed, except while you are playing in the current round (\"Cannot spectate mid-round\").</td></tr>\n<tr id=\"cmd-menu\"><td><code>menu</code></td><td>Reopen the join menu. Only works while you are spectating.</td></tr>\n<tr id=\"cmd-join-team\"><td><code>join_blue</code> / <code>join_red</code></td><td>Join a team directly in Capture the Flag, Cold Spot and Kick the Snowball.</td></tr>\n<tr id=\"allow-spectators\"><td><code>allow_spectators</code></td><td>Server cvar, default <code>0</code>. Set it to 1 to let players switch to spectator mid-match in modes that aren't round-based.</td></tr>\n</tbody></table>\n\n<h3 id=\"spawn-points\">How a spawn point is chosen</h3>\n<p>In deathmatch, players appear at <a data-search=\"info_player_deathmatch\">info_player_deathmatch</a> entities:</p>\n<ol>\n<li>The search starts at the spot used last and skips ahead a random 1 to 5 spots.</li>\n<li>A spot is skipped if another player is within 128 units of it, if its master entity isn't triggered, or if it sits at the map origin (0 0 0).</li>\n<li>If every spot is blocked, the first one is used anyway, and any living player within 64 units of it is killed and gibbed (a telefrag).</li>\n<li>If the chosen spot has a <code>target</code>, that target is fired when you spawn there.</li>\n<li>If the map has no deathmatch spots, the fallback is <code>info_player_start</code>, but only while the engine's start-spot value (<code>startspot</code>) is empty. Cold Ice stores the list of running mutator ids in that value (<code>dlls/gamerules.cpp</code>), so while any mutator is active the fallback instead looks for an entity <em>named</em> after that list, finds none, and spawns players at the world origin (0 0 0). Multiplayer maps should therefore always have <code>info_player_deathmatch</code> spots.</li>\n</ol>\n<p id=\"spawn-entities-files\">All 41 shipped maps have deathmatch spots. <code>comet</code> and <code>suspension</code> have no <code>info_player_start</code> at all, which doesn't matter for multiplayer. <code>liblist.gam</code> names the multiplayer spawn entity twice (<code>mpentity \"info_player_deathmatch\"</code>, then <code>mpentity \"info_player_start\"</code>), and <code>gameinfo.txt</code> uses <code>info_player_start</code>.</p>\n<p>Some modes use their own spawn entities or cvars (for example <code>mp_ctfspawn1</code>); see the mode pages.</p>\n\n<h3 id=\"spawn-loadout\">What you spawn with</h3>\n<ol>\n<li>The HEV suit and <a href=\"#/p/weapon-fists\">fists</a>, always.</li>\n<li>If the map contains a <a data-search=\"game_player_equip\">game_player_equip</a>, it equips you and the default loadout below is skipped. None of the 41 maps that ship with v1.3 has one.</li>\n<li>With <code>mp_startwithall 1</code> you get everything (the same set as <code>impulse 101</code>) instead of the default loadout.</li>\n<li>Otherwise, the default loadout:\n<ul>\n<li><strong>Snowball Fight:</strong> the Vice and snowballs.</li>\n<li><strong>Free for All:</strong> one random melee weapon, each with a 1 in 4 chance: <a href=\"#/p/weapon-chainsaw\">chainsaw</a>, <a href=\"#/p/weapon-knife\">knife</a>, <a href=\"#/p/weapon-wrench\">wrench</a> or <a href=\"#/p/weapon-crowbar\">crowbar</a>. While the plumber mutator is on, the wrench result gives a crowbar instead.</li>\n<li><strong>Every other mode:</strong> the <a href=\"#/p/weapon-crowbar\">crowbar</a>.</li>\n<li>Then every classname in <code>mp_spawnweaponlist</code> (a semicolon-separated list; default <code>weapon_9mmhandgun</code>, the <a href=\"#/p/weapon-glock\">Glock</a>), and 68 rounds of 9 mm ammo.</li>\n</ul></li>\n<li>Mutator effects that apply at spawn come next. With <code>mp_randomweapon 1</code> you also get one random weapon (not in Snowball Fight).</li>\n</ol>\n<p>Every weapon given this way must pass the item filters: <code>sv_disallowlist</code> blocks a classname, <code>mp_dualsonly 1</code> allows only fists and <code>weapon_dual_*</code>, and Snowball Fight allows only fists, snowballs, the Vice and the grenade launcher. With <code>mp_dualsonly 1</code> your default Glock is refused, so you start with fists and the melee weapon only if it passes too.</p>\n<pre>// everyone starts with a Desert Eagle and a shotgun\nmp_spawnweaponlist \"weapon_deagle;weapon_shotgun\"</pre>\n\n<h3 id=\"respawning\">Dying and respawning</h3>\n<ul>\n<li>Your death animation plays for about 3 seconds. You can't respawn during that time.</li>\n<li>After that, pressing any key except the scoreboard key respawns you.</li>\n<li>With <code>mp_forcerespawn 1</code> (the default), you are respawned automatically 5 seconds after you became able to respawn, so about 8 seconds after dying.</li>\n<li>With <code>mp_forcerespawn 0</code>, if you haven't respawned 6 seconds after you became able to, the view moves to a death camera: a random <a data-search=\"info_intermission\">info_intermission</a> spot (one of the first four in the map), or a spot above your body if the map has none. Press a key to respawn.</li>\n</ul>\n<h4 id=\"cl-respawnbar\">The respawn bar (<code>cl_respawnbar</code>)</h4>\n<p>Client cvar, default <code>1</code>, saved in your config. When you die, a shrinking bar near the bottom of the screen counts down with the text \"Can respawn in N ...\". The bar runs for 3.5 seconds. Set it to <code>0</code> to hide it.</p>",
+   "entries": [
+    {
+     "anchor": "join-menu",
+     "name": "Join menu",
+     "summary": "Every human starts as a spectator with the join menu open."
+    },
+    {
+     "anchor": "cmd-auto-join",
+     "name": "auto_join",
+     "summary": "Join now, or at the next round in round-based modes.",
+     "keywords": [
+      "join"
+     ]
+    },
+    {
+     "anchor": "cmd-spectate",
+     "name": "spectate",
+     "summary": "Stay or become a spectator, with mode-dependent limits."
+    },
+    {
+     "anchor": "cmd-menu",
+     "name": "menu",
+     "summary": "Reopen the join menu while spectating."
+    },
+    {
+     "anchor": "cmd-join-team",
+     "name": "join_blue / join_red",
+     "summary": "Pick a team in CTF, Cold Spot and Kick the Snowball."
+    },
+    {
+     "anchor": "allow-spectators",
+     "name": "allow_spectators",
+     "summary": "Allow switching to spectator mid-match (default 0)."
+    },
+    {
+     "anchor": "spawn-points",
+     "name": "Spawn point selection",
+     "summary": "Random skip, 128-unit occupancy check, telefrag fallback.",
+     "keywords": [
+      "info_player_deathmatch",
+      "telefrag"
+     ]
+    },
+    {
+     "anchor": "spawn-entities-files",
+     "name": "Spawn entities in liblist.gam and gameinfo.txt",
+     "summary": "mpentity is listed twice; comet and suspension lack info_player_start.",
+     "keywords": [
+      "mpentity",
+      "info_player_start"
+     ]
+    },
+    {
+     "anchor": "spawn-loadout",
+     "name": "Spawn loadout",
+     "summary": "Fists, a melee weapon, mp_spawnweaponlist and 68 rounds of 9 mm.",
+     "keywords": [
+      "mp_spawnweaponlist",
+      "mp_startwithall",
+      "mp_randomweapon"
+     ]
+    },
+    {
+     "anchor": "respawning",
+     "name": "Respawn timing and mp_forcerespawn",
+     "summary": "About 3 s before you can respawn; forced after 5 more seconds.",
+     "keywords": [
+      "mp_forcerespawn",
+      "death cam"
+     ]
+    },
+    {
+     "anchor": "cl-respawnbar",
+     "name": "cl_respawnbar",
+     "summary": "Client bar that counts down until you can respawn."
+    }
+   ]
+  },
+  {
+   "id": "rules-spawn-protection",
+   "title": "Spawn protection",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 120,
+   "summary": "A few seconds of invulnerability after every spawn, which ends early when you attack.",
+   "keywords": [
+    "spawn protection",
+    "mp_spawnprotectiontime",
+    "invulnerable",
+    "god mode",
+    "spawn kill",
+    "spawn camping",
+    "translucent",
+    "strobe",
+    "ExpireSpawnProtection",
+    "FL_GODMODE",
+    "revive"
+   ],
+   "html": "<p>Freshly spawned players can't be hurt for a few seconds, so spawn campers have to wait. Protection ends early when the protected player attacks, so it can't be used to win fights.</p>\n\n<h3 id=\"mp-spawnprotectiontime\">mp_spawnprotectiontime</h3>\n<table class=\"facts\">\n<tr><th>Default</th><td>3 seconds</td></tr>\n<tr><th>Values</th><td>Seconds of protection after each spawn; 0 turns it off.</td></tr>\n<tr><th>Applies to</th><td>Every spawn. Also every in-place revival: the revive mutator, and survivors turned into skeletons in Chilldemic.</td></tr>\n</table>\n\n<h3 id=\"effect\">What protection does</h3>\n<ul>\n<li>You take no damage from anything: players, explosions, falls or the world.</li>\n<li>A quarter of a second after spawning you are drawn translucent with a fast strobe, so everyone can see you are protected. You become solid-looking again when protection ends (unless a rune or mutator draws you differently).</li>\n</ul>\n\n<h3 id=\"ends-early\">What ends it early</h3>\n<p>Protection ends as soon as the time runs out, or earlier when you do one of these:</p>\n<ul>\n<li>fire any weapon (primary or secondary attack), including the discs of the ricochet mutator;</li>\n<li>punch or kick (see <a href=\"#/p/acrobatics\">Acrobatics</a>), or start a hurricane kick;</li>\n<li>your <a href=\"#/p/grappling-hook\">grappling hook</a> latches on;</li>\n<li>fire the Assault Cannon's shockwave.</li>\n</ul>\n<p>Being the victim of a fatal grappling-hook uppercut also ends your protection. Walking, jumping, sliding and switching weapons don't end it.</p>\n<div class=\"note\">If the godmode mutator is running, protection ending doesn't remove its invulnerability.</div>\n<div class=\"tip\">On big maps with long sightlines, 3 seconds is about right. For small arena maps or round-based modes with mass spawns, try <code>mp_spawnprotectiontime 2</code>. Values above 5 mostly protect players who walk around without shooting.</div>",
+   "entries": [
+    {
+     "anchor": "mp-spawnprotectiontime",
+     "name": "mp_spawnprotectiontime",
+     "summary": "Seconds of protection after spawning (default 3, 0 off)."
+    },
+    {
+     "anchor": "effect",
+     "name": "Spawn protection effect",
+     "summary": "No damage taken; translucent strobing look after 0.25 s."
+    },
+    {
+     "anchor": "ends-early",
+     "name": "What ends spawn protection",
+     "summary": "Firing, punching, kicking, hurricane kick, hook latching, cannon shockwave."
+    }
+   ]
+  },
+  {
+   "id": "rules-scoring",
+   "title": "Scoring, suicides and bonuses",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 130,
+   "summary": "How frags and deaths are counted in the base rules: kills, suicides, first blood, headshots, team kills, and what you drop when you die.",
+   "keywords": [
+    "score",
+    "scoring",
+    "frags",
+    "frag",
+    "deaths",
+    "suicide",
+    "first blood",
+    "headshot",
+    "team kill",
+    "teamkill",
+    "assist",
+    "frag rune",
+    "kill feed",
+    "death notice",
+    "weaponbox",
+    "drop on death",
+    "scoreboard",
+    "points",
+    "IPointsForKill",
+    "world kill"
+   ],
+   "html": "<p>These are the scoring rules of the base multiplayer class. Free for All, Snowball Fight, Instagib and Teamplay use them as they are. Most other modes keep frags and deaths but add their own score, such as captures, points or levels (see their pages). Some <a href=\"#/p/mutators\">mutators</a> also change scoring: fragswap, pacifist, headshot and revive.</p>\n\n<h3 id=\"score-table\">Points</h3>\n<table class=\"cmds\"><thead><tr><th>Event</th><th>Frags</th><th>Notes</th></tr></thead><tbody>\n<tr id=\"kill\"><td>You kill another player</td><td>+1</td><td>+2 while you hold the frag rune (see <a href=\"#/p/runes\">Runes</a>).</td></tr>\n<tr id=\"first-blood\"><td>First blood</td><td>one more kill's worth</td><td>The first kill of the match against a non-teammate. Everyone sees \"&lt;name&gt; achieves first blood!\" and hears a sound. The base rules award it once per map; some modes reset it each round or turn it off.</td></tr>\n<tr id=\"headshot\"><td>Killing blow to the head</td><td>no extra frag</td><td>You get +5 health and hear a headshot sound, and the kill feed marks the kill as a headshot.</td></tr>\n<tr id=\"team-kill\"><td>You kill a teammate (Teamplay)</td><td>−1</td><td>The kill feed shows \"teammate\".</td></tr>\n<tr id=\"assist-bonus\"><td>Kill while your assists are a multiple of 3 (Teamplay)</td><td>paid twice</td><td>Teamplay counts assists. If your assist count is a non-zero multiple of three when you kill, the kill's points are added a second time.</td></tr>\n<tr id=\"suicide\"><td>You kill yourself</td><td>−1</td><td>No penalty when your own dynamite vest killed you, and none in GunGame.</td></tr>\n<tr id=\"world-death\"><td>The world kills you (falls, crushers, <code>trigger_hurt</code>)</td><td>−1</td><td>No penalty in GunGame.</td></tr>\n<tr id=\"deaths\"><td>Any death</td><td>deaths +1</td><td>Except kills changed by the pacifist and revive mutators.</td></tr>\n</tbody></table>\n\n<h3 id=\"kill-credit\">Who gets the kill</h3>\n<ul>\n<li>A kill made with a vehicle is credited to its driver.</li>\n<li>A kill by an assassin decoy is credited to its owner (the kill feed says \"vest\").</li>\n<li>If a kick or punch landed within the last half second, the kill feed names it \"kick\" or \"fists\" whatever else finished the victim off.</li>\n<li>Otherwise the kill feed shows the weapon or projectile classname without its <code>weapon_</code>, <code>monster_</code> or <code>func_</code> prefix. The same name goes into the <a href=\"#/p/rules-logging\">server log</a>.</li>\n</ul>\n\n<h3 id=\"death-drops\">What happens to your gear when you die</h3>\n<ul>\n<li>You drop your active weapon and its ammo in a weapon box. With the maxpack mutator you drop everything you carry. In Snowball Fight nothing is dropped.</li>\n<li>If you die holding the <a href=\"#/p/weapon-vest\">dynamite vest</a>, or while the volatile mutator runs, you explode.</li>\n<li>Your satchel charges are disarmed, your portals vanish and your flying discs are removed.</li>\n</ul>\n\n<h3 id=\"scoreboard-values\">What the scoreboard shows</h3>\n<p>For each player the server sends frags, deaths, and a third number: assists in Teamplay, the current level in GunGame, and round wins in every other mode. Your <a href=\"#/p/rules-awards\">awards</a> appear on the scoreboard too. In Free for All and Snowball Fight, the objective line on the HUD shows \"Frag 'em\" (or \"Snowball 'em\") with the frag limit, or \"No limit\".</p>",
+   "entries": [
+    {
+     "anchor": "score-table",
+     "name": "Scoring table",
+     "summary": "Frags for kills, suicides, world deaths and bonuses."
+    },
+    {
+     "anchor": "kill",
+     "name": "Kill",
+     "summary": "+1 frag, +2 with the frag rune."
+    },
+    {
+     "anchor": "first-blood",
+     "name": "First blood",
+     "summary": "One extra kill's worth of frags for the first kill of the match.",
+     "keywords": [
+      "first blood"
+     ]
+    },
+    {
+     "anchor": "headshot",
+     "name": "Headshot kill",
+     "summary": "+5 health and a headshot sound; no extra frag."
+    },
+    {
+     "anchor": "team-kill",
+     "name": "Team kill",
+     "summary": "−1 frag in Teamplay."
+    },
+    {
+     "anchor": "assist-bonus",
+     "name": "Assist bonus (Teamplay)",
+     "summary": "Kills pay twice when your assist count is a multiple of three."
+    },
+    {
+     "anchor": "suicide",
+     "name": "Suicide penalty",
+     "summary": "−1 frag, except vest deaths and GunGame."
+    },
+    {
+     "anchor": "world-death",
+     "name": "Killed by the world",
+     "summary": "−1 frag, except in GunGame."
+    },
+    {
+     "anchor": "deaths",
+     "name": "Death counter",
+     "summary": "Every death adds one, with mutator exceptions."
+    },
+    {
+     "anchor": "kill-credit",
+     "name": "Kill credit and kill feed names",
+     "summary": "Vehicles, decoys, kicks and punches."
+    },
+    {
+     "anchor": "death-drops",
+     "name": "Drops on death",
+     "summary": "Active weapon in a weapon box, everything with maxpack, nothing in Snowball Fight."
+    },
+    {
+     "anchor": "scoreboard-values",
+     "name": "Scoreboard values",
+     "summary": "Frags, deaths and assists, levels or round wins."
+    }
+   ]
+  },
+  {
+   "id": "rules-match-limits",
+   "title": "Frag, time, round and score limits",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 140,
+   "summary": "The general settings that end a match or a round: mp_fraglimit, mp_timelimit, mp_roundlimit, mp_roundtimelimit, mp_scorelimit and friends.",
+   "keywords": [
+    "mp_fraglimit",
+    "mp_timelimit",
+    "mp_roundlimit",
+    "mp_roundtimelimit",
+    "mp_roundwaittime",
+    "mp_roundfraglimit",
+    "mp_startwithlives",
+    "mp_scorelimit",
+    "mp_chattime",
+    "mp_timeleft",
+    "mp_fragsleft",
+    "mp_roundtimeleft",
+    "frag limit",
+    "time limit",
+    "round limit",
+    "score limit",
+    "rounds",
+    "round-based",
+    "match length",
+    "end of match",
+    "timer"
+   ],
+   "html": "<p>A match ends when one of its limits is reached, and then the <a href=\"#/p/rules-intermission\">intermission</a> starts. Which limits matter depends on the mode: frag-based modes use the frag limit, objective modes use a score limit, and round-based modes count rounds. The time limit works everywhere. The full list of every server cvar is on <a href=\"#/p/cvar-list\">Server cvars</a>.</p>\n\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"mp-fraglimit\"><td><code>mp_fraglimit</code></td><td>0</td><td>frags, 0 = none</td><td>The match ends when a player reaches this many frags. In Teamplay it is compared with team scores. The shared check ignores it in Busters, Capture the Chumtoad, Capture the Flag, Cold Spot and GunGame, which end on their own scores.</td></tr>\n<tr id=\"mp-timelimit\"><td><code>mp_timelimit</code></td><td>0</td><td>minutes, 0 = none</td><td>The match ends after this many minutes of map time. Modes that aren't round-based show a countdown timer on the HUD.</td></tr>\n<tr id=\"mp-scorelimit\"><td><code>mp_scorelimit</code></td><td>100</td><td>points, 0 = none</td><td>The score that wins in score-based modes: Busters, Capture the Chumtoad, Capture the Flag, Cold Spot, Horde, Kick the Snowball and Loot. What a point is depends on the mode.</td></tr>\n<tr id=\"mp-roundlimit\"><td><code>mp_roundlimit</code></td><td>10</td><td>rounds, 0 = none</td><td>Round-based modes go to intermission after this many completed rounds.</td></tr>\n<tr id=\"mp-roundtimelimit\"><td><code>mp_roundtimelimit</code></td><td>5</td><td>minutes, 0 = none</td><td>The longest a round can run. A round timer is shown, and chat warns 30, 15 and 3 seconds before the end (\"[Game] 30 second warning...\").</td></tr>\n<tr id=\"mp-roundwaittime\"><td><code>mp_roundwaittime</code></td><td>10</td><td>seconds</td><td>The pause between rounds.</td></tr>\n<tr id=\"mp-roundfraglimit\"><td><code>mp_roundfraglimit</code></td><td>5</td><td>frags</td><td>The frags that win a duel in 1 vs. 1 Arena (<a href=\"#/p/mode-arena\">Arena</a>).</td></tr>\n<tr id=\"mp-startwithlives\"><td><code>mp_startwithlives</code></td><td>5</td><td>lives</td><td>Lives per player in Battle Royale (<a href=\"#/p/mode-lms\">LMS</a>).</td></tr>\n<tr id=\"mp-chattime\"><td><code>mp_chattime</code></td><td>5</td><td>1–120 seconds</td><td>The part of the intermission after voting. Values outside 1–120 are clamped. See <a href=\"#/p/rules-intermission\">Intermission</a>.</td></tr>\n<tr id=\"read-only\"><td><code>mp_timeleft</code>, <code>mp_fragsleft</code>, <code>mp_roundtimeleft</code></td><td>0</td><td>read-only</td><td>Set by the server for display and server browsers: seconds left, frags the leader still needs, seconds left in the round. Changes to them are not logged.</td></tr>\n</tbody></table>\n\n<h3 id=\"round-based\">Round-based modes</h3>\n<p>These modes play in rounds, keep late joiners as spectators until the next round, and use <code>mp_roundlimit</code>, <code>mp_roundtimelimit</code> and <code>mp_roundwaittime</code>: <a href=\"#/p/mode-arena\">1 vs. 1 Arena</a>, <a href=\"#/p/mode-chilldemic\">Chilldemic</a>, <a href=\"#/p/mode-horde\">Horde</a>, <a href=\"#/p/mode-jvs\">Jesus vs. Santa</a>, <a href=\"#/p/mode-lms\">Battle Royale</a>, <a href=\"#/p/mode-loot\">Loot</a>, <a href=\"#/p/mode-prophunt\">Prop Hunt</a> and <a href=\"#/p/mode-shidden\">Shidden</a>.</p>\n<p>When a round is won, chat announces the winner. With a round limit set it reads, for example, \"[Game] Frosty has won round #3 of 10!\", followed by that player's record (\"[Game] Frosty record is 2 for 3 [66.7%]\"). Between rounds the map is tidied up: leftover satchels, tripmines, proximity mines, snarks, chumtoads, barrels, sentry guns, rockets, grenades, gibs, weapon boxes, runes, discs, hornets and insurrection grunts are removed, and health and HEV chargers are refilled.</p>\n\n<h3 id=\"examples\">Examples</h3>\n<pre>// a 15-minute Free for All that ends early at 50 frags\nmp_gamemode ffa\nmp_timelimit 15\nmp_fraglimit 50\n\n// Prop Hunt: 8 rounds of at most 4 minutes, 10 seconds between them\nmp_gamemode prophunt\nmp_roundlimit 8\nmp_roundtimelimit 4\nmp_roundwaittime 10\nmp_timelimit 0</pre>\n<div class=\"tip\">Leave a time limit on even in round-based and score-based modes (for example <code>mp_timelimit 30</code>), so that a stalled match still ends and the map rotates.</div>",
+   "entries": [
+    {
+     "anchor": "mp-fraglimit",
+     "name": "mp_fraglimit",
+     "summary": "Frags that end the match (team score in Teamplay)."
+    },
+    {
+     "anchor": "mp-timelimit",
+     "name": "mp_timelimit",
+     "summary": "Minutes until the match ends."
+    },
+    {
+     "anchor": "mp-scorelimit",
+     "name": "mp_scorelimit",
+     "summary": "Score that wins score-based modes (default 100)."
+    },
+    {
+     "anchor": "mp-roundlimit",
+     "name": "mp_roundlimit",
+     "summary": "Rounds before intermission in round-based modes (default 10)."
+    },
+    {
+     "anchor": "mp-roundtimelimit",
+     "name": "mp_roundtimelimit",
+     "summary": "Longest round in minutes (default 5)."
+    },
+    {
+     "anchor": "mp-roundwaittime",
+     "name": "mp_roundwaittime",
+     "summary": "Seconds between rounds (default 10)."
+    },
+    {
+     "anchor": "mp-roundfraglimit",
+     "name": "mp_roundfraglimit",
+     "summary": "Frags to win an Arena duel (default 5)."
+    },
+    {
+     "anchor": "mp-startwithlives",
+     "name": "mp_startwithlives",
+     "summary": "Lives in Battle Royale (default 5)."
+    },
+    {
+     "anchor": "mp-chattime",
+     "name": "mp_chattime",
+     "summary": "Seconds of intermission after voting (default 5, 1–120)."
+    },
+    {
+     "anchor": "read-only",
+     "name": "mp_timeleft, mp_fragsleft, mp_roundtimeleft",
+     "summary": "Read-only status cvars set by the server."
+    },
+    {
+     "anchor": "round-based",
+     "name": "Round-based modes",
+     "summary": "Arena, Chilldemic, Horde, JvS, LMS, Loot, Prop Hunt, Shidden."
+    },
+    {
+     "anchor": "examples",
+     "name": "Limit examples",
+     "summary": "Config lines for a timed FFA and a Prop Hunt round setup."
+    }
+   ]
+  },
+  {
+   "id": "rules-teams",
+   "title": "Teams, player models and friendly fire",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 150,
+   "summary": "How Teamplay builds teams from player models, the team cvars, which modes honour mp_friendlyfire, and the player models that ship with the game.",
+   "keywords": [
+    "teams",
+    "team",
+    "teamplay",
+    "mp_teamlist",
+    "mp_teamoverride",
+    "mp_defaultteam",
+    "mp_friendlyfire",
+    "friendly fire",
+    "team damage",
+    "player model",
+    "model",
+    "change team",
+    "mapteams",
+    "iceman",
+    "santa",
+    "gina",
+    "frost",
+    "team voice",
+    "autobalance",
+    "fewest players",
+    "models/player"
+   ],
+   "html": "<p>Cold Ice has two kinds of team games. <a href=\"#/p/mode-teamplay\">Teamplay</a> is classic Half-Life team deathmatch, where your <strong>player model is your team</strong>. The objective modes (CTF, Cold Spot, Kick the Snowball, Loot, Busters, Chilldemic, Jesus vs. Santa, Prop Hunt, Shidden, team Battle Royale and Horde) put players on sides themselves; see their pages. This page covers the Teamplay rules and the settings shared by all team games.</p>\n\n<h3 id=\"teamplay-teams\">Teams in Teamplay</h3>\n<ul>\n<li>Team names are player model names. <code>mp_teamlist</code> lists the allowed teams, separated by semicolons. The default is <code>\"iceman;santa;gina;frost\"</code>. If the list is empty, every model is a valid team.</li>\n<li>When you join from the join menu, you are put on the team of your current model if it is in the list. Otherwise you go to the team with the fewest players. Chat tells you: \"[Teamplay] you are on team 'iceman'\" or \"[Teamplay] assigned to team santa\". Your HUD objective reads \"Don't hurt &lt;team&gt;\".</li>\n<li><strong>Changing team</strong> means changing your model, for example <code>model santa</code> in the console. If the change is allowed, everyone reads \"[Teamplay] Frosty has changed to team 'santa'\", and you are killed and gibbed with no death message and no penalty, then respawn on the new team.</li>\n<li>A change is refused, and your model reset, when <code>mp_defaultteam</code> is 1 (\"Not allowed to change teams in this game!\"), when the model isn't in the list (\"Can't change team to 'x'\" and \"Server limits teams to '…'\"), or while you are invulnerable, which includes <a href=\"#/p/rules-spawn-protection\">spawn protection</a>.</li>\n<li>The team list is read when the rules start. Changing <code>mp_teamlist</code> during a map takes effect at the next map.</li>\n<li>Voice chat only reaches your own team, autoaim never locks on to teammates, and killing a teammate costs a frag (see <a href=\"#/p/rules-scoring\">Scoring</a>).</li>\n</ul>\n\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"mp-teamlist\"><td><code>mp_teamlist</code></td><td>iceman;santa;gina;frost</td><td>model names separated by <code>;</code></td><td>The allowed Teamplay teams. Busters, Chilldemic and Jesus vs. Santa overwrite it with their own list at map start; Teamplay restores the default afterwards.</td></tr>\n<tr id=\"mp-teamoverride\"><td><code>mp_teamoverride</code></td><td>1</td><td>0/1</td><td>When 1, a map's own team list (the worldspawn keyvalue <code>mapteams</code>) replaces <code>mp_teamlist</code>.</td></tr>\n<tr id=\"mp-defaultteam\"><td><code>mp_defaultteam</code></td><td>0</td><td>0/1</td><td>When 1, every player is put on the first team in the list and can't change teams.</td></tr>\n<tr id=\"mp-friendlyfire\"><td><code>mp_friendlyfire</code></td><td>0</td><td>0/1</td><td>When 0, teammates can't hurt each other. You can always hurt yourself.</td></tr>\n</tbody></table>\n\n<h3 id=\"friendly-fire-modes\">Where mp_friendlyfire applies</h3>\n<table class=\"cmds\"><thead><tr><th>Mode</th><th>Team damage</th></tr></thead><tbody>\n<tr><td>Teamplay, Busters, Chilldemic, Cold Spot, Capture the Flag, Jesus vs. Santa, Battle Royale (team), Loot, Prop Hunt, Shidden</td><td>Follows <code>mp_friendlyfire</code>.</td></tr>\n<tr><td>Horde</td><td>Follows <code>mp_friendlyfire</code> between players.</td></tr>\n<tr><td>Kick the Snowball</td><td>Players can't hurt each other at all. Only map hazards (<code>trigger_hurt</code>) do damage. A hit on the ball carrier can knock the ball loose instead.</td></tr>\n<tr><td>Capture the Chumtoad</td><td>Only the player holding the chumtoad can be hurt (and anyone by <code>trigger_hurt</code>).</td></tr>\n<tr><td>Free for All and the other modes</td><td>Everyone is an enemy, so the setting has no effect.</td></tr>\n</tbody></table>\n\n<h3 id=\"player-models\">Player models</h3>\n<p>In modes without teams you can use any model. These model folders ship with v1.3 (<code>models/player/</code>):</p>\n<p><code>alpina</code>, <code>army</code>, <code>assassin</code>, <code>baer</code>, <code>barney</code>, <code>bbbbarney</code>, <code>commando</code>, <code>frost</code>, <code>gina</code>, <code>gman</code>, <code>gordon</code>, <code>helmet</code>, <code>hgrunt</code>, <code>hhev</code>, <code>hotfire</code>, <code>ice_bro</code>, <code>iceman</code>, <code>ivan</code>, <code>jesus</code>, <code>navy</code>, <code>recon</code>, <code>robo</code>, <code>santa</code>, <code>scientist</code>, <code>skeleton</code>, <code>snowman</code>, <code>stormtrooper</code>, <code>swat</code>, <code>tmcm</code>, <code>zombie</code></p>\n<p id=\"model-restore\">Some modes and mutators swap your model or name for a while: Busters, Chilldemic, Cold Spot, Capture the Flag, Jesus vs. Santa, Kick the Snowball, Battle Royale and Loot set team models, and the jope mutator renames players. The server remembers your own model in a userinfo key named <code>om</code>, and your own name in <code>j</code>, and puts both back when the match ends or you disconnect.</p>",
+   "entries": [
+    {
+     "anchor": "teamplay-teams",
+     "name": "Teamplay teams",
+     "summary": "Your player model is your team; joining and switching rules."
+    },
+    {
+     "anchor": "mp-teamlist",
+     "name": "mp_teamlist",
+     "summary": "Allowed Teamplay teams (default iceman;santa;gina;frost)."
+    },
+    {
+     "anchor": "mp-teamoverride",
+     "name": "mp_teamoverride",
+     "summary": "Let a map's mapteams key replace mp_teamlist (default 1).",
+     "keywords": [
+      "mapteams"
+     ]
+    },
+    {
+     "anchor": "mp-defaultteam",
+     "name": "mp_defaultteam",
+     "summary": "Put everyone on the first team, no switching (default 0)."
+    },
+    {
+     "anchor": "mp-friendlyfire",
+     "name": "mp_friendlyfire",
+     "summary": "Teammates hurt each other when 1 (default 0).",
+     "keywords": [
+      "friendly fire"
+     ]
+    },
+    {
+     "anchor": "friendly-fire-modes",
+     "name": "Friendly fire by mode",
+     "summary": "Which modes honour mp_friendlyfire; KTS and CTC rules."
+    },
+    {
+     "anchor": "player-models",
+     "name": "Player models",
+     "summary": "The 30 model folders in models/player."
+    },
+    {
+     "anchor": "model-restore",
+     "name": "Model and name restore",
+     "summary": "Temporary model or name swaps are undone at match end."
+    }
+   ]
+  },
+  {
+   "id": "rules-world",
+   "title": "Pickups, respawn timers and falling",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 160,
+   "summary": "When weapons, ammo and items respawn, the cvars that remove or replace pickups, and fall damage.",
+   "keywords": [
+    "respawn time",
+    "weapon respawn",
+    "item respawn",
+    "ammo respawn",
+    "mp_weaponstay",
+    "weapon stay",
+    "mp_spawnweapons",
+    "mp_spawnitems",
+    "sv_disallowlist",
+    "mp_dualsonly",
+    "mp_falldamage",
+    "fall damage",
+    "realistic fall damage",
+    "charger",
+    "health charger",
+    "HEV charger",
+    "mp_flashlight",
+    "mp_footsteps",
+    "mp_autocrosshair",
+    "pickups",
+    "disallow"
+   ],
+   "html": "<p>The base multiplayer rules decide how quickly the things lying around a map come back, and what a fall costs you. Modes can override them; Snowball Fight, for example, replaces every weapon with snowballs.</p>\n\n<h3 id=\"respawn-times\">Respawn times</h3>\n<table class=\"facts\">\n<tr><th>Weapons</th><td>20 seconds after pickup. With <code>mp_weaponstay 1</code>, almost instantly, except the weapons that are used up when thrown or placed (hand grenades, satchels, tripmines, snarks, chumtoads and snowballs), which keep the 20 seconds.</td></tr>\n<tr><th>Ammo</th><td>20 seconds.</td></tr>\n<tr><th>Items (health kits, batteries, long jump…)</th><td>30 seconds.</td></tr>\n<tr><th>Health charger</th><td>Refills 60 seconds after being emptied.</td></tr>\n<tr><th>HEV (suit) charger</th><td>Refills 30 seconds after being emptied.</td></tr>\n</table>\n<p>When the server is within 100 entities of its limit, those use-up weapons wait another 20 seconds before trying to respawn, to keep the server from running out.</p>\n<p id=\"weaponstay\">With <code>mp_weaponstay 1</code> you can't pick up a weapon you already carry; take its ammo from somewhere else.</p>\n\n<h3 id=\"pickup-filters\">Removing and replacing pickups</h3>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"mp-spawnweapons\"><td><code>mp_spawnweapons</code></td><td>1</td><td>0/1</td><td>0 stops every <code>weapon_*</code> and <code>ammo_*</code> entity from spawning.</td></tr>\n<tr id=\"mp-spawnitems\"><td><code>mp_spawnitems</code></td><td>1</td><td>0/1</td><td>0 stops every <code>item_*</code> entity from spawning.</td></tr>\n<tr id=\"sv-disallowlist\"><td><code>sv_disallowlist</code></td><td>(empty)</td><td>classnames</td><td>Entities whose classname appears in this text don't spawn, and these items can't be given to players either. Separate names with <code>;</code>.</td></tr>\n<tr id=\"mp-dualsonly\"><td><code>mp_dualsonly</code></td><td>0</td><td>0/1</td><td>Every weapon in the map becomes a random dual weapon (dual wrench, Glock, Desert Eagle, Mag 60, SMG, USAS, RPG or flamethrower). Fists, wrench, crowbar and knife stay, because they can be thrown. Only fists and dual weapons can be given to players.</td></tr>\n<tr id=\"mp-weaponstay\"><td><code>mp_weaponstay</code></td><td>0</td><td>0/1</td><td>Weapons respawn almost instantly (see above).</td></tr>\n</tbody></table>\n<pre>// no nukes and no long jump modules on this server\nsv_disallowlist \"weapon_nuke;item_longjump\"</pre>\n\n<h3 id=\"fall-damage\">Fall damage</h3>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"mp-falldamage\"><td><code>mp_falldamage</code></td><td>0</td><td>0 = fixed, 1 = realistic</td><td>0: every landing faster than 580 units per second costs 10 health. 1: damage grows with landing speed: (speed − 580) × 100 / 444, so a landing at 1024 units per second or more deals 100.</td></tr>\n</tbody></table>\n<p>The superjump mutator turns fall damage off completely.</p>\n\n<h3 id=\"other-world\">Other world settings</h3>\n<ul>\n<li><code>mp_flashlight</code> (default 0): allows the flashlight. The lightsout mutator turns it on for its duration.</li>\n<li><code>mp_footsteps</code> (an engine cvar): 0 silences footsteps.</li>\n<li><code>mp_autocrosshair</code> (default 1): allows the auto-aim crosshair. Auto-aim only targets players.</li>\n<li>You can drop weapons in every mode except Snowball Fight.</li>\n</ul>\n<p>For everything else (runes, floating weapons, blood and the rest) see <a href=\"#/p/cvar-list\">Server cvars</a>.</p>",
+   "entries": [
+    {
+     "anchor": "respawn-times",
+     "name": "Respawn times",
+     "summary": "Weapons 20 s, ammo 20 s, items 30 s, chargers 60/30 s."
+    },
+    {
+     "anchor": "weaponstay",
+     "name": "Weapon stay pickup rule",
+     "summary": "With weapon stay you can't take a weapon you already own."
+    },
+    {
+     "anchor": "mp-spawnweapons",
+     "name": "mp_spawnweapons",
+     "summary": "0 removes map weapons and ammo."
+    },
+    {
+     "anchor": "mp-spawnitems",
+     "name": "mp_spawnitems",
+     "summary": "0 removes map items."
+    },
+    {
+     "anchor": "sv-disallowlist",
+     "name": "sv_disallowlist",
+     "summary": "Classnames that may not spawn or be given."
+    },
+    {
+     "anchor": "mp-dualsonly",
+     "name": "mp_dualsonly",
+     "summary": "Swap map weapons for random dual weapons."
+    },
+    {
+     "anchor": "mp-weaponstay",
+     "name": "mp_weaponstay",
+     "summary": "Weapons respawn almost instantly."
+    },
+    {
+     "anchor": "mp-falldamage",
+     "name": "mp_falldamage",
+     "summary": "Fixed 10 damage or realistic fall damage."
+    },
+    {
+     "anchor": "other-world",
+     "name": "Flashlight, footsteps and autocrosshair",
+     "summary": "mp_flashlight, mp_footsteps, mp_autocrosshair.",
+     "keywords": [
+      "mp_flashlight",
+      "mp_footsteps",
+      "mp_autocrosshair"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rules-intermission",
+   "title": "End of match, intermission and map change",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 170,
+   "summary": "What happens when a match ends: the scoreboard and awards, the end-of-match votes, how long the intermission lasts and how the next map is chosen.",
+   "keywords": [
+    "intermission",
+    "end of match",
+    "end of map",
+    "map change",
+    "changelevel",
+    "next map",
+    "mp_chattime",
+    "mp_voting",
+    "vote phases",
+    "GoToIntermission",
+    "ChangeLevel",
+    "scoreboard",
+    "hud_takesshots",
+    "screenshot",
+    "120 seconds",
+    "voting timeline",
+    "map vote",
+    "mode vote",
+    "mutator vote",
+    "mp_voteidleclose",
+    "idle close"
+   ],
+   "html": "<p>When a limit is reached (see <a href=\"#/p/rules-match-limits\">limits</a>) or a vote ends the match, the server enters intermission. Play stops, everyone sees the scoreboard, and the next mode, options, mutators and map can be voted on before the level changes.</p>\n\n<h3 id=\"what-happens\">What happens at the end of a match</h3>\n<ul>\n<li>Running mutators are paused, and any rock-the-vote (RTV) vote still open is settled at once.</li>\n<li>Every client switches to the intermission view. The scoreboard opens by itself and can't be closed until the map changes. Its header shows your weapon of choice and <a href=\"#/p/rules-awards\">awards</a>, which stop counting now.</li>\n<li>Bots stop moving, everyone loses their rune, and temporary model or name swaps are undone.</li>\n<li><code>mp_chattime</code> is clamped to 1–120 seconds.</li>\n<li>Players can't move or shoot. Button presses are only counted as \"ready to move on\".</li>\n</ul>\n<p id=\"hud-takesshots\">Players who set the client cvar <code>hud_takesshots 1</code> (default 0) get an automatic screenshot one second after the intermission starts, which is a handy way to keep the final scoreboard.</p>\n\n<h3 id=\"vote-timeline\">End-of-match voting</h3>\n<p>With <code>mp_voting</code> at 10 or more (default 15; below 10 turns these votes off), five votes follow each other, each open for <code>mp_voting</code> seconds with 2-second gaps between them. If an RTV vote for the mode or map already passed during the match, the end-of-match voting is skipped. How to vote and what each panel offers is on the <a href=\"#/p/voting\">Voting</a> page.</p>\n<table class=\"cmds\"><thead><tr><th>Phase</th><th>Opens (seconds after the match ends)</th><th>Closes</th></tr></thead><tbody>\n<tr id=\"phase-mode\"><td>1. Game mode</td><td>2</td><td>2 + V</td></tr>\n<tr id=\"phase-gameoptions\"><td>2. Game options (rows from <code>gameoptions.txt</code> for the chosen mode)</td><td>4 + V</td><td>4 + 2V</td></tr>\n<tr id=\"phase-serveroptions\"><td>3. Server options (<code>serveroptions.txt</code>)</td><td>6 + 2V</td><td>6 + 3V</td></tr>\n<tr id=\"phase-mutators\"><td>4. Mutators</td><td>8 + 3V</td><td>8 + 4V</td></tr>\n<tr id=\"phase-map\"><td>5. Map</td><td>10 + 4V</td><td>10 + 5V</td></tr>\n</tbody></table>\n<p>V is <code>mp_voting</code>. With the default of 15, voting takes 85 seconds, followed by <code>mp_chattime</code> (default 5). Three things shorten it: an options vote with nothing to vote on is skipped and its time removed, a vote closes 2 seconds after every human has voted, and with three or more players it closes <code>mp_voteidleclose</code> seconds (default 5) after the last vote when only one player has not voted. Changed in v1.3: the gaps were 3 seconds and the default 30, for 165 seconds of voting.</p>\n\n<h3 id=\"level-change\">When the level changes</h3>\n<p>The intermission is planned to last <code>mp_chattime</code> seconds, plus the voting time when voting is on. After that time has passed, the server changes the map as soon as a player presses fire, alt-fire, jump, duck or use (and no vote is open). It changes the map anyway once 120 seconds have passed since the match ended.</p>\n<ul>\n<li>Voting off (<code>mp_voting 0</code>): after <code>mp_chattime</code>, the first key press moves everyone on, or 120 seconds after the end at the latest.</li>\n<li>Voting on with the defaults (15-second votes, 5 seconds of chat time): the planned length is 90 seconds; after that the first key press moves everyone on, or 120 seconds after the end at the latest.</li><li>From <code>mp_voting 21</code> on (default chat time), the planned length reaches 120 seconds, so the map changes as soon as the planned time is over.</li>\n</ul>\n\n<h3 id=\"next-map\">How the next map is chosen</h3>\n<ol>\n<li>If the map vote produced a winner, that map is loaded. If RANDOM won, a random map from the list is picked.</li>\n<li>Otherwise the next suitable entry of the map cycle is used (see <a href=\"#/p/rules-mapcycle\">mapcycle.txt</a>).</li>\n<li>If the map cycle file can't be loaded at all, the code falls back to <code>hldm1</code>, Valve's old default map, which Cold Ice doesn't have. Always keep a valid map cycle file.</li>\n</ol>\n<p>The mode chosen by the vote, and any options and mutators, take effect when the new map loads (see <a href=\"#/p/rules-match-flow\">map load</a>).</p>",
+   "entries": [
+    {
+     "anchor": "what-happens",
+     "name": "End-of-match sequence",
+     "summary": "Mutators pause, the scoreboard opens, bots freeze, runes are removed."
+    },
+    {
+     "anchor": "hud-takesshots",
+     "name": "hud_takesshots",
+     "summary": "Client cvar: screenshot one second into the intermission."
+    },
+    {
+     "anchor": "vote-timeline",
+     "name": "End-of-match vote timeline",
+     "summary": "Five votes of mp_voting seconds with 2-second gaps.",
+     "keywords": [
+      "mp_voting",
+      "mp_voteidleclose"
+     ]
+    },
+    {
+     "anchor": "phase-mode",
+     "name": "Game mode vote phase",
+     "summary": "Opens 2 s after the match ends."
+    },
+    {
+     "anchor": "phase-gameoptions",
+     "name": "Game options vote phase",
+     "summary": "Options from gameoptions.txt for the chosen mode."
+    },
+    {
+     "anchor": "phase-serveroptions",
+     "name": "Server options vote phase",
+     "summary": "Options from serveroptions.txt."
+    },
+    {
+     "anchor": "phase-mutators",
+     "name": "Mutator vote phase",
+     "summary": "Pick mutators for the next map."
+    },
+    {
+     "anchor": "phase-map",
+     "name": "Map vote phase",
+     "summary": "Pick the next map, or RANDOM."
+    },
+    {
+     "anchor": "level-change",
+     "name": "When the level changes",
+     "summary": "After the planned time, on a key press or at 120 s.",
+     "keywords": [
+      "mp_chattime"
+     ]
+    },
+    {
+     "anchor": "next-map",
+     "name": "Next map choice",
+     "summary": "Map vote winner, else the map cycle."
+    }
+   ]
+  },
+  {
+   "id": "rules-mapcycle",
+   "title": "mapcycle.txt: map rotation and the map vote list",
+   "category": "Game Rules & Servers",
+   "section": "How a match runs",
+   "order": 175,
+   "summary": "The format of mapcycle.txt, the size tags Cold Ice adds for the map vote, minplayers and maxplayers, and how the shipped file is set up.",
+   "keywords": [
+    "mapcycle",
+    "mapcycle.txt",
+    "mapcyclefile",
+    "map rotation",
+    "map list",
+    "size",
+    "small",
+    "medium",
+    "large",
+    "mega",
+    "minplayers",
+    "maxplayers",
+    "map vote",
+    "defroster",
+    "quadfrost",
+    "rotation",
+    "changelevel",
+    "BuildServerMapList"
+   ],
+   "html": "<p><code>mapcycle.txt</code> (or whatever file the engine cvar <code>mapcyclefile</code> names) does two jobs in Cold Ice. It sets the order in which maps rotate when nobody votes, and it is the list of maps offered in the end-of-match and RTV map votes. All 41 maps are listed on <a href=\"#/p/maps-list\">Maps</a>.</p>\n\n<h3 id=\"format\">Line format</h3>\n<pre>mapname [\\key\\value\\key\\value...]</pre>\n<p>One map per line. After the name comes an optional info string: keys and values separated by backslashes, with no spaces. These keys are read:</p>\n<table class=\"cmds\"><thead><tr><th>Key</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"key-size\"><td><code>size</code></td><td><code>small</code>, <code>medium</code>, <code>large</code>, <code>mega</code></td><td>Cold Ice's own tag. The map vote shows it next to the name, for example \"snow_camp (mega)\", to help players pick a map that suits the player count. A missing or unknown value counts as medium.</td></tr>\n<tr id=\"key-minplayers\"><td><code>minplayers</code></td><td>number</td><td>When the map changes, the rotation skips this map if fewer players are connected (bots count).</td></tr>\n<tr id=\"key-maxplayers\"><td><code>maxplayers</code></td><td>number</td><td>The rotation skips this map if more players are connected.</td></tr>\n<tr id=\"key-other\"><td>any other key</td><td>value</td><td>Run as a console command right after the map change, for example <code>\\mp_fraglimit\\40</code> becomes <code>mp_fraglimit 40</code>.</td></tr>\n</tbody></table>\n<div class=\"note\">Because any other key is run as a command, the <code>size</code> tag is also sent to the console as <code>size medium</code> and so on. There is no such command, so it does nothing.</div>\n\n<h3 id=\"rotation\">How the rotation works</h3>\n<ul>\n<li>At the end of a match without a map-vote winner, the server moves to the next line whose <code>minplayers</code>/<code>maxplayers</code> fit the current player count. If none fits, it takes the next line anyway.</li>\n<li>Maps that don't exist on the server are skipped, and the console prints \"Skipping &lt;map&gt; from mapcycle, not a valid map\".</li>\n<li>The file is read again whenever <code>mapcyclefile</code> names a different file.</li>\n</ul>\n\n<h3 id=\"vote-list\">The map vote list</h3>\n<p>For the map vote, the server reads the same file, drops invalid maps and duplicates, sorts the names alphabetically and keeps at most 128. A RANDOM button is added at the end. The list is sent to every player when they connect, in small chunks.</p>\n\n<h3 id=\"shipped-file\">The shipped mapcycle.txt</h3>\n<p>The file in <code>ice_v1_3</code> lists 39 of the 41 maps, each with a size tag. <code>defroster</code> and <code>quadfrost</code> are left out on purpose (the v1.1 changelog says \"Removed quadfrost and defroster from normal rotation\"), so they appear in neither the rotation nor the vote. You can still load them with <code>map defroster</code> or <code>changelevel quadfrost</code>, or add them back to the file.</p>\n\n<h3 id=\"example\">Example</h3>\n<pre>// small maps only while few people are on, big ones when it fills up\nfrosty \\size\\small\\maxplayers\\6\ndepot \\size\\small\\maxplayers\\6\ncoldice \\size\\medium\ndatafloe \\size\\medium\\mp_fraglimit\\40\nsnow_camp \\size\\mega\\minplayers\\10\ncanyon \\size\\mega\\minplayers\\10</pre>\n<div class=\"tip\">The map vote uses this file too, so a small cycle means a small vote list. If you want a strict rotation, turn the end-of-match voting off with <code>mp_voting 0</code>.</div>",
+   "entries": [
+    {
+     "anchor": "format",
+     "name": "mapcycle line format",
+     "summary": "mapname followed by an optional backslash info string."
+    },
+    {
+     "anchor": "key-size",
+     "name": "size tag",
+     "summary": "small/medium/large/mega label in the map vote."
+    },
+    {
+     "anchor": "key-minplayers",
+     "name": "minplayers",
+     "summary": "Skip the map when fewer players are connected."
+    },
+    {
+     "anchor": "key-maxplayers",
+     "name": "maxplayers",
+     "summary": "Skip the map when more players are connected."
+    },
+    {
+     "anchor": "key-other",
+     "name": "Command keys in mapcycle",
+     "summary": "Other keys run as console commands after the change."
+    },
+    {
+     "anchor": "rotation",
+     "name": "Map rotation",
+     "summary": "Next line that fits the player count."
+    },
+    {
+     "anchor": "vote-list",
+     "name": "Map vote list",
+     "summary": "Deduplicated, sorted, up to 128 maps plus RANDOM."
+    },
+    {
+     "anchor": "shipped-file",
+     "name": "Shipped mapcycle.txt",
+     "summary": "39 maps; defroster and quadfrost left out.",
+     "keywords": [
+      "defroster",
+      "quadfrost"
+     ]
+    },
+    {
+     "anchor": "example",
+     "name": "mapcycle example",
+     "summary": "A size-aware rotation with player limits."
+    }
+   ]
+  },
+  {
+   "id": "rules-awards",
+   "title": "Awards and the GoldenEye-style scoreboard",
+   "category": "Game Rules & Servers",
+   "section": "Awards, voice-overs and atmosphere",
+   "order": 200,
+   "summary": "The GoldenEye 007-style weapon of choice and awards on the multiplayer scoreboard: how they are counted, every award's rule, and who sees them.",
+   "keywords": [
+    "awards",
+    "award",
+    "GoldenEye",
+    "GoldenEye 007",
+    "scoreboard",
+    "end of match screen",
+    "weapon of choice",
+    "Lemming",
+    "Marksmanship",
+    "Most Deadly",
+    "Mostly Harmless",
+    "Most Cowardly",
+    "Most Frantic",
+    "Most Honorable",
+    "Most Dishonorable",
+    "Longest Innings",
+    "Shortest Innings",
+    "Double Kill",
+    "Triple Kill",
+    "Quad Kill",
+    "AC-10",
+    "Where's the Ammo",
+    "Most Professional",
+    "awards.cpp",
+    "CI_Award",
+    "No awards yet"
+   ],
+   "html": "<p>Like the multiplayer of GoldenEye 007 on the N64, Cold Ice Remastered gives every player a <strong>weapon of choice</strong> and up to <strong>two awards</strong> based on how they play. They appear in a header row of the scoreboard, for example <em>Desert Eagle / Most Frantic / Lemming Award</em>, and update live during the match. When the match ends, the scoreboard opens by itself and stays up through the <a href=\"#/p/rules-intermission\">intermission</a>, so it works as the end-of-match screen with your final awards. Both scoreboards (the normal one and <code>cl_oldscoreboard 1</code>) show the row.</p>\n\n<h3 id=\"who-gets-awards\">Who gets awards</h3>\n<ul>\n<li>Awards exist only in multiplayer. Each human player gets their own, and sees only their own.</li>\n<li>Bots are tracked as rivals. Their numbers are part of the comparison, so you can lose \"Most Deadly\" to a bot, but a bot never holds an award: an award a bot would win is simply not shown to anyone.</li>\n<li>Only players who have been alive for at least 10 seconds in total are ranked.</li>\n<li>Awards that compare players (\"most\", \"fewest\", \"best\", \"worst\") need at least two ranked players. The multi-kill awards work even when you play alone.</li>\n<li>Everything starts from zero on each new map, and again whenever you connect or reconnect. When the match ends, counting stops, so the board shows the final result.</li>\n<li>HLTV spectator proxies are never tracked.</li>\n<li>Until something has been earned, the row reads \"No awards yet\".</li>\n</ul>\n\n<h3 id=\"weapon-of-choice\">Weapon of choice</h3>\n<p>The weapon you killed the most with, counting the weapon in your hands when each kill landed. A tie goes to the weapon you fired more often, and if that ties too, to the one you held longest. (The N64 game used holding time alone, but every respawn hands you the spawn weapons, so the idle Glock would win most matches.)</p>\n<p id=\"weapon-names\">The board uses short names: Crowbar (<code>weapon_crowbar</code>); Combat Knife (<code>weapon_knife</code>); Monkey Wrench (<code>weapon_wrench</code>); Chainsaw (<code>weapon_chainsaw</code>); Rocket Crowbar (<code>weapon_rocketcrowbar</code>); Gravity Gun (<code>weapon_gravitygun</code>); Portal Gun (<code>weapon_ashpod</code>, <code>weapon_portalgun</code>); Silenced Handgun (<code>weapon_9mmhandgun</code>, <code>weapon_glock</code>); 44 Magnum (<code>weapon_357</code>, <code>weapon_python</code>); Desert Eagle (<code>weapon_deagle</code>); Mag 60 (<code>weapon_mag60</code>); SMG (<code>weapon_smg</code>); Sawed-Off (<code>weapon_sawedoff</code>); M16 (<code>weapon_9mmAR</code>, <code>weapon_mp5</code>); 12 Gauge (<code>weapon_12gauge</code>); Assault Shotgun (<code>weapon_shotgun</code>); USAS-12 (<code>weapon_usas</code>); Boltgun (<code>weapon_crossbow</code>); Sniper Rifle (<code>weapon_sniperrifle</code>); Chaingun (<code>weapon_chaingun</code>); Freeze Gun (<code>weapon_freezegun</code>); RPG (<code>weapon_rpg</code>); Gauss (<code>weapon_gauss</code>); Egon (<code>weapon_egon</code>); Hivehand (<code>weapon_hornetgun</code>); Railgun (<code>weapon_railgun</code>); Grenade Launcher (<code>weapon_glauncher</code>); Assault Cannon (<code>weapon_cannon</code>); Tactical Nuke (<code>weapon_nuke</code>); Snowballs (<code>weapon_snowball</code>); Cluster Grenades (<code>weapon_handgrenade</code>); Satchels (<code>weapon_satchel</code>); Tripmines (<code>weapon_tripmine</code>); Snarks (<code>weapon_snark</code>); Chumtoad (<code>weapon_chumtoad</code>); Dynamite Vest (<code>weapon_vest</code>); Flamethrower (<code>weapon_flamethrower</code>); Dual Wrenches (<code>weapon_dual_wrench</code>); Dual Deagles (<code>weapon_dual_deagle</code>); Dual Mag 60s (<code>weapon_dual_mag60</code>); Dual SMGs (<code>weapon_dual_smg</code>); Dual Sawed-Offs (<code>weapon_dual_sawedoff</code>); Dual USAS-12s (<code>weapon_dual_usas</code>); Dual Chainguns (<code>weapon_dual_chaingun</code>); Dual Hivehands (<code>weapon_dual_hornetgun</code>); Dual Railguns (<code>weapon_dual_railgun</code>); Dual RPGs (<code>weapon_dual_rpg</code>); Dual Flamethrowers (<code>weapon_dual_flamethrower</code>); Zapgun (<code>weapon_zapgun</code>); Dual Glocks (<code>weapon_dual_glock</code>); Fingergun (<code>weapon_fingergun</code>); Vice (<code>weapon_vice</code>); Fists (<code>weapon_fists</code>). A weapon not on this list is shown by its classname, so <code>weapon_new_thing</code> becomes \"New Thing\".</p>\n\n<h3 id=\"award-list\">The awards</h3>\n<table class=\"cmds\"><thead><tr><th>Award</th><th>titles.txt key</th><th>Rule</th></tr></thead><tbody>\n<tr id=\"award-lemming\"><td>Lemming Award</td><td><code>CI_Award_1</code></td><td>Most suicides (at least one). Deaths caused by yourself or the world count; deaths by players or monsters don't.</td></tr>\n<tr id=\"award-wheres-the-ammo\"><td>Where's the Ammo?</td><td><code>CI_Award_2</code></td><td>Fewest shots fired, if fewer than 100.</td></tr>\n<tr id=\"award-wheres-the-armor\"><td>Where's the Armor?</td><td><code>CI_Award_3</code></td><td>Fewest armor pickups, if 2 or fewer.</td></tr>\n<tr id=\"award-ac10\"><td>AC-10 Award</td><td><code>CI_Award_4</code></td><td>Most armor pickups, if more than 6.</td></tr>\n<tr id=\"award-marksmanship\"><td>Marksmanship Award</td><td><code>CI_Award_5</code></td><td>Most headshots (at least one).</td></tr>\n<tr id=\"award-most-professional\"><td>Most Professional</td><td><code>CI_Award_6</code></td><td>Best kills per shot (kills × 100 ÷ (shots + 1)).</td></tr>\n<tr id=\"award-most-deadly\"><td>Most Deadly</td><td><code>CI_Award_7</code></td><td>Best kills per death (kills × 100 ÷ (deaths + 1)).</td></tr>\n<tr id=\"award-mostly-harmless\"><td>Mostly Harmless</td><td><code>CI_Award_8</code></td><td>Worst kills per death among players who have died at least once. Never goes to the Most Deadly player.</td></tr>\n<tr id=\"award-most-cowardly\"><td>Most Cowardly</td><td><code>CI_Award_9</code></td><td>Least time with other players in view.</td></tr>\n<tr id=\"award-most-frantic\"><td>Most Frantic</td><td><code>CI_Award_10</code></td><td>Fastest average speed while alive, if above 10 km/h.</td></tr>\n<tr id=\"award-most-honorable\"><td>Most Honorable</td><td><code>CI_Award_11</code></td><td>Fewest hits from behind, among players who have hit someone.</td></tr>\n<tr id=\"award-most-dishonorable\"><td>Most Dishonorable</td><td><code>CI_Award_12</code></td><td>Most hits from behind (at least one). Never goes to the Most Honorable player.</td></tr>\n<tr id=\"award-shortest-innings\"><td>Shortest Innings</td><td><code>CI_Award_13</code></td><td>Shortest life that ended in death. Never goes to the Longest Innings player.</td></tr>\n<tr id=\"award-longest-innings\"><td>Longest Innings</td><td><code>CI_Award_14</code></td><td>Longest life.</td></tr>\n<tr id=\"award-double-kill\"><td>Double Kill</td><td><code>CI_Award_15</code></td><td>Two kills within 2 seconds.</td></tr>\n<tr id=\"award-triple-kill\"><td>Triple Kill</td><td><code>CI_Award_16</code></td><td>Three kills within 2 seconds.</td></tr>\n<tr id=\"award-quad-kill\"><td>Quad Kill (Doh!)</td><td><code>CI_Award_17</code></td><td>Four kills within 2 seconds. Always shown first.</td></tr>\n</tbody></table>\n\n<h3 id=\"picking-two\">Which two are shown</h3>\n<p>A player can qualify for many awards at once, but only two are shown. Quad Kill always takes the first place if you earned it. The others are picked in a personal random order, chosen when your statistics start and kept for the whole map, so the row doesn't flicker between refreshes. Ties between players are also broken by a random number fixed per player, which keeps the N64's coin-flip feel without changing every second.</p>\n\n<h3 id=\"how-counted\">How things are counted</h3>\n<ul>\n<li><strong>Shots:</strong> every attack animation counts as one shot, at most one per server frame.</li>\n<li><strong>Headshots:</strong> damaging hits to the head of a player or a real monster. Snarks, chumtoads and hornets don't count. The pellets of one shotgun blast count once.</li>\n<li><strong>Kills:</strong> players, and also real monsters (Horde, for example), credited to the weapon in your hands.</li>\n<li><strong>Armor pickups:</strong> picked-up batteries (<code>item_battery</code>).</li>\n<li><strong>Hits from behind:</strong> damaging hits on another player that come from behind them (the attack comes from the back half of where the victim is facing; for projectiles, from where the projectile was).</li>\n<li><strong>Others in view:</strong> four times a second, the server counts the living players inside your field of view that you have a clear line of sight to.</li>\n<li><strong>Speed:</strong> horizontal distance covered while alive, divided by time alive, in km/h (one map unit counts as one inch). Jumps of more than 2000 units per second, such as teleports, are ignored.</li>\n<li><strong>Lives:</strong> from spawn to death. Leaving play without dying (switching to spectator, the end of a round) ends a life for \"Longest Innings\" but isn't counted for \"Shortest Innings\".</li>\n</ul>\n<p>The award values are refreshed every second, and a quarter of a second after a kill, headshot or pickup. Your client only receives an update when something changes.</p>\n\n<h3 id=\"translating\">Names and translations</h3>\n<p>The award names come from <code>titles.txt</code> (<code>CI_Award_1</code> to <code>CI_Award_17</code>, and <code>CI_Sb_NoAwards</code> for \"No awards yet\"), so the language folders can translate them. The English names built into the client are used if a key is missing.</p>",
+   "entries": [
+    {
+     "anchor": "who-gets-awards",
+     "name": "Who gets awards",
+     "summary": "Humans only, bots as rivals, 10 s minimum, two ranked players for comparisons."
+    },
+    {
+     "anchor": "weapon-of-choice",
+     "name": "Weapon of choice",
+     "summary": "Most kills, then most shots, then longest held."
+    },
+    {
+     "anchor": "weapon-names",
+     "name": "Scoreboard weapon names",
+     "summary": "Short names such as Silenced Handgun, M16, Boltgun."
+    },
+    {
+     "anchor": "award-list",
+     "name": "Award list",
+     "summary": "All 17 awards and their rules."
+    },
+    {
+     "anchor": "award-lemming",
+     "name": "Lemming Award",
+     "summary": "Most suicides (at least one).",
+     "keywords": [
+      "award",
+      "CI_Award_1"
+     ]
+    },
+    {
+     "anchor": "award-wheres-the-ammo",
+     "name": "Where's the Ammo?",
+     "summary": "Fewest shots fired, if fewer than 100.",
+     "keywords": [
+      "award",
+      "CI_Award_2"
+     ]
+    },
+    {
+     "anchor": "award-wheres-the-armor",
+     "name": "Where's the Armor?",
+     "summary": "Fewest armor pickups, if 2 or fewer.",
+     "keywords": [
+      "award",
+      "CI_Award_3"
+     ]
+    },
+    {
+     "anchor": "award-ac10",
+     "name": "AC-10 Award",
+     "summary": "Most armor pickups, if more than 6.",
+     "keywords": [
+      "award",
+      "CI_Award_4"
+     ]
+    },
+    {
+     "anchor": "award-marksmanship",
+     "name": "Marksmanship Award",
+     "summary": "Most headshots (at least one).",
+     "keywords": [
+      "award",
+      "CI_Award_5"
+     ]
+    },
+    {
+     "anchor": "award-most-professional",
+     "name": "Most Professional",
+     "summary": "Best kills per shot (kills × 100 ÷ (shots + 1)).",
+     "keywords": [
+      "award",
+      "CI_Award_6"
+     ]
+    },
+    {
+     "anchor": "award-most-deadly",
+     "name": "Most Deadly",
+     "summary": "Best kills per death (kills × 100 ÷ (deaths + 1)).",
+     "keywords": [
+      "award",
+      "CI_Award_7"
+     ]
+    },
+    {
+     "anchor": "award-mostly-harmless",
+     "name": "Mostly Harmless",
+     "summary": "Worst kills per death among players who have died at least once.",
+     "keywords": [
+      "award",
+      "CI_Award_8"
+     ]
+    },
+    {
+     "anchor": "award-most-cowardly",
+     "name": "Most Cowardly",
+     "summary": "Least time with other players in view.",
+     "keywords": [
+      "award",
+      "CI_Award_9"
+     ]
+    },
+    {
+     "anchor": "award-most-frantic",
+     "name": "Most Frantic",
+     "summary": "Fastest average speed while alive, if above 10 km/h.",
+     "keywords": [
+      "award",
+      "CI_Award_10"
+     ]
+    },
+    {
+     "anchor": "award-most-honorable",
+     "name": "Most Honorable",
+     "summary": "Fewest hits from behind, among players who have hit someone.",
+     "keywords": [
+      "award",
+      "CI_Award_11"
+     ]
+    },
+    {
+     "anchor": "award-most-dishonorable",
+     "name": "Most Dishonorable",
+     "summary": "Most hits from behind (at least one).",
+     "keywords": [
+      "award",
+      "CI_Award_12"
+     ]
+    },
+    {
+     "anchor": "award-shortest-innings",
+     "name": "Shortest Innings",
+     "summary": "Shortest life that ended in death.",
+     "keywords": [
+      "award",
+      "CI_Award_13"
+     ]
+    },
+    {
+     "anchor": "award-longest-innings",
+     "name": "Longest Innings",
+     "summary": "Longest life.",
+     "keywords": [
+      "award",
+      "CI_Award_14"
+     ]
+    },
+    {
+     "anchor": "award-double-kill",
+     "name": "Double Kill",
+     "summary": "Two kills within 2 seconds.",
+     "keywords": [
+      "award",
+      "CI_Award_15"
+     ]
+    },
+    {
+     "anchor": "award-triple-kill",
+     "name": "Triple Kill",
+     "summary": "Three kills within 2 seconds.",
+     "keywords": [
+      "award",
+      "CI_Award_16"
+     ]
+    },
+    {
+     "anchor": "award-quad-kill",
+     "name": "Quad Kill (Doh!)",
+     "summary": "Four kills within 2 seconds.",
+     "keywords": [
+      "award",
+      "CI_Award_17"
+     ]
+    },
+    {
+     "anchor": "picking-two",
+     "name": "Which two awards are shown",
+     "summary": "Quad Kill first, then a fixed random personal order."
+    },
+    {
+     "anchor": "how-counted",
+     "name": "How award statistics are counted",
+     "summary": "Shots, headshots, kills, armor, back hits, view, speed, lives."
+    },
+    {
+     "anchor": "translating",
+     "name": "Award name translations",
+     "summary": "titles.txt keys CI_Award_1..17 and CI_Sb_NoAwards."
+    }
+   ]
+  },
+  {
+   "id": "rules-voiceovers",
+   "title": "Voice-overs",
+   "category": "Game Rules & Servers",
+   "section": "Awards, voice-overs and atmosphere",
+   "order": 210,
+   "summary": "The movie quotes the server plays (mp_allowvoiceovers), the weapon announcer on your client, and how to use the HEV voice pack or your own with cl_voiceoverpath.",
+   "keywords": [
+    "voiceover",
+    "voice-over",
+    "voiceovers",
+    "voice over",
+    "mp_allowvoiceovers",
+    "cl_voiceoverpath",
+    "cl_announcehumor",
+    "announcer",
+    "Samuel L. Jackson",
+    "Hans Gruber",
+    "Leeroy Jenkins",
+    "Blade",
+    "hev",
+    "voice pack",
+    "sound pack",
+    "weapon announcement",
+    "selected.wav",
+    "movie quotes"
+   ],
+   "html": "<p>Cold Ice is known for its movie voice-overs: Samuel L. Jackson on the 12 Gauge, Hans Gruber on the SMG, \"Leeroy Jenkins\" on the dynamite vest. There are two separate systems. The <strong>server</strong> plays quotes that everyone nearby hears, and <code>mp_allowvoiceovers</code> switches them off. Your <strong>client</strong> plays a short announcement when you draw a weapon; that one is yours alone and can be swapped for another voice pack.</p>\n\n<h3 id=\"mp-allowvoiceovers\">Server quotes: mp_allowvoiceovers</h3>\n<table class=\"facts\">\n<tr><th>Default</th><td>1 (on)</td></tr>\n<tr><th>Values</th><td>0 = silence the quotes, 1 = play them</td></tr>\n<tr><th>Heard by</th><td>Everyone near the player; the quote plays on the player's voice channel.</td></tr>\n</table>\n<table class=\"cmds\"><thead><tr><th>Weapon</th><th>When a quote plays</th></tr></thead><tbody>\n<tr id=\"vo-12gauge\"><td><a href=\"#/p/weapon-12gauge\">12 Gauge</a></td><td>Drawing it, and secondary fire (Samuel L. Jackson lines).</td></tr>\n<tr id=\"vo-smg\"><td><a href=\"#/p/weapon-smg\">SMG</a> / <a href=\"#/p/weapon-dual-smg\">Dual SMGs</a></td><td>Drawing it, and the SMG's secondary fire (Hans Gruber lines).</td></tr>\n<tr id=\"vo-mag60\"><td><a href=\"#/p/weapon-mag60\">Mag 60</a> / <a href=\"#/p/weapon-dual-mag60\">Dual Mag 60s</a></td><td>Drawing it, and turning the Mag 60's blade up or down with secondary fire (Blade lines).</td></tr>\n<tr id=\"vo-satchel\"><td><a href=\"#/p/weapon-satchel\">Satchel</a></td><td>A plain satchel charge that comes to rest turns into the assassin decoy and says \"push that button\".</td></tr>\n<tr id=\"vo-vest\"><td><a href=\"#/p/weapon-vest\">Dynamite vest</a></td><td>Starting the detonation (the Leeroy Jenkins call). It is cut off if the detonation stops.</td></tr>\n</tbody></table>\n\n<h3 id=\"announcer\">Your weapon announcer</h3>\n<p>When you draw a weapon, its view model can play a short announcement such as \"Desert Eagle\". It plays only on your own client, at most once a second, and the client cvar <a data-search=\"cl_announcehumor\">cl_announcehumor</a> turns it off (<code>cl_announcehumor 0</code>).</p>\n\n<h3 id=\"cl-voiceoverpath\">cl_voiceoverpath: choosing a voice pack</h3>\n<table class=\"facts\">\n<tr><th>Type</th><td>Client cvar, saved in your config</td></tr>\n<tr><th>Default</th><td>empty: the stock announcements from <code>sound/</code></td></tr>\n<tr><th>Value</th><td>A folder inside <code>sound/</code>. The announcement file is looked up as <code>sound/&lt;folder&gt;/&lt;file&gt;</code>.</td></tr>\n</table>\n<pre>cl_voiceoverpath \"hev\"   // the HEV suit voice pack\ncl_voiceoverpath \"\"      // back to the stock voices</pre>\n<p id=\"hev-pack\">The game ships a second set in <code>pak0.pak</code>: <code>sound/hev/</code>, the GoldSrc Saturday's (GSS) weapon sound pack, a set of announcements made with voice synthesis for the GSS crew (according to its readme). It also covers weapons the stock set has no announcement for, such as the dual weapons, gravity gun, rocket crowbar, sawed-off, fingergun and zapgun. Its readme sits in the same folder (<code>hev_weapon_soundpack_readme.txt</code>).</p>\n<h4 id=\"custom-pack\">Making your own pack</h4>\n<p>Create a folder such as <code>ice_v1_3/sound/mypack/</code>, record WAV files with the names below, and set <code>cl_voiceoverpath \"mypack\"</code>. A missing file just stays silent. These are the files in the HEV pack, which covers every announcement:</p>\n<p><code>12gauge_selected.wav</code>, <code>357_selected.wav</code>, <code>boltgun_selected.wav</code>, <code>cannon_selected.wav</code>, <code>chaingun_selected.wav</code>, <code>chainsaw_selected.wav</code>, <code>chumtoad_selected.wav</code>, <code>clustergrenades_selected.wav</code>, <code>crowbar_selected.wav</code>, <code>deagle_selected.wav</code>, <code>decoy_selected.wav</code>, <code>dual_chaingun_selected.wav</code>, <code>dual_deagle_selected.wav</code>, <code>dual_flamethrower_selected.wav</code>, <code>dual_hivehand_selected.wav</code>, <code>dual_mag60_selected.wav</code>, <code>dual_railgun_selected.wav</code>, <code>dual_rpg_selected.wav</code>, <code>dual_sawedoff_selected.wav</code>, <code>dual_smg_selected.wav</code>, <code>dual_usas_selected.wav</code>, <code>dual_wrench_selected.wav</code>, <code>egon_selected.wav</code>, <code>fingergun_selected.wav</code>, <code>fists_selected.wav</code>, <code>flamethrower_selected.wav</code>, <code>gauss_selected.wav</code>, <code>glauncher_selected.wav</code>, <code>gravitygun_selected.wav</code>, <code>handgun_selected.wav</code>, <code>hgun_selected.wav</code>, <code>knife_selected.wav</code>, <code>m16_selected.wav</code>, <code>mag60_selected.wav</code>, <code>nuke_selected.wav</code>, <code>portalgun_selected.wav</code>, <code>railgun_selected.wav</code>, <code>rifle_selected.wav</code>, <code>rocketcrowbar_selected.wav</code>, <code>rpg_selected.wav</code>, <code>sawedoff_selected.wav</code>, <code>shotgun_selected.wav</code>, <code>smg_selected.wav</code>, <code>snowball_selected.wav</code>, <code>squeak_selected.wav</code>, <code>tripmine_selected.wav</code>, <code>usas_selected.wav</code>, <code>vest_selected.wav</code>, <code>wrench_selected.wav</code>, <code>zapgun_selected.wav</code>, <code>freezegun_deploy.wav</code></p>\n<div class=\"note\">Only the client announcer reads <code>cl_voiceoverpath</code>. The server quotes in the table above always come from the stock files.</div>",
+   "entries": [
+    {
+     "anchor": "mp-allowvoiceovers",
+     "name": "mp_allowvoiceovers",
+     "summary": "Server switch for the movie quotes (default 1)."
+    },
+    {
+     "anchor": "vo-12gauge",
+     "name": "12 Gauge voice-overs",
+     "summary": "Samuel L. Jackson lines on draw and secondary fire.",
+     "keywords": [
+      "Jackson"
+     ]
+    },
+    {
+     "anchor": "vo-smg",
+     "name": "SMG voice-overs",
+     "summary": "Hans Gruber lines on draw and secondary fire.",
+     "keywords": [
+      "Gruber"
+     ]
+    },
+    {
+     "anchor": "vo-mag60",
+     "name": "Mag 60 voice-overs",
+     "summary": "Blade lines on draw and blade rotation."
+    },
+    {
+     "anchor": "vo-satchel",
+     "name": "Satchel decoy voice-over",
+     "summary": "\"Push that button\" when a satchel turns into the decoy."
+    },
+    {
+     "anchor": "vo-vest",
+     "name": "Dynamite vest voice-over",
+     "summary": "Leeroy Jenkins call when detonation starts.",
+     "keywords": [
+      "Leeroy"
+     ]
+    },
+    {
+     "anchor": "announcer",
+     "name": "Weapon announcer",
+     "summary": "Client announcement on weapon draw; cl_announcehumor 0 turns it off."
+    },
+    {
+     "anchor": "cl-voiceoverpath",
+     "name": "cl_voiceoverpath",
+     "summary": "Folder inside sound/ for the announcer voice pack."
+    },
+    {
+     "anchor": "hev-pack",
+     "name": "HEV voice pack",
+     "summary": "sound/hev/ in pak0.pak; use cl_voiceoverpath hev.",
+     "keywords": [
+      "hev"
+     ]
+    },
+    {
+     "anchor": "custom-pack",
+     "name": "Custom voice pack",
+     "summary": "File names a pack needs."
+    }
+   ]
+  },
+  {
+   "id": "rules-weather-fog",
+   "title": "Weather and fog",
+   "category": "Game Rules & Servers",
+   "section": "Awards, voice-overs and atmosphere",
+   "order": 220,
+   "summary": "Falling snow and rain (sv_weather, cl_weather), map fog from env_fog, and why fog_on and fog_off don't work in the release build.",
+   "keywords": [
+    "weather",
+    "snow",
+    "rain",
+    "fog",
+    "sv_weather",
+    "cl_weather",
+    "env_snow",
+    "env_rain",
+    "env_fog",
+    "fog_on",
+    "fog_off",
+    "snowfall",
+    "particles",
+    "performance",
+    "fog mutator",
+    "snowyard",
+    "stalkyard2"
+   ],
+   "html": "<p>Many Cold Ice maps have snow falling from their skies, one has rain, and one has fog. The server decides whether a map's weather is sent at all, and each player decides how dense it looks.</p>\n\n<h3 id=\"how-weather-works\">How weather gets to your screen</h3>\n<ul>\n<li>A map has weather if it contains an <a data-search=\"env_snow\">env_snow</a> or an <a data-search=\"env_rain\">env_rain</a> entity (rain wins if a map has both).</li>\n<li>Every time a player spawns or starts spectating, the server tells that player's client \"snow\", \"rain\" or \"none\". With <code>sv_weather 0</code> it always says \"none\". Bots get nothing.</li>\n<li>The client then draws the flakes or drops around you, with splashes where they land.</li>\n</ul>\n<p id=\"weather-maps\">Snow: chillworks, cold_base, cryotamination, datafloe, defroster, depot, drift, fences, frost_party, frostfire, frostmill, frosty, frozen_bunker, frozenwarehouse, furrow, glacialcore, overflow, quadfrost, rimewaste, snowtransit, snowyard, suspension and thechill. Rain: stalkyard2.</p>\n\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"sv-weather\"><td><code>sv_weather</code></td><td>1</td><td>0/1</td><td>Server: 0 switches weather off for every player.</td></tr>\n<tr id=\"cl-weather\"><td><code>cl_weather</code></td><td>3</td><td>0–3</td><td>Client, saved in your config: 0 = no weather. 1 to 3 set the density: 500 particles per second at 1, plus 150 for each step above (650 at 2, 800 at 3). Values above 3 are set back to 3.</td></tr>\n</tbody></table>\n<div class=\"tip\">On a slow PC, <code>cl_weather 1</code> keeps the atmosphere with fewer particles; <code>cl_weather 0</code> removes it completely.</div>\n\n<h3 id=\"fog\">Fog</h3>\n<p>Map fog comes from an <a data-search=\"env_fog\">env_fog</a> entity, with a start distance, an end distance, a colour and an optional blend time. In v1.3 only <code>snowyard</code> has one (fog from 600 to 1500 units). An active fog is sent to each player when they join. Mappers can switch it on and off by triggering the entity. The fog mutator brings in fog on any map for its duration (see the <a href=\"#/p/mutator-list\">mutator list</a>).</p>\n\n<h3 id=\"fog-commands\">fog_on and fog_off</h3>\n<p><code>client_commands.txt</code> lists <code>fog_on</code> and <code>fog_off</code> to turn the map's <code>env_fog</code> on or off. In the source, both commands sit in a block that is only compiled into debug builds (<code>dlls/client.cpp</code>), and the released game is a release build. In v1.3 typing them does nothing. Even in a debug build they would switch the fog for every player on the server, not just for you.</p>",
+   "entries": [
+    {
+     "anchor": "how-weather-works",
+     "name": "How weather works",
+     "summary": "env_snow/env_rain in the map, sent per player at HUD setup."
+    },
+    {
+     "anchor": "weather-maps",
+     "name": "Maps with snow or rain",
+     "summary": "23 snowy maps and stalkyard2 with rain."
+    },
+    {
+     "anchor": "sv-weather",
+     "name": "sv_weather",
+     "summary": "Server switch for weather (default 1)."
+    },
+    {
+     "anchor": "cl-weather",
+     "name": "cl_weather",
+     "summary": "Client weather density 0–3 (default 3)."
+    },
+    {
+     "anchor": "fog",
+     "name": "Map fog (env_fog)",
+     "summary": "Start/end distance, colour and blend; only snowyard has one."
+    },
+    {
+     "anchor": "fog-commands",
+     "name": "fog_on / fog_off",
+     "summary": "Listed in the docs but only compiled into debug builds."
+    }
+   ]
+  },
+  {
+   "id": "rules-motd",
+   "title": "Message of the day (motd.txt)",
+   "category": "Game Rules & Servers",
+   "section": "Awards, voice-overs and atmosphere",
+   "order": 230,
+   "summary": "motd.txt, the motdfile cvar, cl_oldmotd, and why v1.3 servers don't actually send a message of the day.",
+   "keywords": [
+    "motd",
+    "motd.txt",
+    "message of the day",
+    "motdfile",
+    "cl_oldmotd",
+    "motd_display_time",
+    "welcome message",
+    "server message",
+    "SendMOTDToClient",
+    "modes txt",
+    "join message"
+   ],
+   "html": "<p>In Half-Life, the message of the day (MOTD) is a text file the server sends to players when they join. Cold Ice v1.3 keeps all the parts of that system, but doesn't use it: new players get the join menu with the map description instead.</p>\n\n<h3 id=\"motd-file\">The files</h3>\n<ul>\n<li><code>motd.txt</code> in <code>ice_v1_3</code> holds two lines: the welcome \"Welcome to Cold Ice Remastered v1.3\" and the package version. The language folders have their own <code>motd.txt</code>.</li>\n<li>At each map start the server sets the engine cvar <code>motdfile</code>: <code>motd.txt</code> in Free for All, <code>modes/&lt;mode&gt;.txt</code> in every other mode (the mode descriptions).</li>\n<li>The code that would send it (<code>SendMOTDToClient</code>) reads up to 1,536 characters of that file and sends them in 60-character pieces.</li>\n</ul>\n\n<h3 id=\"not-sent\">Why players don't see it</h3>\n<p>In v1.3 the call to <code>SendMOTDToClient</code> is commented out, with the note \"Don't send the MOTD since there is always a spectator menu\" (<code>dlls/multiplay_gamerules.cpp</code>). Editing <code>motd.txt</code> or <code>motdfile</code> therefore changes nothing for players. What they see instead:</p>\n<ul>\n<li>the join menu with the map's <code>maps/&lt;map&gt;.txt</code> description (see <a href=\"#/p/rules-joining-spawning/join-menu\">joining</a>);</li>\n<li>the welcome line in chat 4 seconds after joining;</li>\n<li>the <code>hostname</code> as part of the scoreboard title.</li>\n</ul>\n<p>The mode descriptions in <code>modes/*.txt</code> are still used: the mode vote panel reads them directly to describe each mode.</p>\n\n<h3 id=\"cl-oldmotd\">cl_oldmotd and motd_display_time</h3>\n<table class=\"cmds\"><thead><tr><th>Name</th><th>Default</th><th>Values</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"cl-oldmotd-row\"><td><code>cl_oldmotd</code></td><td>1</td><td>0/1</td><td>Client, saved in your config. 1 shows a received MOTD the old way, as text on the HUD; 0 shows it in a window titled with the server name. It only matters on servers that send an MOTD, which v1.3 servers don't.</td></tr>\n<tr id=\"motd-display-time\"><td><code>motd_display_time</code></td><td>15</td><td>seconds (at least 10)</td><td>Client: how long the old-style HUD MOTD stays on screen.</td></tr>\n</tbody></table>\n<div class=\"tip\">To greet players on your server, put the message in <code>hostname</code>, which appears in the scoreboard title and in server browsers.</div>",
+   "entries": [
+    {
+     "anchor": "motd-file",
+     "name": "motd.txt and motdfile",
+     "summary": "motd.txt in FFA, modes/<mode>.txt in other modes.",
+     "keywords": [
+      "motdfile"
+     ]
+    },
+    {
+     "anchor": "not-sent",
+     "name": "MOTD not sent in v1.3",
+     "summary": "SendMOTDToClient is commented out; the join menu replaces it."
+    },
+    {
+     "anchor": "cl-oldmotd",
+     "name": "cl_oldmotd and motd_display_time",
+     "summary": "Client MOTD style and display time."
+    },
+    {
+     "anchor": "cl-oldmotd-row",
+     "name": "cl_oldmotd",
+     "summary": "Old HUD-text MOTD (1) or window (0)."
+    },
+    {
+     "anchor": "motd-display-time",
+     "name": "motd_display_time",
+     "summary": "Seconds the old-style MOTD stays (default 15)."
+    }
+   ]
+  },
+  {
+   "id": "rules-listen-server",
+   "title": "Listen server (Create Server)",
+   "category": "Game Rules & Servers",
+   "section": "Hosting a server",
+   "order": 300,
+   "summary": "Hosting from your own game with Create Server: the options from settings.scr, what listenserver.cfg does, and settings the dialog can't make.",
+   "keywords": [
+    "listen server",
+    "create server",
+    "host game",
+    "settings.scr",
+    "listenserver.cfg",
+    "lservercfgfile",
+    "LAN",
+    "local server",
+    "hostname",
+    "maxplayers",
+    "sv_password",
+    "host",
+    "server options",
+    "start server",
+    "deathmatch 1"
+   ],
+   "html": "<p>A listen server is a game hosted from your own copy of Cold Ice: you play on it while others join. Start one with <strong>Create Server</strong> in the multiplayer menu, choose a map, and set the options on the game tab.</p>\n\n<h3 id=\"dialog-options\">The Create Server options</h3>\n<p>The option list comes from <code>settings.scr</code> in <code>ice_v1_3</code>. Every option is a cvar, grouped under headings. The values the dialog shows are only starting points (your last choices may be remembered), so the real default of each cvar is listed on <a href=\"#/p/cvar-list\">Server cvars</a>.</p>\n<table class=\"cmds\"><thead><tr><th>Group</th><th>Options (cvars)</th></tr></thead><tbody>\n<tr><td>Server</td><td><code>hostname</code>, <code>sv_password</code>, <code>maxplayers</code>, <code>mp_teamlist</code></td></tr>\n<tr><td>Game Mode</td><td><code>mp_gamemode</code>, <code>mp_randomgamemodes</code></td></tr>\n<tr><td>Match Rules</td><td><code>mp_fraglimit</code>, <code>mp_timelimit</code>, <code>mp_roundlimit</code>, <code>mp_roundtimelimit</code>, <code>mp_roundfraglimit</code>, <code>mp_roundwaittime</code>, <code>mp_forcerespawn</code>, <code>mp_friendlyfire</code>, <code>mp_falldamage</code></td></tr>\n<tr><td>Bots</td><td><code>sv_defaultbots</code>, <code>sv_botsmelee</code>, <code>sv_bots_hook</code>, <code>sv_botsvote</code></td></tr>\n<tr><td>Mutators</td><td><code>sv_addmutator</code>, <code>sv_instantmutators</code>, <code>sv_addinstantmutator</code>, <code>sv_mutatorcount</code>, <code>sv_mutatortime</code>, <code>sv_chaosfilter</code></td></tr>\n<tr><td>Voting / RTV</td><td><code>mp_voting</code>, <code>mp_voteidleclose</code>, <code>mp_rtvtime</code>, <code>mp_rtvcooldown</code></td></tr>\n<tr><td>Player / Combat</td><td><code>mp_spawnprotectiontime</code>, <code>mp_spawnweapons</code>, <code>mp_spawnweaponlist</code>, <code>mp_startwithall</code>, <code>mp_randomweapon</code>, <code>mp_dualsonly</code>, <code>mp_holsterweapons</code>, <code>mp_meleedrop</code>, <code>sv_acrobatics</code>, <code>sv_jumpheight</code>, <code>sv_infiniteammo</code>, <code>sv_slowbullets</code>, <code>mp_allowrunes</code>, <code>mp_grapplinghook</code>, <code>mp_grapplinghookdeploytime</code>, <code>mp_grabsky</code></td></tr>\n<tr><td>World / Environment</td><td><code>mp_weaponstay</code>, <code>mp_footsteps</code>, <code>mp_flashlight</code>, <code>mp_autocrosshair</code>, <code>mp_allowmonsters</code>, <code>mp_allowvoiceovers</code>, <code>mp_iceblood</code>, <code>mp_icesprites</code>, <code>mp_moreblood</code>, <code>mp_floatingweapons</code>, <code>mp_interactiveitems</code>, <code>mp_nukemode</code>, <code>sv_weather</code>, <code>sv_breakabletime</code>, <code>sv_disallowlist</code></td></tr>\n<tr><td>Battle Royale (LMS)</td><td><code>mp_startwithlives</code>, <code>mp_royaleteam</code>, <code>mp_royaledamage</code></td></tr>\n<tr><td>Busters</td><td><code>mp_busterscount</code></td></tr>\n<tr><td>Capture the Chumtoad</td><td><code>mp_ctctoadcount</code>, <code>mp_ctcsecondsforpoint</code></td></tr>\n<tr><td>Capture the Flag</td><td><code>mp_ctfspawn1</code>, <code>mp_ctfspawn2</code>, <code>mp_ctfdistance</code></td></tr>\n<tr><td>Cold Spot</td><td><code>mp_coldspotspawn</code>, <code>mp_coldspottime</code></td></tr>\n<tr><td>Gun Game</td><td><code>mp_ggstartlevel</code>, <code>mp_ggsteallevel</code>, <code>mp_ggfrags</code>, <code>mp_ggsuicide</code></td></tr>\n<tr><td>Kick the Snowball</td><td><code>mp_ktsspawn1</code>, <code>mp_ktsspawn2</code></td></tr>\n<tr><td>Prop Hunt</td><td><code>mp_prophealth</code>, <code>mp_prophunttime</code>, <code>mp_hunterselfcost</code></td></tr>\n</tbody></table>\n<ul>\n<li><strong>Game Mode</strong> lists the 19 modes and stores them as the numbers 0–18 (see the <a href=\"#/p/rules-match-flow/rules-class\">mode table</a>).</li>\n<li><strong>Mutators</strong> starts one timed mutator, chosen by its v1.3 index (<code>sv_addmutator</code> accepts a name or a number). The list includes \"none\" and \"chaos (rotates)\". The instant mutator list does the same for one instant mutator. See <a href=\"#/p/mutators\">Mutators</a> and <a href=\"#/p/instant-mutators\">Instant mutators</a>.</li>\n<li>The <strong>Bots</strong> options are Grave Bot cvars (see <a href=\"#/p/bots-overview\">Bots</a>).</li>\n</ul>\n\n<h3 id=\"dialog-gaps\">Settings the dialog can't make</h3>\n<ul>\n<li><strong>Turning end-of-match voting off:</strong> the <code>mp_voting</code> slider only goes from 10 to 120, and any value from 10 up means voting is on. Type <code>mp_voting 0</code> in the console, or put it in <code>listenserver.cfg</code>.</li>\n<li><strong>Duplicate runes:</strong> <code>mp_allowrunes</code> is a simple on/off box. Values of 2 or more (duplicate rune types allowed) only work from the console.</li>\n<li><strong>Score limit and intermission length:</strong> <code>mp_scorelimit</code> and <code>mp_chattime</code> aren't in the dialog.</li>\n</ul>\n\n<h3 id=\"listenserver-cfg\">listenserver.cfg</h3>\n<p>On a listen server the game executes the file named by <code>lservercfgfile</code> (normally <code>listenserver.cfg</code>) every time a map starts. The shipped file has one line:</p>\n<pre>hostname \"Cold Ice Remastered v1.3\"</pre>\n<p>Since it runs at every map start, this line replaces the server name you typed in the dialog. Edit or delete it to keep your own name. It is also the natural place for anything the dialog lacks:</p>\n<pre>// listenserver.cfg\nhostname \"Frosty's LAN party\"\nmp_voting 0\nmp_scorelimit 5\nmp_chattime 15</pre>\n<p>A listen server doesn't run <code>server.cfg</code>. <code>game.cfg</code> and the per-mode config files do run (see <a href=\"#/p/rules-config-files\">Config files</a>).</p>\n\n<h3 id=\"console-start\">Starting from the console</h3>\n<pre>maxplayers 8\ndeathmatch 1\nmp_gamemode ctf\nmap snowtransit</pre>\n<div class=\"tip\">The host (player 1 on a listen server) may use the diagnostic commands <code>gameoptions_status</code>, <code>serveroptions_status</code> and <code>botoptions_status</code>, which other players can use only when <code>sv_cheats</code> is on. See <a href=\"#/p/voting\">Voting</a>.</div>",
+   "entries": [
+    {
+     "anchor": "dialog-options",
+     "name": "Create Server options (settings.scr)",
+     "summary": "The cvars offered by the Create Server dialog, by group.",
+     "keywords": [
+      "settings.scr"
+     ]
+    },
+    {
+     "anchor": "dialog-gaps",
+     "name": "What Create Server can't set",
+     "summary": "Turning voting off, duplicate runes, score limit, chat time."
+    },
+    {
+     "anchor": "listenserver-cfg",
+     "name": "listenserver.cfg",
+     "summary": "Executed at every map start on a listen server.",
+     "keywords": [
+      "lservercfgfile"
+     ]
+    },
+    {
+     "anchor": "console-start",
+     "name": "Starting a listen server from the console",
+     "summary": "maxplayers, deathmatch 1, mp_gamemode, map."
+    }
+   ]
+  },
+  {
+   "id": "rules-dedicated-server",
+   "title": "Dedicated server",
+   "category": "Game Rules & Servers",
+   "section": "Hosting a server",
+   "order": 310,
+   "summary": "Running Cold Ice on HLDS for Windows or Linux: folder layout, command line, -heapsize, the Grave Bot loader and the files you should add.",
+   "keywords": [
+    "dedicated server",
+    "HLDS",
+    "hlds",
+    "hlds_run",
+    "linux server",
+    "windows server",
+    "-heapsize",
+    "heapsize",
+    "command line",
+    "gravebot.so",
+    "grave_bot.dll",
+    "ice.so",
+    "ice.dll",
+    "-game ice_v1_3",
+    "server.cfg",
+    "maxplayers",
+    "rcon",
+    "sv_lan",
+    "steamcmd",
+    "public server"
+   ],
+   "html": "<p>A dedicated server runs Cold Ice without a local player, on Windows or Linux, with Valve's Half-Life Dedicated Server (HLDS). The readme says to follow \"the normal commands\" and gives one tip: a <code>-heapsize</code> of at least 524288.</p>\n\n<h3 id=\"install\">Installing</h3>\n<ol>\n<li>Install HLDS (Half-Life Dedicated Server), for example with SteamCMD.</li>\n<li>Copy the <code>ice_v1_3</code> folder into the HLDS folder, next to <code>valve</code>, and keep the name exactly <code>ice_v1_3</code>. The <code>_hd</code>, <code>_sp</code> and language folders are for players and aren't needed on a server.</li>\n<li>Add a <code>server.cfg</code>, and the other files you want from <a href=\"#/p/rules-config-files\">Config files</a>.</li>\n</ol>\n\n<h3 id=\"dll-chain\">How the game library loads (Grave Bot)</h3>\n<p><code>liblist.gam</code> doesn't point at Cold Ice's own library. It loads the Grave Bot bot library, which sits between the engine and the game and loads the game library itself:</p>\n<table class=\"cmds\"><thead><tr><th>System</th><th>Engine loads (liblist.gam)</th><th>which loads</th></tr></thead><tbody>\n<tr id=\"dll-windows\"><td>Windows</td><td><code>dlls/grave_bot.dll</code> (<code>gamedll</code>)</td><td><code>ice_v1_3/dlls/ice.dll</code></td></tr>\n<tr id=\"dll-linux\"><td>Linux</td><td><code>dlls/gravebot.so</code> (<code>gamedll_linux</code>)</td><td><code>ice_v1_3/dlls/ice.so</code></td></tr>\n</tbody></table>\n<p>All four files ship in the folder. In Grave Bot's source (a separate repository), the path to the game library is built from the folder name <code>ice_v1_3</code>. So the folder must not be renamed, and HLDS has to run from its own folder, as it normally does. On Linux, file and folder names are case-sensitive.</p>\n\n<h3 id=\"command-line\">Command line</h3>\n<p>Windows:</p>\n<pre>hlds.exe -console -game ice_v1_3 -heapsize 524288 +maxplayers 16 +map coldice</pre>\n<p>Linux:</p>\n<pre>./hlds_run -game ice_v1_3 -heapsize 524288 +maxplayers 16 +map coldice</pre>\n<table class=\"cmds\"><thead><tr><th>Option</th><th>What it does</th></tr></thead><tbody>\n<tr id=\"opt-game\"><td><code>-game ice_v1_3</code></td><td>Runs Cold Ice Remastered.</td></tr>\n<tr id=\"opt-heapsize\"><td><code>-heapsize 524288</code></td><td>Memory for the engine, in kilobytes (524288 = 512 MB). The readme suggests at least this much.</td></tr>\n<tr id=\"opt-maxplayers\"><td><code>+maxplayers 16</code></td><td>Player slots, up to 32. Bots use slots too.</td></tr>\n<tr id=\"opt-map\"><td><code>+map coldice</code></td><td>The first map. Later maps come from the map vote or <code>mapcycle.txt</code>.</td></tr>\n</tbody></table>\n<p>The usual HLDS options (<code>-port</code>, <code>+sv_lan</code>, <code>+rcon_password</code> and so on) work as with any Half-Life mod, and any server cvar can go on the command line, for example <code>+mp_gamemode ctf</code>.</p>\n\n<h3 id=\"first-checks\">First checks after starting</h3>\n<ul>\n<li>Every map load prints <code>Gamemode set to &lt;mode&gt;</code>. If the mode isn't what you expected, see <a href=\"#/p/rules-match-flow\">map load</a>.</li>\n<li>\"Skipping &lt;map&gt; from mapcycle, not a valid map\" means a map listed in <code>mapcycle.txt</code> is missing on the server.</li>\n<li>Grave Bot prints which bot config it runs (<code>grave_bot.cfg</code>, or <code>maps/&lt;map&gt;_bot.cfg</code> if that exists). Bots are added with <code>sv_defaultbots</code> or <code>addbot</code>; see <a href=\"#/p/bots-overview\">Bots</a>.</li>\n<li>Switch on logging with <code>log on</code> if you want statistics (see <a href=\"#/p/rules-logging\">Server logs</a>).</li>\n</ul>",
+   "entries": [
+    {
+     "anchor": "install",
+     "name": "Installing a dedicated server",
+     "summary": "HLDS plus the ice_v1_3 folder, keeping its name."
+    },
+    {
+     "anchor": "dll-chain",
+     "name": "Grave Bot loader chain",
+     "summary": "grave_bot.dll / gravebot.so load ice.dll / ice.so."
+    },
+    {
+     "anchor": "dll-windows",
+     "name": "Windows libraries",
+     "summary": "grave_bot.dll loads ice_v1_3/dlls/ice.dll.",
+     "keywords": [
+      "grave_bot.dll",
+      "ice.dll"
+     ]
+    },
+    {
+     "anchor": "dll-linux",
+     "name": "Linux libraries",
+     "summary": "gravebot.so loads ice_v1_3/dlls/ice.so.",
+     "keywords": [
+      "gravebot.so",
+      "ice.so"
+     ]
+    },
+    {
+     "anchor": "command-line",
+     "name": "HLDS command line",
+     "summary": "Example command lines for Windows and Linux."
+    },
+    {
+     "anchor": "opt-game",
+     "name": "-game ice_v1_3",
+     "summary": "Selects the mod folder."
+    },
+    {
+     "anchor": "opt-heapsize",
+     "name": "-heapsize",
+     "summary": "Engine memory in KB; at least 524288 suggested."
+    },
+    {
+     "anchor": "opt-maxplayers",
+     "name": "+maxplayers",
+     "summary": "Player slots, up to 32."
+    },
+    {
+     "anchor": "opt-map",
+     "name": "+map",
+     "summary": "First map to load."
+    },
+    {
+     "anchor": "first-checks",
+     "name": "First checks after starting",
+     "summary": "Console lines to look for: game mode, mapcycle, bot config."
+    }
+   ]
+  },
+  {
+   "id": "rules-config-files",
+   "title": "Config files and when they run",
+   "category": "Game Rules & Servers",
+   "section": "Hosting a server",
+   "order": 320,
+   "summary": "skill.cfg, server.cfg, listenserver.cfg, game.cfg, the per-mode config files and the other text files a server reads, with the order in which they run.",
+   "keywords": [
+    "config",
+    "cfg",
+    "config files",
+    "skill.cfg",
+    "server.cfg",
+    "listenserver.cfg",
+    "game.cfg",
+    "mode cfg",
+    "ctf.cfg",
+    "gungame.cfg",
+    "horde.cfg",
+    "teamplay.cfg",
+    "exec",
+    "sk_",
+    "skill",
+    "damage values",
+    "grave_bot.cfg",
+    "mapcycle.txt",
+    "servercfgfile",
+    "lservercfgfile",
+    "execution order"
+   ],
+   "html": "<p>A Cold Ice server reads several config files, at different moments. The order matters: a file that runs later overrides the same setting from a file that ran earlier.</p>\n\n<h3 id=\"file-table\">The files</h3>\n<table class=\"cmds\"><thead><tr><th>File</th><th>Ships?</th><th>Runs</th><th>Use it for</th></tr></thead><tbody>\n<tr id=\"skill-cfg\"><td><code>skill.cfg</code></td><td>yes</td><td>Once, when the game library loads.</td><td>Damage and health values (<code>sk_*</code>); see below.</td></tr>\n<tr id=\"server-cfg\"><td><code>server.cfg</code></td><td>no</td><td>Dedicated servers only. The engine runs it (the file named by <code>servercfgfile</code>) once at start-up; the game doesn't.</td><td>Your base server settings. Create it.</td></tr>\n<tr id=\"listenserver-cfg\"><td><code>listenserver.cfg</code></td><td>yes</td><td>Listen servers only, at every map start, after the rules are installed.</td><td>Listen-server settings; see <a href=\"#/p/rules-listen-server/listenserver-cfg\">Listen server</a>.</td></tr>\n<tr id=\"mode-cfg\"><td><code>&lt;mode&gt;.cfg</code></td><td>no</td><td>At every map start in that mode (all modes except Free for All), before <code>game.cfg</code>. The same step sets <code>motdfile</code> to <code>modes/&lt;mode&gt;.txt</code> (Free for All uses <code>motd.txt</code>). Names: <code>arena.cfg</code>, <code>lms.cfg</code>, <code>busters.cfg</code>, <code>chilldemic.cfg</code>, <code>coldskull.cfg</code>, <code>coldspot.cfg</code>, <code>ctc.cfg</code>, <code>ctf.cfg</code>, <code>gungame.cfg</code>, <code>horde.cfg</code>, <code>instagib.cfg</code>, <code>jvs.cfg</code>, <code>kts.cfg</code>, <code>loot.cfg</code>, <code>prophunt.cfg</code>, <code>shidden.cfg</code>, <code>snowball.cfg</code>, <code>teamplay.cfg</code>.</td><td>Settings for one mode: limits, team list, spawn weapons. None ship, so create the ones you need.</td></tr>\n<tr id=\"game-cfg\"><td><code>game.cfg</code></td><td>no</td><td>At every map start in every mode, single player included, before the rules are installed. If it is missing, the console just reports that it couldn't be executed.</td><td>Settings to reapply on every map, including <code>sk_*</code> changes.</td></tr>\n<tr id=\"mapcycle-txt\"><td><code>mapcycle.txt</code></td><td>yes</td><td>Read for the map vote list and at every map change.</td><td>Map rotation; see <a href=\"#/p/rules-mapcycle\">mapcycle.txt</a>.</td></tr>\n<tr id=\"option-files\"><td><code>gameoptions.txt</code>, <code>serveroptions.txt</code>, <code>botoptions.txt</code></td><td>yes</td><td>Read when a vote needs them.</td><td>What players can vote on; see <a href=\"#/p/voting\">Voting</a>.</td></tr>\n<tr id=\"bot-cfg\"><td><code>grave_bot.cfg</code>, <code>maps/&lt;map&gt;_bot.cfg</code></td><td>the first one</td><td>Read by Grave Bot (its source is a separate repository). On the first map: the map's own bot file if it exists, otherwise <code>grave_bot.cfg</code>. On later maps: only a map's own bot file.</td><td>Bot commands. The shipped file waits 3 seconds and sets <code>botskill 3</code>. See <a href=\"#/p/bots-overview\">Bots</a>.</td></tr>\n<tr id=\"motd-txt\"><td><code>motd.txt</code></td><td>yes</td><td>Not sent to players in v1.3.</td><td>See <a href=\"#/p/rules-motd\">MOTD</a>.</td></tr>\n<tr id=\"player-files\"><td><code>config.cfg</code>, <code>user.scr</code>, <code>settings.scr</code></td><td>player files</td><td>Read by each player's own game.</td><td>Personal settings and the Create Server dialog, not server configs.</td></tr>\n</tbody></table>\n\n<h3 id=\"order\">Order at every map start</h3>\n<ol>\n<li><code>&lt;mode&gt;.cfg</code> (if the mode isn't Free for All and the file exists)</li>\n<li><code>game.cfg</code></li>\n<li>The rules are installed, and the <code>sk_*</code> values are read.</li>\n<li><code>listenserver.cfg</code> (listen servers only)</li>\n<li>The commands from the map's <code>mapcycle.txt</code> line, if the map was reached through the cycle.</li>\n</ol>\n<div class=\"warn\"><code>game.cfg</code> runs <em>after</em> the mode config, so a cvar set in both ends up with the <code>game.cfg</code> value. Put shared defaults in <code>server.cfg</code> (which runs once) and use <code>game.cfg</code> only for things no mode config touches.</div>\n<div class=\"note\">A cvar set by a mode config keeps its value when the next map runs another mode. If <code>ctf.cfg</code> sets <code>mp_timelimit 30</code> and the next map is Free for All, which has no config file, the time limit is still 30. Give every mode you use a config that sets everything it changes.</div>\n\n<h3 id=\"skill-values\">skill.cfg and the sk_ values</h3>\n<p><code>skill.cfg</code> (its first line says \"DON'T MESS WITH THIS.\") sets 112 values, each in three versions: <code>sk_plr_kick1</code>, <code>sk_plr_kick2</code>, <code>sk_plr_kick3</code> and so on. When the rules start on each map, the server reads the version that matches the <code>skill</code> cvar (clamped to 1–3). For player weapons the three versions are the same; only health kits, batteries and the health charger give less at skill 3. Some of the values:</p>\n<table class=\"facts\">\n<tr><th>Kick / fists / crowbar</th><td>20 / 20 / 25</td></tr>\n<tr><th>Grappling hook hit / speed</th><td>25 / 1600</td></tr>\n<tr><th>Nuke</th><td>250</td></tr>\n<tr><th>Hit multipliers</th><td>head ×3; chest, stomach, arms and legs ×1</td></tr>\n<tr><th>Health kit / battery / health charger (skill 1)</th><td>15 / 15 / 50</td></tr>\n</table>\n<p>Since <code>skill.cfg</code> only runs when the game library loads, edits to it apply after a server restart, or after <code>exec skill.cfg</code> followed by a map change. To change a value on your server without touching the shipped file, set it in <code>game.cfg</code> or a mode config. Those run before the values are read, so the change applies from the next map:</p>\n<pre>// game.cfg: stronger kicks on this server\nsk_plr_kick1 30\nsk_plr_kick2 30\nsk_plr_kick3 30</pre>\n<p>Each weapon's page lists its damage values.</p>",
+   "entries": [
+    {
+     "anchor": "file-table",
+     "name": "Config file table",
+     "summary": "Every file a server reads, when, and what for."
+    },
+    {
+     "anchor": "skill-cfg",
+     "name": "skill.cfg",
+     "summary": "Damage and health values, run once at library load."
+    },
+    {
+     "anchor": "server-cfg",
+     "name": "server.cfg",
+     "summary": "Dedicated server base config, run by the engine; create it.",
+     "keywords": [
+      "servercfgfile"
+     ]
+    },
+    {
+     "anchor": "listenserver-cfg",
+     "name": "listenserver.cfg (config table)",
+     "summary": "Listen server config, every map start.",
+     "keywords": [
+      "lservercfgfile"
+     ]
+    },
+    {
+     "anchor": "mode-cfg",
+     "name": "Per-mode config files",
+     "summary": "<mode>.cfg such as ctf.cfg or horde.cfg, every map in that mode.",
+     "keywords": [
+      "ctf.cfg",
+      "gungame.cfg",
+      "horde.cfg"
+     ]
+    },
+    {
+     "anchor": "game-cfg",
+     "name": "game.cfg",
+     "summary": "Runs at every map start before the rules; not shipped."
+    },
+    {
+     "anchor": "mapcycle-txt",
+     "name": "mapcycle.txt (config table)",
+     "summary": "Rotation and map vote list."
+    },
+    {
+     "anchor": "option-files",
+     "name": "Vote option files",
+     "summary": "gameoptions.txt, serveroptions.txt, botoptions.txt."
+    },
+    {
+     "anchor": "bot-cfg",
+     "name": "grave_bot.cfg and map bot configs",
+     "summary": "Grave Bot's config files."
+    },
+    {
+     "anchor": "motd-txt",
+     "name": "motd.txt (config table)",
+     "summary": "Not sent in v1.3."
+    },
+    {
+     "anchor": "player-files",
+     "name": "Player files",
+     "summary": "config.cfg, user.scr and settings.scr belong to players."
+    },
+    {
+     "anchor": "order",
+     "name": "Config execution order",
+     "summary": "Mode cfg, game.cfg, rules, listenserver.cfg, mapcycle commands."
+    },
+    {
+     "anchor": "skill-values",
+     "name": "sk_ values and the skill cvar",
+     "summary": "Which version is used and how to override values."
+    }
+   ]
+  },
+  {
+   "id": "rules-server-setups",
+   "title": "Recommended server setups",
+   "category": "Game Rules & Servers",
+   "section": "Hosting a server",
+   "order": 330,
+   "summary": "Ready-to-use config examples for a public Free for All, a fixed rotation, team play, objective modes, round-based party modes and a LAN with bots.",
+   "keywords": [
+    "server setup",
+    "recommended settings",
+    "server.cfg example",
+    "config example",
+    "public server",
+    "LAN party",
+    "bots",
+    "ffa server",
+    "ctf server",
+    "teamplay server",
+    "prop hunt server",
+    "casual",
+    "settings",
+    "example config",
+    "rotation"
+   ],
+   "html": "<p>These examples are starting points, built only from the game's own cvars. Put the shared part in <code>server.cfg</code> (dedicated) or <code>listenserver.cfg</code> (listen server), and mode-specific values in that mode's <code>&lt;mode&gt;.cfg</code> (see <a href=\"#/p/rules-config-files\">Config files</a>). Every cvar is explained on <a href=\"#/p/cvar-list\">Server cvars</a>.</p>\n\n<h3 id=\"setup-public-ffa\">Public Free for All with voting</h3>\n<pre>// server.cfg\nhostname \"Cold Ice Remastered | FFA + votes\"\nmp_gamemode ffa\nmp_timelimit 15\nmp_fraglimit 50\nmp_forcerespawn 1\nmp_spawnprotectiontime 3\nmp_voting 20\nmp_chattime 10\nmp_allowrunes 1\nmp_allowvoiceovers 1\nsv_defaultbots 4\nlog on</pre>\n<p>At the end of every match, players vote the next mode, options, mutators and map. With <code>mp_voting 20</code> the votes take 110 seconds. Four bots keep the server going while it's empty (see <a href=\"#/p/bots-overview\">Bots</a>).</p>\n\n<h3 id=\"setup-strict-rotation\">Fixed rotation, no votes</h3>\n<pre>mp_voting 0\nmp_randomgamemodes 0\nmp_chattime 10</pre>\n<p>The next map always comes from <a href=\"#/p/rules-mapcycle\">mapcycle.txt</a>. The intermission ends on the first key press after 10 seconds, or after 120 seconds at most. Add <code>minplayers</code>/<code>maxplayers</code> to the map cycle so small maps play when few people are on.</p>\n\n<h3 id=\"setup-teamplay\">Team deathmatch</h3>\n<pre>// teamplay.cfg\nmp_teamlist \"iceman;santa\"\nmp_friendlyfire 0\nmp_fraglimit 100\nmp_timelimit 20</pre>\n<p>Start it with <code>mp_gamemode teamplay</code>; <code>mp_teamplay 1</code> on its own doesn't work. In Teamplay the frag limit counts team scores. Players who join are put on the team of their model, or on the team with the fewest players. See <a href=\"#/p/rules-teams\">Teams</a>.</p>\n\n<h3 id=\"setup-objective\">Objective modes (CTF and friends)</h3>\n<pre>// ctf.cfg\nmp_scorelimit 5\nmp_timelimit 20\nmp_friendlyfire 0</pre>\n<p>CTF, Capture the Chumtoad, Cold Spot, Busters, Kick the Snowball, Loot and Horde end on <code>mp_scorelimit</code>, which defaults to 100. Set a value that fits the mode, and keep a time limit as a safety net. The mode-specific cvars are on each mode's page (see <a href=\"#/p/game-modes\">Game modes</a>).</p>\n\n<h3 id=\"setup-rounds\">Round-based party modes</h3>\n<pre>// prophunt.cfg (the same idea works for arena.cfg, shidden.cfg, jvs.cfg ...)\nmp_roundlimit 8\nmp_roundtimelimit 4\nmp_roundwaittime 10\nmp_timelimit 0\nmp_spawnprotectiontime 2</pre>\n<p>Round-based modes end after <code>mp_roundlimit</code> rounds. Late joiners watch until the next round starts.</p>\n\n<h3 id=\"setup-lan\">LAN with friends and bots</h3>\n<pre>// listenserver.cfg\nhostname \"Living room\"\nsv_defaultbots 6\nmp_voting 10\nmp_timelimit 10\nmp_fraglimit 0</pre>\n<p>Short matches and quick votes keep the modes and maps changing. Grave Bot's skill comes from <code>grave_bot.cfg</code> (<code>botskill 3</code> in the shipped file).</p>\n\n<h3 id=\"setup-tips\">General tips</h3>\n<ul>\n<li>Keep a time limit unless you change maps by hand. A match without any limit never reaches the map vote.</li>\n<li>Give every mode you allow in votes its own <code>&lt;mode&gt;.cfg</code>, so one mode's settings don't leak into the next.</li>\n<li>To keep certain mutators out of random picks, use <code>sv_chaosfilter</code> (see <a href=\"#/p/mutators\">Mutators</a>). To remove items, use <code>sv_disallowlist</code> (see <a href=\"#/p/rules-world\">Pickups</a>).</li>\n<li>Use <code>-heapsize 524288</code> or more on dedicated servers.</li>\n</ul>",
+   "entries": [
+    {
+     "anchor": "setup-public-ffa",
+     "name": "Public FFA setup",
+     "summary": "Timed FFA with votes, runes and four bots."
+    },
+    {
+     "anchor": "setup-strict-rotation",
+     "name": "Fixed rotation setup",
+     "summary": "Voting off; mapcycle decides."
+    },
+    {
+     "anchor": "setup-teamplay",
+     "name": "Team deathmatch setup",
+     "summary": "teamplay.cfg with two teams."
+    },
+    {
+     "anchor": "setup-objective",
+     "name": "Objective mode setup",
+     "summary": "Lower mp_scorelimit for CTF and friends."
+    },
+    {
+     "anchor": "setup-rounds",
+     "name": "Round-based setup",
+     "summary": "Round limit, round time and wait time."
+    },
+    {
+     "anchor": "setup-lan",
+     "name": "LAN party setup",
+     "summary": "Bots and short matches on a listen server."
+    },
+    {
+     "anchor": "setup-tips",
+     "name": "Server setup tips",
+     "summary": "Time limits, per-mode configs, filters, heapsize."
+    }
+   ]
+  },
+  {
+   "id": "rules-logging",
+   "title": "Server logs for stats tools",
+   "category": "Game Rules & Servers",
+   "section": "Hosting a server",
+   "order": 340,
+   "summary": "The lines Cold Ice writes to the server log (connections, kills, suicides, chat, team changes, mutators) with their exact formats, and what isn't logged.",
+   "keywords": [
+    "log",
+    "logs",
+    "logging",
+    "log on",
+    "server log",
+    "stats",
+    "statistics",
+    "UTIL_LogPrintf",
+    "kill log",
+    "parser",
+    "log format",
+    "killed",
+    "committed suicide",
+    "entered the game",
+    "Mutator enabled",
+    "say",
+    "joined team",
+    "logs folder",
+    "stats tool"
+   ],
+   "html": "<p>With logging switched on (<code>log on</code> in the server console or a config), the engine writes each logged line to the <code>logs</code> folder of the game directory, with the date and time in front (the usual GoldSrc prefix, like <code>L 12/26/2026 - 20:15:03: </code>). Besides the engine's own lines (server start, map changes, connections, cvar changes), the Cold Ice game library logs the lines below. A tool written for Half-Life deathmatch logs can read the player lines. The mutator lines are Cold Ice's own.</p>\n\n<h3 id=\"player-format\">The player format</h3>\n<p>Players appear as <code>\"name&lt;userid&gt;&lt;authid&gt;&lt;team&gt;\"</code>:</p>\n<ul>\n<li><strong>Teamplay</strong>, the only mode that turns on the team-play flag: the fourth field is the team, which is the player's model name.</li>\n<li><strong>Every other mode</strong>, including the team-based objective modes: the fourth field repeats the user id.</li>\n</ul>\n\n<h3 id=\"lines\">The lines</h3>\n<table class=\"cmds\"><thead><tr><th>Line</th><th>Example</th><th>When</th></tr></thead><tbody>\n<tr id=\"log-entered\"><td>entered the game</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" entered the game</code></td><td>A player has finished connecting.</td></tr>\n<tr id=\"log-disconnected\"><td>disconnected</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" disconnected</code></td><td>A player leaves.</td></tr>\n<tr id=\"log-killed\"><td>killed</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" killed \"Bob&lt;7&gt;&lt;BOT&gt;&lt;7&gt;\" with \"deagle\"</code></td><td>A player kills another player.</td></tr>\n<tr id=\"log-suicide\"><td>committed suicide</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" committed suicide with \"rpg_rocket\"</code></td><td>A player kills themselves.</td></tr>\n<tr id=\"log-world\"><td>committed suicide ... (world)</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" committed suicide with \"world\" (world)</code></td><td>Killed by something that isn't a player, such as a fall, a trigger_hurt, a monster or a map entity.</td></tr>\n<tr id=\"log-say\"><td>say / say_team</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" say \"rtv\"</code></td><td>A chat message (say_team for team chat).</td></tr>\n<tr id=\"log-name\"><td>changed name to</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;4&gt;\" changed name to \"Snowman\"</code></td><td>A name change.</td></tr>\n<tr id=\"log-team\"><td>joined team</td><td><code>\"Frosty&lt;4&gt;&lt;STEAM_0:0:1111&gt;&lt;iceman&gt;\" joined team \"santa\"</code></td><td>Teamplay only: a player changes team by changing model.</td></tr>\n<tr id=\"log-mutator-on\"><td>Mutator enabled</td><td><code>Mutator \"megarun\" enabled at 312.50 until 342.50</code></td><td>A timed mutator starts. Times are seconds of map time; until is -1.00 for a permanent mutator.</td></tr>\n<tr id=\"log-mutator-off\"><td>Mutator disabled</td><td><code>Mutator \"megarun\" disabled at 342.51</code></td><td>A timed mutator ends.</td></tr>\n<tr id=\"log-instant\"><td>Instant mutator enabled</td><td><code>Instant mutator \"17\" enabled at 401.20</code></td><td>An instant mutator fires. The number is its v1.3 index, not its name.</td></tr>\n<tr id=\"log-instant-extra\"><td>Instant mutator details</td><td><code>Instant mutator \"kaboom\" blew up 12 \"func_breakable\" at 401.20</code></td><td>Extra lines for kaboom, insurrection (spawned N &quot;monster_human_grunt&quot;) and remove func_* (removed N &quot;func_door&quot;, for example).</td></tr>\n<tr id=\"log-exploder\"><td>exploder / nelliaschoice</td><td><code>Mutator \"exploder\" detonated \"Frosty\" at 450.00</code></td><td>The exploder mutator blew a player up. nelliaschoice logs the key it picked (selected danger key &quot;RELOAD&quot;) and who pressed it (detonated &quot;Frosty&quot; with key &quot;RELOAD&quot;).</td></tr>\n</tbody></table>\n\n<h3 id=\"weapon-names\">Weapon names in kill lines</h3>\n<ul>\n<li>The weapon in the killer's hands, or the projectile or entity that did the damage, by classname without its <code>weapon_</code>, <code>monster_</code> or <code>func_</code> prefix: <code>deagle</code>, <code>rpg_rocket</code>, <code>grenade</code> and so on.</li>\n<li>Valve's weapons are named after the classname they were created with, so the same pistol can show up as <code>9mmhandgun</code> or <code>glock</code>, depending on what the map or the spawn list used.</li>\n<li><code>kick</code> or <code>fists</code> when a kick or punch landed in the last half second, <code>flamethrower</code> for burning, <code>vest</code> for the assassin decoy.</li>\n<li><code>gluon gun</code> for the Egon and <code>tau_cannon</code> for the Gauss. The log uses Valve's old names, while the kill feed shows <code>egon</code> and <code>gauss</code>.</li>\n<li><code>world</code> when nothing more specific is known.</li>\n</ul>\n\n<h3 id=\"not-logged\">What isn't logged</h3>\n<ul>\n<li>Team kills in Teamplay produce no <code>killed</code> line. The kill feed shows them, but the log line is skipped.</li>\n<li>There are no lines for match or round results, flag captures or other objective scores, awards, votes or first blood. A stats tool has to work these out from kills, or do without them.</li>\n<li>Changes to <code>mp_timeleft</code>, <code>mp_fragsleft</code>, <code>mp_roundtimeleft</code>, <code>sv_addmutator</code>, <code>sv_addinstantmutator</code>, <code>sv_instantmutators</code> and <code>sv_mutatorlist</code> aren't logged as cvar changes, so their frequent updates don't flood the log. Use the mutator lines instead.</li>\n</ul>",
+   "entries": [
+    {
+     "anchor": "player-format",
+     "name": "Log player format",
+     "summary": "name<userid><authid><team>; the team only in Teamplay."
+    },
+    {
+     "anchor": "lines",
+     "name": "Cold Ice log lines",
+     "summary": "Every line the game library writes."
+    },
+    {
+     "anchor": "log-entered",
+     "name": "Log line: entered the game",
+     "summary": "A player has finished connecting."
+    },
+    {
+     "anchor": "log-disconnected",
+     "name": "Log line: disconnected",
+     "summary": "A player leaves."
+    },
+    {
+     "anchor": "log-killed",
+     "name": "Log line: killed",
+     "summary": "A player kills another player."
+    },
+    {
+     "anchor": "log-suicide",
+     "name": "Log line: committed suicide",
+     "summary": "A player kills themselves."
+    },
+    {
+     "anchor": "log-world",
+     "name": "Log line: committed suicide ... (world)",
+     "summary": "Killed by something that isn't a player, such as a fall, a trigger_hurt, a monster or a map entity."
+    },
+    {
+     "anchor": "log-say",
+     "name": "Log line: say / say_team",
+     "summary": "A chat message (say_team for team chat)."
+    },
+    {
+     "anchor": "log-name",
+     "name": "Log line: changed name to",
+     "summary": "A name change."
+    },
+    {
+     "anchor": "log-team",
+     "name": "Log line: joined team",
+     "summary": "Teamplay only: a player changes team by changing model."
+    },
+    {
+     "anchor": "log-mutator-on",
+     "name": "Log line: Mutator enabled",
+     "summary": "A timed mutator starts."
+    },
+    {
+     "anchor": "log-mutator-off",
+     "name": "Log line: Mutator disabled",
+     "summary": "A timed mutator ends."
+    },
+    {
+     "anchor": "log-instant",
+     "name": "Log line: Instant mutator enabled",
+     "summary": "An instant mutator fires."
+    },
+    {
+     "anchor": "log-instant-extra",
+     "name": "Log line: Instant mutator details",
+     "summary": "Extra lines for kaboom, insurrection (spawned N \"monster_human_grunt\") and remove func_* (removed N \"func_door\", for example)."
+    },
+    {
+     "anchor": "log-exploder",
+     "name": "Log line: exploder / nelliaschoice",
+     "summary": "The exploder mutator blew a player up."
+    },
+    {
+     "anchor": "weapon-names",
+     "name": "Weapon names in kill lines",
+     "summary": "Classnames without prefixes; gluon gun, tau_cannon, kick, fists."
+    },
+    {
+     "anchor": "not-logged",
+     "name": "What isn't logged",
+     "summary": "Teamplay team kills, objectives, rounds, votes, unlogged cvars."
+    }
+   ]
+  }
+ ]
+}
