@@ -17,7 +17,7 @@
 
 ## Round Lifecycle
 1. **StartRound**: assigns 4 teams (`iceman`/`santa`/`gina`/`frost`), positions players at team spawn anchors, gives team weapons, writes `pPlayer->pev->fuser4 = teamIdx (0..3)`.
-2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `LOOT_CRATES_PER_PLAYER × players` (2 per player, clamped 3..`LOOT_MAX_CRATES` = 16) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)); one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
+2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `LOOT_CRATES_PER_PLAYER × players` (2 per player, clamped 3..`LOOT_MAX_CRATES` = 16) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)). After placement, one of the crates **actually created** is randomly tagged with `m_bHasLoot = TRUE`. (It used to be a planned loop index picked up front; if that iteration found no position and was skipped, every crate was empty.) If no crate could be placed, `ExposeLoot` runs at once. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
 3. **Crate broken**: when the loot-bearing crate dies (`OnCrateBroken` → `SpawnLootAtPosition`), a `loot_entity` (touchable charm) appears at its origin.
 4. **Pickup**: `CLootEntity::Touch` calls `CHalfLifeLoot::CaptureCharm(pPlayer)` which sets `m_bHoldingLoot = TRUE`, `pPlayer->pev->fuser4 = RADAR_LOOT`, attaches the loot model, and removes the `loot_entity` from world view.
 5. **Goal touch**: `CLootGoal::Touch` → `CHalfLifeLoot::OnGoalReached` → schedules `EndRound` after a 4-second celebration window.
@@ -430,6 +430,10 @@ so `BotLootPickNearestCrate` gave every teammate the same crate.
 `BotLootCrateClaimedByTeammate` adds `LOOT_CRATE_SHARE_PENALTY` (512 u)
 to a crate that another living same-team bot already has as its
 `i_loot_crate_target_index`, so the team searches several crates at once.
+Only a live claim counts: the slot is `is_used`, the bot's role is BREAKER
+(or NONE, which runs the BREAKER default), and its `f_loot_crate_target_time`
+cache hasn't expired.  Other roles and weapon-swap detours leave the old
+index behind without renewing it, so those don't count.
 The walk-by visible-crate engagement (§2, §16) is unchanged: bots that can
 both see one crate still both shoot it.
 
@@ -476,12 +480,24 @@ The `modes/loot.txt` briefing and the readme v1.3 notes state the rule.
 2. `FPlayerCanRespawn` returns TRUE for a pending player once the delay has
    passed (FALSE during celebration).  `PlayerDeathThink` then marks them
    `DEAD_RESPAWNABLE` and respawns them on any button press.
-3. `Think` forces the respawn 1 s later if nobody pressed a button (bots,
-   idle humans): `respawn(pev, !(m_afPhysicsFlags & PFLAG_OBSERVER))`.
-   This is the same call `PlayerDeathThink` makes, it runs from `Think`
-   (never from a damage callback), and it fires before the 6 s death-cam.
-4. `Think`'s alive count treats pending players as alive and skips the
-   "dead → spectator now" branch for them.
+3. `Think` forces the respawn on its next tick once the player is
+   `DEAD_RESPAWNABLE` (bots, idle humans):
+   `respawn(pev, !(m_afPhysicsFlags & PFLAG_OBSERVER))`, then
+   `pev->nextthink = -1`.  This matches `PlayerDeathThink`: `Spawn()` does
+   not clear the death think `Killed()` scheduled.  It runs from `Think`
+   (never from a damage callback).
+4. `Think`'s alive count treats pending players as alive.  Before the
+   spectator-timeout check it zeroes `m_flForceToObserverTime` for pending
+   players, so nothing can move them to spectator (which clears
+   `IsInArena` and loses the respawn).  Order matters: `CBasePlayer::Killed`
+   calls `PlayerKilled` before its `FPlayerCanRespawn` health-message call,
+   so the grant is already in place when that runs.
+4a. **Winner points include pending players.**  A team can win by
+   elimination, or on hold time at the timer, while one of its members is
+   mid-respawn (pending players count in `teamAlive`).  Both award loops
+   (the elimination round-over in `Think`, the tiebreak in `EndRound`)
+   accept `IsAlive() || LootRespawnPending()`, the same as goal delivery.
+   `Celebrate()` runs only for living players.
 5. `PlayerSpawn` clears the slot, restores `pev->fuser4 = m_iLootTeam`
    (`DropCharm` zeroes it), re-sends the `cam_loot` icon when a teammate
    carries, and skips the round banner.  Respawned players get fists only
