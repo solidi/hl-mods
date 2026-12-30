@@ -4,8 +4,9 @@
 > from v1.2 in a separate workspace; its `/home/claude/...` paths are that workspace. Here the same sources are:
 > SDK `workspace/src`, Grave Bot `workspace/grave-bot-src`, game files `workspace/redist` (+ `redist_hd`, `redist_sp`,
 > `redist_de`, `redist_es`, `redist_ru`), maps `workspace/maps`. Parts are `workspace/manual/source/parts/*.json`; the
-> build writes `workspace/redist/manual/cir_manual.html`, the only manual file that ships. The build is now `tools/build.ps1` (PowerShell 7), not
-> `build.py`; it accepts only quoted attributes and escaped `<`/`&`. The procedure for updating
+> build writes `workspace/redist/manual/cir_manual.html`, the only manual file that ships. The build is now
+> `tools/build.ps1` (PowerShell 7), not `build.py`; it accepts only quoted attributes and escaped `<`/`&`. Grave Bot's
+> source is the `workspace/grave-bot-src` submodule. The procedure for updating
 > the manual with a code or content change, and which part covers which system, is `workspace/ai/manual.md`. The
 > schema, HTML and link rules below still apply unchanged. Where the brief says "v1.2", read "the current release".
 
@@ -39,7 +40,7 @@ server hosts, mappers and modders all use it.
   mutators** (`enum instant_mutator_e`, `dlls/gamerules.cpp:2641`, applied with `sv_addinstantmutator <index>`).
   Both lists are alphabetical and renumbered on purpose each release (`.github/copilot-instructions.md`), so in
   the manual **use mutator names**, give numbers only as "v1.2 index". Modes filter mutators in
-  `MutatorAllowed` overrides. The editor's numbered list is in `/home/claude/ciman/scratch/mutators.txt`.
+  `MutatorAllowed` overrides. The numbered lists are in `workspace/ai/mutator_system.md` (§8 timed, §3.3 instant).
 - Weapons: 55 ids (`dlls/weapons.h:89-144`), **53 weapon classes**, HUD slots 0–6 (= HUD 1–7). Aliases (two
   classnames, one class): `weapon_glock` = `weapon_9mmhandgun`, `weapon_python` = `weapon_357`, `weapon_mp5` =
   `weapon_9mmAR`, `weapon_ashpod` = `weapon_portalgun`. Many weapons have a dual version (`impulse 205` swaps).
@@ -106,10 +107,14 @@ Be complete. Don't pad. The mod is humorous; you may keep its tone light, but st
 
 ## Output: one JSON file
 
-Write your part to `/home/claude/ciman/build/parts/<your-part-id>.json`. Scratch files only under
-`/home/claude/ciman/scratch/<your-part-id>/`. Build the JSON with a Python script
-(`json.dump(..., ensure_ascii=False, indent=1)`) so the escaping is right, and finish with
-`python3 -c "import json;json.load(open(PATH))"` to prove it parses.
+Write your part to `workspace/manual/source/parts/<your-part-id>.json` in this repository; the build reads every
+`*.json` there and nothing else. To change an existing part, edit that file in place with small exact replacements
+(keep its one-space indent and UTF-8 text unescaped, so the diff stays small). Keep scratch files outside the
+repository, e.g. in a folder under your system temp directory (`$env:TEMP` on Windows, `/tmp` elsewhere), never
+under `workspace/`. Finish with `Build-Manual` from `workspace/` (`Import-Module .\powershell\Test-Manual.psm1;
+Build-Manual $PWD`, PowerShell 7): a part that does not parse, a broken link or a bad anchor is a warning, and the
+build fails on any warning. (The first edition was written in a separate workspace under `/home/claude/ciman/`
+with Python; neither is used here.)
 
 ```json
 {
