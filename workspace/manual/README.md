@@ -131,7 +131,7 @@ FGD, the code comments. Where that happens, the manual follows the code and `DOC
 
 ## Rebuilding after changes
 
-From `workspace/` in PowerShell (Python 3 is the only requirement; `winget install Python.Python.3.12`):
+From `workspace/` in PowerShell 7 (`pwsh`, which the other build scripts use too; nothing else to install):
 
 ```powershell
 Import-Module .\powershell\Test-Manual.psm1 -Force
@@ -153,7 +153,8 @@ Everything needed to rebuild is in `source/`:
   Eight weapons have no list in the mod and use Half-Life's from `valve/sprites`. Nine pictures come from Half-Life's
   own `640hud2.spr`/`640hud3.spr`, because the mod doesn't ship those sheets, so they show Half-Life's art.
 
-  To remake the pictures, you need Pillow and `spr2png.py` (next to the script):
+  To remake the pictures, you need Python 3 with Pillow and `spr2png.py` (next to the script). This is the only
+  step that needs Python, and only when a weapon's HUD picture is added or changes; the PNGs are committed:
   1. Extract `pak0.pak` and put its `sprites` folder in one folder.
   2. In another folder, put Half-Life's `valve/sprites/640hud*.spr` and Half-Life's `weapon_357.txt`,
      `weapon_9mmar.txt`, `weapon_shotgun.txt`, `weapon_crossbow.txt`, `weapon_gauss.txt`, `weapon_egon.txt`,
@@ -164,25 +165,23 @@ Everything needed to rebuild is in `source/`:
   python3 source/tools/make_icons.py "<pak0 sprites>" "<valve 640hud*.spr + the eight lists>" source/assets all
   ```
 
-- **`source/tools/build.py`:** merges the parts into one HTML file. It sanitises the HTML, resolves links (a link to
+- **`source/tools/build.ps1`:** merges the parts into one HTML file. It sanitises the HTML, resolves links (a link to
   a missing page becomes a search link), builds the search index and embeds the icons. Warnings are printed at the
-  end.
+  end; `Build-Manual` fails on any. It needs PowerShell 7 only, and takes about 15 seconds. It was ported in v1.3
+  from the first edition's `build.py` and gives the same output byte for byte, but it is stricter: a bare `<` or
+  `&`, an HTML comment or an unquoted attribute in a page is a warning.
 
   ```
-  python3 source/tools/build.py source/parts source/assets/icons source/tools/template.html ../redist/manual/cir_manual.html
+  pwsh source/tools/build.ps1 source/parts source/assets/icons source/tools/template.html ../redist/manual/cir_manual.html
   ```
 
 - **`source/tools/template.html`:** the page design (with its favicon) and the search, random and index code.
-- **`source/tools/bsp_ents.py`:** dumps the entity lump of every map in a folder to text, plus a summary JSON. The map
+- **`source/tools/bsp_ents.py`** (optional, Python 3): dumps the entity lump of every map in a folder to text, plus a summary JSON. The map
   and mapping pages were written from this data.
 
   ```
   python3 source/tools/bsp_ents.py "<Half-Life>/ice_v1_3/maps" maps_ents
   ```
-
-- **`source/tools/check.py`** (optional): opens every page in headless Chrome and reports empty pages and script
-  errors. It needs Python `playwright` and an absolute path to the HTML file. `check2.py` reports search links that
-  find nothing.
 
 ## DOCS_VS_CODE.md
 

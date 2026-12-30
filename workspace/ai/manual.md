@@ -17,10 +17,10 @@ them.
 | `workspace/redist/manual/cir_manual.html` | The built manual (generated and gitignored; never edit by hand) | yes, the only manual file |
 | `workspace/manual/source/parts/*.json` | The content, one file per area (edit these) | no |
 | `workspace/manual/source/BRIEF.md` | Writing rules: page schema, allowed HTML, link rules, voice | no |
-| `workspace/manual/source/tools/build.py` | Merges parts into the HTML, sanitises, resolves links, builds search | no |
+| `workspace/manual/source/tools/build.ps1` | Merges parts into the HTML, sanitises, resolves links, builds search (PowerShell 7) | no |
 | `workspace/manual/source/tools/template.html` | Page design, search, random page, A-Z | no |
 | `workspace/manual/source/assets/icons/`, `iconmap.json` | Weapon pictures cut from the HUD sprites (`make_icons.py`, `spr2png.py`) | no (embedded in the HTML) |
-| `workspace/manual/source/tools/bsp_ents.py`, `check.py`, `check2.py` | Map entity dump; headless-browser checks (optional) | no |
+| `workspace/manual/source/tools/bsp_ents.py`, `make_icons.py`, `spr2png.py` | Optional authoring tools in Python: map entity dump, HUD icon cutter (Pillow). Not part of any build | no |
 | `workspace/manual/README.md` | What the manual covers, how to rebuild | no |
 | `workspace/manual/DOCS_VS_CODE.md` | Every place the docs/game files disagree with the code; "Status in vX.Y" on top | no |
 
@@ -33,7 +33,10 @@ folder. If you copy `redist/` into a Half-Life install to play-test, run `Build-
 
 ## Build and verify
 
-Python 3 (standard library only) is needed; `winget install Python.Python.3.12` on a dev box.
+The build is `build.ps1`, run by `Build-Manual`; it needs only PowerShell 7 (`pwsh`), which the other build scripts
+already use. No Python is needed to build, verify or package the manual. (The first edition's `build.py` was ported
+in v1.3; the port reproduced its output byte for byte. Its headless-browser checks `check.py`/`check2.py` were
+dropped: the build's link and anchor checks plus a look in a browser cover them.)
 
 ```powershell
 cd C:\hl-mods\workspace
@@ -83,7 +86,8 @@ obvious page. A cvar typically appears on `cvar-list` (`cmds.json`), its system'
 ## Editing rules (short; BRIEF.md is the full set)
 
 - Parts are UTF-8 JSON with LF endings, `indent=1`; each page's `html` is one JSON string (`\"`, `\n` escaped).
-  Make small exact replacements; validate with `python -c "import json;json.load(open(F,encoding='utf-8'))"`.
+  Make small exact replacements; validate with `$null = [Text.Json.JsonDocument]::Parse((Get-Content F -Raw))` or just `Build-Manual` (a part that
+  does not parse is a warning).
 - Page fields: `id` (unique, `a-z0-9-`), `title`, `category` (one of the 15), `section`, `order`, `summary`,
   `keywords` (every word a reader might search), `html`, `entries` (one per searchable sub-item; `anchor` matches an
   `id=` in `html`). New cvars, commands, messages and rules get an entry and keywords.
@@ -120,6 +124,10 @@ and section "What's new in vX.Y", `order` one below the previous release's page 
 
 ## Pitfalls
 
+- `build.ps1` is stricter than the old `build.py`: page HTML may use only the allowed tags with quoted attributes and
+  `&name;`/`&#n;` references. A bare `<` or `&`, an HTML comment or an unquoted attribute is an "unsupported markup"
+  warning, which fails the build. Write `&lt;` and `&amp;`.
+- `build.ps1` takes about 15 seconds (PowerShell is slower per token than Python); that is expected.
 - Never edit `cir_manual.html` by hand or force-add it to git: it is gitignored and every package build overwrites it.
   Commit only the parts (and tools/assets).
 - A blind `v1.2` → `v1.3` replace also rewrites historical text, section names ("v1.1 and v1.2 additions") and keyword

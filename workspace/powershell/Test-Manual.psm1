@@ -1,34 +1,30 @@
 # The game manual: redist/manual/cir_manual.html is generated from workspace/manual/source by
-# workspace/manual/source/tools/build.py (Python 3, standard library only). The HTML is not
+# workspace/manual/source/tools/build.ps1 (PowerShell 7; nothing else to install). The HTML is not
 # committed (redist/manual/ is gitignored, like redist/maps/): Build-Release.ps1 and CI build it
 # fresh for every package. See workspace/ai/manual.md.
 
-function Get-ManualPython {
-    foreach ($name in @('python3', 'python', 'py')) {
-        $cmd = Get-Command $name -CommandType Application -ErrorAction Ignore | Select-Object -First 1
-        if (!$cmd) { continue }
-        # Skip the Windows Store alias, which prints "Python was not found" instead of running.
-        $major = & $cmd.Source -c "import sys; print(sys.version_info[0])" 2>$null
-        if ($LASTEXITCODE -eq 0 -and "$major".Trim() -eq '3') { return $cmd.Source }
-    }
-    Throw "Python 3 is required to build or verify the manual (workspace/manual). Install it, e.g. 'winget install Python.Python.3.12'."
-}
-
 # Builds the manual from its sources into $outFile (creating its folder) and returns the build's
-# console output. Throws if the build fails or reports warnings (broken links, bad ids, unknown tags).
+# console output. Throws if the build fails or reports warnings (broken links, bad ids, unknown tags,
+# unsupported markup).
 function Build-Manual {
     param (
         $rootDir,
         $outFile = "${rootDir}\redist\manual\cir_manual.html"
     )
 
-    $python = Get-ManualPython
-    # redist/manual is gitignored, so a fresh clone has no folder; build.py does not create it.
-    [void](New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outFile))
     $source = "${rootDir}\manual\source"
-    $output = & $python -I "${source}\tools\build.py" "${source}\parts" "${source}\assets\icons" "${source}\tools\template.html" $outFile 2>&1
-    if ($LASTEXITCODE -ne 0) {
-        Throw "Manual build failed:`n$($output -join "`n")"
+    $buildArgs = @("${source}\parts", "${source}\assets\icons", "${source}\tools\template.html", $outFile)
+    if ($PSVersionTable.PSVersion.Major -ge 7) {
+        $output = & "${source}\tools\build.ps1" @buildArgs
+    } else {
+        # build.ps1 needs PowerShell 7 (System.Text.Json); Windows PowerShell hands it to pwsh.
+        if (!(Get-Command pwsh -ErrorAction Ignore)) {
+            Throw "Building the manual needs PowerShell 7 (pwsh): 'winget install Microsoft.PowerShell'."
+        }
+        $output = & pwsh -NoProfile -File "${source}\tools\build.ps1" @buildArgs 2>&1
+        if ($LASTEXITCODE -ne 0) {
+            Throw "Manual build failed:`n$($output -join "`n")"
+        }
     }
     $text = $output -join "`n"
     if ($text -notmatch '(?m)^0 warnings') {

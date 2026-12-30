@@ -85,7 +85,7 @@ Remove-Item $redistDir\cryotamination.wad -ErrorAction Ignore
 Remove-Item $redistDir\rimewaste.wad -ErrorAction Ignore
 
 # The manual is generated (redist\manual is gitignored): build it fresh from workspace\manual.
-# Needs Python 3; throws on any build warning.
+# Needs PowerShell 7; throws on any build warning.
 Remove-Item $redistDir\manual -Recurse -Force -ErrorAction Ignore
 try {
     Build-Manual $rootDir | ForEach-Object { Write-Output "  $_" }

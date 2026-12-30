@@ -7,7 +7,7 @@ This is the top-level entry point for any work in this repository. Every other c
 - **Engine**: GoldSrc (Half-Life 1 SDK), MSVC 2019 on Windows, gcc on Linux.
 - **Build**: `workspace/Build-Windows.ps1 -ConfigFile steam` (also `-ConfigFile <other>`). Linux via `workspace/build-linux.sh` and the `workspace/docker/` images. Output DLLs land under `redist/dlls/` and `redist/cl_dlls/`.
 - **Run**: `workspace/Start-Windows.ps1 -ConfigFile steam -map <name>`.
-- **Manual**: `workspace/redist/manual/cir_manual.html`, generated and gitignored, built from `workspace/manual/` by every package build (see [manual.md](manual.md)); check locally with `Build-Manual` from `workspace/powershell/Test-Manual.psm1` (needs Python 3).
+- **Manual**: `workspace/redist/manual/cir_manual.html`, generated and gitignored, built from `workspace/manual/` by every package build (see [manual.md](manual.md)); check locally with `Build-Manual` from `workspace/powershell/Test-Manual.psm1` (PowerShell 7, no Python).
 - **Source layout**:
   - `workspace/src/dlls/` — server DLL (`hl.dll`).
   - `workspace/src/cl_dll/` — client DLL (`client.dll`).

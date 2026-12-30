@@ -4,7 +4,8 @@
 > from v1.2 in a separate workspace; its `/home/claude/...` paths are that workspace. Here the same sources are:
 > SDK `workspace/src`, Grave Bot `workspace/grave-bot-src`, game files `workspace/redist` (+ `redist_hd`, `redist_sp`,
 > `redist_de`, `redist_es`, `redist_ru`), maps `workspace/maps`. Parts are `workspace/manual/source/parts/*.json`; the
-> build writes `workspace/redist/manual/cir_manual.html`, the only manual file that ships. The procedure for updating
+> build writes `workspace/redist/manual/cir_manual.html`, the only manual file that ships. The build is now `tools/build.ps1` (PowerShell 7), not
+> `build.py`; it accepts only quoted attributes and escaped `<`/`&`. The procedure for updating
 > the manual with a code or content change, and which part covers which system, is `workspace/ai/manual.md`. The
 > schema, HTML and link rules below still apply unchanged. Where the brief says "v1.2", read "the current release".
 

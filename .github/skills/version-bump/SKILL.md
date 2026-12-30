@@ -187,7 +187,7 @@ release (`Test-Manual` checks the version line). In
    and entry counts from the build output) and the "Status" list at the top
    of `workspace/manual/DOCS_VS_CODE.md`.
 5. Build: `Import-Module .\powershell\Test-Manual.psm1; Build-Manual $PWD`
-   (from `workspace`, needs Python 3; 0 warnings). The HTML is gitignored:
+   (from `workspace`; 0 warnings). The HTML is gitignored:
    commit the parts only, and never edit the HTML by hand.
 
 ### 7. Validate and build (from `C:\hl-mods\workspace`)

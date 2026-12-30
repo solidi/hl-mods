@@ -615,10 +615,6 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.12'
-
     - name: Build and verify manual
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: |
@@ -767,11 +763,6 @@ jobs:
     - name: Copy Detail Textures to Redist
       working-directory: ${{env.GITHUB_WORKSPACE}}
       run: .\${{env.FOLDER_NAME}}\detailed-textures\Copy-To-Redist.ps1
-
-    # Build-Release builds the manual (redist/manual is gitignored) with Python, then verifies it.
-    - uses: actions/setup-python@v5
-      with:
-        python-version: '3.12'
 
     - name: Package and verify Cold Ice
       working-directory: ${{env.GITHUB_WORKSPACE}}
