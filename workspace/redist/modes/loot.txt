@@ -4,4 +4,6 @@ Crates are created, and one crate has the loot in a box.
 
 Fight and find the loot.
 
+Everyone respawns until the loot is found. After that, each team has limited respawns.
+
 Then bring it to the goal and win.

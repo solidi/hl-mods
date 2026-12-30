@@ -2389,6 +2389,26 @@ CI_Loot_NeedAtLeast4
 [Loot] Se necesitan al menos 4 jugadores para empezar.
 }
 
+CI_Loot_RespawnSearch
+{
+Reapareces en %s segundos. El botín sigue escondido, ¡seguid buscando!
+}
+
+CI_Loot_RespawnTickets
+{
+Reapareces en %s segundos. Refuerzos restantes del equipo: %s
+}
+
+CI_Loot_NoReinforcements
+{
+Tu equipo no tiene más refuerzos. Quedas fuera esta ronda.
+}
+
+CI_Loot_ReinforcementsActive
+{
+[Loot] ¡El botín está fuera! Reaparecer ahora gasta refuerzos del equipo (%s por jugador).
+}
+
 CI_PrepareForLoot
 {
 Prepárate para Loot

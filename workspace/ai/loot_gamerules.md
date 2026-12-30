@@ -12,16 +12,16 @@
 
 ## Win Condition
 - Round-based: `IsRoundBased()` returns `TRUE`.
-- A round ends when the loot **holder** touches `loot_goal` (`OnGoalReached`), the timer expires (tiebreaker by accumulated `m_flTeamHoldTime`), or only one team remains alive.
-- Holder's team scores the round; aggregated `m_iRoundWins` per team determines map win once `scorelimit` is reached.
+- A round ends when the loot **holder** touches `loot_goal` (`OnGoalReached`), the timer expires (tiebreaker by accumulated `m_flTeamHoldTime`), or only one team remains in the round. Players waiting on a granted respawn count as "in the round" (see [In-Round Respawns](#in-round-respawns-loot-first-not-elimination)), so elimination only happens once a team has used up its reinforcements.
+- Holder's team scores the round; aggregated `m_iRoundWins` per team determines map win once `scorelimit` is reached. Delivery: scorer +2, every teammate still in the round +1 (alive **or** waiting to respawn). Elimination / hold-time win: alive survivors +1.
 
 ## Round Lifecycle
 1. **StartRound**: assigns 4 teams (`iceman`/`santa`/`gina`/`frost`), positions players at team spawn anchors, gives team weapons, writes `pPlayer->pev->fuser4 = teamIdx (0..3)`.
-2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates many `loot_crate` entities at random map locations; one is randomly tagged with `m_bHasLoot = TRUE`. Spawns `loot_goal` at one randomized position too.
+2. **Crate spawn (deferred 3 s)**: `SpawnLootEntities` creates `LOOT_CRATES_PER_PLAYER × players` (2 per player, clamped 3..`LOOT_MAX_CRATES` = 16) `loot_crate` entities at player-reachable positions from `FindSafeFloorPosition` (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)). After placement, one of the crates **actually created** is randomly tagged with `m_bHasLoot = TRUE`. (It used to be a planned loop index picked up front; if that iteration found no position and was skipped, every crate was empty.) If no crate could be placed, `ExposeLoot` runs at once. Spawns `loot_goal` at one reachable position too (≥ 512 u from the loot crate when possible).
 3. **Crate broken**: when the loot-bearing crate dies (`OnCrateBroken` → `SpawnLootAtPosition`), a `loot_entity` (touchable charm) appears at its origin.
 4. **Pickup**: `CLootEntity::Touch` calls `CHalfLifeLoot::CaptureCharm(pPlayer)` which sets `m_bHoldingLoot = TRUE`, `pPlayer->pev->fuser4 = RADAR_LOOT`, attaches the loot model, and removes the `loot_entity` from world view.
 5. **Goal touch**: `CLootGoal::Touch` → `CHalfLifeLoot::OnGoalReached` → schedules `EndRound` after a 4-second celebration window.
-6. **Loot exposure**: if no pickup happens within ~5 minutes (or with 60 s remaining), `ExposeLoot` shatters all crates and drops `loot_entity` at a deathmatch spawn point.
+6. **Loot exposure**: if the loot is still in its crate once `LOOT_EXPOSE_FRACTION` (50%) of the round has passed, `ExposeLoot` shatters all crates and drops `loot_entity` at a deathmatch spawn point (see [Round Pacing](#round-pacing-expose-at-50-and-auto-assign-at-30-s)).
 
 ## Teams (4-way)
 - `TEAM_ICEMAN = 0`, `TEAM_SANTA = 1`, `TEAM_GINA = 2`, `TEAM_FROST = 3`.
@@ -41,7 +41,7 @@
 - `pev->classname = "loot_entity"`, `pev->fuser4 = RADAR_LOOT` (16).
 - Spawned only when the loot-bearing crate is destroyed.
 - `MOVETYPE_TOSS` + `SOLID_TRIGGER`. `Touch` filters to `IsAlive() && m_bHoldingLoot == FALSE` and dispatches to `CaptureCharm`.
-- Becomes invisible (`EF_NODRAW` + `SOLID_NOT`) while held — bots must skip those.
+- While held it stays **visible**: `CaptureCharm` clears its touch and attaches it to the carrier (`MOVETYPE_FOLLOW`, `aiment = carrier`, `sequence = 1`). The old `EF_NODRAW` + `SOLID_NOT` hide is commented out. `CLootEntity::Drop` restores `MOVETYPE_TOSS` and clears `aiment`. Bots must skip a `loot_entity` with `MOVETYPE_FOLLOW` or a non-null `aiment`.
 
 ### `loot_goal` (`CLootGoal`)
 - `pev->classname = "loot_goal"`, `pev->fuser4 = RADAR_BASE_RED` (13).
@@ -53,7 +53,8 @@
 |---|---|---|---|
 | `pPlayer->pev->fuser4 == RADAR_LOOT (16)` | `CaptureCharm` | bot DLL | This player IS the carrier. **Authoritative**. |
 | `pPlayer->pev->fuser4 ∈ {0,1,2,3}` | `StartRound`, `DropCharm`, `OnGoalReached` | bot DLL | Player's team index when not carrying. |
-| `pLootEntity->pev->effects & EF_NODRAW` | `CaptureCharm` | bot DLL | Loot is held; ignore the entity. |
+| `pLootEntity->pev->movetype == MOVETYPE_FOLLOW` / `pev->aiment != NULL` | `CaptureCharm` | bot DLL | Loot is held; ignore the entity (it is still drawn, attached to the carrier). |
+| Player `model` infokey ∈ {`iceman`,`santa`,`gina`,`frost`} | `PlayerSpawn`, `ClientUserInfoChanged` | bot DLL `UTIL_GetTeam` | Team index 0..3, independent of `mp_teamlist`. |
 | `pCrate->pev->solid == SOLID_NOT` | `CLootCrate::Killed` mid-break | bot DLL | Crate already broken; skip. |
 | `m_bHoldingLoot` | server | server only | NOT exposed to bot DLL — must use fuser4. |
 | `m_hLootHolder` | server | server only | NOT exposed to bot DLL — must scan players for fuser4 == 16. |
@@ -71,7 +72,7 @@
 | `bot_func.h` | Declarations for `BotLootThink`, `BotLootPreUpdate` |
 
 ### Architecture
-1. **Entity caching** (`BotLootFindEntities`): per-frame coalesced scan caches the `loot_entity`, `loot_goal`, and a vector of live crates (≤ `MAX_LOOT_CRATES = 32`). Held loot (`EF_NODRAW`) and dead crates (`SOLID_NOT` or `health <= 0`) are filtered out.
+1. **Entity caching** (`BotLootFindEntities`): per-frame coalesced scan caches the `loot_entity`, `loot_goal`, and a vector of live crates (≤ `MAX_LOOT_CRATES = 32`; the server spawns at most 16). Held loot (`MOVETYPE_FOLLOW` / `aiment` set, or `EF_NODRAW`) and dead crates (`SOLID_NOT` or `health <= 0`) are filtered out.
 2. **Carrier detection** (`BotLootGetHolder`): scans clients for `pPlayer->pev->fuser4 == RADAR_LOOT_VAL`. Returns the holder edict or NULL.
 3. **Crate pick caching** (`BotLootPickNearestCrate`): picks nearest live crate; caches the choice for `LOOT_CRATE_PICK_CADENCE = 0.75 s` to prevent thrashing.
 4. **Pre-update** (`BotLootPreUpdate`): runs every frame before `BotFindEnemy`. Sets `b_loot_has_loot`, then pre-seeds `v_goal` based on the *current* role so movement still works on frames where enemy combat runs instead of `BotLootThink`.
@@ -109,7 +110,7 @@ GAME_LOOT bots return early from `BotFindItem` (mirroring CTC) so the generic it
 ## Pitfalls & Lessons Learned
 1. **`fuser4` is NOT a "is carrier?" boolean here**. All Loot players carry their team index `0..3` in `fuser4` outside of carry. Use `== RADAR_LOOT_VAL` exactly. CTC's "> 0" pattern would mistake every player for a carrier.
 2. **`m_bHoldingLoot` and `m_hLootHolder` are server-side only** (CBasePlayer / CHalfLifeLoot members). The bot DLL must derive carrier status from `pev->fuser4 == RADAR_LOOT_VAL`.
-3. **Held loot is invisible**: `loot_entity` gets `EF_NODRAW` while held. Filter on `pev->effects & EF_NODRAW` so bots don't path to a phantom entity.
+3. **Held loot is NOT invisible**: `loot_entity` follows the carrier (`MOVETYPE_FOLLOW` + `aiment`) and stays drawn. Filtering on `EF_NODRAW` alone treats carried loot as loose (see [Bot Review Pass](#22-bot-review-pass-2026-12-29)).
 4. **Mid-break crates are `SOLID_NOT`**: filter crates on `pev->solid != SOLID_NOT && pev->health > 0`.
 5. **Round resets clear `fuser4` back to team index** (`StartRound` writes `plr->pev->fuser4 = t`). Holder detection is automatically reset between rounds — no per-round bookkeeping needed in the bot DLL.
 6. **`v_goal` preservation**: `BotLootPreUpdate` always runs before the enemy branch and pre-seeds `v_goal` from the current role. Without this, frames where `BotLootThink` doesn't run (because `BotFindEnemy` consumed the slot) would leave `v_goal == g_vecZero` and the bot would idle.
@@ -117,6 +118,8 @@ GAME_LOOT bots return early from `BotFindItem` (mirroring CTC) so the generic it
 8. **BREAKER aggression**: pre-version, BREAKERs would walk past visible crates because `pBotEnemy` was always NULL (no players nearby). Solution: when no enemy is engaged AND the picked crate is visible within `LOOT_BREAKER_FIRE_DIST`, set `pBotEnemy = pCrate`. The grenade-target scan picks it up too via the un-exclusion in `BotAssessGrenades`.
 9. **Carrier pacify threshold**: 25 HP is the same line CTC uses. Below that, the carrier engages defensively rather than running blindly into the goal trigger.
 10. **`loot_entity` direct-steer**: when the loose loot is visible, `f_ignore_wpt_time` is bumped 0.5 s ahead so the bot's waypoint detour doesn't pull it past the entity on the final approach.
+11. **Placement must use hull traces**: a `UTIL_TraceLine` (hull 0) passes through CLIP brushes, so any "random point + trace down" placement can land behind invisible player clips. Derive spots from reachable anchors and move them with `human_hull` sweeps (see [Reachable Crate / Goal Placement](#reachable-crate--goal-placement)).
+12. **Dead ≠ eliminated**: with in-round respawns, any "team alive" or "teammate credit" check must also count `LootRespawnPending(plr)`, or a team waiting on reinforcements is treated as wiped out. `IsAlive()` alone is no longer the elimination test.
 
 ## Stuck-Game Resolutions (Iterative Defect Fixes)
 
@@ -387,24 +390,203 @@ the priority-999 ranking) and the empty weapon is what gets dropped.
 |---|---|---|
 | `LOOT_WEAPONBOX_PRIORITY` | `50` | Sentinel priority for unknown weaponbox contents (§19) |
 
+### 22. Bot Review Pass (2026-12-29)
+
+A review of the bot against the current server rules (in-round respawns,
+50% expose, 2 crates per player).
+
+**Defect — carried loot read as loose (High)**.  `BotLootFindEntities`
+only skipped a `loot_entity` with `EF_NODRAW`, but `CaptureCharm` stopped
+hiding it and attaches it to the carrier instead.  While anyone carried,
+`s_pLootEntity` stayed set, so the §17 force-GRABBER override in both
+`BotLootPreUpdate` and `BotLootThink` sent every non-carrier bot to the
+carrier's origin:
+- teammates ran into the carrier (the §8 pile-up the ESCORT flank fix was
+  built to avoid);
+- enemies walked to the carrier without the RECOVERER force-target;
+- ESCORT and RECOVERER never ran.
+
+Fix: the cache also skips `movetype == MOVETYPE_FOLLOW` or a non-null
+`aiment`.
+
+**Hardening — Loot teams from the team model**.  `UTIL_GetTeam` (bot
+`util.cpp`) had no Loot branch and matched the model against
+`mp_teamlist`.  The default list (`iceman;santa;gina;frost`) matches, but
+an operator who changes `mp_teamlist` (e.g. for Teamplay) would make every
+Loot player team 0, so bots would treat enemies as teammates.  A
+`GAME_LOOT` branch now matches the four fixed names (same indices as the
+default list).  `fuser4` can't be used because the carrier reads 16.
+
+**Improvement — fists don't back off**.  In `BotShootAtEnemy`'s
+no-waypoint movement, a target within 64 u made the bot reverse
+(`f_move_speed *= -1`) unless it held the crowbar.  Loot spawns and
+respawns everyone with fists only, so a fists bot backed away from the
+crate or player it could only punch.  `VALVE_WEAPON_FISTS` is now exempt
+like the crowbar.  This applies to every mode, since fists are melee
+everywhere.
+
+**Improvement — teammates fan out over crates**.  Teams spawn together,
+so `BotLootPickNearestCrate` gave every teammate the same crate.
+`BotLootCrateClaimedByTeammate` adds `LOOT_CRATE_SHARE_PENALTY` (512 u)
+to a crate that another living same-team bot already has as its
+`i_loot_crate_target_index`, so the team searches several crates at once.
+Only a live claim counts: the slot is `is_used`, the bot's role is BREAKER
+(or NONE, which runs the BREAKER default), and its `f_loot_crate_target_time`
+cache hasn't expired.  Other roles and weapon-swap detours leave the old
+index behind without renewing it, so those don't count.
+The walk-by visible-crate engagement (§2, §16) is unchanged: bots that can
+both see one crate still both shoot it.
+
+**Checked and still valid**: holder detection (`fuser4 == 16`); the weapon
+cap mirror (`BotLootHasTeamAdvantage` = server `CanHavePlayerItem`); crate
+cache size (≥ 16); `BotFindWaypointGoal` Loot case (loops over
+`num_waypoints`, no route matrix access); post-combat waypoint reset;
+`BotFindItem` bypass; carrier pacify.  In-round respawns need no bot
+change: a respawned bot runs `BotSpawnInit` and picks a role again.  Note
+that crates exist only during the search phase (breaking the loot crate
+or exposing shatters the rest), so every role behaves like BREAKER until
+the loot appears.
+
 ## Server-Side Game Rule Updates (loot_gamerules.cpp)
 
-### Expose at 60 s and Auto-Assign at 30 s
+### In-Round Respawns (Loot First, Not Elimination)
 
-The round-end safety net has two stages.  The 60-second stage is
-pre-existing; the 30-second stage is new.
+**Defect (playtest)**: many rounds ended with one team eliminating the
+others before anyone found the loot. `FPlayerCanRespawn` always returned
+FALSE, so every death was final and `Think` ended the round when one team
+was left.  Fighting paid off more than searching.
 
-**Stage 1 — Expose at 60 s remaining** (existing).  In the RoundThink
-block: when `!m_bLootExposed && m_hLootHolder == NULL`, two triggers
-fire `ExposeLoot()`:
+**Design**: two phases per round, decided by `IsLootSearchPhase()`
+(`!m_bLootExposed && m_hLootEntity == NULL && m_hLootHolder == NULL`):
 
-- `timeout5min`: no `loot_entity` exists AND `gpGlobals->time - m_flRoundStartTime >= 300.0f`.
-- `last60sec`: `(m_flRoundTimeLimit - gpGlobals->time) <= 60.0f`.
+| Phase | Death outcome |
+|---|---|
+| **Search** (loot still hidden in a crate) | Free respawn after `LOOT_RESPAWN_DELAY` (5 s).  Nobody can be eliminated before the loot exists. |
+| **Loot in play** (crate broken, exposed, held or dropped) | Respawn costs 1 of the team's `m_iTeamTickets[t]` (`LOOT_TICKETS_PER_PLAYER` = 2 × team size, set in `StartRound`).  At 0 tickets the death is final, as before. |
 
-`ExposeLoot()` shatters all `loot_crate` entities and places
-`loot_entity` at a deathmatch spawn point so anyone can pick it up.
+A one-shot talk print `#CI_Loot_ReinforcementsActive` (guarded by
+`m_bTicketsAnnounced`) tells everyone when the second phase starts.  The
+victim gets a center print: `#CI_Loot_RespawnSearch` (delay),
+`#CI_Loot_RespawnTickets` (delay, tickets left) or
+`#CI_Loot_NoReinforcements`.  All four tokens live in every `titles.txt`.
+The `modes/loot.txt` briefing and the readme v1.3 notes state the rule.
 
-**Stage 2 — Auto-assign at 30 s remaining** (new).  Immediately after
+**Flow** (state: `m_flRespawnAt[33]`, ENTINDEX-indexed, 0 = none):
+1. `PlayerKilled` runs `DropCharm` first, so a carrier's death already
+   counts as "loot in play".  It then grants the respawn
+   (`m_flRespawnAt = now + 5`, `m_flForceToObserverTime = 0`, return) or
+   falls through to the old force-to-observer path.  Not granted during
+   the post-goal celebration or when the round is not in progress.
+2. `FPlayerCanRespawn` returns TRUE for a pending player once the delay has
+   passed (FALSE during celebration).  `PlayerDeathThink` then marks them
+   `DEAD_RESPAWNABLE` and respawns them on any button press.
+3. `Think` forces the respawn on its next tick once the player is
+   `DEAD_RESPAWNABLE` (bots, idle humans):
+   `respawn(pev, !(m_afPhysicsFlags & PFLAG_OBSERVER))`, then
+   `pev->nextthink = -1`.  This matches `PlayerDeathThink`: `Spawn()` does
+   not clear the death think `Killed()` scheduled.  It runs from `Think`
+   (never from a damage callback).
+4. `Think`'s alive count treats pending players as alive.  Before the
+   spectator-timeout check it zeroes `m_flForceToObserverTime` for pending
+   players, so nothing can move them to spectator (which clears
+   `IsInArena` and loses the respawn).  Order matters: `CBasePlayer::Killed`
+   calls `PlayerKilled` before its `FPlayerCanRespawn` health-message call,
+   so the grant is already in place when that runs.
+4a. **Winner points include pending players.**  A team can win by
+   elimination, or on hold time at the timer, while one of its members is
+   mid-respawn (pending players count in `teamAlive`).  Both award loops
+   (the elimination round-over in `Think`, the tiebreak in `EndRound`)
+   accept `IsAlive() || LootRespawnPending()`, the same as goal delivery.
+   `Celebrate()` runs only for living players.
+5. `PlayerSpawn` clears the slot, restores `pev->fuser4 = m_iLootTeam`
+   (`DropCharm` zeroes it), re-sends the `cam_loot` icon when a teammate
+   carries, and skips the round banner.  Respawned players get fists only
+   and are placed with `PlaceAtTeamSpawn` (the team's anchor).  Standard
+   spawn protection applies.
+6. `StartRound` and `ClientDisconnected` reset the slot; `EndRound`'s
+   `SuckAllToSpectator` ends any pending respawn.
+
+**Bots**: no bot-DLL change is needed.  Respawned bots run `BotSpawnInit`
+(loot state cleared) and pick up a role again from `BotLootThink`.
+
+**Tuning**: `LOOT_RESPAWN_DELAY` and `LOOT_TICKETS_PER_PLAYER` are file
+constants in `loot_gamerules.cpp`, not cvars (a cvar would need the full
+cvar checklist).  If rounds now drag, lower the tickets; if elimination
+still decides most rounds, raise them.
+
+### Reachable Crate / Goal Placement
+
+**Defect (playtest on `thechill`)**: crates spawned behind the invisible
+CLIP fence at the map edge, where no player could reach them.  The round
+only resolved when `ExposeLoot` / the 30 s auto-assign fired, minutes later.
+
+**Root cause**: the old `FindSafeFloorPosition` picked a random XY inside
+the world bounds and dropped a `UTIL_TraceLine` from the ceiling.  A line
+trace uses hull 0, and **CLIP brushes exist only in hulls 1-3**, so the
+trace went straight through player clips and found floor behind them.  The
+`human_hull` clearance check was a zero-length trace at the end point, so
+it confirmed that a player fits there but not that a player can get there.
+
+**Fix**: `FindSafeFloorPosition` now builds every candidate from a spot a
+player can already stand on, and moves it only with `human_hull` traces,
+which collide with CLIP, `func_wall` and every other player-blocking solid:
+
+1. **Anchors** (`LootGatherAnchors`, cached per frame, invalidated by
+   `s_bLootAnchorsDirty` at the top of `SpawnLootEntities`):
+   `info_player_deathmatch`, living on-ground players, and unowned visible
+   `weapon_*` / `ammo_*` / `item_*` entities.  `LootAnchorFromOrigin` tries
+   lifts of 0/18/37/48 u so both hull-centre (spawns) and floor-level
+   (items) origins become a standing hull position.  Max 128 anchors.
+2. **Walk** 1-3 hops from a random anchor.  Each hop: lift 18 u (one stair
+   step), hull-sweep horizontally 128-768 u in a random yaw, back off 24 u
+   from any wall hit, then `LootDropHullToFloor`, which rejects drops over
+   `LOOT_WALK_MAX_DROP` (200 u, about the safe-fall height), no floor
+   (chasm), and slopes with normal z < 0.7.
+3. **Accept** only if: min distance from `avoid` holds; `UTIL_PointContents`
+   is `CONTENTS_EMPTY` (no water/slime/lava/sky); not inside a
+   `trigger_hurt` / `trigger_teleport` box (`LootInHazardVolume`); and a
+   `large_hull` (64 wide) fits 37 u above the floor, so the 64³ crate does
+   not start inside a wall.
+4. Returns `floor + 48`, the same contract as before (the crate tosses down,
+   the goal trigger hovers).  Callers (`SpawnLootEntities` crate passes and
+   the goal search) are unchanged; the weapon-entity and spawn-point
+   fallbacks still apply when the search fails.
+
+**Trade-offs**: areas reachable only through a teleporter, a ladder or a
+multi-step climb are reached less often, because hops don't follow those
+paths.  That is acceptable: fewer spots, but every spot can be reached.
+Any map with player CLIP walls (fences, borders) was affected, not only
+`thechill`.
+
+### Round Pacing: Expose at 50% and Auto-Assign at 30 s
+
+**Playtest feedback**: a 3-minute round (`mp_roundtimelimit 3`) felt long.
+The old timings left the loot hidden for two thirds of a short round: the
+5-minute expose never fired, the 60-seconds-left expose fired at 2:00, and
+8 players meant breaking up to 24 crates to find one.
+
+`mp_roundtimelimit` itself was left alone: it is shared by every
+round-based mode (default 5).  Loot's own pacing changed instead:
+
+- **Fewer crates**: `LOOT_CRATES_PER_PLAYER = 2`, `LOOT_MAX_CRATES = 16`
+  (was 3 per player, up to 32).
+- **Expose scales with the round**: `LOOT_EXPOSE_FRACTION = 0.5`.
+
+| `mp_roundtimelimit` | Expose (crates shatter) | Auto-assign |
+|---|---|---|
+| 3 | 1:30 | 2:30 |
+| 5 | 2:30 | 4:30 |
+| 0 (no limit) | 5:00 (`LOOT_EXPOSE_NO_LIMIT_TIME`) | never |
+
+**Stage 1 — Expose at 50%**.  In `Think`: when the loot is still in its
+crate (`!m_bLootExposed && m_hLootHolder == NULL && m_hLootEntity == NULL`)
+and `elapsed >= (m_flRoundTimeLimit - m_flRoundStartTime) * LOOT_EXPOSE_FRACTION`
+(or `elapsed >= LOOT_EXPOSE_NO_LIMIT_TIME` without a limit), `ExposeLoot()`
+shatters all `loot_crate` entities and places `loot_entity` at a
+deathmatch spawn point.  Exposing also ends the free-respawn search phase,
+so team reinforcements count from then on.
+
+**Stage 2 — Auto-assign at 30 s remaining**.  Immediately after
 the expose check, a second guard handles the case where the loot is
 exposed but still loose on the floor with the round almost over:
 

@@ -2389,6 +2389,26 @@ CI_Loot_NeedAtLeast4
 [Loot] Need at least 4 players to start.
 }
 
+CI_Loot_RespawnSearch
+{
+Respawning in %s seconds. The loot is still hidden, keep searching!
+}
+
+CI_Loot_RespawnTickets
+{
+Respawning in %s seconds. Team reinforcements left: %s
+}
+
+CI_Loot_NoReinforcements
+{
+Your team is out of reinforcements. You are out for this round.
+}
+
+CI_Loot_ReinforcementsActive
+{
+[Loot] The loot is out! Respawns now spend team reinforcements (%s per player).
+}
+
 CI_PrepareForLoot
 {
 Prepare for Loot

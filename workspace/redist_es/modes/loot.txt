@@ -4,4 +4,6 @@ Se crean cajas, y una de ellas guarda el botín.
 
 Lucha y encuentra el botín.
 
+Todos reaparecen hasta que se encuentra el botín. Después, cada equipo tiene reapariciones limitadas.
+
 Luego llévalo a la meta y gana.
