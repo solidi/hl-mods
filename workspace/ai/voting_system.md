@@ -63,6 +63,8 @@ A player who joins during intermission gets the open phase's panel resent with t
 | Mutator  | `sv_mutatorlist` to apply on next map, plus `sv_instantmutators` toggle | `g_szMutators[]` in gamerules (+ synthetic "INSTANT MUTATORS" and "CLEAR" vote slots) | RANDOM wins → server picks one (or two) via `RandomizeMutator()`; CLEAR tying or beating the leader → no mutators at all |
 | Map      | `m_iDecidedMapIndex` overriding the cycle's next-up | `g_szServerMaps[]` (dynamic; see [vgui_system.md](vgui_system.md#dynamic-map-list)) | Wins → server re-rolls into a real index |
 
+The gameplay winner is applied as `mp_teamplay 0` + `mp_gamemode <szGameModeList name>`, or for Teamplay `mp_gamemode teamplay` + `mp_teamplay 1` (end-of-game tally and `CheckGameplayRTV`). Always pass the mode **name**: `CWorld::SetGameMode()` also matches `atoi(mp_gamemode)`, so `0` resolves to Deathmatch and resets `mp_teamplay`, which is how a Teamplay vote used to load Deathmatch. `InstallGameRules()` checks `mp_teamplay` before `g_GameMode`, so a stray `mp_teamplay 1` would turn any voted mode into Teamplay.
+
 ## Common Conventions (RANDOM-slot convention: gameplay/mutator/map)
 
 ### RTV gate and cooldown (gamemodes/maps/mutators/gameoptions/serveroptions/botoptions)
@@ -144,7 +146,9 @@ If the highest tally is `<= 0`, the server prints one of the `#CI_Vote_NotEnough
 
 ### 6. Votes reset when a panel opens
 
-Every vote opener clears its ballot before bots vote: `m_iVoteCount[]` for gameplay/mutator/map (intermission and RTV), and the per-row matrices for game/server/bot options. `vote N` from the console is accepted outside a vote window, so without the reset a stale pick would be tallied and would count as "voted" for early close. Ballots are stored per player slot, so `CHalfLifeMultiplay::ClientConnected` also clears the slot's ballots: a player joining mid-vote never inherits the previous occupant's votes.
+Every vote opener clears its ballot before bots vote: `m_iVoteCount[]` for gameplay/mutator/map (intermission and RTV), and the per-row matrices for game/server/bot options, so a pick left over from an earlier vote is never tallied or counted as "voted" for early close.
+
+`Vote()` (client.cpp) only records a pick the open ballot's tally counts: `OpenSingleVoteKind()` finds the open single-pick vote (map before gameplay before mutator, as in [§2.1](#21-vote-confirmation-text-must-follow-active-vote-context)) and `SingleVoteMaxId()` gives its range (map `1..g_iServerMapCount + 1`, gameplay `1..TOTAL_GAME_MODES + 2`, mutator `1..MUTATOR_VOTE_SLOTS`). A vote with no vote open, or out of range, is ignored before anything is stored, broadcast or stamped in `m_fLastVoteCastTime`; otherwise a console `vote 999` would count as a full ballot for early close and idle close. The per-row handlers (`VoteOption`, `VoteServerOption`, `VoteBotOption`) already reject a closed ballot and out-of-range items and options. Ballots are stored per player slot, so `CHalfLifeMultiplay::ClientConnected` also clears the slot's ballots: a player joining mid-vote never inherits the previous occupant's votes.
 
 ## Early Close When Everyone Has Voted
 
