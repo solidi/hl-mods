@@ -61,6 +61,8 @@ Client, server and bot ship together in one release.
 ## Module Checklists
 
 ### Submodule pointer bumps
+- Most parent PRs carry the code change as a submodule pointer bump: the diff shows `workspace/src` or `workspace/grave-bot-src` as a one-line `Subproject commit <old>..<new>` change, not the C++ itself. That bump is the code change. When the parent PR updates docs (`workspace/ai/*.md`, `redist/readme.txt`, `changelog.txt`, mode briefings) to describe new server, client or bot behavior, check the file list for those pointer changes first. If the matching submodule pointer changed, assume the documented code ships with it and do not ask to "include the server/bot changes" or to "update the submodule pointer". You cannot see the submodule's commits, so do not speculate about whether the bump contains the change either.
+- Only flag a missing bump when the PR's file list has no pointer change for the submodule the docs describe (for example, bot behavior documented in `workspace/ai/gravebot*.md` with no `workspace/grave-bot-src` change). Even then, rate it Low and phrase it as a question: the code may have landed in an earlier PR, and docs often catch up later.
 - A bump of `workspace/src` or `workspace/grave-bot-src` that changes shared IDs (`MUTATOR_*` in `common/const.h`, weapon or entity lists) must bump the other submodule in the same PR when its mirror changed too: the bot's `common/const.h` must match `workspace/src/common/const.h` 1:1. Flag a PR that bumps only one side after an ID insert.
 - A new server entity (`LINK_ENTITY_TO_CLASS`) needs a matching `LINK_ENTITY_TO_FUNC` in `workspace/grave-bot-src/dlls/linkfunc.cpp`, or bot-side `CreateNamedEntity` fails silently.
 

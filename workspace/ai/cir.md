@@ -168,7 +168,7 @@ Most features cut across both halves via a registered user-message; if you are t
 - [arena_gamerules.md](arena_gamerules.md), [busters_gamerules.md](busters_gamerules.md), [coldskull_gamerules.md](coldskull_gamerules.md), [coldspot_gamerules.md](coldspot_gamerules.md), [ctc_gamerules.md](ctc_gamerules.md), [ctf_gamerules.md](ctf_gamerules.md), [kts_gamerules.md](kts_gamerules.md), [shidden_gamerules.md](shidden_gamerules.md) — per-mode spokes.
 - [mutator_system.md](mutator_system.md) — mutator IDs, wire protocol, per-mode filters, catalogue, pause/restore, add-a-mutator checklist.
 - [gravebot.md](gravebot.md) — bot AI overview (lifecycle, navigation, item & rune handling, CVars). Sub-spoke: [gravebot_combat.md](gravebot_combat.md) for deep combat detail.
-- [player.md](player.md) — Cold Ice player abilities (impulses 206-218): punch, kick, hurricane kick, flips, double/triple jump, force grab (incl. world-item tractor), grapple, throw weapon, off-hand grenade, slide, taunt, iron sights.
+- [player.md](player.md) — Cold Ice player abilities (impulses 206-218): punch, kick, hurricane kick, off-hand melee entry points and auto-melee (`cl_am`, §4.14), flips, double/triple jump, force grab (incl. world-item tractor), grapple, throw weapon, off-hand grenade, slide, taunt, iron sights.
 - [weapons.md](weapons.md) — `weapon_*` entity inventory, `CBasePlayerWeapon` mechanics, proximity-mine deploy on satchel & tripmine, and explosion-seeded `napalm_pool` residue behavior. (Also linked from [client.md](client.md).)
 
 ### Client-side (loaded from [client.md](client.md))
