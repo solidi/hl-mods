@@ -2511,6 +2511,11 @@ CI_Vote_AllVotesAreIn
 [VOTE] Ya han votado todos. La votación se cierra antes.
 }
 
+CI_Vote_IdleClose
+{
+[VOTE] Falta un jugador. La votación se cierra tras %s segundos sin votos nuevos.
+}
+
 CI_Vote_ClearWinsWithVotes2
 {
 [VOTE] CLEAR gana con %s votos. ¡Sin mutators, por favor!

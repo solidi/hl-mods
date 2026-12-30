@@ -83,6 +83,7 @@ Server-Befehle:
 - "mp_spawnweapons" - Waffen spawnen oder nicht
 - "mp_startwithall [0|1]" - Mit allen Waffen starten
 - "mp_startwithlives" - Legt die Startleben bei Last Man Standing fest
+- "mp_voteidleclose [seconds]" - wenn alle bis auf einen Spieler abgestimmt haben (ab 3 Spielern), endet die Abstimmung nach so vielen Sekunden ohne neue Stimme; 0 wartet auf alle (Standard 5)
 - "mp_voting [time]" - Abstimmung am Kartenende mit Timer ein- oder ausschalten
 - "sv_acrobatics [0|1]" - Wandklettern, Slides und Flips erlauben oder verbieten
 - "sv_addinstantmutator [index]" - Einen Sofort-Mutator sofort anwenden, ausgewählt über seinen Index unten

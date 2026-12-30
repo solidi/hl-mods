@@ -2511,6 +2511,11 @@ CI_Vote_AllVotesAreIn
 [VOTE] Alle Stimmen sind da. Die Abstimmung endet früher.
 }
 
+CI_Vote_IdleClose
+{
+[VOTE] Ein Spieler fehlt noch. Die Abstimmung endet nach %s Sekunden ohne neue Stimme.
+}
+
 CI_Vote_ClearWinsWithVotes2
 {
 [VOTE] CLEAR gewinnt mit %s Stimmen. Keine Mutatoren, bitte!

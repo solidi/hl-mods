@@ -2511,6 +2511,11 @@ CI_Vote_AllVotesAreIn
 [VOTE] All votes are in. Closing the vote early.
 }
 
+CI_Vote_IdleClose
+{
+[VOTE] Waiting on one player. The vote closes after %s seconds without a new vote.
+}
+
 CI_Vote_ClearWinsWithVotes2
 {
 [VOTE] CLEAR wins with %s votes. No mutators, please!

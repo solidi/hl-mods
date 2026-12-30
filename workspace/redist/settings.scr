@@ -436,6 +436,13 @@ DESCRIPTION SERVER_OPTIONS
 		{ "15" }
 	}
 
+	"mp_voteidleclose"
+	{
+		"#Ice_VoteIdleClose"
+		{ NUMBER 0.000000 30.000000 }
+		{ "5" }
+	}
+
 	"mp_rtvtime"
 	{
 		"#Ice_RTVTime"

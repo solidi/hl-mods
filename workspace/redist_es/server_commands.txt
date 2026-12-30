@@ -83,6 +83,7 @@ Comandos de servidor:
 - "mp_spawnweapons" - Hace aparecer armas o no
 - "mp_startwithall [0|1]" - Empieza con todas las armas
 - "mp_startwithlives" - Fija las vidas iniciales en último hombre en pie
+- "mp_voteidleclose [seconds]" - cuando han votado todos menos un jugador (3 o más jugadores), cierra la votación tras estos segundos sin votos nuevos; 0 espera a todos (por defecto 5)
 - "mp_voting [time]" - activa o desactiva la votación de fin de mapa con temporizador
 - "sv_acrobatics [0|1]" - permite o impide escalar paredes, deslizarse y hacer volteretas
 - "sv_addinstantmutator [index]" - Aplica al momento un mutator instantáneo, elegido por su índice de la lista de abajo
