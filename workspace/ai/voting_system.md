@@ -11,20 +11,20 @@ GoToIntermission()  (multiplay_gamerules.cpp)
     │  if voting >= 10 …
     ▼
 m_iVoteUnderway = VOTE_GAMEPLAY_TRANSITION
-    │ wait voting*1 seconds
+    │ wait VOTE_TRANSITION_TIME (2s)
     ▼
 VOTE_GAMEPLAY_OPEN   ──▶ gmsgVoteGameplay(timer)  ─────▶ CVoteGameplayPanel
     │ wait voting*1 seconds; tally; broadcast result
     ▼
 VOTE_GAMEOPTIONS_TRANSITION
-    │ wait voting*1 seconds; build active set for new g_GameMode
+    │ wait VOTE_TRANSITION_TIME (2s); build active set for new g_GameMode
     │   (skip phase if 0 items match current mode)
     ▼
 VOTE_GAMEOPTIONS_OPEN ─▶ gmsgVoteOpts(rev,timer,N,idx…) ▶ CVoteGameOptionsPanel
     │ wait voting*1 seconds; tally per row; CVAR_SET_STRING winners
     ▼
 VOTE_SERVEROPTIONS_TRANSITION
-    │ wait voting*1 seconds; build active global server-options set
+    │ wait VOTE_TRANSITION_TIME (2s); build active global server-options set
     │   (skip phase if 0 rows loaded from serveroptions.txt)
     ▼
 VOTE_SERVEROPTIONS_OPEN ─▶ gmsgVoteSrvOp(rev,timer,N,idx…) ▶ CVoteServerOptionsPanel
@@ -34,7 +34,7 @@ VOTE_MUTATOR_OPEN    ──▶ gmsgVoteMutator(timer)   ─────▶ CVote
     │ wait voting*1 seconds; tally; broadcast result
     ▼
 VOTE_MAPS_TRANSITION
-    │ wait voting*1 seconds
+    │ wait VOTE_TRANSITION_TIME (2s)
     ▼
 VOTE_MAPS_OPEN       ──▶ gmsgVoteMap(timer)       ─────▶ CVoteMapPanel
     │ EnsureServerMapList() runs here
@@ -44,7 +44,7 @@ VOTE_MAPS_OPEN       ──▶ gmsgVoteMap(timer)       ─────▶ CVote
 m_iDecidedMapIndex set; ChangeLevel() honors it
 ```
 
-`VOTE_*` constants live in `gamerules.h`; the timer cvar is `voting` (seconds per phase, ×5 phases, ≥10 to trigger). Total intermission scales to `voting*5 + 15` seconds, minus any time cut by [early close](#early-close-when-everyone-has-voted) or skipped empty option phases.
+`VOTE_*` constants live in `gamerules.h`; the timer cvar is `voting` (`mp_voting`, default 15: seconds per phase, ×5 phases, ≥10 to trigger). Phases are separated by `VOTE_TRANSITION_TIME` (2s, `gamerules.h`), so voting takes `voting*5 + 5*VOTE_TRANSITION_TIME` seconds (85s by default), followed by `mp_chattime` (default 5); the whole intermission is about 90s at most, minus any time cut by [early close](#early-close-when-everyone-has-voted) or skipped empty option phases.
 
 ## What Each Vote Decides
 
@@ -147,7 +147,7 @@ Every RTV vote and every end-of-game phase closes early once all eligible voters
 - **When:** `min(normal end, m_fLastVoteCastTime + VOTE_EARLY_CLOSE_DELAY)` (2.0s), and never while a bot vote is still pending (see [§4](#4-bots-vote-shortly-after-the-panel-opens-sv_botsvote)). `m_fLastVoteCastTime` is set by `Vote()`, `VoteOption()`, `VoteServerOption()`, `VoteBotOption()` and bot row picks, so revising a vote pushes the close out again, never past the normal end. If the last holdout disconnects, the vote closes right away.
 - **Notice:** `[VOTE] All votes are in. Closing the vote early.` once per vote window (`m_fEarlyCloseNoticeEnd`), only when it saves at least 1s.
 - **RTV path:** `CheckRTVVoteEarlyClose()` → `EarlyCloseRTVWindow()` pulls the RTV's `m_f*VoteTime` in to now, so its `Check*RTV()` tallies the same frame, and calls `RTVGateVoteClosedEarly()` so the shared RTV gate's vote window (and therefore the cooldown) ends with it.
-- **Intermission path:** `CheckIntermissionVoteEarlyClose()` runs at the top of the voting block in `Think()`. Phase *k* (1 gameplay … 5 map) ends at `m_flIntermissionEndTime - mp_chattime - (timeLeft - voting*k - 3k)`; closing early adds the remaining time to `m_flIntermissionVoteShift`, which pulls the whole schedule forward. The 3s transitions, later phases and post-vote `mp_chattime` keep their lengths.
+- **Intermission path:** `CheckIntermissionVoteEarlyClose()` runs at the top of the voting block in `Think()`. Phase *k* (1 gameplay … 5 map) ends at `m_flIntermissionEndTime - mp_chattime - (timeLeft - voting*k - VOTE_TRANSITION_TIME*k)`; closing early adds the remaining time to `m_flIntermissionVoteShift`, which pulls the whole schedule forward. The `VOTE_TRANSITION_TIME` gaps, later phases and post-vote `mp_chattime` keep their lengths.
 - **`m_flIntermissionVoteShift`:** `Think()` recomputes `m_flIntermissionEndTime` from `g_flIntermissionStartTime` every frame, so any schedule cut must go through this member (reset in `GoToIntermission()`), never a bare `m_flIntermissionEndTime -=`. The G8 "no options to vote on" skips use it too.
 - Clients need no change: panels close on the server's `timer=0` close message as usual. The countdown label keeps the original timer until then.
 

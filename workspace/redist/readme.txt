@@ -17,6 +17,9 @@ v1.3 Features:
         - After the loot is found, each team has limited reinforcements (2 per player)
         - Crates spawn only in playable areas
         - Faster rounds: fewer crates (2 per player), and the loot is exposed halfway through the round
+    - Voting
+        - Shorter end-of-match voting: each vote screen now lasts 15 seconds (was 30), with 2-second gaps between screens (was 3)
+        - The post-vote wait before the next map is 5 seconds (was 10)
 - Map Improvements
     - Optimized numerous angles and height spawn spots
 
