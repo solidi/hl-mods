@@ -366,10 +366,11 @@ function Get-LinkHtml([string] $pid_, [string] $href, [string] $term) {
         return "<a href=`"$(ConvertTo-HtmlEscaped $href)`" target=`"_blank`" rel=`"noopener`">"
     }
     if ($term) {
-        $hit = if ($entryNames.ContainsKey($term.ToLowerInvariant())) { , $entryNames[$term.ToLowerInvariant()] } else { $null }
-        if ($hit -and $hit.Count -eq 1) {
+        # $hits is the List of (page, anchor) pairs for this name; resolve only an unambiguous one
+        $hits = $null
+        if ($entryNames.TryGetValue($term.ToLowerInvariant(), [ref]$hits) -and $hits.Count -eq 1) {
             $stats['resolved_search']++
-            $tp, $ta = $hit[0]
+            $tp, $ta = $hits[0]
             return "<a href=`"#/p/$tp" + $(if ($ta) { "/$ta" } else { '' }) + '">'
         }
         $stats['search_links']++
@@ -468,7 +469,7 @@ function Get-SortKey($p) {
     return @($rank, $catStr, $r1, $r2, $sec, $p['_order'], (ConvertTo-PyStr (Get-Key $p 'title')))
 }
 
-function Sort-Pages {
+function Get-SortedPages {
     $keyed = for ($i = 0; $i -lt $pages.Count; $i++) { , @((Get-SortKey $pages[$i]) + $i) }
     $sorted = [Collections.Generic.List[object]]::new([object[]]$keyed)
     $sorted.Sort([Comparison[object]] { param($a, $b) Compare-Key $a $b })
@@ -477,7 +478,7 @@ function Sort-Pages {
     return , $result
 }
 
-$pages = Sort-Pages
+$pages = Get-SortedPages
 
 # ---------------------------------------------------------------- generated: HUD icon gallery
 function New-Gallery {
@@ -541,7 +542,7 @@ $gp = New-Gallery
 $pages.Add($gp)
 [void]$pageIds.Add($gp['id'])
 $anchors[$gp['id']] = [Collections.Generic.HashSet[string]]::new()
-$pages = Sort-Pages
+$pages = Get-SortedPages
 
 $iconsB64 = New-Map
 foreach ($k in $usedIcons.Keys) {
