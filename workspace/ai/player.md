@@ -92,6 +92,13 @@ The dispatch switch in [CheatImpulseCommands L5325-5410](../src/dlls/player.cpp#
 - Entry: `CBasePlayerWeapon::StartPunch` — performs a short forward melee trace.
 - State: sets `EFLAG_PUNCH`; calls `ReleaseHeldItem(300-500 ms)` to free the hand.
 - Cooldown: `m_fOffhandTime`.
+- End: `PunchAttack` sets `m_hPunchItem` and `m_fPunchEndTime`;
+  `CBasePlayer::PreThink` calls `EndPunch` when the time passes (decal,
+  `DeployLowKey` if that weapon is still in hand, clears `EFLAG_PUNCH`). Same
+  pattern as the kick's `m_fKickEndTime`. It used to be a weapon think, which
+  weapon `Holster` overrides and reloads reset: `EFLAG_PUNCH` stuck and the
+  client looped the `v_fists` punch after a reload or weapon switch.
+- Callers, gates and auto-melee: §4.14.
 - Animation: `PLAYER_PUNCH`.
 - Networking: client reads `EFLAG_PUNCH` to play arm anim on the view model.
 
@@ -339,16 +346,18 @@ which restores both. Id -1 (dead) is unchanged.
   or while holstered an inventory weapon acting as a proxy (see
   [weapons.md → Off-hand moves and holstered players](weapons.md#off-hand-moves-and-holstered-players)).
   A player with no weapons at all still cannot use them. The kick end in
-  `PostThink` always clears `EFLAG_PLAYERKICK`, even with no weapon left.
+  `PreThink` always clears `EFLAG_PLAYERKICK`, even with no weapon left.
   Climb / move endings restore the view through `RestoreViewModel()`.
   Swap dual (205) and throw weapon (216) still need a weapon in hand.
-- **Punch ownership**: a punch's cleanup is the weapon's `EndPunch` think, and a
+- **Punch ownership**: a punch's cleanup is the weapon's `EndPunch`, and a
   holstered punch runs on an *inactive* proxy. `PunchAttack` records the owner
-  in `m_hPunchItem` (an `EHANDLE`). `RemovePlayerItem` (any item, active or not)
-  and `RemoveAllItems` call `ClearPunchAction`, which clears `EFLAG_PUNCH`
-  because `Kill()` / `Drop()` replace the pending think. `PostThink` also drops
-  `EFLAG_PUNCH` if the owning edict is freed. Otherwise a removed proxy left the
-  punch arm on screen and blocked impulse 219.
+  in `m_hPunchItem` (an `EHANDLE`) and the end time in `m_fPunchEndTime`;
+  `PreThink` calls `EndPunch` on the owner when it expires (see §4.1).
+  `RemovePlayerItem` (any item, active or not) and `RemoveAllItems` call
+  `ClearPunchAction`, which clears `EFLAG_PUNCH` and the timer before the item
+  is `Kill()`'d or `Drop()`'d. `PreThink` also drops `EFLAG_PUNCH` if the owning
+  edict is freed. Otherwise a removed proxy left the punch arm on screen and
+  blocked impulse 219.
 - **Death drop**: for `GR_PLR_DROP_GUN_ACTIVE` / `GR_PLR_DROP_AMMO_ACTIVE`
   the holstered weapon counts as the active one (`PackDeadPlayerItems`).
 - **Gentle monsters**: `CBasePlayer::IsGentle()` is TRUE while holstered,
@@ -378,6 +387,114 @@ which restores both. Id -1 (dead) is unchanged.
 - **Frozen** players (`FL_FROZEN`) cannot toggle, like the 205-216 set.
 - Binds: `config.cfg` / `kb_def.lst` `MOUSE3`, `kb_act.lst` `#Ice_Holster`,
   command menu Combat → Actions → Holster Weapon.
+
+### 4.14 Off-hand melee and auto-melee
+
+The punch (§4.1), kick (§4.2) and hurricane kick (§4.3) are reached from
+several places. Everything below is server-side; the client only sees the
+result through `EFLAG_PUNCH` / `EFLAG_PLAYERKICK` / `EFLAG_HURRICANE` and the
+view model.
+
+#### Entry points
+
+| Trigger | Code | What it calls |
+|---------|------|---------------|
+| Impulse 207 / 206 | `CBasePlayer::ImpulseCommands` | `GetOffhandWeapon()->StartPunch` / `StartKick` with `m_iHoldingItem`, then `ReleaseHeldItem` (punch 300-500, kick 700-900) |
+| Impulse 214, `weapon_fists` reload | `ImpulseCommands`, `CFists::Reload` | `StartHurricaneKick` (fists reload skips during a flip) |
+| `weapon_fists` primary miss | `CFists::PrimaryAttack` | 1 in 3 misses also `StartKick(FALSE)` |
+| `+use` while holding an item | `CBasePlayer::PlayerUse` | `ReleaseHeldItem(100-200)`, then `StartPunch(TRUE)` (the release punch) |
+| Grapple fatal uppercut | `CHook::DoFatalUppercut` | `StartPunch`; checks `m_fOffhandTime` moved to see whether it ran |
+| Auto-melee | `CBasePlayer::AutoMelee`, called each `PreThink` while `m_iAutoMelee` | `StartPunch` / `StartKick` (below) |
+
+Callers always get the weapon from `GetOffhandWeapon()`, so all of these
+work while holstered (§4.13). The frozen gate in `ImpulseCommands` blocks the
+205-216 impulses only; `AutoMelee` checks `FL_FROZEN` itself.
+
+#### Shared gates (`StartPunch` / `StartKick` in `weapons.cpp`)
+
+- `m_fOffhandTime` (punch 0.55 s; kick 0.55 s × `WeaponMultipler()`) and
+  `m_fForceGrabTime` must have passed. A refused call returns silently; callers
+  that need to know compare `m_fOffhandTime` before and after.
+- `CanPunch()` / `CanKick()` of the active weapon (ignored for a holster
+  proxy). The kick also refuses while ducking.
+- Prop Hunt props (`fuser4 >= TEAM_PROPS`) cannot use either.
+- Both call `ExpireSpawnProtection()`.
+- **Two-handed punch**: when the active weapon lacks `ITEM_FLAG_SINGLE_HAND`
+  and `MUTATOR_RICOCHET` is off, the punch also needs
+  `CanAttack(m_flNextPrimaryAttack)`. It calls `Holster()` on the weapon (which
+  cancels a reload), swaps `pev->viewmodel` to `v_fists.mdl`, sets a 0.3 s
+  attack delay, and `EndPunch` redeploys with `DeployLowKey`. No `EFLAG_PUNCH`.
+- **Overlay punch**: single-hand weapons, a holster proxy or ricochet keep the
+  weapon in hand and set `EFLAG_PUNCH`; the client draws the extra view model
+  (`v_fists.mdl` sequence 14) from `cl_dll/entity.cpp`. The kick is always an
+  overlay (`EFLAG_PLAYERKICK`, `v_leg.mdl`).
+- End of move: `m_fPunchEndTime` / `m_fKickEndTime`, both checked in
+  `PreThink` (§8 pitfall).
+- Punch hit: 96 u line trace, then `head_hull`; `plrDmgFists`,
+  `DMG_PUNCH | DMG_NEVERGIB`. It also launches interactive items
+  (`interactiveitems` cvar list) within 64 u (192 u for bots).
+- `mp_meleedrop` (`AllowMeleeDrop`, default 0): a punch, kick, hurricane kick
+  or fists hit on a player makes them drop their active weapon (fists excepted).
+
+#### Auto-melee (`cl_am`)
+
+- **Setting**: client cvar `cl_am` (default 1, `FCVAR_ARCHIVE | FCVAR_USERINFO`,
+  `cl_dll/hud.cpp`). `ClientUserInfoChanged` (`dlls/client.cpp`) copies it into
+  `m_iAutoMelee`; `ClientPutInServer` defaults it to 1. Exposed in `user.scr`,
+  the command menu (Auto Options → Auto Melee) and `client_commands.txt`.
+- **Skips**: bots (`FL_FAKECLIENT`; Grave Bot uses the impulses instead),
+  `FL_FROZEN`, `IsHitStunned()`, Prop Hunt, Kick the Snowball, Gun Game while on
+  the knife, Shidden for `fuser4 == 1` holding the knife (its knife-only finish),
+  `m_flNextAutoMelee` not yet passed, and an active weapon that is reloading
+  (`m_fInReload` or the shotguns' `m_fInSpecialReload`), because a two-handed
+  punch would cancel the reload.
+- **Target scan** (server-only, `#ifndef CLIENT_DLL`):
+  1. 48 u line trace from the gun position, then `head_hull`. On a live,
+     non-godmode entity whose `Classify()` is not `CLASS_NONE` /
+     `CLASS_MACHINE`, that is not a teammate (`PlayerRelationship`) and is not
+     a monster while the player is gentle (§4.13): 50/50 `StartKick` or
+     `StartPunch`, then `ReleaseHeldItem(300-500)`. Any trace hit sets the next
+     check 0.75 s out, whether or not it attacked.
+  2. No trace hit: the nearest interactive item within 96 u and
+     `VIEW_FIELD_NARROW`, not owned by the player, gets `StartKick`; next check
+     0.75 s.
+  3. Nothing found: next check 0.25 s.
+- `ReleaseHeldItem` and the 0.75 s cooldown apply even when `StartKick` /
+  `StartPunch` refused (for example on `m_fOffhandTime`).
+- **Other writers of `m_flNextAutoMelee`**: the gravity gun (`gravitygun.cpp`,
+  +0.5 s / +1.5 s while it holds an item) and Kick the Snowball
+  (`kts_gamerules.cpp`, +300 s and +3 s; inert because `AutoMelee` returns early
+  in KTS, see [kts_gamerules.md](kts_gamerules.md)).
+- No client prediction: the client sees an auto-melee only through the EFLAG
+  overlay or the server-set `v_fists` view model.
+
+#### Extending auto-melee (checklist for new features)
+
+- **New move or target type**: add it as another branch of the scan in
+  `AutoMelee`, and go through `GetOffhandWeapon()` and the existing `Start*`
+  entry points so the shared gates above (cooldowns, Prop Hunt, spawn
+  protection, holster proxy) apply. Set `m_flNextAutoMelee` on every exit path.
+- **New visible move**: give it an `EFLAG_*` bit plus a `cl_dll/entity.cpp`
+  view-model branch, and end it from a `CBasePlayer` timer in `PreThink`, never
+  from a weapon think (§8 pitfall). Clear the bit and timer in
+  `RemovePlayerItem` / `RemoveAllItems` paths and reset the timer in `Spawn`.
+- **New per-player option** (a mode, range, or per-move toggle): either widen
+  `cl_am` from `[0|1]` to a value set, or add a new `FCVAR_USERINFO` cvar read
+  in `ClientUserInfoChanged`. Either way follow the cvar checklist in
+  [CLAUDE.md](../../CLAUDE.md) / `.github/copilot-instructions.md`
+  (`client_commands.txt` and overlays, `user.scr`, `#Ice_*` labels, the
+  command-menu Auto Options entry in every language). Default it in
+  `ClientPutInServer`.
+- **New server rule or mode restriction**: add the early return next to the
+  existing mode skips, or a `CGameRules` virtual if more than one mode needs
+  it. Update the mode's doc.
+- **Things that must not be interrupted** (reload today): gate at the top of
+  `AutoMelee`, not inside `StartPunch`, so manual impulses keep working.
+- **Bots**: bots never run `AutoMelee`. If the feature should affect bots,
+  change Grave Bot's melee impulses (see
+  [gravebot_combat.md](gravebot_combat.md)).
+- **Teammates and gentleness**: keep the `PlayerRelationship` and `IsGentle`
+  checks on any new target.
 
 ---
 
@@ -436,6 +553,11 @@ The Grave Bot reuses every ability via its impulse layer
   `Spawn` / `ResetForRound`.
 - **EFLAG reset on respawn** — `CBasePlayer::Spawn` clears `m_EFlags`. Don't
   assume an EFLAG persists across a death.
+- **Off-hand end timers live on the player**: never end an off-hand move with
+  `SetThink` on the weapon. Weapon `Holster` / reload / `DestroyItem` code
+  clears or replaces weapon thinks, and a borrowed think can clobber the
+  weapon's own. Use a `CBasePlayer` end time checked in `PreThink`
+  (`m_fKickEndTime`, `m_fPunchEndTime`).
 - **View-model selection is server-driven** — the client cannot independently
   decide to show `v_forcegrab.mdl`; the server must set the EFLAG bit, the
   client mirrors it.
