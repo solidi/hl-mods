@@ -83,6 +83,7 @@ Server commands:
 - "mp_spawnweapons" - Spawn weapons or not
 - "mp_startwithall [0|1]" - Start with all weapons
 - "mp_startwithlives" - Sets the starting lives during last man standing
+- "mp_voteidleclose [seconds]" - when all but one player have voted (3 or more players), close the vote after this many seconds without a new vote; 0 waits for everyone (default 5)
 - "mp_voting [time]" - enable or disable end of the map voting with timer
 - "sv_acrobatics [0|1]" - allow or disallow wall climbing, slides, and flips
 - "sv_addinstantmutator [index]" - Apply one instant mutator right away, picked by its index below

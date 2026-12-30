@@ -433,7 +433,14 @@ DESCRIPTION SERVER_OPTIONS
 	{
 		"#Ice_Voting"
 		{ NUMBER 10.000000 120.000000 }
-		{ "30" }
+		{ "15" }
+	}
+
+	"mp_voteidleclose"
+	{
+		"#Ice_VoteIdleClose"
+		{ NUMBER 0.000000 30.000000 }
+		{ "5" }
 	}
 
 	"mp_rtvtime"

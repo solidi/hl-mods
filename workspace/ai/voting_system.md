@@ -11,40 +11,46 @@ GoToIntermission()  (multiplay_gamerules.cpp)
     │  if voting >= 10 …
     ▼
 m_iVoteUnderway = VOTE_GAMEPLAY_TRANSITION
-    │ wait voting*1 seconds
+    │ wait VOTE_TRANSITION_TIME (2s)
     ▼
 VOTE_GAMEPLAY_OPEN   ──▶ gmsgVoteGameplay(timer)  ─────▶ CVoteGameplayPanel
     │ wait voting*1 seconds; tally; broadcast result
     ▼
 VOTE_GAMEOPTIONS_TRANSITION
-    │ wait voting*1 seconds; build active set for new g_GameMode
+    │ wait VOTE_TRANSITION_TIME (2s); build active set for new g_GameMode
     │   (skip phase if 0 items match current mode)
     ▼
 VOTE_GAMEOPTIONS_OPEN ─▶ gmsgVoteOpts(rev,timer,N,idx…) ▶ CVoteGameOptionsPanel
     │ wait voting*1 seconds; tally per row; CVAR_SET_STRING winners
     ▼
 VOTE_SERVEROPTIONS_TRANSITION
-    │ wait voting*1 seconds; build active global server-options set
+    │ wait VOTE_TRANSITION_TIME (2s); build active global server-options set
     │   (skip phase if 0 rows loaded from serveroptions.txt)
     ▼
 VOTE_SERVEROPTIONS_OPEN ─▶ gmsgVoteSrvOp(rev,timer,N,idx…) ▶ CVoteServerOptionsPanel
     │ wait voting*1 seconds; tally per row; CVAR_SET_STRING winners
     ▼
-VOTE_MUTATOR_OPEN    ──▶ gmsgVoteMutator(timer)   ─────▶ CVoteMutatorPanel (plus synthetic INSTANT MUTATORS and CLEAR slots)
+VOTE_MUTATORS_TRANSITION
+    │ wait VOTE_TRANSITION_TIME (2s)
+    ▼
+VOTE_MUTATORS_OPEN   ──▶ gmsgVoteMutator(timer,mode) ──▶ CVoteMutatorPanel (plus synthetic INSTANT MUTATORS and CLEAR slots)
     │ wait voting*1 seconds; tally; broadcast result
     ▼
 VOTE_MAPS_TRANSITION
-    │ wait voting*1 seconds
+    │ wait VOTE_TRANSITION_TIME (2s)
     ▼
-VOTE_MAPS_OPEN       ──▶ gmsgVoteMap(timer)       ─────▶ CVoteMapPanel
+VOTE_MAPS_OPEN       ──▶ gmsgVoteMap(timer,mode)  ─────▶ CVoteMapPanel
     │ EnsureServerMapList() runs here
     │ every phase: ScheduleBotVotes(); bots pick 0.75-4.5s after opening (sv_botsvote)
-    │ wait voting*1 seconds (or close ~2s after everyone voted); tally; pick winner
+    │ every phase: wait voting*1 seconds, or close early (2s after everyone voted,
+    │   or mp_voteidleclose seconds when all but one of 3+ humans voted); tally
     ▼
-m_iDecidedMapIndex set; ChangeLevel() honors it
+m_iDecidedMapIndex set; wait mp_chattime (5s); ChangeLevel() honors it
 ```
 
-`VOTE_*` constants live in `gamerules.h`; the timer cvar is `voting` (seconds per phase, ×5 phases, ≥10 to trigger). Total intermission scales to `voting*5 + 15` seconds, minus any time cut by [early close](#early-close-when-everyone-has-voted) or skipped empty option phases.
+A player who joins during intermission gets the open phase's panel resent with the time that remains (`CHalfLifeMultiplay::PlayerSpawn`, which recomputes that phase's end from the same schedule formula); during a transition nothing is sent and the next broadcast reaches them.
+
+`VOTE_*` constants live in `gamerules.h`; the timer cvar is `voting` (`mp_voting`, default 15: seconds per phase, ×5 phases, ≥10 to trigger). Phases are separated by `VOTE_TRANSITION_TIME` (2s, `gamerules.h`), so voting takes `voting*5 + 5*VOTE_TRANSITION_TIME` seconds (85s by default), followed by `mp_chattime` (default 5); the whole intermission is about 90s at most, minus any time cut by [early close](#early-close-when-everyone-has-voted) or skipped empty option phases.
 
 ## What Each Vote Decides
 
@@ -57,11 +63,13 @@ m_iDecidedMapIndex set; ChangeLevel() honors it
 | Mutator  | `sv_mutatorlist` to apply on next map, plus `sv_instantmutators` toggle | `g_szMutators[]` in gamerules (+ synthetic "INSTANT MUTATORS" and "CLEAR" vote slots) | RANDOM wins → server picks one (or two) via `RandomizeMutator()`; CLEAR tying or beating the leader → no mutators at all |
 | Map      | `m_iDecidedMapIndex` overriding the cycle's next-up | `g_szServerMaps[]` (dynamic; see [vgui_system.md](vgui_system.md#dynamic-map-list)) | Wins → server re-rolls into a real index |
 
+The gameplay winner is applied as `mp_teamplay 0` + `mp_gamemode <szGameModeList name>`, or for Teamplay `mp_gamemode teamplay` + `mp_teamplay 1` (end-of-game tally and `CheckGameplayRTV`). Always pass the mode **name**: `CWorld::SetGameMode()` also matches `atoi(mp_gamemode)`, so `0` resolves to Deathmatch and resets `mp_teamplay`, which is how a Teamplay vote used to load Deathmatch. `InstallGameRules()` checks `mp_teamplay` before `g_GameMode`, so a stray `mp_teamplay 1` would turn any voted mode into Teamplay.
+
 ## Common Conventions (RANDOM-slot convention: gameplay/mutator/map)
 
-### RTV gate and cooldown (gamemodes/maps/mutator/gameoptions/serveroptions/botoptions)
+### RTV gate and cooldown (gamemodes/maps/mutators/gameoptions/serveroptions/botoptions)
 
-- Chat RTV paths for `gamemodes`, `maps`, `mutator`, `gameoptions`, `serveroptions`, and `botoptions` share one lock.
+- Chat RTV paths for `gamemodes`, `maps`, `mutators`, `gameoptions`, `serveroptions`, and `botoptions` share one lock.
 - **No RTV after the match ends.** `RTVGateBlocksCall()` first calls `RTVBlockedAfterMatch()`, which refuses every keyword RTV once `g_fGameOver` is set (the end-of-game votes own `m_iVoteCount[]`, the option matrices and the panels, so an RTV opened then would reset the open phase). The generic `vote`/`rtv` in `GameplayVote()` calls the same helper. Every `VoteFor*` RTV opener is only reachable through these guarded handlers; a new RTV must go through `RTVGateBlocksCall()` too.
 - While one of these RTVs is collecting votes or has its vote panel open, the other RTV commands are blocked.
 - Blocked callers receive explicit feedback naming which RTV currently owns the lock and how many seconds remain.
@@ -76,6 +84,8 @@ m_iDecidedMapIndex set; ChangeLevel() honors it
 - `gamemodes` in chat starts/joins a majority RTV collection window (`rtvtime`), then opens the gameplay vote panel (`VoteForGameplayRTV`).
 - `maps` in chat starts/joins a majority RTV collection window (`rtvtime`), then opens the map vote panel (`VoteForMapRTV`).
 - `botoptions` in chat starts/joins a majority RTV collection window, then opens the bot-options panel (`VoteForBotOptions`). Like every RTV it is rejected once the match is over (see the RTV gate above).
+- `mutators`, `gameoptions` and `serveroptions` work the same way (`VoteForMutator`, `VoteForGameOptions`, `VoteForServerOptions`).
+- Two timers: the chat collection window lasts `mp_rtvtime` (default 60s); once quorum is reached the RTV vote panel stays open `mp_voting` seconds (default 15s, the same per-phase length as intermission), minus any [early close](#early-close-when-everyone-has-voted).
 - **RTV votes never run into intermission.** `GoToIntermission()` calls `SettleOpenRTVVotes()` first, which force-closes and tallies every open RTV (`Check*RTV(TRUE)`): option rows apply without a map restart, a mutator RTV records `sv_instantmutators` without firing an instant mutator, and a winning gameplay/map RTV sets `m_bSkipIntermissionVoting` instead of ending the game a second time. Without this, a leftover RTV would share ballots and panels with the matching end-of-game phase (which early close can start sooner). `CheckGameplayRTV`/`CheckMapRTV` clear their `m_f*VoteTime` before tallying so the `EndMultiplayerGame()` → `GoToIntermission()` → settle path does not re-enter them.
 - The generic `vote`/`rtv` match in `GameplayVote()` ignores text that names a specific RTV (`gamemodes`, `maps`, `mutators`, `gameoptions`, `serveroptions`, `botoptions`). Add new RTV keywords to that exclusion list.
 - Spectators/observers are allowed to start and participate in RTV collection (policy change); only bots/proxies are excluded from quorum math.
@@ -132,11 +142,13 @@ All bot voting is centralized in `multiplay_gamerules.cpp`. Every vote opener (t
 
 ### 5. "Not enough votes" fallback
 
-If the highest tally is `<= 0`, the server prints `[VOTE] Not enough votes received for next map. Using mapcycle.txt.` and falls back to the normal cycle (or, for gameplay/mutator, leaves the cvar untouched).
+If the highest tally is `<= 0`, the server prints one of the `#CI_Vote_NotEnoughVotesReceived*` titles tokens (for the map vote: `[VOTE] Not enough votes received for next map. Using mapcycle.txt.`) and falls back to the normal cycle (or, for gameplay/mutator, leaves the cvar untouched).
 
 ### 6. Votes reset when a panel opens
 
-Every vote opener clears its ballot before bots vote: `m_iVoteCount[]` for gameplay/mutator/map (intermission and RTV), and the per-row matrices for game/server/bot options. `vote N` from the console is accepted outside a vote window, so without the reset a stale pick would be tallied and would count as "voted" for early close. Ballots are stored per player slot, so `CHalfLifeMultiplay::ClientConnected` also clears the slot's ballots: a player joining mid-vote never inherits the previous occupant's votes.
+Every vote opener clears its ballot before bots vote: `m_iVoteCount[]` for gameplay/mutator/map (intermission and RTV), and the per-row matrices for game/server/bot options, so a pick left over from an earlier vote is never tallied or counted as "voted" for early close.
+
+`Vote()` (client.cpp) only records a pick the open ballot's tally counts: `OpenSingleVoteKind()` finds the open single-pick vote (map before gameplay before mutator, as in [§2.1](#21-vote-confirmation-text-must-follow-active-vote-context)) and `SingleVoteMaxId()` gives its range (map `1..g_iServerMapCount + 1`, gameplay `1..TOTAL_GAME_MODES + 2`, mutator `1..MUTATOR_VOTE_SLOTS`). A vote with no vote open, or out of range, is ignored before anything is stored, broadcast or stamped in `m_fLastVoteCastTime`; otherwise a console `vote 999` would count as a full ballot for early close and idle close. The per-row handlers (`VoteOption`, `VoteServerOption`, `VoteBotOption`) already reject a closed ballot and out-of-range items and options. Ballots are stored per player slot, so `CHalfLifeMultiplay::ClientConnected` also clears the slot's ballots: a player joining mid-vote never inherits the previous occupant's votes.
 
 ## Early Close When Everyone Has Voted
 
@@ -144,10 +156,11 @@ Every RTV vote and every end-of-game phase closes early once all eligible voters
 
 - **Eligible voters:** `RTVIsEligibleHumanVoter()` (client.cpp), the same set used for RTV quorum: connected human net clients, spectators included; bots, HLTV proxies and disconnecting clients excluded. With zero eligible humans the vote runs its full length.
 - **Voted:** gameplay/mutator/map need `m_iVoteCount[idx] >= 1`; game/server/bot options need every active row voted (`m_i*OptionsVotes[idx][k] >= 0`), matching the client's RTV auto-close rule.
-- **When:** `min(normal end, m_fLastVoteCastTime + VOTE_EARLY_CLOSE_DELAY)` (2.0s), and never while a bot vote is still pending (see [§4](#4-bots-vote-shortly-after-the-panel-opens-sv_botsvote)). `m_fLastVoteCastTime` is set by `Vote()`, `VoteOption()`, `VoteServerOption()`, `VoteBotOption()` and bot row picks, so revising a vote pushes the close out again, never past the normal end. If the last holdout disconnects, the vote closes right away.
+- **When:** `min(normal end, m_fLastVoteCastTime + VOTE_EARLY_CLOSE_DELAY)` (2.0s), and never while a bot vote is still pending (see [§4](#4-bots-vote-shortly-after-the-panel-opens-sv_botsvote)). `m_fLastVoteCastTime` is set by `Vote()`, `VoteOption()`, `VoteServerOption()`, `VoteBotOption()` and bot row picks, so revising a vote pushes the close out again, never past the normal end. If the last holdout disconnects, the vote closes 2s after the last vote cast, which is usually right away.
 - **Notice:** `[VOTE] All votes are in. Closing the vote early.` once per vote window (`m_fEarlyCloseNoticeEnd`), only when it saves at least 1s.
+- **Idle close (one holdout):** with `VOTE_IDLE_CLOSE_MIN_VOTERS` (3) or more eligible humans, once all but one have a full ballot the vote closes at `m_fLastVoteCastTime + mp_voteidleclose` (cvar, default 5s, `0` = off; capped at the normal end). A 1v1 always waits for both players. The holdout's own partial row picks stamp `m_fLastVoteCastTime`, so someone still working through an option ballot keeps pushing the close out. If the holdout finishes, the normal 2s all-in rule takes over. Notice: `#CI_Vote_IdleClose` (`[VOTE] Waiting on one player. The vote closes after N seconds without a new vote.`), once per vote window (`m_fIdleCloseNoticeEnd`). Both rules live in `VoteEarlyCloseTime()`, so they apply to end-of-game phases and RTVs alike; `CountEligibleVoters()` returns the eligible and full-ballot counts.
 - **RTV path:** `CheckRTVVoteEarlyClose()` → `EarlyCloseRTVWindow()` pulls the RTV's `m_f*VoteTime` in to now, so its `Check*RTV()` tallies the same frame, and calls `RTVGateVoteClosedEarly()` so the shared RTV gate's vote window (and therefore the cooldown) ends with it.
-- **Intermission path:** `CheckIntermissionVoteEarlyClose()` runs at the top of the voting block in `Think()`. Phase *k* (1 gameplay … 5 map) ends at `m_flIntermissionEndTime - mp_chattime - (timeLeft - voting*k - 3k)`; closing early adds the remaining time to `m_flIntermissionVoteShift`, which pulls the whole schedule forward. The 3s transitions, later phases and post-vote `mp_chattime` keep their lengths.
+- **Intermission path:** `CheckIntermissionVoteEarlyClose()` runs at the top of the voting block in `Think()`. Phase *k* (1 gameplay … 5 map) ends at `m_flIntermissionEndTime - mp_chattime - (timeLeft - voting*k - VOTE_TRANSITION_TIME*k)`; closing early adds the remaining time to `m_flIntermissionVoteShift`, which pulls the whole schedule forward. The `VOTE_TRANSITION_TIME` gaps, later phases and post-vote `mp_chattime` keep their lengths.
 - **`m_flIntermissionVoteShift`:** `Think()` recomputes `m_flIntermissionEndTime` from `g_flIntermissionStartTime` every frame, so any schedule cut must go through this member (reset in `GoToIntermission()`), never a bare `m_flIntermissionEndTime -=`. The G8 "no options to vote on" skips use it too.
 - Clients need no change: panels close on the server's `timer=0` close message as usual. The countdown label keeps the original timer until then.
 
@@ -174,7 +187,7 @@ Every RTV vote and every end-of-game phase closes early once all eligible voters
 | `VoteBotOp` | `-1` | S→C broadcast | `BYTE rev; BYTE timer; BYTE activeCount; BYTE[] activeIndices; BYTE mode; BYTE flags` (timer=0 closes panel) |
 | `BOptFor`  | `3`  | S→C broadcast | `BYTE clientIndex; BYTE item; BYTE option` (1-based) |
 
-All registered in `player.cpp::LinkUserMessages()`. **Names ≤10 chars** (≤8 is the safe target; see [server.md → User-Message Registry](server.md#user-message-registry)).
+All registered in `player.cpp::LinkUserMessages()`. **Names ≤10 chars** (≤8 is the safe target; see [server.md → User-Message Registry](server.md#user-message-registry)). `VoteMutator` (11) is a historical exception; do not copy its length.
 
 Missing/empty/malformed manifest behavior:
 - `gameoptions.txt`, `serveroptions.txt` and `botoptions.txt` are optional. Missing/empty files do not crash and result in zero loaded rows.
@@ -223,12 +236,12 @@ Selection/apply semantics:
 ## Key Files (everything voting touches)
 
 ### Server
-- `src/dlls/multiplay_gamerules.cpp` — vote phase machine in `Think()`, `VoteThink()` (bot votes + RTV timers + early close + manifest pump), bot voting (`ScheduleBotVotes`, `ProcessBotVotes`, `BotVotesPending`, `BotVoteKindOpen`), early close (`CheckRTVVoteEarlyClose`, `CheckIntermissionVoteEarlyClose`, `AllEligibleVotersVoted`, `VoteEarlyCloseTime`), mid-game RTV tallies (`CheckGameplayRTV`, `CheckMapRTV`, `CheckMutatorRTV`, `CheckGameOptionsRTV`, `CheckServerOptionsRTV`, `CheckBotOptionsRTV`), vote openers (`VoteForGameplayRTV`, `VoteForMapRTV`, `VoteForMutator`, `VoteForGameOptions`, `VoteForServerOptions`, `VoteForBotOptions`), `RandomizeMutator()`, `BuildServerMapList()`, `PumpClientManifestSends()` (paced manifest streaming), shared server/bot option helpers (`BuildGlobalOptionsList`, `WriteGlobalOptionsChunk`, `TallyGlobalOptionRows`), `ChangeLevel()` map override.
+- `src/dlls/multiplay_gamerules.cpp` — vote phase machine in `Think()`, `VoteThink()` (bot votes + RTV timers + early close + manifest pump), bot voting (`ScheduleBotVotes`, `ProcessBotVotes`, `BotVotesPending`, `BotVoteKindOpen`), early close (`CheckRTVVoteEarlyClose`, `CheckIntermissionVoteEarlyClose`, `CountEligibleVoters`, `VoteEarlyCloseTime`), mid-game RTV tallies (`CheckGameplayRTV`, `CheckMapRTV`, `CheckMutatorRTV`, `CheckGameOptionsRTV`, `CheckServerOptionsRTV`, `CheckBotOptionsRTV`), vote openers (`VoteForGameplayRTV`, `VoteForMapRTV`, `VoteForMutator`, `VoteForGameOptions`, `VoteForServerOptions`, `VoteForBotOptions`), `RandomizeMutator()`, `BuildServerMapList()`, `PumpClientManifestSends()` (paced manifest streaming), shared server/bot option helpers (`BuildGlobalOptionsList`, `WriteGlobalOptionsChunk`, `TallyGlobalOptionRows`), `ChangeLevel()` map override.
 - `src/dlls/teamplay_gamerules.cpp`, `src/dlls/gungame_gamerules.cpp` — mode `Think()` overrides that call `VoteThink()` mid-match.
 - `src/dlls/client.cpp::Vote()` — handles the `vote N` console command, dispatches `VoteFor`, and resolves user-facing vote confirmation text from intermission or mid-game RTV vote context. Per-row option votes use `voteopt` / `votesrvopt` / `votebotopt`. All vote handlers stamp `m_fLastVoteCastTime`. Also home of `RTVIsEligibleHumanVoter()` and `RTVGateVoteClosedEarly()`.
 - `src/dlls/player.cpp::LinkUserMessages()` — vote and manifest user-message registration (`Vote*`, `MapList`, `GameOpts/VoteOpts/VOptFor`, `SrvOpts/VoteSrvOp/SOptFor`, `BotOpts/VoteBotOp/BOptFor`).
 - `src/dlls/gamerules.h` — `VOTE_*` constants, `bot_vote_kind_e` (`BOT_VOTE_*`), `m_iVoteCount[MAX_PLAYERS]`, `m_iVoteUnderway`, `m_iDecidedMapIndex`, bot vote schedule members (`m_iBotVoteKind`, `m_fBotVoteNext[]`, `m_iBotVoteRow[]`, `m_fBotVoteDeadline`), dynamic-map-list externs.
-- `src/dlls/game.cpp` — `sv_botsvote` (`botsvote`) registration, next to `mp_voting` / `mp_rtvtime` / `mp_rtvcooldown`.
+- `src/dlls/game.cpp` — `sv_botsvote` (`botsvote`) registration, next to `mp_voting` / `mp_voteidleclose` / `mp_rtvtime` / `mp_rtvcooldown` (defaults: 15, 5, 60, `mp_chattime` 5).
 
 ### Client
 - `src/cl_dll/vgui_TeamFortressViewport.{h,cpp}` — `MsgFunc_VoteGame`, `MsgFunc_VoteMutator`, `MsgFunc_VoteMap`, `MsgFunc_VoteFor`, `MsgFunc_MapList`; dynamic-map-list globals.
@@ -248,7 +261,7 @@ Selection/apply semantics:
    - Add a phase to the vote sequencer in `CHalfLifeMultiplay::Think`.
    - Register `gmsgVote<X>` in `player.cpp::LinkUserMessages()`.
    - Extend `Vote()` in `client.cpp` to format the result string for the new mode.
-   - Reset the new ballot when the panel opens, then call `ScheduleBotVotes()` with a new `BOT_VOTE_*` kind (add it to `BotVoteKindOpen()` and the pick logic in `ProcessBotVotes()`); never cast bot votes inline. Stamp `m_fLastVoteCastTime` in its vote handler, and add it to early close (a `vote_ballot_e` value in `AllEligibleVotersVoted`, plus a `case` in `CheckIntermissionVoteEarlyClose` or an `EarlyCloseRTVWindow` call in `CheckRTVVoteEarlyClose`). Run its RTV timer from `VoteThink()`, not from `Think()` directly.
+   - Reset the new ballot when the panel opens, then call `ScheduleBotVotes()` with a new `BOT_VOTE_*` kind (add it to `BotVoteKindOpen()` and the pick logic in `ProcessBotVotes()`); never cast bot votes inline. Stamp `m_fLastVoteCastTime` in its vote handler, and add it to early close (a `vote_ballot_e` value in `CountEligibleVoters`, plus a `case` in `CheckIntermissionVoteEarlyClose` or an `EarlyCloseRTVWindow` call in `CheckRTVVoteEarlyClose`). Run its RTV timer from `VoteThink()`, not from `Think()` directly.
 3. **Client**:
    - Subclass `CMenuPanel` in `vgui_Vote<X>Window.cpp`. **Construct furniture in the ctor; build buttons in `Open()`.**
    - Add `MENU_VOTE<X>` to `vgui_TeamFortressViewport.h` and the `ShowVGUIMenu` switch.
@@ -256,4 +269,4 @@ Selection/apply semantics:
    - Add `__MsgFunc_Vote<X>` forwarder + `HOOK_MESSAGE(Vote<X>)` in `hud.cpp`.
 4. **RANDOM rule**: top-left cell, last array index, vote ID = `count + 1`.
 5. If the entries are dynamic (like the map list), follow the chunked-user-message pattern in [vgui_system.md → Wire Format](vgui_system.md#wire-format--maplist-user-message). Reset on `seq == 0`, commit on `isLast`. Stream it through `PumpClientManifestSends()` (see [Manifest Streaming](#manifest-streaming-connect-time-balancing)); never burst all chunks in one frame.
-6. **RTV-only votes** (like bot-options) skip steps 2's `VOTE_*` constants and sequencer phase. They need their own `RTV_GATE_KIND_*` in `client.cpp`, a `Check<X>RTV()` timer in `Think()`, an exclusion in `GameplayVote()`'s generic `rtv` match, and a `GoToIntermission()` force-close so the panel never overlaps the end-of-game sequence. Leave the menu ID out of the intermission allow-list in `ShowVGUIMenu`.
+6. **RTV-only votes** (like bot-options) skip steps 2's `VOTE_*` constants and sequencer phase. They need their own `RTV_GATE_KIND_*` in `client.cpp`, a `Check<X>RTV()` timer in `VoteThink()`, an exclusion in `GameplayVote()`'s generic `rtv` match, and a `GoToIntermission()` force-close so the panel never overlaps the end-of-game sequence. Leave the menu ID out of the intermission allow-list in `ShowVGUIMenu`.
