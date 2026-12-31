@@ -160,7 +160,7 @@ Field rules:
   weapon_tripmine`), Nine HUD pictures come from sheets the mod does not ship (`640hud2.spr`: crossbow, gauss, egon, hornetgun, rpg; `640hud3.spr`: handgrenade, satchel, tripmine, snark), so the game shows Half-Life's own art for them; all other lists point into Cold Ice's own sheets in `pak0.pak`. The glock's page
   uses `weapon_9mmhandgun`, the python's `weapon_357`, the MP5's `weapon_9mmar`.
 - `overview` (optional, map pages only): the map name, e.g. `"overview": "brr_dm"`. The build embeds the game's
-  spectator overview `redist/overviews/<map>.bmp` (as a lossless indexed PNG, the green key colour made
+  spectator overview `redist/overviews/<map>.bmp`, or an add-on's `add-ons/<map>/redist/overviews/<map>.bmp` (as a lossless indexed PNG, the green key colour made
   transparent) and the page shows it above its facts table. A missing or non-8-bit BMP is a build warning.
 - `entries` (important for search): one entry for every sub-thing inside the page a reader could search for —
   every command, cvar, keyvalue group, fire mode, mutator, menu item, message. `anchor` must match an `id="..."`

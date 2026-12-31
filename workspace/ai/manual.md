@@ -73,7 +73,7 @@ for sharing the manual before a release. The build is deterministic: the same pa
 | Match flow, spawning, scoring, limits, teams, intermission, awards, hosting, configs, MOTD | `rules.json` | `rules-*` |
 | HUD, client cvars, menus, scoreboard, screen effects, `hud.txt`, `titles.txt`, user messages | `hud.json` | `client-cvars`, `hud-*` |
 | Server cvars (alphabetical, with defaults), client/server commands, impulses, skill cvars, config files | `cmds.json` | `cvar-list`, `cmd-*` |
-| Maps (one page each, with `"overview": "<map>"` so the build embeds `redist/overviews/<map>.bmp` above the facts table), rotation, hosting | `maps.json` | `maps-list`, `map-<name>` |
+| Maps (one page each, with `"overview": "<map>"` so the build embeds `redist/overviews/<map>.bmp`, add-ons from `add-ons/<map>/redist/overviews/`, above the facts table), rotation, hosting | `maps.json` | `maps-list`, `map-<name>` |
 | Cold Ice entities, per-mode map requirements, FGD | `mapping-a.json` | `mapci-*` |
 | Half-Life entities as Cold Ice changes them | `mapping-b.json` | `maphl-*` |
 | Building, CI, server code tour, voting/mutator/awards code, recipes, known issues | `modding-a.json` | `sdk-*` |

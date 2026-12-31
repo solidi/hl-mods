@@ -257,8 +257,9 @@ Each step has a "done when" taken from the §0 checklist.
     (core: `-In maps\<m>\<m>.map -OutDir redist\overviews`), after the
     last geometry/texture change; `-AddonWad <m>` for an add-on WAD.
     The game manual shows this picture on the map's page: the build embeds
-    `workspace/redist/overviews/<m>.bmp` (for an add-on, the copy brought
-    down from `add-ons/<m>/redist/overviews/`), so a regenerated overview
+    `workspace/redist/overviews/<m>.bmp`, or for an add-on whose copy is not
+    there (gitignored, so absent in CI) `add-ons/<m>/redist/overviews/<m>.bmp`
+    straight from the submodule, so a regenerated overview
     reaches the manual at the next `Build-Manual`; keep it 8-bit and
     uncompressed (a build warning otherwise).
     Done when: `<m>.bmp` (1024x768, 8-bit) and `<m>.txt` exist; check it in

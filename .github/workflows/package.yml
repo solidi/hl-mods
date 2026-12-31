@@ -615,6 +615,13 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
+
+    # Map pages embed overviews/<map>.bmp; the add-on maps' copies are gitignored in redist/overviews,
+    # so build.ps1 reads them from the (private) add-ons submodule. Fetch just that one, shallow.
+    - name: Checkout add-ons submodule
+      run: git submodule update --init --depth 1 workspace/add-ons
 
     - name: Build and verify manual
       working-directory: ${{env.GITHUB_WORKSPACE}}

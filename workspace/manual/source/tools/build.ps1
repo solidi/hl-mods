@@ -19,7 +19,10 @@ param(
     [Parameter(Mandatory)] [string] $TemplateFile,
     [Parameter(Mandatory)] [string] $OutFile,
     # spectator overviews (<map>.bmp) for pages with an "overview" key; default: the game folder's overviews/
-    [string] $OverviewsDir = (Join-Path $PartsDir '..\..\..\redist\overviews')
+    [string] $OverviewsDir = (Join-Path $PartsDir '..\..\..\redist\overviews'),
+    # add-on maps' overviews are gitignored in redist/overviews until Copy-Addons runs; the fallback is the
+    # add-ons submodule's own copy, <AddOnsDir>\<map>\redist\overviews\<map>.bmp
+    [string] $AddOnsDir = (Join-Path $PartsDir '..\..\..\add-ons')
 )
 
 Set-StrictMode -Version 3
@@ -615,7 +618,11 @@ foreach ($p in $pages) {
     $ov = ConvertTo-PyStr $ov
     if ($overviewsB64.Contains($ov)) { continue }
     $bmp = Join-Path $OverviewsDir "$ov.bmp"
-    if (!(Test-Path -LiteralPath $bmp)) { Add-Warning "$($p['id']): overview '$ov' has no $bmp"; continue }
+    if (!(Test-Path -LiteralPath $bmp)) {
+        $addOnBmp = Join-Path $AddOnsDir "$ov\redist\overviews\$ov.bmp"
+        if (!(Test-Path -LiteralPath $addOnBmp)) { Add-Warning "$($p['id']): overview '$ov' has neither $bmp nor $addOnBmp (add-on maps need the add-ons submodule)"; continue }
+        $bmp = $addOnBmp
+    }
     $png = [ManualPng]::FromBmp8([IO.File]::ReadAllBytes($bmp))
     if ($null -eq $png) { Add-Warning "$($p['id']): overview $bmp is not an 8-bit uncompressed BMP"; continue }
     $overviewsB64[$ov] = 'data:image/png;base64,' + [Convert]::ToBase64String($png)
