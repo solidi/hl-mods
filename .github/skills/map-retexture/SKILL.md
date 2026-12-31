@@ -256,6 +256,11 @@ Each step has a "done when" taken from the §0 checklist.
     add-ons\<m>\maps\<m>\<m>.map -OutDir add-ons\<m>\redist\overviews`
     (core: `-In maps\<m>\<m>.map -OutDir redist\overviews`), after the
     last geometry/texture change; `-AddonWad <m>` for an add-on WAD.
+    The game manual shows this picture on the map's page: the build embeds
+    `workspace/redist/overviews/<m>.bmp` (for an add-on, the copy brought
+    down from `add-ons/<m>/redist/overviews/`), so a regenerated overview
+    reaches the manual at the next `Build-Manual`; keep it 8-bit and
+    uncompressed (a build warning otherwise).
     Done when: `<m>.bmp` (1024x768, 8-bit) and `<m>.txt` exist; check it in
     game.
 12. **Description:** `maps/<m>/<m>.txt` (core) or
@@ -268,7 +273,8 @@ Each step has a "done when" taken from the §0 checklist.
 14. **Document** in the reference: a "<m> reskin (v1, <date>)" section (what
     was swapped and why, open questions), its row in the §10 queue, and any
     new rule or pitfall in §1/§5/§6. Update the game manual (`maps.json`:
-    `map-<m>` page, `maps-list` row and its entry, History bullet, the
+    `map-<m>` page with `"overview": "<m>"` (shows the step 11 picture above
+    its facts table), `maps-list` row and its entry, History bullet, the
     per-map tables of `map-pickups`, `map-environment`, `map-files`; the
     `start-whats-new-vXY` page for the readme bullet; every quoted map count
     and mapcycle count across the parts and `manual/README.md`), then
@@ -310,6 +316,6 @@ Each step has a "done when" taken from the §0 checklist.
 - [ ] Every liquid is a `func_water` (no `WORLD-WATER`; `-WaterEntities` in
       the rebuild command when the original had world water).
 - [ ] Detail file and overview updated; build registration present.
-- [ ] Game manual: `map-<m>` page, `maps-list` row and History bullet in `workspace/manual/source/parts/maps.json`; HTML rebuilt (`Build-Manual`, see `workspace/ai/manual.md`).
+- [ ] Game manual: `map-<m>` page (with `"overview": "<m>"`, so the overview shows on it), `maps-list` row and History bullet in `workspace/manual/source/parts/maps.json`; HTML rebuilt (`Build-Manual`, see `workspace/ai/manual.md`).
 - [ ] Reference updated (map section, §10 queue, new rules); submodules
       committed.

@@ -166,7 +166,8 @@ Everything needed to rebuild is in `source/`:
   ```
 
 - **`source/tools/build.ps1`:** merges the parts into one HTML file. It sanitises the HTML, resolves links (a link to
-  a missing page becomes a search link), builds the search index and embeds the icons. Warnings are printed at the
+  a missing page becomes a search link), builds the search index and embeds the icons and the map overviews (each map page's `overview` key:
+  `redist/overviews/<map>.bmp` re-encoded as an indexed PNG, about 280 KB each; `-OverviewsDir` overrides the folder). Warnings are printed at the
   end; `Build-Manual` fails on any. It needs PowerShell 7 only, and takes about 15 seconds. It was ported in v1.3
   from the first edition's `build.py` and gives the same output byte for byte, but it is stricter: a bare `<` or
   `&`, an HTML comment or an unquoted attribute in a page is a warning.

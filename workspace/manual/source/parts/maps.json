@@ -888,6 +888,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 201,
+   "overview": "bounce2",
    "summary": "bounce2 (large): Surreal's winter reskin of Half-Life's bounce: a large map with three jump pads, a long jump module and plenty of explosives (six hand grenades, four satchels, three tripmines).",
    "keywords": [
     "bounce2",
@@ -1024,6 +1025,7 @@
    "category": "Maps",
    "section": "v1.3 additions",
    "order": 460,
+   "overview": "brr_dm",
    "summary": "brr_dm (medium): New in v1.3: a Cold Ice reskin of xen_dm from Half-Life's 25th anniversary update: snowy floating islands around a cold lake, five sphincter jump pods, ten low-gravity zones and a healing pool.",
    "keywords": [
     "brr_dm",
@@ -1180,6 +1182,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 202,
+   "overview": "canyon",
    "summary": "canyon (mega): Panic's original Cold Ice map: a canyon map tagged mega, with ten func_water volumes.",
    "keywords": [
     "canyon",
@@ -1324,6 +1327,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 203,
+   "overview": "catacombs",
    "summary": "catacombs (large): Panic's map of doors and water: eleven sliding doors and three rotating doors opened by trigger_multiple volumes, and seven water volumes.",
    "keywords": [
     "catacombs",
@@ -1459,6 +1463,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 301,
+   "overview": "chillworks",
    "summary": "chillworks (large): Randy Lundeen's gasworks, rebuilt and reskinned by AudioCraZ: 17 doors, 15 ladders, three teleporters and 14 MP5s.",
    "keywords": [
     "chillworks",
@@ -1597,6 +1602,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 401,
+   "overview": "cold_base",
    "summary": "Cold Base (medium): AudioCraZ's reskin of John Romero's DM3: The Abandoned Base from Quake: two teleporters, water, nine buckshot boxes and seven 9mm clips.",
    "keywords": [
     "cold_base",
@@ -1737,6 +1743,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 204,
+   "overview": "coldice",
    "summary": "Cold Ice (medium): The map the mod is named after.",
    "keywords": [
     "coldice",
@@ -1876,6 +1883,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 402,
+   "overview": "comet",
    "summary": "Comet Ice Rink (medium): b1rd's ice rink with Zambonis: two drivable func_vehicle Zambonis, a slippery rink floor (func_friction), 27 breakables, six teleporters and 34 deathmatch spawn points.",
    "keywords": [
     "comet",
@@ -2023,6 +2031,7 @@
    "category": "Maps",
    "section": "v1.1 and v1.2 additions",
    "order": 451,
+   "overview": "cryotamination",
    "summary": "Cryotamination (large): New in v1.2: a reskin of the 25th-anniversary map contamination, a contaminated waste facility behind two-foot-thick steel doors; radiation volumes deal 15 damage per second.",
    "keywords": [
     "cryotamination",
@@ -2161,6 +2170,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 403,
+   "overview": "datafloe",
    "summary": "datafloe (medium): b1rd's reskin and rebuild of Half-Life's datacore: four breakables, two health and one HEV charger, a healing volume, a kill volume and 70 info_nodes.",
    "keywords": [
     "datafloe",
@@ -2298,6 +2308,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 404,
+   "overview": "defroster",
    "summary": "Defroster (not in mapcycle): AudioCraZ's opulent reskin of Trashbang's dm_lister (itself inspired by Marc Laidlaw's cloister): a temple with flowing water, 33 rotating objects, eleven conveyors and a teleporter.",
    "keywords": [
     "defroster",
@@ -2446,6 +2457,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 205,
+   "overview": "depot",
    "summary": "depot (small): A small map \"inspired by Medal of Honor\" whose author is unknown.",
    "keywords": [
     "depot",
@@ -2585,6 +2597,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 302,
+   "overview": "doublefrost",
    "summary": "doublefrost (medium): Napoleon's reskin of Dario Casali's doublecross, with its airstrike, two mortar towers, poison gas and fireballs.",
    "keywords": [
     "doublefrost",
@@ -2731,6 +2744,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 303,
+   "overview": "drift",
    "summary": "drift (mega): AudioCraZ's night-time reskin of Dave Johnston's dust: a mega-sized map stuffed with weapons (11 MP5s, 10 shotguns) and ammo (21 9mm clips).",
    "keywords": [
     "drift",
@@ -2879,6 +2893,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 206,
+   "overview": "fences",
    "summary": "fences (medium): Surreal's map from 2000.",
    "keywords": [
     "fences",
@@ -3016,6 +3031,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 207,
+   "overview": "focus",
    "summary": "focus (large): Schrade's map: three moving func_train platforms on path_track loops, ten ladders, two rotating brushes and a hand-grenade feast (13 of them).",
    "keywords": [
     "focus",
@@ -3160,6 +3176,7 @@
    "category": "Maps",
    "section": "v1.1 and v1.2 additions",
    "order": 452,
+   "overview": "frost_party",
    "summary": "Frost Party (large): New in v1.2: a reskin of the 25th-anniversary map pool_party, \"an abandoned Xen outpost built around a cluster of soothing healing pools\".",
    "keywords": [
     "frost_party",
@@ -3308,6 +3325,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 304,
+   "overview": "frostfire",
    "summary": "frostfire (mega): TheSpacePirate's reskin of boundfire (TWHL vault 6608), a huge map with the crossfire-style airstrike, two mortar towers, a snark trap and the most deathmatch spawns of any map (36).",
    "keywords": [
     "frostfire",
@@ -3456,6 +3474,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 405,
+   "overview": "frostmill",
    "summary": "frostmill (medium): John Guthrie and Dave Riller's rustmill reskinned by AudioCraZ.",
    "keywords": [
     "frostmill",
@@ -3594,6 +3613,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 305,
+   "overview": "frosty",
    "summary": "Frosty - Frenzy Reskin (small): Dario Casali's frenzy, rebuilt and reskinned by AudioCraZ (its text file: \"Locked in a insane asylum\").",
    "keywords": [
     "frosty",
@@ -3741,6 +3761,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 306,
+   "overview": "frozen_bunker",
    "summary": "frozen_bunker (small): Dave Riller's lambda_bunker, rebuilt by Napoleon and reskinned by AudioCraZ.",
    "keywords": [
     "frozen_bunker",
@@ -3888,6 +3909,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 307,
+   "overview": "frozenwarehouse",
    "summary": "frozenwarehouse (medium): AudioCraZ's original warehouse: 16 breakables, 18 MP5s, 15 hand grenades and 27 MP5 magazines.",
    "keywords": [
     "frozenwarehouse",
@@ -4033,6 +4055,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 208,
+   "overview": "furrow",
    "summary": "furrow (small): A small map; maps/furrow.txt credits Richard \"Devious\" Haworth.",
    "keywords": [
     "furrow",
@@ -4173,6 +4196,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 406,
+   "overview": "glacialcore",
    "summary": "glacialcore (small): b1rd's reskin and rebuild of rapidcore: a low-gravity zone (trigger_gravity 0.1, reset to 1 by a second trigger), acid hazards and an author credit for the original.",
    "keywords": [
     "glacialcore",
@@ -4310,6 +4334,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 407,
+   "overview": "glupshitto",
    "summary": "glupshitto (small): Pig's small map: exactly one of each placed weapon, 32 spawn points, a teleporter and a deadly fall.",
    "keywords": [
     "glupshitto",
@@ -4454,6 +4479,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 308,
+   "overview": "ice_pit",
    "summary": "ice_pit (medium): Dario Casali's snark_pit, rebuilt by Napoleon and reskinned by AudioCraZ, snark trap included: a button releases snarks from two monstermakers (up to 15 alive each).",
    "keywords": [
     "ice_pit",
@@ -4591,6 +4617,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 408,
+   "overview": "latenightxmas",
    "summary": "latenightxmas (medium): b1rd's Christmas map, \"an original rats styled map\" in the changelog's words, under the space sky, with two drivable vehicles: a paperboat and a godzilla (func_vehicle, speed 350).",
    "keywords": [
     "latenightxmas",
@@ -4737,6 +4764,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 309,
+   "overview": "overflow",
    "summary": "overflow (medium): Dario Casali's undertow, rebuilt and reskinned by AudioCraZ: 20 conveyors, seven jump pads, two trains, a lift and twelve ladders.",
    "keywords": [
     "overflow",
@@ -4883,6 +4911,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 409,
+   "overview": "quadfrost",
    "summary": "QuadFrost (not in mapcycle): Napoleon's high-resolution \"DoubleFrost nightmare\": the biggest map file (about 17 MB), with the doublecross airstrike, poison, a lethal shock volume named elecro_egon and skeleton props.",
    "keywords": [
     "quadfrost",
@@ -5029,6 +5058,7 @@
    "category": "Maps",
    "section": "v1.1 and v1.2 additions",
    "order": 453,
+   "overview": "rimewaste",
    "summary": "Rimewaste (large): New in v1.2: a reskin of the 25th-anniversary map disposal (\"Processing Area 3, a massive radioactive waste plant gone quiet\").",
    "keywords": [
     "rimewaste",
@@ -5167,6 +5197,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 310,
+   "overview": "snow_camp",
    "summary": "snow_camp (mega): Dario Casali's boot_camp, rebuilt by Napoleon and reskinned by AudioCraZ.",
    "keywords": [
     "snow_camp",
@@ -5304,6 +5335,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 311,
+   "overview": "snowcross",
    "summary": "snowcross (medium): Napoleon's expanded reskin of crossfire (its source, crossfire2k, is credited in credits.txt), complete with the airstrike and two mortar towers.",
    "keywords": [
     "snowcross",
@@ -5442,6 +5474,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 312,
+   "overview": "snowtransit",
    "summary": "snowtransit (medium): subtransit (from the Aura-SE project) reskinned by AudioCraZ: a subway map whose func_tracktrain runs at speed 400 and deals 1000 damage to anyone in its way.",
    "keywords": [
     "snowtransit",
@@ -5590,6 +5623,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 209,
+   "overview": "snowyard",
    "summary": "snowyard (small): Surreal's reskin of Half-Life's stalkyard, the only map with a real env_fog: grey fog from 600 to 1500 units.",
    "keywords": [
     "snowyard",
@@ -5727,6 +5761,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 210,
+   "overview": "stalkyard2",
    "summary": "stalkyard2 (small): Surreal's rebuild of stalkyard and the only map where it rains (an env_rain).",
    "keywords": [
     "stalkyard2",
@@ -5865,6 +5900,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 410,
+   "overview": "storm",
    "summary": "storm (medium): b1rd's rebuild of ci_massacre: 21 health kits, 24 batteries, eleven shotguns, a pushable and a deadly fall.",
    "keywords": [
     "storm",
@@ -6001,6 +6037,7 @@
    "category": "Maps",
    "section": "v1.1 and v1.2 additions",
    "order": 454,
+   "overview": "suspension",
    "summary": "suspension (small): Laserus's 1999 map rebuilt by b1rd for v1.1: a tall map with four jump pads, three trains, six rotating pieces, a reduced-gravity zone (trigger_gravity 0.65) and a deadly fall.",
    "keywords": [
     "suspension",
@@ -6150,6 +6187,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 411,
+   "overview": "thechill",
    "summary": "thechill (medium): Dario Casali's thehill reskinned by AudioCraZ: two teleporters and eight ladders.",
    "keywords": [
     "thechill",
@@ -6288,6 +6326,7 @@
    "category": "Maps",
    "section": "Beta 2 and Beta 3 additions",
    "order": 313,
+   "overview": "themill",
    "summary": "themill (medium): Devious's map, rebuilt by Napoleon: five jump pads, 19 env_laser beams, seven rotating doors, a patch of ice (func_friction 15) and an electrified hazard.",
    "keywords": [
     "themill",
@@ -6434,6 +6473,7 @@
    "category": "Maps",
    "section": "Beta 4 and Beta 5 additions",
    "order": 412,
+   "overview": "thetemple",
    "summary": "thetemple (large): b1rd's original temple, with more health kits than any other map (25, plus 19 batteries), 33 spawn points and five instant-kill volumes.",
    "keywords": [
     "thetemple",
@@ -6578,6 +6618,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 211,
+   "overview": "training",
    "summary": "training (small): \"Where it all began\": Surreal's training facility.",
    "keywords": [
     "training",
@@ -6722,6 +6763,7 @@
    "category": "Maps",
    "section": "Beta 1 maps (the originals)",
    "order": 212,
+   "overview": "training2",
    "summary": "training2 (medium): The sequel to training, updated by b1rd (a poolside was added in Beta 5; holes were patched in Beta 3 and Beta 4).",
    "keywords": [
     "training2",

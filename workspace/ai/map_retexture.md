@@ -633,6 +633,10 @@ yellow/orange, red, blue and white pixels).
   palette. `ZOOM`/`ORIGIN` fit those floors to the image for `ROTATED 1`
   using `hud_spectator.cpp`'s projection (pixel → world: `x = ox +
   (px-512)·8/zoom`, `y = oy + (384-py)·8/zoom`); `HEIGHT` = lowest floor − 32.
+  The game manual shows the same `workspace/redist/overviews/<m>.bmp` on the
+  map's page (`"overview": "<m>"` in `maps.json`; the build re-encodes it as
+  an indexed PNG with the green background transparent), so keep the format
+  (8-bit, uncompressed) and rebuild the manual after regenerating it.
 - **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
   [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
   places icicle strips (§7.2) and writes `<map>_icicles.csv` with every

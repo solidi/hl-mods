@@ -141,6 +141,9 @@ code,kbd,pre{font-family:var(--mono)}
 .doc thead th{background:var(--panel2);font:700 11.5px var(--head);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);position:sticky;top:0}
 .doc tbody tr:last-child td,.doc tbody tr:last-child th{border-bottom:0}
 .doc tbody tr:hover{background:rgba(255,255,255,.02)}
+.doc figure.ov{margin:4px 0 18px;max-width:768px}
+.doc figure.ov img{display:block;width:100%;height:auto;aspect-ratio:4/3;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.doc figure.ov figcaption{margin-top:6px;font-size:13px;color:var(--dim)}
 .doc table.facts th{width:34%;background:var(--panel);font:600 13px var(--body);color:var(--dim);text-transform:none;letter-spacing:0}
 .doc table.cmds td:first-child{white-space:nowrap}
 .doc table.cmds td:first-child code{font-weight:600}
@@ -309,7 +312,7 @@ a.slink:hover{text-decoration:none;border-bottom-style:solid}
 <script>
 "use strict";
 const DATA = /*__MANUAL_DATA__*/null;
-const P = DATA.pages, ICONS = DATA.icons;
+const P = DATA.pages, ICONS = DATA.icons, OVERVIEWS = DATA.overviews || {};
 const byId = Object.create(null);
 P.forEach((p, i) => { p.n = i; byId[p.id] = p; });
 const $ = (s, r = document) => r.querySelector(s);
@@ -640,6 +643,12 @@ function viewPage(id, anchor, q) {
     const doc = $(".doc", content);
     doc.querySelectorAll("img[data-icon]").forEach(im => { im.src = ICONS[im.dataset.icon] || ""; });
     doc.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tw"; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+    if (p.o && OVERVIEWS[p.o]) {   // map pages: the spectator overview, right above the facts table
+      const f = document.createElement("figure"); f.className = "ov";
+      f.innerHTML = `<img src="${OVERVIEWS[p.o]}" width="1024" height="768" alt="${esc(p.t)}: spectator overview"><figcaption>Spectator overview (<code>overviews/${esc(p.o)}.bmp</code>), the top-down map spectators see.</figcaption>`;
+      const facts = doc.querySelector("table.facts"), at = facts ? (facts.closest(".tw") || facts) : doc.firstChild;
+      if (at) at.parentNode.insertBefore(f, at); else doc.appendChild(f);
+    }
     doc.querySelectorAll("pre").forEach(pre => { const b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy";
       b.onclick = () => { const txt = pre.innerText.replace(/\nCopy$|^Copy\n?/, ""); const t = pre.cloneNode(true); t.querySelector(".copy").remove();
         (navigator.clipboard ? navigator.clipboard.writeText(t.innerText) : Promise.reject()).then(() => { b.textContent = "Copied"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copy"; b.classList.remove("ok"); }, 1400); }).catch(() => { const r = document.createRange(); r.selectNodeContents(t.firstChild ? pre : pre); getSelection().removeAllRanges(); getSelection().addRange(r); }); };
