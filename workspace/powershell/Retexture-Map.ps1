@@ -46,7 +46,7 @@
   Worldspawn always gets "message" "<map name>" (the -Out file name, or -Message) and "MaxRange" "8192"
   (-MaxRange), set when present and inserted after "classname" when missing.
   -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
-  remaining yellow/orange textures, liquid brushes left in worldspawn (WORLD-WATER), snow-type textures on indoor floors, light textures without a
+  remaining yellow/orange textures, liquid brushes left in worldspawn (WORLD-WATER; WORLD-WATER-MIXED for brushes mixing liquid and solid faces, which -WaterEntities skips), snow-type textures on indoor floors, light textures without a
   lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
   WAD names, non-Cold-Ice sky, worldspawn without "message" / "MaxRange" "8192" (WORLDSPAWN), missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
 .EXAMPLE
@@ -85,6 +85,15 @@ $addonWads = [string[]]@($AddonWad | ForEach-Object { $_ -split ',' } | Where-Ob
 $texInfo = [Retex.Wads]::Load((Resolve-Path $WadsDir), [bool]$Check, $addonWads)
 $inv = [Globalization.CultureInfo]::InvariantCulture
 function F([double]$x) { [Math]::Round($x, 4).ToString('0.####', $inv) }
+# Liquid test shared by -WaterEntities and -Check: 'water' = a worldspawn brush whose every face is a liquid
+# ('!' texture), which -WaterEntities moves into a func_water; 'mixed' = some liquid faces, some not, which it
+# cannot move without turning solid faces into water; '' otherwise.
+function Get-WorldLiquid($b) {
+  if ($b.Ent.Class -ne 'worldspawn' -or $b.Faces.Count -eq 0) { return '' }
+  $n = @($b.Faces | Where-Object { $_.TexLower.StartsWith('!') }).Count
+  if ($n -eq 0) { return '' }
+  if ($n -eq $b.Faces.Count) { return 'water' } else { return 'mixed' }
+}
 
 if ($Swaps) {
   $map = @{}
@@ -227,9 +236,9 @@ if ($Swaps) {
   if ($WaterEntities) {
     $wm = [Retex.MapFile]::Load((Resolve-Path $In))
     foreach ($b in $wm.Brushes) {
-      if ($b.Ent.Class -ne 'worldspawn' -or $b.Faces.Count -eq 0) { continue }
-      if (@($b.Faces | Where-Object { -not $_.TexLower.StartsWith('!') }).Count) { continue }
-      $waterAt[$b.Line] = [string][int][Math]::Round($b.Max[2])
+      $kind = Get-WorldLiquid $b
+      if ($kind -eq 'water') { $waterAt[$b.Line] = [string][int][Math]::Round($b.Max[2]) }
+      elseif ($kind -eq 'mixed') { Write-Warning "-WaterEntities skips the worldspawn brush at line $($b.Line + 1): it mixes liquid and solid faces (fix it with -FaceOverrides, then rebuild)" }
     }
   }
   foreach ($l in [IO.File]::ReadLines((Resolve-Path $In))) {
@@ -345,10 +354,16 @@ if ($Check) {
     foreach ($g in $warm | Group-Object { $_.Get($spec[1]) }) { $issues.Add("WARM $($spec[0]) $($spec[1]) `"$($g.Name)`" x$($g.Count) - Cold Ice uses white/blue (light_environment usually 170 255 255)") }
   }
   # 5b. world-brush water: Cold Ice's rain/snow client code needs liquids to be func_water entities
-  $worldWater = @($cm.Brushes | Where-Object { $_.Ent.Class -eq 'worldspawn' -and @($_.Faces | Where-Object { $_.TexLower.StartsWith('!') }).Count })
+  #     Same predicate as -WaterEntities (Get-WorldLiquid), so its advice clears the finding; mixed brushes need a hand fix.
+  $liquidOf = { param($set) ($set | ForEach-Object { $_.Faces } | Where-Object { $_.TexLower.StartsWith('!') } | ForEach-Object { $_.TexLower } | Sort-Object -Unique) -join ', ' }
+  $worldWater = @($cm.Brushes | Where-Object { (Get-WorldLiquid $_) -eq 'water' })
   if ($worldWater.Count) {
-    $wt = ($worldWater | ForEach-Object { $_.Faces } | Where-Object { $_.TexLower.StartsWith('!') } | ForEach-Object { $_.TexLower } | Sort-Object -Unique) -join ', '
-    $issues.Add("WORLD-WATER $($worldWater.Count) worldspawn brush(es) with liquid faces ($wt) - snow/rain spams 'Rain error: water is not func_water entity'; use -WaterEntities")
+    $issues.Add("WORLD-WATER $($worldWater.Count) worldspawn brush(es) of liquid ($(& $liquidOf $worldWater)) - snow/rain spams 'Rain error: water is not func_water entity'; use -WaterEntities")
+  }
+  $mixedWater = @($cm.Brushes | Where-Object { (Get-WorldLiquid $_) -eq 'mixed' })
+  if ($mixedWater.Count) {
+    $lines = ($mixedWater | Select-Object -First 5 | ForEach-Object { $_.Line + 1 }) -join ', '
+    $issues.Add("WORLD-WATER-MIXED $($mixedWater.Count) worldspawn brush(es) mixing liquid ($(& $liquidOf $mixedWater)) and solid faces (brush lines $lines$(if ($mixedWater.Count -gt 5) { ', ...' })) - -WaterEntities cannot move them; give every face the liquid or none with -FaceOverrides")
   }
   # 6. world conventions
   $ws = $cm.Ents | Where-Object { $_.Class -eq 'worldspawn' } | Select-Object -First 1

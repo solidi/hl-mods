@@ -579,8 +579,10 @@ yellow/orange, red, blue and white pixels).
     roofs on purpose), `LIGHT-TEXTURE` without emission data, stale
     `TEXLIGHTS` keys, `WARM` light/sprite/beam colours (`light*`,
     `env_sprite`, `env_glow`, `env_beam`, `env_laser`), non-Cold-Ice `SKY`,
-    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`, `WORLD-WATER` (liquid brushes left
-    in worldspawn), `WORLDSPAWN` (no `message`, or `MaxRange` not 8192). On
+    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`, `WORLD-WATER` (all-liquid brushes
+    left in worldspawn; `-WaterEntities` moves exactly these, same test),
+    `WORLD-WATER-MIXED` (brushes mixing liquid and solid faces: skipped by
+    `-WaterEntities` with a warning, fix with `-FaceOverrides`), `WORLDSPAWN` (no `message`, or `MaxRange` not 8192). On
     frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
@@ -1017,9 +1019,9 @@ the `maps\rimewaste.gbw` waypoints the manifest lists.
 ### brr_dm (v1 done 2026-12-31, see §13)
 
 Original: HL25's xen_dm, a core map, pinned in hl-mods as
-`c1adc79c:workspace/maps/brr_dm/xen_dm.map`. Open: in-game review and the
-`maps\brr_dm.gbw` waypoints (recorded in game; left out of the manifest
-until they exist).
+`c1adc79c:workspace/maps/brr_dm/xen_dm.map`. Reviewed in game (rounds
+1-3); waypoints `maps/brr_dm/brr_dm.gbw` recorded by the maintainer and in
+the manifest.
 
 ## 11. cryotamination reskin (v1, 2026-12-04)
 
@@ -1611,8 +1613,9 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
   irises and pod doors, and `cir_rocks12` on covered floors.
 - The 10,000-damage `trigger_hurt` and the lake depth were not changed;
   check that falling into the lake still plays as in xen_dm.
-- `maps\brr_dm.gbw` (bot waypoints) to be recorded in game, then added to
-  `workspace/manifest`.
+- ~~`maps\brr_dm.gbw` (bot waypoints)~~ done: recorded in game by the
+  maintainer (158 waypoints), committed as `maps/brr_dm/brr_dm.gbw` and
+  listed in `workspace/manifest`.
 
 ### Feedback log
 

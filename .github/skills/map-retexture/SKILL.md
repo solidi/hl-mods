@@ -199,7 +199,9 @@ Each step has a "done when" taken from the §0 checklist.
    be `func_water` entities:** water left as worldspawn brushes makes the
    client weather code spam "Rain error: water is not func_water entity"
    (§5). `-Check` reports them as `WORLD-WATER`; add `-WaterEntities` to the
-   rebuild (step 8) to move them into `func_water`s. **Worldspawn always
+   rebuild (step 8) to move them into `func_water`s. A brush mixing liquid
+   and solid faces (`WORLD-WATER-MIXED`) is skipped: give its faces one
+   kind with `-FaceOverrides` first. **Worldspawn always
    carries `"message" "<m>"` (the new map name) and `"MaxRange" "8192"`:**
    `Retexture-Map.ps1` sets both on every `-Out` (name from the output file,
    `-Message`/`-MaxRange` to override); never hand-edit them in.
