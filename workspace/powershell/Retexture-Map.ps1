@@ -38,8 +38,13 @@
   -AddEntities files  raw entity blocks appended to the end of the map (env_snow, trigger_mp3audio, the
                       icicles from New-Icicles.ps1...). Several files may be given.
 
+  -WaterEntities      move every worldspawn brush whose faces are all liquid ('!' textures) into a func_water
+                      entity, one per water surface height (skin -3, WaveHeight 0, rendermode 0; override
+                      with -WaterKeys "WaveHeight=2,renderamt=200"). Cold Ice's rain/snow client code needs
+                      water to be an entity (cl_dll/rain.cpp prints "Rain error: water is not func_water
+                      entity" every frame otherwise). The entities are appended after the original entities.
   -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
-  remaining yellow/orange textures, snow-type textures on indoor floors, light textures without a
+  remaining yellow/orange textures, liquid brushes left in worldspawn (WORLD-WATER), snow-type textures on indoor floors, light textures without a
   lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
   WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
 .EXAMPLE
@@ -61,6 +66,8 @@ param(
   [string]$EntityEdits,
   [string[]]$AddEntities,
   [switch]$NoTexlightsRename,
+  [switch]$WaterEntities,
+  [string[]]$WaterKeys = @(),
   [switch]$Check,
   [double]$OutFraction = 0,
   [double]$HotThreshold = 0.3
@@ -191,23 +198,60 @@ if ($Swaps) {
       $kv[$i] = "`"$key`" `"$val`""
     }
     foreach ($k in $kv) { [void]$script:sb.Append($k).Append("`r`n") }
+    $script:sbLines += $kv.Count
     $kv.Clear()
   }
 
   $swappedLines = New-Object 'System.Collections.Generic.HashSet[int]'
+  $outLineOf = @{}   # input line -> output line (moved water brushes and dropped entities have none)
   $sb = New-Object Text.StringBuilder; $depth = 0; $kv = New-Object 'Collections.Generic.List[string]'; $lineNo = -1
-  $dropEntity = $false; $entStart = 0; $dropped = 0
+  $dropEntity = $false; $entStart = 0; $entStartLines = 0; $dropped = 0; $sbLines = 0; $entIndex = -1
+  # -WaterEntities: worldspawn brushes whose every face is a liquid ('!' texture) move into func_water
+  # entities, one per water surface height. The client's rain/snow code (cl_dll/rain.cpp) needs the water
+  # to be an entity: it spams "Rain error: water is not func_water entity" for world-brush water.
+  $waterAt = @{}; $waterOut = [ordered]@{}; $waterSb = $null
+  if ($WaterEntities) {
+    $wm = [Retex.MapFile]::Load((Resolve-Path $In))
+    foreach ($b in $wm.Brushes) {
+      if ($b.Ent.Class -ne 'worldspawn' -or $b.Faces.Count -eq 0) { continue }
+      if (@($b.Faces | Where-Object { -not $_.TexLower.StartsWith('!') }).Count) { continue }
+      $waterAt[$b.Line] = [string][int][Math]::Round($b.Max[2])
+    }
+  }
   foreach ($l in [IO.File]::ReadLines((Resolve-Path $In))) {
     $lineNo++
     $t = $l.Trim()
-    if ($t -eq '{') { if ($depth -eq 0) { $entStart = $sb.Length; $dropEntity = $false }; if ($depth -eq 1) { Flush-Entity $kv }; $depth++; [void]$sb.Append($l).Append("`r`n"); continue }
+    if ($waterSb) {   # inside a world water brush being moved
+      if ($t -eq '}') { [void]$waterSb.Append($l).Append("`r`n"); $waterSb = $null; $depth--; continue }
+      [void]$waterSb.Append((Convert-Face $l $lineNo)).Append("`r`n"); continue
+    }
+    if ($t -eq '{') {
+      if ($depth -eq 0) { $entStart = $sb.Length; $entStartLines = $sbLines; $dropEntity = $false; $entIndex++ }
+      if ($depth -eq 1) { Flush-Entity $kv }
+      $depth++
+      if ($depth -eq 2 -and $entIndex -eq 0 -and $waterAt.ContainsKey($lineNo)) {
+        $z = $waterAt[$lineNo]; if (-not $waterOut.Contains($z)) { $waterOut[$z] = New-Object Text.StringBuilder }
+        $waterSb = $waterOut[$z]; [void]$waterSb.Append($l).Append("`r`n"); continue
+      }
+      [void]$sb.Append($l).Append("`r`n"); $sbLines++; continue
+    }
     if ($t -eq '}') {
       if ($depth -eq 1) { Flush-Entity $kv }; $depth--
-      if ($depth -eq 0 -and $dropEntity) { $sb.Length = $entStart; $dropEntity = $false; $dropped++; continue }   # -EntityEdits "!remove"
-      [void]$sb.Append($l).Append("`r`n"); continue
+      if ($depth -eq 0 -and $dropEntity) { $sb.Length = $entStart; $sbLines = $entStartLines; $dropEntity = $false; $dropped++; continue }   # -EntityEdits "!remove"
+      [void]$sb.Append($l).Append("`r`n"); $sbLines++; continue
     }
     if ($depth -eq 1 -and $t.StartsWith('"')) { $kv.Add($l); continue }
-    [void]$sb.Append((Convert-Face $l $lineNo)).Append("`r`n")
+    $outLineOf[$lineNo] = $sbLines
+    [void]$sb.Append((Convert-Face $l $lineNo)).Append("`r`n"); $sbLines++
+  }
+  $waterKv = [ordered]@{ skin = '-3'; WaveHeight = '0'; rendermode = '0'; renderamt = '255' }
+  foreach ($p in @($WaterKeys | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) { $kvp = $p -split '=', 2; $waterKv[$kvp[0].Trim()] = $kvp[1].Trim() }
+  foreach ($z in $waterOut.Keys) {
+    [void]$sb.Append("{`r`n`"classname`" `"func_water`"`r`n")
+    foreach ($k in $waterKv.Keys) { [void]$sb.Append("`"$k`" `"$($waterKv[$k])`"`r`n") }
+    [void]$sb.Append($waterOut[$z].ToString()).Append("}`r`n")
+    $nb = ([regex]::Matches($waterOut[$z].ToString(), '(?m)^\s*\{\s*$')).Count
+    "world water -> func_water: $nb brush(es), surface z $z"
   }
   # pwsh -File passes "a,b" as one string, so split on commas too
   foreach ($ae in @($AddEntities | ForEach-Object { $_ -split ',' } | Where-Object { $_ })) { $extra = (Get-Content $ae -Raw).Trim() -replace "`r?`n", "`r`n"; [void]$sb.Append($extra).Append("`r`n") }
@@ -254,7 +298,11 @@ if ($Check) {
   $snowRx = New-Object Text.RegularExpressions.Regex '^(cir_snow|cir_ice|cir_path0[45]|crete_flr_snow|gnd_snow|helpad_snow|cir_floorsnw)'
   $indoor = $cm.FloorIslands($snowRx, 256, 24)
   # after a swap, only snow introduced by the swap is suspect (line numbers are preserved; -AddEntities only appends)
-  if ($Swaps) { $indoor = @($indoor | Where-Object { $swappedLines.Contains($_.Line) }) } elseif (@($indoor).Count) { $issues.Add('NOTE INDOOR-SNOW below is advisory in check-only mode: it cannot tell swapped snow from human-authored snow') }
+  if ($Swaps) {
+    $swappedOut = New-Object 'System.Collections.Generic.HashSet[int]'
+    foreach ($ln in $swappedLines) { if ($outLineOf.ContainsKey($ln)) { [void]$swappedOut.Add([int]$outLineOf[$ln]) } }
+    $indoor = @($indoor | Where-Object { $swappedOut.Contains($_.Line) })
+  } elseif (@($indoor).Count) { $issues.Add('NOTE INDOOR-SNOW below is advisory in check-only mode: it cannot tell swapped snow from human-authored snow') }
   foreach ($g in $indoor | Group-Object { $_.Brush.Line }) {
     $f = $g.Group[0]
     $issues.Add(("INDOOR-SNOW {0} on {1} floor face(s), brush at line {2}, centre ({3:0},{4:0},{5:0}), roof: {6}" -f $f.Tex, $g.Count, ([int]$g.Name + 1), $f.Center[0], $f.Center[1], $f.Center[2], $f.AboveTex))
@@ -281,6 +329,12 @@ if ($Check) {
   foreach ($spec in @(@('light', '_light'), @('light_spot', '_light'), @('light_environment', '_light'), @('env_sprite', 'rendercolor'), @('env_glow', 'rendercolor'), @('env_beam', 'rendercolor'), @('env_laser', 'rendercolor'))) {
     $warm = @($cm.Ents | Where-Object { $_.Class -eq $spec[0] -and $_.Get($spec[1]) -and (Test-Warm $_.Get($spec[1])) })
     foreach ($g in $warm | Group-Object { $_.Get($spec[1]) }) { $issues.Add("WARM $($spec[0]) $($spec[1]) `"$($g.Name)`" x$($g.Count) - Cold Ice uses white/blue (light_environment usually 170 255 255)") }
+  }
+  # 5b. world-brush water: Cold Ice's rain/snow client code needs liquids to be func_water entities
+  $worldWater = @($cm.Brushes | Where-Object { $_.Ent.Class -eq 'worldspawn' -and @($_.Faces | Where-Object { $_.TexLower.StartsWith('!') }).Count })
+  if ($worldWater.Count) {
+    $wt = ($worldWater | ForEach-Object { $_.Faces } | Where-Object { $_.TexLower.StartsWith('!') } | ForEach-Object { $_.TexLower } | Sort-Object -Unique) -join ', '
+    $issues.Add("WORLD-WATER $($worldWater.Count) worldspawn brush(es) with liquid faces ($wt) - snow/rain spams 'Rain error: water is not func_water entity'; use -WaterEntities")
   }
   # 6. world conventions
   $ws = $cm.Ents | Where-Object { $_.Class -eq 'worldspawn' } | Select-Object -First 1

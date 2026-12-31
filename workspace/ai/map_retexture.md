@@ -361,6 +361,17 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 
 ## 5. Pitfalls
 
+- **Liquids must be `func_water` entities.** Water, slime or lava built as
+  worldspawn brushes swims fine, but the client weather code
+  (`cl_dll/rain.cpp`) asks `PM_WaterEntity` for the entity under each drop,
+  gets the world (0) and spams "Rain error: water is not func_water entity"
+  while it snows. xen_dm's lake was 45 world brushes. `-Check` flags them as
+  `WORLD-WATER`; rebuild with `-WaterEntities`.
+- **Overhangs class outer walls "in".** `wall-out` means a vertical ray from
+  the face reaches the sky, so a cliff or pillar side under any overhang
+  (brr_dm's central shaft) takes the indoor rule and the mountain turns
+  patchy. On an outdoor rock map, give walls a plain `wall` row (any
+  exposure) and leave the indoor texture to ceilings (the fallback row).
 - **Duplicate names across WADs resolve first-wins** in the `wads.cfg` order
   that `Compile-Map.psm1` writes (`coldice, datafloe, thetemple, glacialcore,
   latenightxmas, storm, brr_dm, decals, halflife, icerink, liquids, spacepirate,
@@ -537,6 +548,10 @@ yellow/orange, red, blue and white pixels).
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
     be `*`): change entity values or rename keys.
   - `-AddEntities <file>`: appends raw entity blocks (snow, music).
+  - `-WaterEntities`: moves every worldspawn brush whose faces are all
+    `!<liquid>` into `func_water` entities, one per surface height (keys
+    `skin -3`, `WaveHeight 0`, `rendermode 0`, `renderamt 255`; override with
+    `-WaterKeys "k=v,..."`). Use it whenever `-Check` reports `WORLD-WATER` (§5).
   - `info_texlights` keys and `light` `_tex` values (VHLT texture
     emitters, §5) of swapped textures are renamed automatically
     (`-NoTexlightsRename` to disable; explicit `-EntityEdits` win, e.g.
@@ -550,7 +565,8 @@ yellow/orange, red, blue and white pixels).
     roofs on purpose), `LIGHT-TEXTURE` without emission data, stale
     `TEXLIGHTS` keys, `WARM` light/sprite/beam colours (`light*`,
     `env_sprite`, `env_glow`, `env_beam`, `env_laser`), non-Cold-Ice `SKY`,
-    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`. On frost_party v1 it found all three spots
+    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`, `WORLD-WATER` (liquid brushes left
+    in worldspawn). On frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
   reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
@@ -1525,7 +1541,7 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
   -Swaps .\ai\retexture\brr_dm_swaps.csv -SkyName cirnightmont1 `
   -Wad 'coldice.wad;spacepirate.wad;halflife.wad;xeno.wad;brr_dm.wad' -OutFraction 0.25 `
   -EntityEdits .\ai\retexture\brr_dm_entities.csv `
-  -AddEntities .\ai\retexture\brr_dm_add.ent,.\ai\retexture\brr_dm_icicles.ent,.\ai\retexture\brr_dm_spawns.ent -Check
+  -AddEntities .\ai\retexture\brr_dm_add.ent,.\ai\retexture\brr_dm_icicles.ent,.\ai\retexture\brr_dm_spawns.ent -WaterEntities -Check
 ```
 
 - **Map WAD.** The map's `"wad"` key named `xen_dm_dc.wad`; the folder held
@@ -1540,12 +1556,14 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
   200, sat ×0.75), `{cir_xeno_6` (tan root mesh → rimed, vegetation rule
   §1: 0..100 → 200, sat ×0.3, value ×1.35; mask kept).
 - **Look: bounce2** (maintainer's pick: outdoors, mountains). Xen root walls
-  `xeno_6b` → `cir_mount01` outdoors (scale 2) and `cir_rock11` indoors
-  and on ceilings (1.3); `xeno_6aw1` → `cir_mount01`; flesh ground
-  `xeno_6flr2`/`xeno_6flr` → `cir_snow02` open to the sky, `cir_rocks12`
-  under cover, `cir_rock11` on cave walls/ceilings; sphincters
+  `xeno_6b` → `cir_mount01` on every wall (scale 2; round 1) and
+  `cir_rock11` on ceilings/undersides (1.3); `xeno_6aw1` → `cir_mount01`;
+  flesh ground `xeno_6flr2`/`xeno_6flr` → `cir_snow02` open to the sky,
+  `cir_rocks12` under cover, `cir_mount01` on `xeno_6flr2` walls,
+  `cir_rock11` on its ceilings; sphincters
   `c4a1a_sphinc1c` → `snowsphinc` (`fit=1`, 232 faces: pads, pod doors and
-  wall irises); the brown fluid sea `!fluid1a` → `!waterblue`. Kept:
+  wall irises); the brown fluid sea `!fluid1a` → `!waterblue`, moved into a `func_water`
+  (`-WaterEntities`, round 1). Kept:
   `-0xeno_4wa` (small dark-blue random tiles), `sky`. The originals were
   mostly at scale 2; the targets use their `target_scales.csv` values.
 - **Entities:** sun `162 240 208 190` → `170 255 255 200`; the jump pods'
@@ -1562,7 +1580,7 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
   defaults).
 - **Compile:** hlcsg/hlbsp with both wad lists: no missing textures, no
   leak, only the original's `Illegal Brush ... Entity 0, Brush 93`. Full
-  compile: 756 KB with external WADs, 1.2 MB with `-NoWad`.
+  compile: 793 KB with external WADs, 1.2 MB with `-NoWad`.
 - **Detail:** `brr_dm_detail.txt` (16 entries): exact `cir_rock11`,
   `cir_snow02`, `snowsphinc`, `SKY`; `!WATERBLUE` on both liquids;
   `crystallized1` on the lamp; `rockout` on mountain rock, rock floor,
@@ -1582,3 +1600,18 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
   `workspace/manifest`.
 
 ### Feedback log
+
+#### Round 1 (2026-12-31)
+
+1. **Console spam "Rain error: water is not func_water entity".** The lake
+   (`!fluid1a` → `!waterblue`) was 45 worldspawn brushes, top z -1792, so the
+   weather code found no water entity. `Retexture-Map.ps1` gained
+   `-WaterEntities` (moves them into one `func_water`, `skin -3`, opaque, no
+   waves) and the `-Check` finding `WORLD-WATER`; the heal pool already was a
+   `func_water`. Skill and §5 now require liquids as `func_water`.
+2. **Central shaft partly brown.** Its sides were `xeno_6b` walls under the
+   rock overhangs, so the vertical sky ray classed them `in` and they took
+   `cir_rock11`. The `xeno_6b` rule is now `wall` (any exposure) →
+   `cir_mount01`, plus a new `xeno_6flr2` `wall` row; `cir_rock11` stays on
+   ceilings/undersides only (`xeno_6b` 355 mount / 48 rock, `xeno_6flr2` 29
+   mount / 106 rock). `-Check` clean; both compiles clean (793 KB / 1.2 MB).

@@ -150,7 +150,10 @@ Each step has a "done when" taken from the §0 checklist.
      `powershell/Recolor-Texture.ps1` (§5, §6), matched to the stock twin
      it sits beside (`-Measure`),
    - `surface` rules when one texture must go two ways (outdoor ground →
-     snow, indoor floor → pavement),
+     snow, indoor floor → pavement); on outdoor rock maps give mountain
+     walls a plain `wall` row, not `wall-out`: a cliff side under an overhang
+     classes "in" and turns patchy (brr_dm's shaft, §5). Keep the indoor
+     rock for ceilings only,
    - ground with sky straight above becomes snow even when partly
      overhung; never split brushes for it, and always run with
      `-OutFraction 0.25`,
@@ -192,8 +195,12 @@ Each step has a "done when" taken from the §0 checklist.
    `_texcolor` together with its texture. A glowing liquid (`!toxicgrn`) swapped to
    one without a rad entry needs a second `info_texlights` entity in
    `<m>_add.ent` (§5). Generate the colour rows from one colour map so
-   every exact value (`"75 255 20 88.56"`, ...) is covered.
-   Done when: `-Check` shows no `SKY`, `WARM`,
+   every exact value (`"75 255 20 88.56"`, ...) is covered. **Liquids must
+   be `func_water` entities:** water left as worldspawn brushes makes the
+   client weather code spam "Rain error: water is not func_water entity"
+   (§5). `-Check` reports them as `WORLD-WATER`; add `-WaterEntities` to the
+   rebuild (step 8) to move them into `func_water`s.
+   Done when: `-Check` shows no `WORLD-WATER`, `SKY`, `WARM`,
    `NO-WEATHER`, `NO-MUSIC`, stale `TEXLIGHTS`, and no `LIGHT-TEXTURE` the
    swaps introduced (ones the original has too are listed in the doc).
 5. **Single-face fixes** → `ai/retexture/<m>_faces.csv`
@@ -208,7 +215,8 @@ Each step has a "done when" taken from the §0 checklist.
    spawns (stuck, no floor, hazards, facing a wall). An original spawn
    `STUCK` by a unit or two in a floor gets an `origin` row in
    `<m>_entities.csv`. Done when: no `SPAWNS`.
-8. **Rebuild** (template from §2 step 1). Add-on:
+8. **Rebuild** (template from §2 step 1; append `-WaterEntities` when the
+   original has world water, step 4). Add-on:
    ```powershell
    git -C add-ons show <ref>:<m>/maps/<m>/<m>.map > $env:TEMP\<m>.map
    pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\<m>.map -Out add-ons\<m>\maps\<m>\<m>.map `
@@ -285,6 +293,8 @@ Each step has a "done when" taken from the §0 checklist.
 - [ ] `-Check` clean except findings deliberately kept (listed in the doc).
 - [ ] hlcsg/hlbsp logs show no missing textures.
 - [ ] 24+ spawns, 4-8 icicle strips, snow, music, Cold Ice sky.
+- [ ] Every liquid is a `func_water` (no `WORLD-WATER`; `-WaterEntities` in
+      the rebuild command when the original had world water).
 - [ ] Detail file and overview updated; build registration present.
 - [ ] Game manual: `map-<m>` page, `maps-list` row and History bullet in `workspace/manual/source/parts/maps.json`; HTML rebuilt (`Build-Manual`, see `workspace/ai/manual.md`).
 - [ ] Reference updated (map section, §10 queue, new rules); submodules
