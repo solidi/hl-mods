@@ -372,6 +372,17 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   (brr_dm's central shaft) takes the indoor rule and the mountain turns
   patchy. On an outdoor rock map, give walls a plain `wall` row (any
   exposure) and leave the indoor texture to ceilings (the fallback row).
+- **A platform reads as one surface: no snow/rock seam across one level.**
+  The sky ray splits a ledge that runs under an overhang into snow (open)
+  and covered-floor rock, with a hard straight seam where the brushes meet.
+  Players see the whole ledge at once, so the covered part looks like a
+  mistake. When a covered floor face is coplanar with snow and shares an
+  edge with it (same platform, same height), give it the snow too: a
+  `<m>_faces.csv` row per face, not a new swap rule (the swap rule is right
+  for real cave floors). Keep the rock only where a wall or a step
+  separates it from the snow. Accept the `INDOOR-SNOW` this leaves when one
+  face also runs into a covered room (brr_dm face 583). Found in brr_dm
+  round 3 (both spots were style calls by the maintainer).
 - **Duplicate names across WADs resolve first-wins** in the `wads.cfg` order
   that `Compile-Map.psm1` writes (`coldice, datafloe, thetemple, glacialcore,
   latenightxmas, storm, brr_dm, decals, halflife, icerink, liquids, spacepirate,
@@ -1544,7 +1555,7 @@ git show c1adc79c:workspace/maps/brr_dm/xen_dm.map > $env:TEMP\brr_dm_orig.map
 pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_dm\brr_dm.map `
   -Swaps .\ai\retexture\brr_dm_swaps.csv -SkyName cirnightmont1 `
   -Wad 'coldice.wad;spacepirate.wad;halflife.wad;xeno.wad;brr_dm.wad' -OutFraction 0.25 `
-  -EntityEdits .\ai\retexture\brr_dm_entities.csv `
+  -FaceOverrides .\ai\retexture\brr_dm_faces.csv -EntityEdits .\ai\retexture\brr_dm_entities.csv `
   -AddEntities .\ai\retexture\brr_dm_add.ent,.\ai\retexture\brr_dm_icicles.ent,.\ai\retexture\brr_dm_spawns.ent -WaterEntities -Check
 ```
 
@@ -1626,3 +1637,24 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
    `"message" "<m>"` and `"MaxRange" "8192"`. `Retexture-Map.ps1` now writes
    both on every `-Out` (`-Message`/`-MaxRange` override) and `-Check`
    reports `WORLDSPAWN`; brr_dm gained `"message" "brr_dm"` and `"MaxRange" "8192"`.
+
+#### Round 3 (2026-12-31)
+
+Two style calls from screenshots (taken in noclip, issue under the
+crosshair), both snow/rock seams on one platform (§5 "A platform reads as
+one surface"). `ai/retexture/brr_dm_faces.csv` (new) turns these
+`cir_rocks12` floors into `cir_snow02`:
+
+1. **-1504 ledge round the shaft's foot:** grey from the seam with the south
+   snow to the ledge's end at the level border: faces at map lines 976, 590,
+   823, 816, 1674, 1916, 1866, 805 and the floor under the -832 platform
+   (215).
+2. **-832 platform:** the grey wedge between the snow ring pieces is the
+   visible tip of one face (583) that also floors the small room around
+   the central pod; the whole face is snow now. `-Check` reports it as
+   `INDOOR-SNOW` (kept on purpose).
+
+Locating the faces: the HUD compass and the "Found:" entity line did not
+match the view; a z-buffered render of the map from candidate cameras
+(texture classes as flat colours), scored against the screenshot's snow,
+water and pod pixels, found both cameras.

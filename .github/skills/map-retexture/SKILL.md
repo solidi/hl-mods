@@ -207,8 +207,12 @@ Each step has a "done when" taken from the §0 checklist.
    `NO-WEATHER`, `NO-MUSIC`, stale `TEXLIGHTS`, and no `LIGHT-TEXTURE` the
    swaps introduced (ones the original has too are listed in the doc).
 5. **Single-face fixes** → `ai/retexture/<m>_faces.csv`
-   (`plane,texture,align`) for `INDOOR-SNOW` and odd scales. Done when: no
-   `INDOOR-SNOW` you did not decide to keep.
+   (`plane,texture,align`) for `INDOOR-SNOW`, odd scales and one-off style
+   calls. One platform reads as one surface: a covered rock floor that is
+   coplanar with snow and shares an edge with it gets the snow too, so no
+   hard snow/rock seam runs across a ledge (§5; brr_dm round 3). Keep the
+   rock where a wall or step separates it. Done when: no
+   `INDOOR-SNOW` you did not decide to keep, and no seam like that left.
 6. **Icicles** (§7.2): `pwsh .\powershell\New-Icicles.ps1 -In <orig> -Out
    .\ai\retexture\<m>_icicles.ent`, review `<m>_icicles.csv`, adjust with
    `-Pick`/`-Exclude`. Sparingly: 4-8 strips. Done when: no `NO-ICICLES`.
@@ -276,7 +280,11 @@ Each step has a "done when" taken from the §0 checklist.
    own section otherwise): date, what was reported, where.
 2. Find the spot: match visible entities (weapons, items, ladders) by
    origin, then list nearby faces with the library (§6, "Finding a reported
-   spot").
+   spot"). Screenshots are often taken in noclip with the issue under the
+   crosshair; the HUD compass and "Found:" line are not reliable for
+   position. Rendering the map from candidate cameras (flat texture
+   colours, depth buffer) and comparing with the screenshot finds the face
+   under the crosshair (brr_dm round 3).
 3. Fix it in the CSVs / `.ent` files, never in the output map. Turn a
    general lesson into a rule in §1/§2/§5 so the next map gets it.
 4. Rebuild (A8), compile-test (A9), and redo the later steps the change
