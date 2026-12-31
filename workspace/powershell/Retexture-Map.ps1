@@ -43,10 +43,12 @@
                       with -WaterKeys "WaveHeight=2,renderamt=200"). Cold Ice's rain/snow client code needs
                       water to be an entity (cl_dll/rain.cpp prints "Rain error: water is not func_water
                       entity" every frame otherwise). The entities are appended after the original entities.
+  Worldspawn always gets "message" "<map name>" (the -Out file name, or -Message) and "MaxRange" "8192"
+  (-MaxRange), set when present and inserted after "classname" when missing.
   -Check lints the output (or -In when no -Swaps/-Out is given) for the problems found in review:
   remaining yellow/orange textures, liquid brushes left in worldspawn (WORLD-WATER), snow-type textures on indoor floors, light textures without a
   lights.rad / info_texlights entry, stale info_texlights keys, warm light/sprite colours, duplicate
-  WAD names, non-Cold-Ice sky, missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
+  WAD names, non-Cold-Ice sky, worldspawn without "message" / "MaxRange" "8192" (WORLDSPAWN), missing env_snow / trigger_mp3audio / icicles, fewer than 24 spawns.
 .EXAMPLE
   pwsh .\powershell\Retexture-Map.ps1 -In orig.map -Out add-ons\frost_party\maps\frost_party\frost_party.map `
     -Swaps .\ai\retexture\frost_party_swaps.csv -SkyName cirnightmont1 -Check
@@ -62,6 +64,8 @@ param(
   [string[]]$AddonWad = @(),
   [string]$SkyName,
   [string]$Wad,
+  [string]$Message,
+  [int]$MaxRange = 8192,
   [string]$FaceOverrides,
   [string]$EntityEdits,
   [string[]]$AddEntities,
@@ -195,13 +199,23 @@ if ($Swaps) {
       if (-not $edited -and -not $NoTexlightsRename -and $cls -like 'light*' -and $key -eq '_tex' -and $renameTo.ContainsKey($val.ToLower())) {
         $nv = $renameTo[$val.ToLower()].ToUpper(); $script:texlightRenames.Add("$cls _tex $val -> $nv"); $val = $nv
       }
+      if ($cls -eq 'worldspawn' -and $key -eq 'message') { $val = $wsMessage; $wsSeen['message'] = 1 }
+      if ($cls -eq 'worldspawn' -and $key -eq 'MaxRange') { $val = "$MaxRange"; $wsSeen['MaxRange'] = 1 }
       $kv[$i] = "`"$key`" `"$val`""
+    }
+    if ($cls -eq 'worldspawn') {
+      # every reskin names itself and draws to 8192 units (Cold Ice worldspawn convention)
+      $at = 0; for ($i = 0; $i -lt $kv.Count; $i++) { if ($kv[$i] -match '^"classname" ') { $at = $i + 1 } }
+      if (-not $wsSeen['MaxRange']) { $kv.Insert($at, "`"MaxRange`" `"$MaxRange`"") }
+      if (-not $wsSeen['message']) { $kv.Insert($at, "`"message`" `"$wsMessage`"") }
     }
     foreach ($k in $kv) { [void]$script:sb.Append($k).Append("`r`n") }
     $script:sbLines += $kv.Count
     $kv.Clear()
   }
 
+  $wsMessage = if ($Message) { $Message } else { [IO.Path]::GetFileNameWithoutExtension($Out) }
+  $wsSeen = @{}
   $swappedLines = New-Object 'System.Collections.Generic.HashSet[int]'
   $outLineOf = @{}   # input line -> output line (moved water brushes and dropped entities have none)
   $sb = New-Object Text.StringBuilder; $depth = 0; $kv = New-Object 'Collections.Generic.List[string]'; $lineNo = -1
@@ -338,6 +352,7 @@ if ($Check) {
   }
   # 6. world conventions
   $ws = $cm.Ents | Where-Object { $_.Class -eq 'worldspawn' } | Select-Object -First 1
+  if ($ws -and (-not $ws.Get('message') -or $ws.Get('MaxRange') -ne '8192')) { $issues.Add("WORLDSPAWN message `"$($ws.Get('message'))`", MaxRange `"$($ws.Get('MaxRange'))`" - want the map name and 8192 (set by -Out)") }
   if ($ws -and $ws.Get('skyname') -notmatch '^cir') { $issues.Add("SKY `"$($ws.Get('skyname'))`" is not a Cold Ice sky (cirdaymont1, cirnightmont1, cirduskmont1, cirsnowlake1)") }
   if (-not ($cm.Ents | Where-Object { $_.Class -in 'env_snow', 'func_snow', 'env_rain' })) { $issues.Add('NO-WEATHER no env_snow (most Cold Ice maps have one)') }
   if (-not ($cm.Ents | Where-Object { $_.Class -eq 'trigger_mp3audio' })) { $issues.Add('NO-MUSIC no trigger_mp3audio') }

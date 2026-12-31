@@ -199,8 +199,11 @@ Each step has a "done when" taken from the §0 checklist.
    be `func_water` entities:** water left as worldspawn brushes makes the
    client weather code spam "Rain error: water is not func_water entity"
    (§5). `-Check` reports them as `WORLD-WATER`; add `-WaterEntities` to the
-   rebuild (step 8) to move them into `func_water`s.
-   Done when: `-Check` shows no `WORLD-WATER`, `SKY`, `WARM`,
+   rebuild (step 8) to move them into `func_water`s. **Worldspawn always
+   carries `"message" "<m>"` (the new map name) and `"MaxRange" "8192"`:**
+   `Retexture-Map.ps1` sets both on every `-Out` (name from the output file,
+   `-Message`/`-MaxRange` to override); never hand-edit them in.
+   Done when: `-Check` shows no `WORLDSPAWN`, `WORLD-WATER`, `SKY`, `WARM`,
    `NO-WEATHER`, `NO-MUSIC`, stale `TEXLIGHTS`, and no `LIGHT-TEXTURE` the
    swaps introduced (ones the original has too are listed in the doc).
 5. **Single-face fixes** → `ai/retexture/<m>_faces.csv`
@@ -293,6 +296,7 @@ Each step has a "done when" taken from the §0 checklist.
 - [ ] `-Check` clean except findings deliberately kept (listed in the doc).
 - [ ] hlcsg/hlbsp logs show no missing textures.
 - [ ] 24+ spawns, 4-8 icicle strips, snow, music, Cold Ice sky.
+- [ ] Worldspawn has `"message" "<m>"` and `"MaxRange" "8192"` (no `WORLDSPAWN`).
 - [ ] Every liquid is a `func_water` (no `WORLD-WATER`; `-WaterEntities` in
       the rebuild command when the original had world water).
 - [ ] Detail file and overview updated; build registration present.

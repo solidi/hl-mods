@@ -1,6 +1,8 @@
 {
 "skyname" "cirnightmont1"
 "classname" "worldspawn"
+"message" "brr_dm"
+"MaxRange" "8192"
 "mapversion" "220"
 "wad" "coldice.wad;spacepirate.wad;halflife.wad;xeno.wad;brr_dm.wad"
 {

@@ -534,6 +534,9 @@ yellow/orange, red, blue and white pixels).
     - `scale`: absolute scale (`2` or `0.5 0.5`), world anchor kept; wins
       over `fit`.
   - `-SkyName`, `-Wad`: worldspawn keys.
+  - Worldspawn always gets `"message" "<m>"` (the `-Out` file name, or
+    `-Message`) and `"MaxRange" "8192"` (`-MaxRange`): set when present,
+    inserted after `classname` when missing (house rule since brr_dm round 2).
   - `-AddonWad <m>`: also load `wads/<m>.wad` after the base WADs, for
     recolours an add-on ships in its own WAD (§5).
   - `-OutFraction f` (use 0.25): an upward face (floor or slope, normal
@@ -566,7 +569,8 @@ yellow/orange, red, blue and white pixels).
     `TEXLIGHTS` keys, `WARM` light/sprite/beam colours (`light*`,
     `env_sprite`, `env_glow`, `env_beam`, `env_laser`), non-Cold-Ice `SKY`,
     `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`, `WORLD-WATER` (liquid brushes left
-    in worldspawn). On frost_party v1 it found all three spots
+    in worldspawn), `WORLDSPAWN` (no `message`, or `MaxRange` not 8192). On
+    frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
   reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
@@ -1615,3 +1619,10 @@ pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_
    `cir_mount01`, plus a new `xeno_6flr2` `wall` row; `cir_rock11` stays on
    ceilings/undersides only (`xeno_6b` 355 mount / 48 rock, `xeno_6flr2` 29
    mount / 106 rock). `-Check` clean; both compiles clean (793 KB / 1.2 MB).
+
+#### Round 2 (2026-12-31)
+
+1. **Worldspawn header.** House rule: every reskin's worldspawn carries
+   `"message" "<m>"` and `"MaxRange" "8192"`. `Retexture-Map.ps1` now writes
+   both on every `-Out` (`-Message`/`-MaxRange` override) and `-Check`
+   reports `WORLDSPAWN`; brr_dm gained `"message" "brr_dm"` and `"MaxRange" "8192"`.
