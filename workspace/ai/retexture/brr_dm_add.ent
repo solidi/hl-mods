@@ -1,0 +1,11 @@
+{
+"classname" "env_snow"
+"origin" "176 -2624 -1124"
+}
+{
+"classname" "trigger_mp3audio"
+"origin" "176 -2624 -1124"
+"health" "4"
+"message" "media/04-gifts.mp3"
+"spawnflags" "1"
+}

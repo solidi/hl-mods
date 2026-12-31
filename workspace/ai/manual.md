@@ -97,7 +97,7 @@ obvious page. A cvar typically appears on `cvar-list` (`cmds.json`), its system'
 - The code wins. Write what the code does; when a doc or game file disagrees, say so on the page and add the item to
   `DOCS_VS_CODE.md`. When a release fixes an item there, move it to that file's "Fixed" list and rewrite the warning
   on the page as a short "Changed in vX.Y" note.
-- Counts quoted in the manual (19 modes, 134 timed / 45 instant mutators, 53 weapon classes, 41 maps, 424 server
+- Counts quoted in the manual (19 modes, 134 timed / 45 instant mutators, 53 weapon classes, 42 maps, 424 server
   cvars, titles.txt entries, page/entry totals in `README.md`) must be updated when they change.
 - Mutator and instant numbers are written as "vX.Y index" because they are renumbered alphabetically; renumbering
   touches `mutator-list`, `instant-mutators`, the per-mutator pages and `sp.json`'s index table.

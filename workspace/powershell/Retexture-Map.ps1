@@ -278,7 +278,7 @@ if ($Check) {
     $h = if ($mx -eq $r) { 60 * ((($g - $b) / ($mx - $mn)) % 6) } elseif ($mx -eq $g) { 60 * (($b - $r) / ($mx - $mn) + 2) } else { 60 * (($r - $g) / ($mx - $mn) + 4) }
     if ($h -lt 0) { $h += 360 }; return ($h -ge 15 -and $h -le 65)
   }
-  foreach ($spec in @(@('light', '_light'), @('light_spot', '_light'), @('light_environment', '_light'), @('env_sprite', 'rendercolor'), @('env_glow', 'rendercolor'))) {
+  foreach ($spec in @(@('light', '_light'), @('light_spot', '_light'), @('light_environment', '_light'), @('env_sprite', 'rendercolor'), @('env_glow', 'rendercolor'), @('env_beam', 'rendercolor'), @('env_laser', 'rendercolor'))) {
     $warm = @($cm.Ents | Where-Object { $_.Class -eq $spec[0] -and $_.Get($spec[1]) -and (Test-Warm $_.Get($spec[1])) })
     foreach ($g in $warm | Group-Object { $_.Get($spec[1]) }) { $issues.Add("WARM $($spec[0]) $($spec[1]) `"$($g.Name)`" x$($g.Count) - Cold Ice uses white/blue (light_environment usually 170 255 255)") }
   }

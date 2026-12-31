@@ -22,6 +22,8 @@ v1.3 Features:
         - The post-vote wait before the next map is 5 seconds (was 10)
         - One idle player no longer holds up a vote: with 3 or more players, once everyone else has voted the vote closes after 5 seconds without a new vote ("mp_voteidleclose", 0 to turn off)
         - Winning a vote for Teamplay now loads Teamplay instead of Deathmatch
+- New Maps
+    - "brr_dm" - a cool reskin of HL25's xen_dm by Surreal
 - Map Improvements
     - Optimized numerous angles and height spawn spots
 - Game Manual
