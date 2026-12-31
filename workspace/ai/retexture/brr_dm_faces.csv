@@ -1,0 +1,11 @@
+plane,texture,align,note
+( 716 -895 -1504 ) ( 717 -896 -1504 ) ( 716 -896 -1504 ),cir_snow02,,-1504 ledge: grey strip by the snow seam (round 3 shot 1)
+( 728 -613 -1504 ) ( 729 -614 -1504 ) ( 728 -614 -1504 ),cir_snow02,,-1504 ledge strip
+( 576 -288 -1504 ) ( 736 -448 -1504 ) ( 576 -448 -1504 ),cir_snow02,,-1504 ledge strip
+( 665 -296 -1504 ) ( 666 -297 -1504 ) ( 665 -297 -1504 ),cir_snow02,,-1504 ledge strip
+( 600 -99 -1504 ) ( 601 -100 -1504 ) ( 600 -100 -1504 ),cir_snow02,,-1504 ledge strip
+( 501 -35 -1504 ) ( 502 -36 -1504 ) ( 501 -36 -1504 ),cir_snow02,,-1504 ledge strip
+( 576 -448 -1504 ) ( -32 -448 -1504 ) ( -32 256 -1504 ),cir_snow02,,-1504 ledge north, to the level border
+( -32 256 -1504 ) ( -32 -64 -1504 ) ( -192 -64 -1504 ),cir_snow02,,-1504 ledge end at the level border
+( 640 -448 -1504 ) ( 640 -1008 -1504 ) ( -64 -1008 -1504 ),cir_snow02,,-1504 floor under the -832 platform
+( 307 -899 -832 ) ( 308 -900 -832 ) ( 307 -900 -832 ),cir_snow02,,-832 platform: grey wedge between the snow ring pieces; whole face (incl. the pod room) (round 3 shot 2)

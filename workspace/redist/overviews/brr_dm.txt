@@ -1,0 +1,12 @@
+global 
+{
+	ZOOM	1.5
+	ORIGIN	-184 	-960	-800
+	ROTATED	1
+}
+
+layer 
+{
+	IMAGE	"overviews/brr_dm.bmp"
+	HEIGHT	-1824
+}

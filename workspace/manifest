@@ -621,6 +621,7 @@ manual
 manual\cir_manual.html
 maps
 maps\bounce2_detail.txt
+maps\brr_dm_detail.txt
 maps\canyon_detail.txt
 maps\catacombs_detail.txt
 maps\chillworks_detail.txt
@@ -825,6 +826,10 @@ maps\suspension.bsp
 maps\suspension.res
 maps\suspension.gbw
 maps\suspension.txt
+maps\brr_dm.bsp
+maps\brr_dm.res
+maps\brr_dm.gbw
+maps\brr_dm.txt
 media
 media\01-snowflakes.mp3
 media\02-snowfall.mp3
@@ -1060,6 +1065,8 @@ modes\kts.txt
 overviews
 overviews\bounce2.bmp
 overviews\bounce2.txt
+overviews\brr_dm.bmp
+overviews\brr_dm.txt
 overviews\canyon.bmp
 overviews\canyon.txt
 overviews\catacombs.bmp
@@ -1815,6 +1822,7 @@ thetemple.wad
 glacialcore.wad
 latenightxmas.wad
 storm.wad
+brr_dm.wad
 coldiceremastered.fgd
 titles.txt
 objectives.txt

@@ -34,7 +34,7 @@ The first edition (v1.2) was written by a community contributor from these sourc
   It contains the server (`ice.dll`), the client (`client.dll`), shared code, tools and build files.
 - **The installed game folders:**
   - all the text files of `ice_v1_2`;
-  - its 41 maps and their entity data;
+  - its 42 maps and their entity data;
   - everything inside `pak0.pak`;
   - the text files of the single-player and language folders;
   - a listing of the HD folder.
@@ -50,7 +50,7 @@ FGD, the code comments. Where that happens, the manual follows the code and `DOC
 
 ## What it covers
 
-479 pages and 5,715 indexed topics, in fifteen categories:
+480 pages and 5,729 indexed topics, in fifteen categories:
 
 - **Getting started:**
   - what Cold Ice Remastered is, its history and credits;
@@ -103,7 +103,7 @@ FGD, the code comments. Where that happens, the manual follows the code and `DOC
   - `hud.txt`, `titles.txt`, localisation, and every user message.
 - **Commands & settings:** every server cvar (423, with defaults), every client and server command, impulses, cheats,
   the skill settings and the config files.
-- **Maps:** all 41 maps, each with its modes, spawns, weapons, items, special entities, environment, files and oddities.
+- **Maps:** all 42 maps, each with its modes, spawns, weapons, items, special entities, environment, files and oddities.
 - **Mapping:**
   - Cold Ice's own entities and what each game mode needs from a map;
   - every Half-Life entity it keeps, with Cold Ice's changes;
@@ -166,7 +166,10 @@ Everything needed to rebuild is in `source/`:
   ```
 
 - **`source/tools/build.ps1`:** merges the parts into one HTML file. It sanitises the HTML, resolves links (a link to
-  a missing page becomes a search link), builds the search index and embeds the icons. Warnings are printed at the
+  a missing page becomes a search link), builds the search index and embeds the icons and the map overviews (each map page's `overview` key:
+  `redist/overviews/<map>.bmp` re-encoded as an indexed PNG, about 280 KB each; `-OverviewsDir` overrides the folder). An add-on map's
+  BMP is gitignored there until `Copy-Addons` runs, so the build falls back to `add-ons/<map>/redist/overviews/<map>.bmp`
+  (`-AddOnsDir`); without the private add-ons submodule those five pages warn, so the CI `verify_manual` job fetches it. Warnings are printed at the
   end; `Build-Manual` fails on any. It needs PowerShell 7 only, and takes about 15 seconds. It was ported in v1.3
   from the first edition's `build.py` and gives the same output byte for byte, but it is stricter: a bare `<` or
   `&`, an HTML comment or an unquoted attribute in a page is a warning.

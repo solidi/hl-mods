@@ -742,7 +742,7 @@ namespace Retex
     public static class Wads
     {
         // first-wins, in the order Compile-Map.psm1 writes wads.cfg
-        public static readonly string[] CompileOrder = { "coldice", "datafloe", "thetemple", "glacialcore", "latenightxmas", "storm", "decals", "halflife", "icerink", "liquids", "spacepirate", "spraypaint", "xeno" };
+        public static readonly string[] CompileOrder = { "coldice", "datafloe", "thetemple", "glacialcore", "latenightxmas", "storm", "brr_dm", "decals", "halflife", "icerink", "liquids", "spacepirate", "spraypaint", "xeno" };
 
         public static Dictionary<string, TexInfo> Load(string dir, bool colors) { return Load(dir, colors, new string[0]); }
 

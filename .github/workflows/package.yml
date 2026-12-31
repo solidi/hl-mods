@@ -324,7 +324,7 @@ jobs:
     needs: [compile_tools, compile_wads]
     strategy:
       matrix:
-        map: [training,stalkyard2,snowyard,coldice,canyon,focus,furrow,training2,bounce2,catacombs,fences,depot,snowcross,frostfire,drift,snow_camp,ice_pit,frozen_bunker,snowtransit,doublefrost,themill,chillworks,frosty,overflow,frozenwarehouse,thechill,frostmill,glupshitto,cold_base,comet,datafloe,thetemple,glacialcore,latenightxmas,storm,suspension]
+        map: [training,stalkyard2,snowyard,coldice,canyon,focus,furrow,training2,bounce2,catacombs,fences,depot,snowcross,frostfire,drift,snow_camp,ice_pit,frozen_bunker,snowtransit,doublefrost,themill,chillworks,frosty,overflow,frozenwarehouse,thechill,frostmill,glupshitto,cold_base,comet,datafloe,thetemple,glacialcore,latenightxmas,storm,suspension,brr_dm]
 
     steps:
     - uses: actions/checkout@v4
@@ -566,6 +566,7 @@ jobs:
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\latenightxmas\latenightxmas.zip -DestinationPath $env:TEMP
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\storm\storm.zip -DestinationPath $env:TEMP
         Expand-Archive -Path .\${{env.FOLDER_NAME}}\suspension\suspension.zip -DestinationPath $env:TEMP
+        Expand-Archive -Path .\${{env.FOLDER_NAME}}\brr_dm\brr_dm.zip -DestinationPath $env:TEMP
         Compress-Archive -LiteralPath $env:TEMP\maps -DestinationPath .\${{env.FOLDER_NAME}}\maps.zip -Force
 
     - name: Upload Maps
@@ -614,6 +615,17 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.COLDICE_ADD_ONS_PAT }}
+
+    # Map pages embed overviews/<map>.bmp; the add-on maps' copies are gitignored in redist/overviews,
+    # so build.ps1 reads them from the (private) add-ons submodule. Fetch just that one, shallow.
+    # checkout's token lives in the parent's .git/config, which the submodule clone does not read,
+    # so hand it over with -c (git passes -c settings on to the clone it starts; nothing is saved).
+    - name: Checkout add-ons submodule
+      env:
+        ADDONS_PAT: ${{ secrets.COLDICE_ADD_ONS_PAT }}
+      run: git -c "url.https://x-access-token:$($env:ADDONS_PAT)@github.com/.insteadOf=https://github.com/" submodule update --init --depth 1 workspace/add-ons
 
     - name: Build and verify manual
       working-directory: ${{env.GITHUB_WORKSPACE}}

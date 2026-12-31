@@ -17,7 +17,12 @@ param(
     [Parameter(Mandatory)] [string] $PartsDir,
     [Parameter(Mandatory)] [string] $IconsDir,
     [Parameter(Mandatory)] [string] $TemplateFile,
-    [Parameter(Mandatory)] [string] $OutFile
+    [Parameter(Mandatory)] [string] $OutFile,
+    # spectator overviews (<map>.bmp) for pages with an "overview" key; default: the game folder's overviews/
+    [string] $OverviewsDir = (Join-Path $PartsDir '..\..\..\redist\overviews'),
+    # add-on maps' overviews are gitignored in redist/overviews until Copy-Addons runs; the fallback is the
+    # add-ons submodule's own copy, <AddOnsDir>\<map>\redist\overviews\<map>.bmp
+    [string] $AddOnsDir = (Join-Path $PartsDir '..\..\..\add-ons')
 )
 
 Set-StrictMode -Version 3
@@ -549,6 +554,80 @@ foreach ($k in $usedIcons.Keys) {
     $iconsB64[$k] = 'data:image/png;base64,' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($iconFiles[$k]))
 }
 
+# ---------------------------------------------------------------- map overviews
+# A page with "overview": "<map>" shows overviews/<map>.bmp above its facts table. The game's overviews are
+# 8-bit palettised BMPs (~770 KB each), too big to embed, so they are re-encoded as indexed PNGs: lossless,
+# same palette, deterministic (fixed zlib level), no System.Drawing. The key-colour background (pure green)
+# becomes transparent, so the map sits on the manual's panel colour.
+Add-Type -TypeDefinition @'
+public static class ManualPng {
+    static uint[] crcTable;
+    static uint Crc(byte[] type, byte[] data) {
+        if (crcTable == null) { crcTable = new uint[256]; for (uint n = 0; n < 256; n++) { uint c = n; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; crcTable[n] = c; } }
+        uint r = 0xFFFFFFFFu;
+        foreach (byte x in type) r = crcTable[(r ^ x) & 0xFF] ^ (r >> 8);
+        foreach (byte x in data) r = crcTable[(r ^ x) & 0xFF] ^ (r >> 8);
+        return r ^ 0xFFFFFFFFu;
+    }
+    static void Chunk(System.IO.Stream s, string type, byte[] data) {
+        byte[] t = System.Text.Encoding.ASCII.GetBytes(type);
+        Be(s, (uint)data.Length); s.Write(t, 0, 4); s.Write(data, 0, data.Length); Be(s, Crc(t, data));
+    }
+    static void Be(System.IO.Stream s, uint v) { s.WriteByte((byte)(v >> 24)); s.WriteByte((byte)(v >> 16)); s.WriteByte((byte)(v >> 8)); s.WriteByte((byte)v); }
+    static int I32(byte[] b, int o) { return System.BitConverter.ToInt32(b, o); }
+    // 8-bit uncompressed BMP -> indexed PNG; null when the BMP is another kind
+    public static byte[] FromBmp8(byte[] b) {
+        if (b.Length < 54 || b[0] != 'B' || b[1] != 'M') return null;
+        int off = I32(b, 10), hs = I32(b, 14), w = I32(b, 18), h = I32(b, 22), bpp = System.BitConverter.ToInt16(b, 28), comp = I32(b, 30), nc = I32(b, 46);
+        if (bpp != 8 || comp != 0 || w <= 0 || h == 0) return null;
+        bool topDown = h < 0; if (topDown) h = -h; if (nc <= 0 || nc > 256) nc = 256;
+        int stride = (w + 3) & ~3;
+        var raw = new byte[h * (w + 1)];
+        for (int y = 0; y < h; y++) System.Buffer.BlockCopy(b, off + (topDown ? y : h - 1 - y) * stride, raw, y * (w + 1) + 1, w);   // filter byte 0 = None
+        var plte = new byte[nc * 3];
+        for (int i = 0; i < nc; i++) { int p = 14 + hs + i * 4; plte[i * 3] = b[p + 2]; plte[i * 3 + 1] = b[p + 1]; plte[i * 3 + 2] = b[p]; }
+        byte[] idat;
+        using (var ms = new System.IO.MemoryStream()) {
+            using (var z = new System.IO.Compression.ZLibStream(ms, System.IO.Compression.CompressionLevel.SmallestSize, true)) z.Write(raw, 0, raw.Length);
+            idat = ms.ToArray();
+        }
+        using (var o = new System.IO.MemoryStream()) {
+            o.Write(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, 0, 8);
+            var ihdr = new byte[13];
+            ihdr[0] = (byte)(w >> 24); ihdr[1] = (byte)(w >> 16); ihdr[2] = (byte)(w >> 8); ihdr[3] = (byte)w;
+            ihdr[4] = (byte)(h >> 24); ihdr[5] = (byte)(h >> 16); ihdr[6] = (byte)(h >> 8); ihdr[7] = (byte)h;
+            ihdr[8] = 8; ihdr[9] = 3;   // 8-bit, palette
+            // overview backgrounds are the key colour pure green (0,255,0): make it transparent
+            int last = -1; for (int i = 0; i < nc; i++) if (plte[i * 3] == 0 && plte[i * 3 + 1] == 255 && plte[i * 3 + 2] == 0) last = i;
+            Chunk(o, "IHDR", ihdr); Chunk(o, "PLTE", plte);
+            if (last >= 0) {
+                var trns = new byte[last + 1];
+                for (int i = 0; i <= last; i++) trns[i] = (byte)(plte[i * 3] == 0 && plte[i * 3 + 1] == 255 && plte[i * 3 + 2] == 0 ? 0 : 255);
+                Chunk(o, "tRNS", trns);
+            }
+            Chunk(o, "IDAT", idat); Chunk(o, "IEND", new byte[0]);
+            return o.ToArray();
+        }
+    }
+}
+'@
+$overviewsB64 = New-Map
+foreach ($p in $pages) {
+    $ov = Get-Key $p 'overview'
+    if (!(Test-PyTrue $ov)) { continue }
+    $ov = ConvertTo-PyStr $ov
+    if ($overviewsB64.Contains($ov)) { continue }
+    $bmp = Join-Path $OverviewsDir "$ov.bmp"
+    if (!(Test-Path -LiteralPath $bmp)) {
+        $addOnBmp = Join-Path $AddOnsDir "$ov\redist\overviews\$ov.bmp"
+        if (!(Test-Path -LiteralPath $addOnBmp)) { Add-Warning "$($p['id']): overview '$ov' has neither $bmp nor $addOnBmp (add-on maps need the add-ons submodule)"; continue }
+        $bmp = $addOnBmp
+    }
+    $png = [ManualPng]::FromBmp8([IO.File]::ReadAllBytes($bmp))
+    if ($null -eq $png) { Add-Warning "$($p['id']): overview $bmp is not an 8-bit uncompressed BMP"; continue }
+    $overviewsB64[$ov] = 'data:image/png;base64,' + [Convert]::ToBase64String($png)
+}
+
 function ConvertTo-StrList($v) {
     $l = [Collections.Generic.List[object]]::new()
     if (Test-PyTrue $v) { foreach ($x in $v) { $l.Add((ConvertTo-PyStr $x)) } }
@@ -582,6 +661,8 @@ foreach ($p in $pages) {
     $o['s'] = ConvertTo-PyStr (Get-Key $p 'summary' '')
     $o['k'] = ConvertTo-StrList (Get-Key $p 'keywords')
     $o['i'] = $p['_icon']
+    $ovk = Get-Key $p 'overview'
+    if ((Test-PyTrue $ovk) -and $overviewsB64.Contains((ConvertTo-PyStr $ovk))) { $o['o'] = ConvertTo-PyStr $ovk }
     $o['h'] = $p['html']
     $o['e'] = $ents
     $o['x'] = (Get-StrippedTags $p['html']).ToLowerInvariant()
@@ -600,6 +681,7 @@ $statsOut['counts'] = $counts
 $payload = New-Map
 $payload['pages'] = $outPages
 $payload['icons'] = $iconsB64
+$payload['overviews'] = $overviewsB64
 $payload['cats'] = [Collections.Generic.List[object]]::new([object[]]$CATEGORY_ORDER)
 $payload['stats'] = $statsOut
 $sb = [Text.StringBuilder]::new(8MB)
@@ -613,7 +695,7 @@ $outDir = Split-Path -Parent ([IO.Path]::GetFullPath($OutFile))
 if ($outDir) { [void](New-Item -ItemType Directory -Force -Path $outDir) }
 [IO.File]::WriteAllText($OutFile, $doc, [Text.UTF8Encoding]::new($false))
 
-Write-Output "pages $($outPages.Count)  entries $nEntries  icons $($iconsB64.Count)  size $([Math]::Floor($doc.Length / 1024)) KB"
+Write-Output "pages $($outPages.Count)  entries $nEntries  icons $($iconsB64.Count)  overviews $($overviewsB64.Count)  size $([Math]::Floor($doc.Length / 1024)) KB"
 Write-Output "per category: $(Format-PyDict $counts)"
 Write-Output "links: $(Format-PyDict $stats)"
 Write-Output "$noIcon pages name an icon the game has no real HUD picture for (shown without one)"

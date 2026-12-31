@@ -6,7 +6,9 @@ of each reskin done with them. Read this before reskinning a map, and add
 in-game test feedback to the map's log (§9). frost_party (§8, §9) is the
 worked example; copy its file set for the next map. cryotamination (§11)
 and rimewaste (§12) show add-on recolours, and rimewaste shows
-colour-coded zones and stock colour twins.
+colour-coded zones and stock colour twins. brr_dm (§13) is the worked
+example for a core map (in `workspace/maps/`, not an add-on) that came with
+its own loose WAD and was renamed.
 
 The procedure to follow is the `map-retexture` skill
 ([`.github/skills/map-retexture/SKILL.md`](../../.github/skills/map-retexture/SKILL.md));
@@ -20,6 +22,8 @@ steps. Details are in §2; `<m>` is the map name.
 
 | # | Operation | Output | Done when |
 |---|---|---|---|
+| 0 | Name and register the map (core or add-on, §2 step 0) | build scripts, workflows, manifest, mapcycle | every build path names `<m>` |
+| 0a | Map WAD (loose `<orig>.wad` beside the map, §5) | `wads/<m>/*.bmp` (core) or `add-ons/<m>/wads/<m>/` | only textures no base WAD has, plus recolours |
 | 1 | Pin the original map | git ref noted in §10 | rebuild starts from it |
 | 2 | Swap textures (rules in §1) | `ai/retexture/<m>_swaps.csv` | `-Check`: no `HOT` you didn't decide to keep, no `MISSING` |
 | 3 | Gray ladders | `{ladder1`/`{ladder3a`/`{ladder3b` → `{ladder2` rows in the swaps CSV | no `{ladder1`/`{ladder3a`/`{ladder3b` faces left |
@@ -198,13 +202,13 @@ steps. Details are in §2; `<m>` is the map name.
    in-game map info (`Name / by / Background / credits / moddb link`). The
    original's text usually describes the un-reskinned setting; a winter
    rewording is the maintainer's call.
-12. **Build registration** (once per new add-on map; cryotamination and
-   frost_party already have it): `Compile-Map` line in `Build-Maps.ps1`;
-   `maps\<m>.bsp/.res/.gbw/.txt`, `maps\<m>_detail.txt` and
-   `overviews\<m>.bmp/.txt` in `workspace/manifest`; the `addons` arrays,
-   `map:` matrix and `Expand-Archive` line in
-   `.github/workflows/add_ons_pack.yml`. Anything the manifest lists but
-   the map doesn't ship fails packaging.
+12. **Build registration** (once per new map, done first, as the skill's
+   step 0): the full lists for a core map (`workspace/maps/<m>/`, like
+   storm and brr_dm) and for an add-on (`add-ons/<m>`, like rimewaste,
+   including the uncommitted `steam.ps1`/`steam_dedicated.ps1` `addons`
+   arrays) are in the skill. Anything the manifest lists but the map
+   doesn't ship fails packaging, so leave `maps\<m>.gbw` out until the
+   waypoints are recorded.
 13. **In-game review** by the maintainer. Log the feedback (§9) and fix it in
    the CSVs, never in the output map. Before each rebuild, diff it against
    the current map: anything that differs besides the requested change is a
@@ -357,9 +361,31 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
 
 ## 5. Pitfalls
 
+- **Liquids must be `func_water` entities.** Water, slime or lava built as
+  worldspawn brushes swims fine, but the client weather code
+  (`cl_dll/rain.cpp`) asks `PM_WaterEntity` for the entity under each drop,
+  gets the world (0) and spams "Rain error: water is not func_water entity"
+  while it snows. xen_dm's lake was 45 world brushes. `-Check` flags them as
+  `WORLD-WATER`; rebuild with `-WaterEntities`.
+- **Overhangs class outer walls "in".** `wall-out` means a vertical ray from
+  the face reaches the sky, so a cliff or pillar side under any overhang
+  (brr_dm's central shaft) takes the indoor rule and the mountain turns
+  patchy. On an outdoor rock map, give walls a plain `wall` row (any
+  exposure) and leave the indoor texture to ceilings (the fallback row).
+- **A platform reads as one surface: no snow/rock seam across one level.**
+  The sky ray splits a ledge that runs under an overhang into snow (open)
+  and covered-floor rock, with a hard straight seam where the brushes meet.
+  Players see the whole ledge at once, so the covered part looks like a
+  mistake. When a covered floor face is coplanar with snow and shares an
+  edge with it (same platform, same height), give it the snow too: a
+  `<m>_faces.csv` row per face, not a new swap rule (the swap rule is right
+  for real cave floors). Keep the rock only where a wall or a step
+  separates it from the snow. Accept the `INDOOR-SNOW` this leaves when one
+  face also runs into a covered room (brr_dm face 583). Found in brr_dm
+  round 3 (both spots were style calls by the maintainer).
 - **Duplicate names across WADs resolve first-wins** in the `wads.cfg` order
   that `Compile-Map.psm1` writes (`coldice, datafloe, thetemple, glacialcore,
-  latenightxmas, storm, decals, halflife, icerink, liquids, spacepirate,
+  latenightxmas, storm, brr_dm, decals, halflife, icerink, liquids, spacepirate,
   spraypaint, xeno`). `cir_w4`, `cir_labw8` and `cir_w8ceil1` exist in both
   datafloe and glacialcore with different art. datafloe wins, so
   glacialcore's `cir_w4` (128x144) can never be used: you get datafloe's
@@ -388,6 +414,21 @@ The mined pairs confirm the twins are used as twins (`c1a0_labw*` →
   5. Compile-test with that list and `-nowadtextures`.
 
   Otherwise the reskin must resolve entirely from the base WADs.
+- **A core map's own WAD** (`wads/<m>.wad`, like `storm.wad` and
+  `brr_dm.wad`) is in *both* `Compile-Map.psm1` lists and in
+  `Retex.Wads.CompileOrder` (`RetextureLib.cs`), after `storm`. The core
+  build references it externally, so it ships in `redist/` (manifest line
+  `<m>.wad`, `.gitignore` `*/redist/<m>.wad` and `*/wads/<m>.wad`, a
+  `Compile-Wad` line in `Build-Wads.ps1`); the HLDM release (`maps.yml`,
+  `-NoWad`) embeds it. Because it loads before `halflife.wad` and
+  `xeno.wad`, a stock name in it would shadow the stock texture for
+  every map: unpack the original's loose WAD with `Expand-Wad.ps1
+  -UsedBy <orig>.map -SkipBase`, which keeps only textures no base WAD
+  has (and drops tool textures). HL25 maps often ship a loose WAD that
+  only repeats stock textures (xen_dm's 19 were all in `xeno.wad` /
+  `halflife.wad`, byte-identical), so the folder may end up holding only
+  the reskin's recolours. With no textures left at all, skip the WAD
+  (as defroster does).
 - Light textures emit what `maps/lights.rad`, `info_texlights` or a
   `light` + `_tex` entity (below) say, not what they look like.
   For example, `~LIGHT5F` (a yellow texture) is overridden to teal 90 190 140
@@ -504,6 +545,9 @@ yellow/orange, red, blue and white pixels).
     - `scale`: absolute scale (`2` or `0.5 0.5`), world anchor kept; wins
       over `fit`.
   - `-SkyName`, `-Wad`: worldspawn keys.
+  - Worldspawn always gets `"message" "<m>"` (the `-Out` file name, or
+    `-Message`) and `"MaxRange" "8192"` (`-MaxRange`): set when present,
+    inserted after `classname` when missing (house rule since brr_dm round 2).
   - `-AddonWad <m>`: also load `wads/<m>.wad` after the base WADs, for
     recolours an add-on ships in its own WAD (§5).
   - `-OutFraction f` (use 0.25): an upward face (floor or slope, normal
@@ -518,6 +562,10 @@ yellow/orange, red, blue and white pixels).
   - `-EntityEdits <csv>` (`classname,key,match,newkey,newvalue`; `match` may
     be `*`): change entity values or rename keys.
   - `-AddEntities <file>`: appends raw entity blocks (snow, music).
+  - `-WaterEntities`: moves every worldspawn brush whose faces are all
+    `!<liquid>` into `func_water` entities, one per surface height (keys
+    `skin -3`, `WaveHeight 0`, `rendermode 0`, `renderamt 255`; override with
+    `-WaterKeys "k=v,..."`). Use it whenever `-Check` reports `WORLD-WATER` (§5).
   - `info_texlights` keys and `light` `_tex` values (VHLT texture
     emitters, §5) of swapped textures are renamed automatically
     (`-NoTexlightsRename` to disable; explicit `-EntityEdits` win, e.g.
@@ -529,8 +577,13 @@ yellow/orange, red, blue and white pixels).
     reskins treated them), `INDOOR-SNOW` (after a swap: only snow the swap
     introduced; check-only mode is advisory because humans put snow under
     roofs on purpose), `LIGHT-TEXTURE` without emission data, stale
-    `TEXLIGHTS` keys, `WARM` light/sprite colours, non-Cold-Ice `SKY`,
-    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`. On frost_party v1 it found all three spots
+    `TEXLIGHTS` keys, `WARM` light/sprite/beam colours (`light*`,
+    `env_sprite`, `env_glow`, `env_beam`, `env_laser`), non-Cold-Ice `SKY`,
+    `NO-WEATHER`, `NO-MUSIC`, `NO-ICICLES`, `WORLD-WATER` (all-liquid brushes
+    left in worldspawn; `-WaterEntities` moves exactly these, same test),
+    `WORLD-WATER-MIXED` (brushes mixing liquid and solid faces: skipped by
+    `-WaterEntities` with a warning, fix with `-FaceOverrides`), `WORLDSPAWN` (no `message`, or `MaxRange` not 8192). On
+    frost_party v1 it found all three spots
     reported in review rounds 1-2, plus the third sphincter site.
 - **`New-Spawns.ps1 -In <orig> -Out <map>_spawns.ent [-Target 24 | -Add n] [-NearContent 256] [-AvoidMargin 32] [-MinFloorArea 9000] [-MinOpen 384]`**
   reviews the existing spawns and writes the new ones (§7.1); takes about 10 s.
@@ -548,6 +601,14 @@ yellow/orange, red, blue and white pixels).
   twin's colour. `-DecalColor 'r g b'` sets only a decal's tint (palette
   index 255; Cold Ice only, see §5: bake decals with `New-DecalOverlay.ps1`
   instead).
+- **`Expand-Wad.ps1 -Wad <wad> [-OutDir <dir>] [-UsedBy <map>] [-SkipBase] [-Name a,b] [-List]`**
+  unpacks a WAD3 into 8-bit palettised BMPs (mip 0 and its own palette,
+  so `{` masks keep index 255), the format `Compile-Wad` (makels +
+  qlumpy) packs back. `-UsedBy` keeps the textures a `.map` uses, plus
+  the `+N`/`+a`/`-N` frames of those families; `-SkipBase` drops tool
+  textures and names any compile-list WAD already has; `-List` prints
+  name, size and which base WAD also has it. Also handy for contact
+  sheets: unpack a base WAD to a temp folder and open the BMPs.
 - **`New-DecalOverlay.ps1 -In <orig> -Decal <name> -DecalBmp <bmp> -Texture '{cir_x' -TextureOut <bmp> -Out <m>_decals.ent [-Color 'r g b'] [-Threshold 96]`**
   bakes an `infodecal` into a masked texture plus `func_illusionary`
   plates on the faces it covers (§5). It prints the `!remove` row for
@@ -572,6 +633,11 @@ yellow/orange, red, blue and white pixels).
   palette. `ZOOM`/`ORIGIN` fit those floors to the image for `ROTATED 1`
   using `hud_spectator.cpp`'s projection (pixel → world: `x = ox +
   (px-512)·8/zoom`, `y = oy + (384-py)·8/zoom`); `HEIGHT` = lowest floor − 32.
+  The game manual shows the same `workspace/redist/overviews/<m>.bmp` (an
+  add-on's falls back to `add-ons/<m>/redist/overviews/<m>.bmp`, since the
+  redist copy is gitignored and absent in CI) on the map's page (`"overview": "<m>"` in `maps.json`; the build re-encodes it as
+  an indexed PNG with the green background transparent), so keep the format
+  (8-bit, uncompressed) and rebuild the manual after regenerating it.
 - **`New-Icicles.ps1 -In <orig> -Out <map>_icicles.ent [-Max 8] [-MinSpacing 512]
   [-MaxLength 320] [-MinDrop 160] [-MaxDrop 1024] [-Pick ids] [-Exclude ids]`**
   places icicle strips (§7.2) and writes `<map>_icicles.csv` with every
@@ -954,6 +1020,13 @@ lists (`maps\cryotamination.gbw`; recorded in game like frost_party's).
 
 Original: disposal, pinned as add-ons `dc20233`. Open: in-game review and
 the `maps\rimewaste.gbw` waypoints the manifest lists.
+
+### brr_dm (v1 done 2026-12-31, see §13)
+
+Original: HL25's xen_dm, a core map, pinned in hl-mods as
+`c1adc79c:workspace/maps/brr_dm/xen_dm.map`. Reviewed in game (rounds
+1-3); waypoints `maps/brr_dm/brr_dm.gbw` recorded by the maintainer and in
+the manifest.
 
 ## 11. cryotamination reskin (v1, 2026-12-04)
 
@@ -1469,3 +1542,127 @@ pwsh .\powershell\New-DecalOverlay.ps1 -In $env:TEMP\rw.map -Decal '{C2A5G' -Dec
   -Texture '{cir_procarea3' -TextureOut 'add-ons\rimewaste\wads\rimewaste\{cir_procarea3.bmp' -Color '235 240 245' `
   -Out .\ai\retexture\rimewaste_decals.ent
 ```
+
+## 13. brr_dm reskin (v1, 2026-12-31)
+
+Source: xen_dm, the Xen deathmatch map of HL25 (Half-Life 25th Anniversary),
+renamed to brr_dm. The first **core** map done with this procedure: it lives
+in `workspace/maps/brr_dm/` (committed in hl-mods, not the `add-ons`
+submodule), because the maintainer judged the very old, already released map
+not sensitive. Pinned unchanged as `c1adc79c:workspace/maps/brr_dm/xen_dm.map`;
+a rename-only commit moved it to `brr_dm.map` and the reskin commit rewrote
+it (`git log --follow` reaches the
+original). The loose `xen_dm.map` and `xen_dm.wad` stay in the folder
+untracked, for reference only.
+
+Rebuild (from `workspace/`):
+
+```powershell
+git show c1adc79c:workspace/maps/brr_dm/xen_dm.map > $env:TEMP\brr_dm_orig.map
+pwsh .\powershell\Retexture-Map.ps1 -In $env:TEMP\brr_dm_orig.map -Out maps\brr_dm\brr_dm.map `
+  -Swaps .\ai\retexture\brr_dm_swaps.csv -SkyName cirnightmont1 `
+  -Wad 'coldice.wad;spacepirate.wad;halflife.wad;xeno.wad;brr_dm.wad' -OutFraction 0.25 `
+  -FaceOverrides .\ai\retexture\brr_dm_faces.csv -EntityEdits .\ai\retexture\brr_dm_entities.csv `
+  -AddEntities .\ai\retexture\brr_dm_add.ent,.\ai\retexture\brr_dm_icicles.ent,.\ai\retexture\brr_dm_spawns.ent -WaterEntities -Check
+```
+
+- **Map WAD.** The map's `"wad"` key named `xen_dm_dc.wad`; the folder held
+  `xen_dm.wad` (19 textures). `Expand-Wad.ps1 -List` showed every one already
+  in `xeno.wad`/`halflife.wad` (pixels byte-identical) except tool textures,
+  so nothing was unpacked from it. `wads/brr_dm/` holds only the reskin's
+  four palette recolours, built into `brr_dm.wad` (`Build-Wads.ps1`) and
+  wired like `storm.wad` (§5):
+  `cir_tech_sup1` (orange-ringed strut → steel blue, hue 330..45 → 205,
+  sat ×0.6), `cir_tech_lite1` (yellow lamp, 69% hot → cool white, 15..75
+  → 200, sat ×0.25), `cir_water3` (green heal pool → icy cyan, 110..200 →
+  200, sat ×0.75), `{cir_xeno_6` (tan root mesh → rimed, vegetation rule
+  §1: 0..100 → 200, sat ×0.3, value ×1.35; mask kept).
+- **Look: bounce2** (maintainer's pick: outdoors, mountains). Xen root walls
+  `xeno_6b` → `cir_mount01` on every wall (scale 2; round 1) and
+  `cir_rock11` on ceilings/undersides (1.3); `xeno_6aw1` → `cir_mount01`;
+  flesh ground `xeno_6flr2`/`xeno_6flr` → `cir_snow02` open to the sky,
+  `cir_rocks12` under cover, `cir_mount01` on `xeno_6flr2` walls,
+  `cir_rock11` on its ceilings; sphincters
+  `c4a1a_sphinc1c` → `snowsphinc` (`fit=1`, 232 faces: pads, pod doors and
+  wall irises); the brown fluid sea `!fluid1a` → `!waterblue`, moved into a `func_water`
+  (`-WaterEntities`, round 1). Kept:
+  `-0xeno_4wa` (small dark-blue random tiles), `sky`. The originals were
+  mostly at scale 2; the targets use their `target_scales.csv` values.
+- **Entities:** sun `162 240 208 190` → `170 255 255 200`; the jump pods'
+  4 `env_sprite` flares (`255 248 108`) → `225 240 255` and 8 `env_beam`s
+  (`244 157 70` → `120 200 255`, `245 250 61` → `225 240 255`). The blue
+  heal-pool lights (`32 66 181`) stay. `tech_lite1`'s `info_texlights` key
+  is renamed by the script. Music `04-gifts` (only canyon used it).
+- **-Check gap fixed:** `WARM` did not look at `env_beam`/`env_laser`
+  `rendercolor`, so the orange pod beams were missed; it does now.
+- **Spawns:** 6 → 24 (`New-Spawns.ps1 -Target 24`, 18 added). The original
+  spawn at `176 -2624 -1124` floats 92 units above the floor (it sits over
+  the `info_player_start`); left as is.
+- **Icicles:** 7 strips under the cave-mouth roofs (`New-Icicles.ps1`
+  defaults).
+- **Compile:** hlcsg/hlbsp with both wad lists: no missing textures, no
+  leak, only the original's `Illegal Brush ... Entity 0, Brush 93`. Full
+  compile: 793 KB with external WADs, 1.2 MB with `-NoWad`.
+- **Detail:** `brr_dm_detail.txt` (16 entries): exact `cir_rock11`,
+  `cir_snow02`, `snowsphinc`, `SKY`; `!WATERBLUE` on both liquids;
+  `crystallized1` on the lamp; `rockout` on mountain rock, rock floor,
+  root mesh and the `-Nxeno_4wa` tiles; `dt_metal1` on the strut and
+  `{invisible`; `snow2` on `{icicle1`.
+- **Overview:** `New-Overview.ps1` → `redist/overviews/brr_dm.*` (core maps
+  keep overviews in `redist/`, tracked): ZOOM 1.5, ORIGIN -184 -960 -800,
+  HEIGHT -1824.
+
+### Open questions (v1)
+
+- In-game review of the whole look, especially `snowsphinc` on the wall
+  irises and pod doors, and `cir_rocks12` on covered floors.
+- The 10,000-damage `trigger_hurt` and the lake depth were not changed;
+  check that falling into the lake still plays as in xen_dm.
+- ~~`maps\brr_dm.gbw` (bot waypoints)~~ done: recorded in game by the
+  maintainer (158 waypoints), committed as `maps/brr_dm/brr_dm.gbw` and
+  listed in `workspace/manifest`.
+
+### Feedback log
+
+#### Round 1 (2026-12-31)
+
+1. **Console spam "Rain error: water is not func_water entity".** The lake
+   (`!fluid1a` → `!waterblue`) was 45 worldspawn brushes, top z -1792, so the
+   weather code found no water entity. `Retexture-Map.ps1` gained
+   `-WaterEntities` (moves them into one `func_water`, `skin -3`, opaque, no
+   waves) and the `-Check` finding `WORLD-WATER`; the heal pool already was a
+   `func_water`. Skill and §5 now require liquids as `func_water`.
+2. **Central shaft partly brown.** Its sides were `xeno_6b` walls under the
+   rock overhangs, so the vertical sky ray classed them `in` and they took
+   `cir_rock11`. The `xeno_6b` rule is now `wall` (any exposure) →
+   `cir_mount01`, plus a new `xeno_6flr2` `wall` row; `cir_rock11` stays on
+   ceilings/undersides only (`xeno_6b` 355 mount / 48 rock, `xeno_6flr2` 29
+   mount / 106 rock). `-Check` clean; both compiles clean (793 KB / 1.2 MB).
+
+#### Round 2 (2026-12-31)
+
+1. **Worldspawn header.** House rule: every reskin's worldspawn carries
+   `"message" "<m>"` and `"MaxRange" "8192"`. `Retexture-Map.ps1` now writes
+   both on every `-Out` (`-Message`/`-MaxRange` override) and `-Check`
+   reports `WORLDSPAWN`; brr_dm gained `"message" "brr_dm"` and `"MaxRange" "8192"`.
+
+#### Round 3 (2026-12-31)
+
+Two style calls from screenshots (taken in noclip, issue under the
+crosshair), both snow/rock seams on one platform (§5 "A platform reads as
+one surface"). `ai/retexture/brr_dm_faces.csv` (new) turns these
+`cir_rocks12` floors into `cir_snow02`:
+
+1. **-1504 ledge round the shaft's foot:** grey from the seam with the south
+   snow to the ledge's end at the level border: faces at map lines 976, 590,
+   823, 816, 1674, 1916, 1866, 805 and the floor under the -832 platform
+   (215).
+2. **-832 platform:** the grey wedge between the snow ring pieces is the
+   visible tip of one face (583) that also floors the small room around
+   the central pod; the whole face is snow now. `-Check` reports it as
+   `INDOOR-SNOW` (kept on purpose).
+
+Locating the faces: the HUD compass and the "Found:" entity line did not
+match the view; a z-buffered render of the map from candidate cameras
+(texture classes as flat colours), scored against the screenshot's snow,
+water and pod pixels, found both cameras.

@@ -1,0 +1,5 @@
+classname,key,match,newkey,newvalue,note
+light_environment,_light,162 240 208 190,,170 255 255 200,xen teal-green sun -> Cold Ice cyan-white
+env_sprite,rendercolor,255 248 108,,225 240 255,yellow jump-pad flares -> cool white
+env_beam,rendercolor,244 157 70,,120 200 255,orange jump-pad beams -> icy blue
+env_beam,rendercolor,245 250 61,,225 240 255,yellow jump-pad beams -> cool white
