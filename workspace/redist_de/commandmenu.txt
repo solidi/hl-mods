@@ -325,8 +325,9 @@
 {
     "0" "HUD biegen"
     {
-        "0" "An" "cl_hudbend 0.05"
-        "1" "Aus" "cl_hudbend 0"
+        "0" "An" "cl_hudbend 1"
+        "1" "Umgekehrt" "cl_hudbend -1"
+        "2" "Aus" "cl_hudbend 0"
     }
     "1" "HUD-Größe"
     {

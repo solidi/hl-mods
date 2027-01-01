@@ -325,8 +325,9 @@
 {
     "0" "Curvar HUD"
     {
-        "0" "Sí" "cl_hudbend 0.05"
-        "1" "No" "cl_hudbend 0"
+        "0" "Sí" "cl_hudbend 1"
+        "1" "Invertido" "cl_hudbend -1"
+        "2" "No" "cl_hudbend 0"
     }
     "1" "Escala HUD"
     {
