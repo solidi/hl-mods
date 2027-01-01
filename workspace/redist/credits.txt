@@ -139,3 +139,5 @@ Thanks To:
 - Venko for the ice_bro player model
 - Modern Cold Ice Remastered intro video developed by Napoleon
 - Thrashstalker for the railgun sound effect https://gamebanana.com/sounds/18663
+- The original OST of Cold Ice Remastered by Napoleon
+- Napoleon for the Cold Ice Remastered game manual
