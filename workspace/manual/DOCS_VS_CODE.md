@@ -462,7 +462,7 @@ notice it.
 
   Eight weapons have no list of their own and use Half-Life's.
 - **Missing icons:**
-  - `hud.txt` has no icons for the `three` and `topsyturvy` mutators (`status_icons.cpp:385,397`).
+  - `hud.txt` has no icon for the `three` mutator (`status_icons.cpp`); `topsyturvy` reuses the `upsidedown` rect.
   - There is no `d_fingergun`, `d_` portal or dual-hivehand kill icon.
   - `weapon_fists.txt` has no crosshair.
   - The fingergun has no world-model body, so a dropped fingergun shows as a crowbar.
