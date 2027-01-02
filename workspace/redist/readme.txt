@@ -25,15 +25,30 @@ v1.3 Features:
         - The map vote no longer labels every map "(medium)" when the server's mapcycle.txt has no size tags: a map without a valid \size\ tag shows its name alone, and the server console warns about it
     - Respawn
         - A player fragged at high speed (explosive push, thrown body) no longer keeps part of that momentum after respawning: no landing slam or view kick at the spawn point
+    - Horde
+        - Spectators now see the survivors-remaining count
+    - Prop Hunt
+        - Removed lifebars from props
+    - Shidden
+        - Respect godmode when dealing farts
 - New Maps
     - "brr_dm" - a cool reskin of HL25's xen_dm by Surreal
 - Map Improvements
     - Optimized numerous angles and height spawn spots
+- Weapon Improvements
+    - Chaingun clip reload fixed
+- Bot Improvements
+    - Fixed bot skin randomization
+    - Improved waypoint file handling
+- Rune Improvements
+    - Keep gravity from gravity rune after using hook
 - HUD Improvements
     - "cl_hudbend" (experimental) reworked: the corner HUD elements now curve smoothly toward the screen centre as if seen through a glass bubble, with or without "cl_hudscale"; the crosshair stays put and wide sprites bend instead of shearing
     - "cl_hudbend 1" is now the intended bend (higher values bend more) and "cl_hudbend -1" bends the mirror way; the objective lines at the top left and the pickup history stay flat with their text
+    - The topsyturvy mutator now shows its status icon
 - Game Manual
     - The complete offline game manual now ships with the mod: open manual/cir_manual.html in any browser (see "Manual" below)
+- General patches and stability fixes
 
 - See more on our living roadmap: https://github.com/solidi/hl-mods/blob/master/workspace/plan/roadmap.md
 
