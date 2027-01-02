@@ -90,12 +90,34 @@ For each area result, in severity order:
    the fix is minimal and correct.
 2. Apply the edits (use `corrected_edits` when given), check the lockstep
    rules from `.github/copilot-instructions.md` (overlay twins, manual part,
-   readme, context doc, manifest), and commit in the owning repo:
+   context doc, manifest; not the readme, see step 5), and commit in the
+   owning repo:
    `git -C <repo> commit -m "<subject>" -m "Bug bash <date>: <area>. <one-line why>"`
    with the session's attribution trailer.
 3. `doubtful` items, and confirmed items you could not satisfy yourself on,
    go to the doubtful pool.
 4. Stop at the cap.
+5. After the last fix, one parent commit adds readme notes for the fixes a
+   player, host or bot user would notice (`workspace/redist/readme.txt`, the
+   current release's Features list). Technical fixes (buffer bounds, guards,
+   crashes nobody hit, docs) stay out: the list already ends with
+   "- General patches and stability fixes", which covers them (add that line
+   if missing). Keep it short and human readable, one line per fix, under the
+   existing category headers (`- Gameplay Improvements` with the mode as a
+   sub-bullet, `- Weapon Improvements`, `- Bot Improvements`,
+   `- Rune Improvements`, `- HUD Improvements`, ...); add a header only when
+   none fits. Example from 2027-01-02:
+   ```
+   - Gameplay Improvements
+       - Prop Hunt
+           - Removed lifebars from props
+   - Weapon Improvements
+       - Chaingun clip reload fixed
+   - Bot Improvements
+       - Fixed bot skin randomization
+       - Improved waypoint file handling
+   ```
+   This commit does not count toward the cap.
 
 ## Validate (once, at the end)
 
@@ -130,6 +152,8 @@ For each area result, in severity order:
 
 - Every patching repo has a pushed `bug-bash-<date>` branch and an open PR.
 - Commits ≤ cap, each atomic, each a defect fix.
+- The readme lists the user-facing fixes (step 5), above "General patches
+  and stability fixes".
 - The final state builds (and the manual/localization/manifest checks pass
   when touched).
 - The user has the PR links and the prioritized top-10 doubtful list (each
