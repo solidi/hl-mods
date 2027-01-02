@@ -156,7 +156,7 @@ BYTE  isLast         // 1 on the final chunk
 BYTE  total          // total map count (only meaningful when seq == 0)
 BYTE  numInChunk     // 1..MAP_LIST_MAPS_PER_CHUNK
 repeat numInChunk times:
-  BYTE   size        // MAP_SIZE_SMALL/MEDIUM/LARGE/MEGA (0..3)
+  BYTE   size        // MAP_SIZE_SMALL/MEDIUM/LARGE/MEGA (0..3), or MAP_SIZE_NONE (255) = no label
   STRING name        // null-terminated map name (≤31 chars + null)
 ```
 
@@ -171,7 +171,8 @@ char g_szClientMaps[MAX_CLIENT_MAPS][32];   // MAX_CLIENT_MAPS = 129 (= 128 serv
 int  g_iClientMapSizes[MAX_CLIENT_MAPS];
 int  g_iClientMapCount;                     // real maps only; RANDOM is implicit at index count
 bool g_bMapListReceived;
-const char *MapSizeLabel(int size);         // "small" / "medium" / "large" / "mega"
+const char *MapSizeLabel(int size);         // "small" / "medium" / "large" / "mega", NULL for any other value
+void FormatMapVoteLabel(char *dst, int dstSize, int mapIndex); // " <map> (<size>)", or " <map>" when unsized
 ```
 
 `MsgFunc_MapList` resets the list on `seq == 0` and sets `g_bMapListReceived = true` on `isLast`. If the list never arrives (private server, modded build, etc.), `CVoteMapPanel::BuildButtons()` falls back to a RANDOM-only menu.
@@ -196,7 +197,7 @@ canyon  \size\mega
 coldice \size\medium
 ```
 
-Unknown / missing values silently default to `medium`.
+A missing or unknown `\size\` value becomes `MAP_SIZE_NONE`: `ParseMapSize` prints a console warning naming the map (once per list build, since it runs after the de-dupe), and the vote button shows the map name with no size suffix (`FormatMapVoteLabel`, used by both `CVoteMapPanel::BuildButtons()` and `Update()`). It used to fall back to `medium` silently, which labelled every map "(medium)" on servers whose `mapcycle.txt` had no size keys.
 
 ### Vote Tally Contract
 
