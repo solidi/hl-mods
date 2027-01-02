@@ -122,6 +122,8 @@ For each area result, in severity order:
 - `workspace/redist/sprites/` and `workspace/redist/manual/` are gitignored build outputs: commit the source (`workspace/sprites/hud.txt`, manual parts), not the redist copy.
 - Built models are not committed, so a `.qc` texturegroup fix only takes effect after a model rebuild. Treat it as lower value within the cap.
 - If `gh` is missing, open the PRs through the GitHub REST API (`POST /repos/<owner>/<repo>/pulls`), using the token from `git credential fill` for github.com. Never print the token.
+- Finder patches often skip the manual lockstep. Before committing any visible change (an asset alias, count, cvar, message or mode rule), grep `workspace/manual/source/parts/` and `workspace/manual/DOCS_VS_CODE.md` for the old fact. In 2027-01-02 a `hud.txt` alias left six manual lines stale.
+- File-parsing fixes must check every `fread` result, not just bound the values that were read.
 - A finding whose edits span repos (code plus a parent doc) becomes one commit per repo with the same subject.
 
 ## Done when
