@@ -73,7 +73,7 @@ The client resets its accumulator on `seq == 0` and commits on `isLast`.
 The mod parses `mapcyclefile` (cvar; defaults to `mapcycle.txt`) twice for two different purposes:
 
 1. **`ReloadMapCycleFile()`** (`multiplay_gamerules.cpp` ~line 3200) — builds the linked-list `mapcycle_t` used by the engine's normal "next map" rotation. Reads `\minplayers\` / `\maxplayers\` info-string keys per entry.
-2. **`BuildServerMapList()`** (just before `ChangeLevel`) — builds the flat `g_szServerMaps[MAX_SERVER_MAPS][32]` / `g_iServerMapSizes[]` arrays that drive the dynamic vote menu. Reads the `\size\` info-string key (`small`/`medium`/`large`/`mega`, default `medium`). Sorts case-insensitive, de-duplicates, caps at 128. Cached; re-parses only when the cvar changes.
+2. **`BuildServerMapList()`** (just before `ChangeLevel`) — builds the flat `g_szServerMaps[MAX_SERVER_MAPS][32]` / `g_iServerMapSizes[]` arrays that drive the dynamic vote menu. Reads the `\size\` info-string key (`small`/`medium`/`large`/`mega`; missing or unknown = `MAP_SIZE_NONE` plus a console warning, and the vote button shows no size). Sorts case-insensitive, de-duplicates, caps at 128. Cached; re-parses only when the cvar changes.
 
 `mapcycle.txt` line format:
 
