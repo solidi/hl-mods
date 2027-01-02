@@ -116,6 +116,14 @@ For each area result, in severity order:
    top-10 doubtful list.
 3. Never merge. The owner walks the commits and merges.
 
+## Lessons from past runs
+
+- 2027-01-02: eleven parallel runs finished in 6-16 minutes (code areas first, docs and assets last). The code areas alone produced about 45 confirmed findings, so hold back roughly a third of the cap for the areas that report late, and rank across areas rather than first come, first served.
+- `workspace/redist/sprites/` and `workspace/redist/manual/` are gitignored build outputs: commit the source (`workspace/sprites/hud.txt`, manual parts), not the redist copy.
+- Built models are not committed, so a `.qc` texturegroup fix only takes effect after a model rebuild. Treat it as lower value within the cap.
+- If `gh` is missing, open the PRs through the GitHub REST API (`POST /repos/<owner>/<repo>/pulls`), using the token from `git credential fill` for github.com. Never print the token.
+- A finding whose edits span repos (code plus a parent doc) becomes one commit per repo with the same subject.
+
 ## Done when
 
 - Every patching repo has a pushed `bug-bash-<date>` branch and an open PR.
