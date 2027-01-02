@@ -198,9 +198,9 @@ function Package-Map {
     }
     Import-Module 7Zip4PowerShell -Force -ErrorAction Stop
 
-    # Stage in a private folder under TEMP and clean only that, never the whole TEMP folder
-    $workRoot = Join-Path $env:TEMP 'cir-package-map'
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $workRoot
+    # Stage in a per-run folder under TEMP (never the whole TEMP folder), so
+    # concurrent runs cannot delete or mix each other's files
+    $workRoot = Join-Path $env:TEMP "cir-package-map-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Force -Path $workRoot | Out-Null
 
     # Create temporary directories
