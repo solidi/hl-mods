@@ -180,6 +180,7 @@ Weapons lying in the world glow so they are easier to spot in a fight (after the
 | Blue screen of death (`bsod` instant mutator) | `vgui_BSODWindow.cpp`, [vgui_system.md](vgui_system.md), [mutator_system.md §3.3.2](mutator_system.md) |
 | Vote panels (gameplay/mutator/map sequence) | [voting_system.md](voting_system.md) |
 | Bot-options RTV panel | `vgui_VoteBotOptionsWindow.cpp`, [bot_options_system.md](bot_options_system.md) |
+| HUD draw layer + whole-HUD effects (`cl_hudscale` anchors, `cl_hudbend` curved visor, `cl_glasshud` sway) | `triapihud.cpp`, `cl_util.h`, `view.cpp`, [hud_effects.md](hud_effects.md) |
 | Radar overlay | [radar_system.md](radar_system.md) |
 | Banner / pickup overlays | [banner_system.md](banner_system.md) |
 | Life bars + floating damage numbers | [lifebar.md](lifebar.md) |

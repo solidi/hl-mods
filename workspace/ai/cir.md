@@ -5,7 +5,7 @@ This is the top-level entry point for any work in this repository. Every other c
 ## Repo at a Glance
 
 - **Engine**: GoldSrc (Half-Life 1 SDK), MSVC 2019 on Windows, gcc on Linux.
-- **Build**: `workspace/Build-Windows.ps1 -ConfigFile steam` (also `-ConfigFile <other>`). Linux via `workspace/build-linux.sh` and the `workspace/docker/` images. Output DLLs land under `redist/dlls/` and `redist/cl_dlls/`.
+- **Build**: `workspace/Build-Windows.ps1 -ConfigFile steam` (also `-ConfigFile <other>`). Linux via `workspace/build-linux.sh` and the `workspace/docker/` images. Output DLLs land under `libs/dlls/` and `libs/cl_dlls/`; `Start-Windows.ps1` copies them into `redist/` and the game folder.
 - **Run**: `workspace/Start-Windows.ps1 -ConfigFile steam -map <name>`.
 - **Manual**: `workspace/redist/manual/cir_manual.html`, generated and gitignored, built from `workspace/manual/` by every package build (see [manual.md](manual.md)); check locally with `Build-Manual` from `workspace/powershell/Test-Manual.psm1` (PowerShell 7, no Python).
 - **Source layout**:
@@ -26,7 +26,7 @@ Use this section as the source of truth for builds. Do not guess paths or invent
 pwsh -File .\Build-Windows.ps1 -ConfigFile steam
 ```
 
-That's it. This builds all three DLLs (bot + server + client) and copies them into `redist/`, `redist_hd/`, `redist_sp/` for `Start-Windows.ps1`. **Always pass `-ConfigFile steam`** — without it, the script defaults `$Config['msBuild']` to the literal string `"msbuild"`, fails immediately because MSBuild is not on PATH, and you waste a turn debugging it.
+That's it. This builds all three DLLs (bot + server + client) into `workspace/libs/` (`libs/dlls/ice.dll`, `libs/dlls/grave_bot.dll`, `libs/cl_dlls/client.dll`, put there by the `<Copy>` tasks in the projects). It does **not** touch `redist/`: `Start-Windows.ps1` (and `Copy-Distribution.ps1`) run `copyDistributionFiles` (`powershell/Launch-HL.psm1`), which copies `libs/` into `redist/dlls`, `redist/cl_dlls` and `redist_sp/dlls`, then copies `redist/`, `redist_hd/`, `redist_sp/` and the language overlays into the Half-Life install. So a `redist/cl_dlls/client.dll` with an old timestamp right after a build is expected; `Start-Windows.ps1 -SkipDistro` skips the copy and launches whatever is already installed. **Always pass `-ConfigFile steam`** — without it, the script defaults `$Config['msBuild']` to the literal string `"msbuild"`, fails immediately because MSBuild is not on PATH, and you waste a turn debugging it.
 
 `steam.ps1` is what supplies the verified MSBuild path (`C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild`) plus the full `$Config['defintions']` preprocessor set (`VEST;SILENCER;…;NUKE`) that the project must compile with. Do not invent your own config; edit `steam.ps1` if a definition really must change.
 
@@ -40,7 +40,7 @@ MSVC project files live under `workspace/src/projects/vs2019/` — **not** under
 | Client DLL  | `hl_cdll.sln` | `hl_cdll.vcxproj` | `hl_cdll/client.dll`                     |
 | Grave bot   | `workspace/grave-bot-src/dlls/grave_bot.sln` | (in that sln) | `workspace/grave-bot-src/dlls/.../grave_bot.dll` |
 
-There is **no** `hl.vcxproj` and **no** `hl.dll` in this repo. The server library is named `ice.dll` (per `<TargetName>ice</TargetName>` in `hldll.vcxproj`). The first place the wrapper drops it is `workspace/libs/dlls/ice.dll` (see the `<Copy>` task at the bottom of `hldll.vcxproj`), then `Build-Windows.ps1` redistributes it.
+There is **no** `hl.vcxproj` and **no** `hl.dll` in this repo. The server library is named `ice.dll` (per `<TargetName>ice</TargetName>` in `hldll.vcxproj`). The build drops it in `workspace/libs/dlls/ice.dll` (see the `<Copy>` task at the bottom of `hldll.vcxproj`); `Start-Windows.ps1` / `Copy-Distribution.ps1` copy it on into `redist/` and the game folder.
 
 Engine is 32-bit. **Do not try `x64`.**
 
@@ -126,7 +126,7 @@ Test-Path 'C:\hl-mods\workspace\src\projects\vs2019\Release\hl_cdll\client.dll'
 - **Don't pass `workspace/src/cl_dll/hl_cdll.vcxproj`** — that path doesn't exist. The vcxprojs live under `src/projects/vs2019/`.
 - **Don't use `cl.exe` directly** or hand-rolled compile commands. The vcxproj carries the include paths, the steam.ps1 `defintions` list (`CLIENT_DLL`, `CLIENT_WEAPONS`, all weapon defs), and the correct link order. You will not reproduce them by hand.
 - **Rebuild both DLLs when changing shared headers** (`src/common/`, `src/pm_shared/`, anything gated on `CLIENT_WEAPONS`). Mismatched builds fail silently — see Cross-cutting Lessons.
-- **Don't bypass `Build-Windows.ps1` for a *release*.** Direct MSBuild leaves the DLL in `Release/`; only the wrapper copies into `redist/`, `redist_hd/`, `redist_sp/` where `Start-Windows.ps1` actually reads from.
+- **Don't bypass `Build-Windows.ps1` for a *release*.** It passes the weapon defines that a bare `hldll` build drops. Direct MSBuild of a `.sln` still lands the DLL in `libs/` (the projects' `<Copy>` task), which is what `Start-Windows.ps1` copies into `redist/` and the game folder at launch; no build script writes `redist/` itself.
 - **Linux builds** go through `workspace/build-linux.sh` and the images in `workspace/docker/`. Don't run `make` directly from `src/`.
 - **`Start-Sleep` / polling is forbidden in agent loops** — MSBuild here generally finishes in under a minute even cold; use a single sync run with `timeout` ~600000 ms.
 
@@ -174,6 +174,7 @@ Most features cut across both halves via a registered user-message; if you are t
 - [weapons.md](weapons.md) — `weapon_*` entity inventory, `CBasePlayerWeapon` mechanics, proximity-mine deploy on satchel & tripmine, and explosion-seeded `napalm_pool` residue behavior. (Also linked from [client.md](client.md).)
 
 ### Client-side (loaded from [client.md](client.md))
+- [hud_effects.md](hud_effects.md) — HUD draw layer (`cl_util.h` macros -> `triapihud.cpp`) and whole-HUD effects: `cl_hudscale` anchors, `cl_hudbend` curved-visor field, `cl_glasshud` sway; inventory of other HUD effects still to document.
 - [vgui_system.md](vgui_system.md) — VGUI viewport, menu panels, vote menus, and the dynamic map list.
 - [radar_system.md](radar_system.md) — radar HUD overlay.
 - [banner_system.md](banner_system.md) — banner HUD overlay.

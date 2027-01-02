@@ -325,8 +325,9 @@
 {
     "0" "HUD Bend"
     {
-        "0" "On" "cl_hudbend 0.05"
-        "1" "Off" "cl_hudbend 0"
+        "0" "On" "cl_hudbend 1"
+        "1" "Reverse" "cl_hudbend -1"
+        "2" "Off" "cl_hudbend 0"
     }
     "1" "HUD Scale"
     {

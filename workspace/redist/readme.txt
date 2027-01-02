@@ -26,6 +26,9 @@ v1.3 Features:
     - "brr_dm" - a cool reskin of HL25's xen_dm by Surreal
 - Map Improvements
     - Optimized numerous angles and height spawn spots
+- HUD Improvements
+    - "cl_hudbend" (experimental) reworked: the corner HUD elements now curve smoothly toward the screen centre as if seen through a glass bubble, with or without "cl_hudscale"; the crosshair stays put and wide sprites bend instead of shearing
+    - "cl_hudbend 1" is now the intended bend (higher values bend more) and "cl_hudbend -1" bends the mirror way; the objective lines at the top left and the pickup history stay flat with their text
 - Game Manual
     - The complete offline game manual now ships with the mod: open manual/cir_manual.html in any browser (see "Manual" below)
 

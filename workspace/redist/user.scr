@@ -300,9 +300,10 @@ DESCRIPTION INFO_OPTIONS
 		{
 			LIST
 			"Off" "0"
-			"Some" "0.025"
-			"More" "0.05"
-			"Too much" "0.1"
+			"Reversed" "-1"
+			"On" "1"
+			"More" "2"
+			"Too much" "4"
 		}
 		{ "0" }
 	}

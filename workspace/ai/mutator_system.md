@@ -3109,8 +3109,9 @@ timers.
   FIFO queue (`MAX_CENTERICONS` 12; `DisableIcon` closes gaps).
   `DrawCenterIcons` shows the first `MAX_CENTERICONS_VISIBLE` (3) as one row
   centered on `ScreenWidth / 2`. Its bottom (icon, timer bar, label) sits on
-  the health / HEV / ammo baseline, lifted by the battery's `cl_hudbend`
-  offset. Queued icons beyond three appear as earlier ones are removed. Add
+  the health / HEV / ammo baseline; under `cl_hudbend` the centre-anchored
+  row is lifted as one piece by the bend field (see
+  [hud_effects.md](hud_effects.md)). Queued icons beyond three appear as earlier ones are removed. Add
   new special icons to `s_szCenterIcons[]` in `status_icons.cpp`.
 - Icon tint in the center stack comes from `StatusIconColor(name)`
   (`cl_dll/util.cpp`), which returns `HudColor()` except for `cam_` and

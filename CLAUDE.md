@@ -19,7 +19,7 @@ GoldSrc (Half-Life 1) mod. This repo holds assets, packaging and build scripts; 
 - Several docs are very large (`mutator_system.md` ~280 KB, `weapons.md`, `map_retexture.md`, `learnings.md` ~90 KB): grep for the `## ` headings and read only the sections the task needs, never a whole file.
 
 ## Build
-From `C:\hl-mods\workspace`: `pwsh -File .\Build-Windows.ps1 -ConfigFile steam` (always pass `-ConfigFile steam`). Builds bot + server (`ice.dll`) + client and copies them into `redist*/`. 32-bit only. Details: `workspace/ai/cir.md` "Building". Caveat: its bare-MSBuild recipe for `hldll` is incomplete; `hldll.vcxproj` takes `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties that only `powershell/Compile-DLL.psm1` passes, so a bare build drops the weapon defines. Prefer the wrapper.
+From `C:\hl-mods\workspace`: `pwsh -File .\Build-Windows.ps1 -ConfigFile steam` (always pass `-ConfigFile steam`). Builds bot + server (`ice.dll`) + client into `workspace/libs/`; it does not write `redist*/`. `Start-Windows.ps1` copies `libs/` into `redist/` and the Half-Life game folder at launch (`-SkipDistro` skips that). 32-bit only. Details: `workspace/ai/cir.md` "Building". Caveat: its bare-MSBuild recipe for `hldll` is incomplete; `hldll.vcxproj` takes `$(GrapplingHook);$(Weapons);$(BuildValues)` from `/p:` properties that only `powershell/Compile-DLL.psm1` passes, so a bare build drops the weapon defines. Prefer the wrapper.
 
 ## Shared rules with GitHub Copilot
 These files are the source of truth and are also read by Copilot PR review. Edit them there, not here. Each repo has its own file. The submodules' `CLAUDE.md` files import theirs, so those rules load only when working in that submodule:
