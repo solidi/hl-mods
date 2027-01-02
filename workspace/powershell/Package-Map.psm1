@@ -198,17 +198,16 @@ function Package-Map {
     }
     Import-Module 7Zip4PowerShell -Force -ErrorAction Stop
 
-    # Clean temp root directory before copying
-    if (Test-Path $env:TEMP) {
-        Get-ChildItem -Path $env:TEMP -ErrorAction SilentlyContinue | 
-            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-    }
+    # Stage in a per-run folder under TEMP (never the whole TEMP folder), so
+    # concurrent runs cannot delete or mix each other's files
+    $workRoot = Join-Path $env:TEMP "cir-package-map-$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Force -Path $workRoot | Out-Null
 
     # Create temporary directories
-    $tempMaps = Join-Path $env:TEMP 'maps'
-    $tempOverviews = Join-Path $env:TEMP 'overviews'
-    $tempGfxEnv = Join-Path $env:TEMP 'gfx\env'
-    $tempGfxDetail = Join-Path $env:TEMP 'gfx\detail'
+    $tempMaps = Join-Path $workRoot 'maps'
+    $tempOverviews = Join-Path $workRoot 'overviews'
+    $tempGfxEnv = Join-Path $workRoot 'gfx\env'
+    $tempGfxDetail = Join-Path $workRoot 'gfx\detail'
     New-Item -ItemType Directory -Force -Path $tempMaps, $tempOverviews, $tempGfxEnv, $tempGfxDetail | Out-Null
 
     Write-Host "`nPackaging map: $mapName"
@@ -229,7 +228,7 @@ function Package-Map {
 
     # Copy assets from .res file
     Write-Host "`nProcessing .res assets..."
-    Copy-ResAssets -mapBspPath $mapBspPath -redistDir $redistDir -tempRoot $env:TEMP
+    Copy-ResAssets -mapBspPath $mapBspPath -redistDir $redistDir -tempRoot $workRoot
 
     # Process detail textures
     Write-Host "`nProcessing detail textures..."
@@ -237,24 +236,24 @@ function Package-Map {
 
     # Create readme
     Write-Host "`nCreating readme..."
-    $readmePath = Join-Path $env:TEMP "${mapName}_readme.txt"
+    $readmePath = Join-Path $workRoot "${mapName}_readme.txt"
     New-MapReadme -mapName $mapName -destPath $readmePath
 
     # Build package root
     Write-Host "`nBuilding package structure..."
-    $packageRoot = Join-Path $env:TEMP $mapName
+    $packageRoot = Join-Path $workRoot $mapName
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $packageRoot
     New-Item -ItemType Directory -Force -Path $packageRoot | Out-Null
 
     # Copy prepared folders to package root
     Copy-Item -Recurse -Force -ErrorAction SilentlyContinue $tempMaps (Join-Path $packageRoot 'maps')
-    Copy-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'gfx') (Join-Path $packageRoot 'gfx')
+    Copy-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $workRoot 'gfx') (Join-Path $packageRoot 'gfx')
     Copy-Item -Recurse -Force -ErrorAction SilentlyContinue $tempOverviews (Join-Path $packageRoot 'overviews')
 
     # Copy additional asset folders from .res processing (sound, sprites, models, etc.)
     $additionalFolders = @('sound', 'sprites', 'models')
     foreach ($folder in $additionalFolders) {
-        $sourceFolder = Join-Path $env:TEMP $folder
+        $sourceFolder = Join-Path $workRoot $folder
         if (Test-Path $sourceFolder) {
             Copy-Item -Recurse -Force -ErrorAction SilentlyContinue $sourceFolder (Join-Path $packageRoot $folder)
             Write-Host "  Copied $folder folder to package"
@@ -299,5 +298,5 @@ function Package-Map {
     }
 
     # Clean up temp files
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $packageRoot
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $workRoot
 }

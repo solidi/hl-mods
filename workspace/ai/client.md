@@ -120,7 +120,7 @@ Don't try to put a button in a HUD component, and don't draw the radar with VGUI
 
 ## Localized Strings
 
-Strings starting with `#` (e.g. `#Title_VoteMap`) are looked up in `resource/valve_english.txt` (and per-language siblings). At runtime use `gHUD.m_TextMessage.BufferedLocaliseTextString("#Foo")` to get the resolved text. If you ship a new `#`-prefixed key, update the `.txt` files.
+Strings starting with `#` (e.g. `#Title_VoteMap`) are looked up in `titles.txt` (and its `redist_ru`/`redist_de`/`redist_es` twins). At runtime use `CHudTextMessage::BufferedLocaliseVgui("#Foo")` in VGUI1 code (it runs `Utf8ToVgui` on `BufferedLocaliseTextString`), and `BufferedLocaliseTextString` for HUD text. If you ship a new `#`-prefixed key, add it to every `titles.txt` (see [localization.md](localization.md)).
 
 ## Third Person Body Fade
 

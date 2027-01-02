@@ -3168,7 +3168,7 @@ Use RELOAD button to detonate your thrown chumtoads
 
 CI_Tip_DROP_TIP
 {
-Drop a explosive weapon, press O or bind "impulse 216"
+Drop an explosive weapon, press O or bind "impulse 216"
 }
 
 CI_Tip_DUAL_FLAMETHROWER_TIP

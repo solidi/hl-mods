@@ -188,9 +188,13 @@ adding new movement-tweaking code):
 - Bot walks horizontally into the ladder brush → engine flips
   `movetype` to `MOVETYPE_FLY`.
 - `BotOnLadder` ([bot_navigate.cpp ~L2793](../grave-bot-src/dlls/bot_navigate.cpp#L2793))
-  takes over: sets `v_angle.x = -60` for `LADDER_UP` (or `+60` for
-  `LADDER_DOWN`), holds `IN_FORWARD`, and watches `moved_distance` to
-  flip direction if stuck against another player on the ladder.
+  takes over (`BotThink` calls it ahead of the game-mode Think chain
+  whenever `movetype == MOVETYPE_FLY`). With a current waypoint it
+  turns pitch and yaw toward that waypoint, holds `IN_FORWARD`, and
+  presses `IN_JUMP` if `moved_distance` shows it is stuck. Without a
+  waypoint it squares up to the wall, sets `v_angle.x = -60` for
+  `LADDER_UP` (or `+60` for `LADDER_DOWN`), and flips direction when
+  stuck against another player on the ladder.
 - `ladder_dir` was pre-set in [bot.cpp ~L3029–L3045](../grave-bot-src/dlls/bot.cpp#L3029-L3045)
   by comparing the upper waypoint's z to the bot's z when the W_FL_LADDER
   flag was first noticed.

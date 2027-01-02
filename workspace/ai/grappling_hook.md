@@ -177,7 +177,8 @@ in-place; record them here so future regressions are obvious.
    Subsequent `KillHook` (e.g. from `CBasePlayer::Spawn`'s respawn cleanup or
    a `-hook` press) would dereference freed memory. Fixed by overriding
    `CHook::UpdateOnRemove()`, which clears `pPlayer->pGrapplingHook` and
-   restores `MOVETYPE_WALK` / `gravity = 1` if the hook was still actively
+   restores `MOVETYPE_WALK` and the resting gravity (`1`, or `0.6` while the
+   owner holds the gravity rune) if the hook was still actively
    controlling the player. Because `UpdateOnRemove` is called on every removal
    path (including engine-side cleanup at level transition or `FCAP_PORTAL`
    churn), this also covers cases that don't go through `KillHook`.

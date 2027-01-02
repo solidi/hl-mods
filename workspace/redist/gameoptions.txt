@@ -232,9 +232,9 @@
 	"cvar"     "mp_ggstartlevel"
 	"restart"  "0"
 	"Level One"   "0"
-	"Level Ten"  "9"
-	"Level Thirty"  "29"
-	"Level Forty"  "39"
+	"Level Ten"  "10"
+	"Level Thirty"  "30"
+	"Level Forty"  "40"
 }
 
 "Steal level"
