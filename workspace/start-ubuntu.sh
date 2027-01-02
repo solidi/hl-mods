@@ -71,7 +71,7 @@ function doCopy() {
     if [[ $detailTextures -eq 1 ]]; then
         echo 'Including detailed textures...'
         cp -a detailed-textures/maps/. ${installFolder}/${icefolder}/maps/
-        mkdir ${installFolder}/${icefolder}/gfx/detail
+        mkdir -p ${installFolder}/${icefolder}/gfx/detail
         cp -a detailed-textures/gfx/detail/. ${installFolder}/${icefolder}/gfx/detail/
         cp -a detailed-textures/detailed_textures_readme.txt ${installFolder}/${icefolder}
         echo 'Done including detailed textures.'
