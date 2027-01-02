@@ -21,7 +21,7 @@ Every HUD element draws through four macros in `cl_dll/cl_util.h` that point at 
 
 Plus the inline text helpers in `cl_util.h`: `GetConsoleStringSize`, `DrawConsoleString`, `ConsoleStringLen`.
 
-**Path selection.** `TRI_HudTriEnabled()` (true when `cl_hudscale > 0` or `cl_hudbend > 0`) decides per call whether sprites go through the engine (`pfnSPR_*`, exact stock behaviour) or through the triangle API (`SpriteTexture` + textured quads in `TRI_SprDrawStretchPic`). `TRI_SprSet` and the draw call test the same function, so a `Set`/`Draw` pair always takes the same path. Fills always use the engine `pfnFillRGBA`, and console text always uses the engine font, because neither can be resized or warped. They are only moved.
+**Path selection.** `TRI_HudTriEnabled()` (true when `cl_hudscale > 0` or `cl_hudbend != 0`) decides per call whether sprites go through the engine (`pfnSPR_*`, exact stock behaviour) or through the triangle API (`SpriteTexture` + textured quads in `TRI_SprDrawStretchPic`). `TRI_SprSet` and the draw call test the same function, so a `Set`/`Draw` pair always takes the same path. Fills always use the engine `pfnFillRGBA`, and console text always uses the engine font, because neither can be resized or warped. They are only moved.
 
 Consequences:
 - Code that calls `SPR_*_OLD` / `FillRGBA_OLD` / `gEngfuncs.pfnDrawString` directly skips scale and bend. That is how intentional exemptions are written (e.g. `message.cpp` title sprites use `SPR_DrawAdditive_OLD`).
